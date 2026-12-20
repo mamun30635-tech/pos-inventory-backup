@@ -175,6 +175,7 @@ function setupSearch(inputId, resultsId, dataset, onSelect, formatFn) {
 
     function closeResults() {
         results.classList.remove('open');
+        results.style.display = 'none';
         results.innerHTML = '';
     }
 
@@ -195,6 +196,7 @@ function setupSearch(inputId, resultsId, dataset, onSelect, formatFn) {
                 return '<button type="button" class="mr-result-item" data-i="' + dataset.indexOf(item) + '">' + formatFn(item) + '</button>';
             }).join('');
         }
+        results.style.display = 'block';
         results.classList.add('open');
     });
 

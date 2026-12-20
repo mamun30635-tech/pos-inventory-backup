@@ -10,6 +10,7 @@ $sections = ame_sales_return_sections();
 $isEn = function_exists('current_lang') && current_lang() === 'en';
 $moduleTitle = function_exists('te') ? te('nav_sale_return') : 'বিক্রয় ফেরত';
 $rev = AME_SALES_RETURN_MODULE_REV;
+$workspaceTabs = ['quick', 'invoice', 'manual', 'exchange'];
 ?>
 <link rel="stylesheet" href="/assets/css/sales-return-module.css?v=<?php echo htmlspecialchars($rev, ENT_QUOTES, 'UTF-8'); ?>">
 <nav class="sr-mod" aria-label="<?php echo htmlspecialchars($moduleTitle, ENT_QUOTES, 'UTF-8'); ?>">
@@ -26,10 +27,14 @@ $rev = AME_SALES_RETURN_MODULE_REV;
             $id = (string)($sec['id'] ?? '');
             $on = $id === $active;
             $label = ame_sales_return_label($sec);
+            $href = in_array($id, $workspaceTabs, true)
+                ? '/modules/returns/v2/workspace.php?tab=' . rawurlencode($id)
+                : (string)$sec['href'];
             ?>
             <li>
-                <a href="<?php echo htmlspecialchars((string)$sec['href'], ENT_QUOTES, 'UTF-8'); ?>"
+                <a href="<?php echo htmlspecialchars($href, ENT_QUOTES, 'UTF-8'); ?>"
                    class="sr-mod-tab<?php echo $on ? ' is-active' : ''; ?>"
+                   <?php if (in_array($id, $workspaceTabs, true)): ?>data-workspace-tab-link="<?php echo htmlspecialchars($id, ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>
                    <?php echo $on ? ' aria-current="page"' : ''; ?>>
                     <span class="sr-mod-tab-ico" aria-hidden="true"><?php echo htmlspecialchars((string)($sec['icon'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></span>
                     <span class="sr-mod-tab-txt"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></span>

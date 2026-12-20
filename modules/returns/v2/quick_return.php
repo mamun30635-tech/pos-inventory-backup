@@ -9,9 +9,13 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-include __DIR__ . '/../../../partials/header.php';
-ame_sales_return_include_nav('quick');
+$return_workspace_embed = ($_GET['workspace_embed'] ?? '') === '1';
+if (!$return_workspace_embed) {
+    include __DIR__ . '/../../../partials/header.php';
+    ame_sales_return_include_nav('quick');
+}
 ?>
+<?php if ($return_workspace_embed): ?><style>html, body { margin:0; padding:0; background:transparent; }</style><?php endif; ?>
 <link rel="stylesheet" href="/assets/css/sales-return-module.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
 <style>
     .qr-wrap { max-width: 520px; margin: 0 auto; padding: 14px; }
@@ -333,4 +337,4 @@ ame_sales_return_include_nav('quick');
 })();
 </script>
 
-<?php include __DIR__ . '/../../../partials/footer.php'; ?>
+<?php if (!$return_workspace_embed) include __DIR__ . '/../../../partials/footer.php'; ?>

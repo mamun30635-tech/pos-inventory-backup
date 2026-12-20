@@ -16,9 +16,13 @@ $products_res = $db->query('SELECT id, name, sale_price, stock FROM products WHE
 $products = $products_res ? $products_res->fetch_all(MYSQLI_ASSOC) : [];
 
 require_once __DIR__ . '/../sales_return_module.php';
-include __DIR__ . '/../../../partials/header.php';
-ame_sales_return_include_nav('manual');
+$return_workspace_embed = ($_GET['workspace_embed'] ?? '') === '1';
+if (!$return_workspace_embed) {
+    include __DIR__ . '/../../../partials/header.php';
+    ame_sales_return_include_nav('manual');
+}
 ?>
+<?php if ($return_workspace_embed): ?><style>html, body { margin:0; padding:0; background:transparent; }</style><?php endif; ?>
 <style>
     .mr-wrap { padding: 15px; max-width: 620px; margin: 0 auto; }
     .mr-card { background:#fff; border-radius:18px; box-shadow: 0 12px 40px rgba(11,30,77,0.12); overflow:visible; }
@@ -335,4 +339,4 @@ document.getElementById('manualForm').addEventListener('submit', function (e) {
     }
 });
 </script>
-<?php include __DIR__ . '/../../../partials/footer.php'; ?>
+<?php if (!$return_workspace_embed) include __DIR__ . '/../../../partials/footer.php'; ?>

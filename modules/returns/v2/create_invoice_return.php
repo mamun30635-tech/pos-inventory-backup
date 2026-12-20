@@ -14,9 +14,13 @@ $accounts = ame_active_accounts($db);
 $preview_return_no = generate_return_no($db);
 
 require_once __DIR__ . '/../sales_return_module.php';
-include __DIR__ . '/../../../partials/header.php';
-ame_sales_return_include_nav('invoice');
+$return_workspace_embed = ($_GET['workspace_embed'] ?? '') === '1';
+if (!$return_workspace_embed) {
+    include __DIR__ . '/../../../partials/header.php';
+    ame_sales_return_include_nav('invoice');
+}
 ?>
+<?php if ($return_workspace_embed): ?><style>html, body { margin:0; padding:0; background:transparent; }</style><?php endif; ?>
 <style>
     .sr-wrap { --sr-primary:#059669; --sr-primary-dark:#047857; --sr-bg:#F0FDF4; --sr-border:#D1FAE5; --sr-danger:#DC2626; padding: 14px; max-width: 960px; margin: 0 auto; }
 
@@ -1036,4 +1040,4 @@ document.getElementById('returnForm').addEventListener('submit', function (e) {
     }
 });
 </script>
-<?php include __DIR__ . '/../../../partials/footer.php'; ?>
+<?php if (!$return_workspace_embed) include __DIR__ . '/../../../partials/footer.php'; ?>

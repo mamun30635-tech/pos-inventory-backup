@@ -8,9 +8,13 @@ if (empty($_SESSION['csrf_token'])) {
 }
 
 require_once __DIR__ . '/../sales_return_module.php';
-include __DIR__ . '/../../../partials/header.php';
-ame_sales_return_include_nav('exchange');
+$return_workspace_embed = ($_GET['workspace_embed'] ?? '') === '1';
+if (!$return_workspace_embed) {
+    include __DIR__ . '/../../../partials/header.php';
+    ame_sales_return_include_nav('exchange');
+}
 ?>
+<?php if ($return_workspace_embed): ?><style>html, body { margin:0; padding:0; background:transparent; }</style><?php endif; ?>
 <?php $exCssVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/sales-return-module.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
 <link rel="stylesheet" href="/assets/css/exchange-desk.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
@@ -446,4 +450,4 @@ ame_sales_return_include_nav('exchange');
     }
 })();
 </script>
-<?php include __DIR__ . '/../../../partials/footer.php'; ?>
+<?php if (!$return_workspace_embed) include __DIR__ . '/../../../partials/footer.php'; ?>

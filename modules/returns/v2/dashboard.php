@@ -3,8 +3,12 @@ require_once __DIR__ . '/../../../includes/config.php';
 require_once __DIR__ . '/../../../includes/return_v2_functions.php';
 require_once __DIR__ . '/../sales_return_module.php';
 ensure_return_v2_schema($db);
+$workspaceTabs = ['quick', 'invoice', 'manual', 'exchange'];
+$requestedTab = $_GET['tab'] ?? '';
+$requestedWorkspaceTab = is_string($requestedTab) ? $requestedTab : '';
+$showWorkspace = in_array($requestedWorkspaceTab, $workspaceTabs, true);
 include __DIR__ . '/../../../partials/header.php';
-ame_sales_return_include_nav('dashboard');
+ame_sales_return_include_nav($showWorkspace ? $requestedWorkspaceTab : 'dashboard');
 
 $today = date('Y-m-d');
 
@@ -91,10 +95,11 @@ $status_meta = [
     .rd-empty { text-align:center; color:#999; padding:30px; font-size:13px; }
 </style>
 
+<div id="rd-dashboard" <?php echo $showWorkspace ? 'hidden' : ''; ?>>
 <div class="rd-wrap">
     <div class="rd-header">
         <h2>📦 <?php echo htmlspecialchars(function_exists('te') ? te('nav_sale_return') : 'বিক্রয় ফেরত', ENT_QUOTES, 'UTF-8'); ?> — <?php echo htmlspecialchars(function_exists('te') ? te('nav_return_dash') : 'ড্যাশবোর্ড', ENT_QUOTES, 'UTF-8'); ?></h2>
-        <a href="quick_return.php" class="rd-add-btn">⚡ দ্রুত ফেরত</a>
+        <a href="/modules/returns/v2/workspace.php?tab=quick" data-workspace-tab-link="quick" class="rd-add-btn">⚡ দ্রুত ফেরত</a>
     </div>
 
     <?php if ($pending_approvals > 0): ?>
@@ -119,8 +124,14 @@ $status_meta = [
             }
             $isEn = function_exists('current_lang') && current_lang() === 'en';
             $desc = $isEn ? ($sec['desc_en'] ?? '') : ($sec['desc_bn'] ?? '');
+            $sectionId = (string)($sec['id'] ?? '');
+            $workspaceLink = in_array($sectionId, $workspaceTabs, true);
+            $sectionHref = $workspaceLink
+                ? '/modules/returns/v2/workspace.php?tab=' . rawurlencode($sectionId)
+                : (string)$sec['href'];
             ?>
-        <a href="<?php echo htmlspecialchars((string)$sec['href'], ENT_QUOTES, 'UTF-8'); ?>" class="rd-nav-card">
+        <a href="<?php echo htmlspecialchars($sectionHref, ENT_QUOTES, 'UTF-8'); ?>" class="rd-nav-card"
+           <?php if ($workspaceLink): ?>data-workspace-tab-link="<?php echo htmlspecialchars($sectionId, ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>>
             <div class="icon"><?php echo htmlspecialchars((string)($sec['icon'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
             <div class="title"><?php echo htmlspecialchars(ame_sales_return_label($sec), ENT_QUOTES, 'UTF-8'); ?></div>
             <?php if ($desc !== ''): ?><div style="font-size:11px;color:#64748B;margin-top:4px;"><?php echo htmlspecialchars($desc, ENT_QUOTES, 'UTF-8'); ?></div><?php endif; ?>
@@ -147,4 +158,10 @@ $status_meta = [
         <?php endforeach; endif; ?>
     </div>
 </div>
+</div>
+<?php
+$workspaceInitialTab = $showWorkspace ? $requestedWorkspaceTab : 'quick';
+$workspaceInitiallyHidden = !$showWorkspace;
+include __DIR__ . '/partials/tabbed_workspace.php';
+?>
 <?php include __DIR__ . '/../../../partials/footer.php'; ?>

@@ -41,7 +41,7 @@ ame_sales_return_include_nav('manual');
         max-height:220px; overflow-y:auto; z-index:30; display:none;
     }
     .mr-results.open { display:block; }
-    .mr-result-item { padding:9px 13px; cursor:pointer; border-bottom:1px solid #F1F5F9; font-size:13px; }
+    .mr-result-item { display:block; width:100%; padding:9px 13px; cursor:pointer; border:0; border-bottom:1px solid #F1F5F9; background:#fff; color:inherit; text-align:left; font-size:13px; }
     .mr-result-item:hover { background:#EAF4FF; }
     .mr-result-item small { color:#64748B; display:block; font-size:11px; }
 
@@ -75,7 +75,7 @@ ame_sales_return_include_nav('manual');
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                 <input type="hidden" name="customer_id" id="customerIdInput">
                 <input type="hidden" name="customer_name" id="customerNameInput" value="রিটেল কাস্টমার">
-                <input type="hidden" name="product_id" id="productIdInput" required>
+                <input type="hidden" name="product_id" id="productIdInput">
                 <input type="hidden" name="product_name" id="productNameInput">
 
                 <div class="mr-group">
@@ -173,9 +173,14 @@ function setupSearch(inputId, resultsId, dataset, onSelect, formatFn) {
     var input = document.getElementById(inputId);
     var results = document.getElementById(resultsId);
 
+    function closeResults() {
+        results.classList.remove('open');
+        results.innerHTML = '';
+    }
+
     input.addEventListener('input', function () {
         var q = input.value.trim().toLowerCase();
-        if (q === '') { results.classList.remove('open'); return; }
+        if (q === '') { closeResults(); return; }
 
         var matches = dataset.filter(function (item) {
             return (item.name || '').toLowerCase().indexOf(q) !== -1 ||
@@ -187,44 +192,56 @@ function setupSearch(inputId, resultsId, dataset, onSelect, formatFn) {
             results.innerHTML = '<div class="mr-result-item" style="color:#94A3B8;">কোনো ফলাফল নেই</div>';
         } else {
             results.innerHTML = matches.map(function (item, i) {
-                return '<div class="mr-result-item" data-i="' + dataset.indexOf(item) + '">' + formatFn(item) + '</div>';
+                return '<button type="button" class="mr-result-item" data-i="' + dataset.indexOf(item) + '">' + formatFn(item) + '</button>';
             }).join('');
         }
         results.classList.add('open');
+    });
 
-        results.querySelectorAll('.mr-result-item[data-i]').forEach(function (el) {
-            el.addEventListener('click', function () {
-                var item = dataset[parseInt(el.getAttribute('data-i'), 10)];
-                onSelect(item);
-                results.classList.remove('open');
-            });
-        });
+    results.addEventListener('click', function (e) {
+        var result = e.target.closest('.mr-result-item[data-i]');
+        if (!result) return;
+        var item = dataset[parseInt(result.getAttribute('data-i'), 10)];
+        if (!item) return;
+        closeResults();
+        input.value = '';
+        onSelect(item);
     });
 
     document.addEventListener('click', function (e) {
         if (!e.target.closest('#' + inputId) && !e.target.closest('#' + resultsId)) {
-            results.classList.remove('open');
+            closeResults();
         }
+    });
+}
+
+function mrEscape(value) {
+    return String(value || '').replace(/[&<>"']/g, function (char) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
     });
 }
 
 setupSearch('custSearch', 'custResults', CUSTOMERS, function (c) {
     document.getElementById('customerIdInput').value = c.id;
     document.getElementById('customerNameInput').value = c.name;
-    document.getElementById('custSearch').value = '';
     document.getElementById('custChipText').textContent = c.name + ' (' + (c.phone || 'N/A') + ')';
     document.getElementById('custChip').classList.add('show');
-}, function (c) { return c.name + '<small>' + (c.phone || '') + ' • ' + c.customer_code + '</small>'; });
+}, function (c) { return mrEscape(c.name) + '<small>' + mrEscape(c.phone || '') + ' • ' + mrEscape(c.customer_code || '') + '</small>'; });
 
+document.getElementById('custSearch').addEventListener('input', function () {
+    if (this.value.trim() !== '') clearCustomer();
+});
+document.getElementById('prodSearch').addEventListener('input', function () {
+    if (this.value.trim() !== '') clearProduct();
+});
 setupSearch('prodSearch', 'prodResults', PRODUCTS, function (p) {
     document.getElementById('productIdInput').value = p.id;
     document.getElementById('productNameInput').value = p.name;
-    document.getElementById('prodSearch').value = '';
     document.getElementById('prodChipText').textContent = p.name + ' (স্টক: ' + p.stock + ')';
     document.getElementById('prodChip').classList.add('show');
     document.getElementById('priceInput').value = p.sale_price;
     calcTotal();
-}, function (p) { return p.name + '<small>ID: ' + p.id + ' • মূল্য: ৳' + p.sale_price + ' • স্টক: ' + p.stock + '</small>'; });
+}, function (p) { return mrEscape(p.name) + '<small>ID: ' + Number(p.id) + ' • মূল্য: ৳' + Number(p.sale_price) + ' • স্টক: ' + Number(p.stock) + '</small>'; });
 
 function clearCustomer() {
     document.getElementById('customerIdInput').value = '';

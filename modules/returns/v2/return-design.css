@@ -1,0 +1,181 @@
+.rv2-design {
+    color: #172033;
+    font-family: inherit;
+}
+
+.rv2-design,
+.rv2-design * {
+    box-sizing: border-box;
+}
+
+.rv2-design .qr-wrap,
+.rv2-design .mr-wrap,
+.rv2-design .sr-wrap,
+.rv2-design .ex-page {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.rv2-design .qr-hero,
+.rv2-design .mr-header,
+.rv2-design .ex-panel-head,
+.rv2-design .sr-topbar {
+    margin-bottom: 16px;
+}
+
+.rv2-design .qr-hero h2,
+.rv2-design .mr-header h2,
+.rv2-design .ex-panel-head h1,
+.rv2-design .sr-topbar h2 {
+    color: #0b1e4d;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.rv2-design .qr-step,
+.rv2-design .mr-card,
+.rv2-design .sr-card,
+.rv2-design .ex-panel {
+    overflow: visible;
+    border: 1.5px solid #d6e0ec;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(11, 30, 77, 0.08);
+}
+
+.rv2-design .mr-header,
+.rv2-design .ex-panel-head {
+    border-radius: 14px 14px 0 0;
+    background: linear-gradient(135deg, #0b1e4d, #075da5);
+    color: #fff;
+}
+
+.rv2-design .mr-header h2,
+.rv2-design .ex-panel-head h1 {
+    color: #fff;
+}
+
+.rv2-design .mr-body,
+.rv2-design .ex-panel-body {
+    padding: 20px;
+}
+
+.rv2-design input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+.rv2-design select,
+.rv2-design textarea {
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background-color: #fff;
+    color: #172033;
+    font: inherit;
+}
+
+.rv2-design textarea {
+    min-height: 88px;
+}
+
+.rv2-design input:focus,
+.rv2-design select:focus,
+.rv2-design textarea:focus {
+    border-color: #1673bd;
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(22, 115, 189, 0.14);
+}
+
+.rv2-design .qr-results,
+.rv2-design .mr-results,
+.rv2-design .sr-results,
+.rv2-design .ex-drop {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 26px rgba(11, 30, 77, 0.16);
+}
+
+.rv2-design .qr-results.open,
+.rv2-design .mr-results.open,
+.rv2-design .sr-results.open,
+.rv2-design .ex-drop.open {
+    display: block;
+}
+
+.rv2-design .qr-result-item,
+.rv2-design .mr-result-item,
+.rv2-design .sr-result-item,
+.rv2-design .ex-drop button {
+    min-height: 42px;
+    border-bottom: 1px solid #e8edf3;
+    background: #fff;
+    color: #172033;
+    font: inherit;
+}
+
+.rv2-design .qr-result-item:hover,
+.rv2-design .mr-result-item:hover,
+.rv2-design .sr-result-item:hover,
+.rv2-design .ex-drop button:hover {
+    background: #eff6ff;
+}
+
+.rv2-design table {
+    border-color: #d6e0ec;
+}
+
+.rv2-design table th {
+    background: #0b1e4d;
+    color: #fff;
+}
+
+.rv2-design table td {
+    border-bottom-color: #e8edf3;
+}
+
+.rv2-design button {
+    font-family: inherit;
+}
+
+.rv2-design .qr-submit,
+.rv2-design .mr-submit-btn,
+.rv2-design .sr-btn-submit,
+.rv2-design .ex-submit,
+.rv2-design .ex-add-btn,
+.rv2-design .sr-search-btn {
+    min-height: 44px;
+    border: 1px solid #0b8043;
+    border-radius: 10px;
+    background: #0b8043;
+    color: #fff;
+    font-weight: 800;
+    box-shadow: none;
+}
+
+.rv2-design .qr-submit:hover,
+.rv2-design .mr-submit-btn:hover,
+.rv2-design .sr-btn-submit:hover,
+.rv2-design .ex-submit:hover,
+.rv2-design .ex-add-btn:hover,
+.rv2-design .sr-search-btn:hover {
+    background: #086b38;
+}
+
+.rv2-design .qr-submit:disabled {
+    opacity: 0.5;
+}
+
+@media (max-width: 640px) {
+    .rv2-design .qr-wrap,
+    .rv2-design .mr-wrap,
+    .rv2-design .sr-wrap,
+    .rv2-design .ex-page {
+        padding: 10px;
+    }
+
+    .rv2-design .mr-body,
+    .rv2-design .ex-panel-body {
+        padding: 14px;
+    }
+}

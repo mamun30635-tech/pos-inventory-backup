@@ -64,8 +64,9 @@ if (!$return_workspace_embed) {
 
     .mr-submit-btn { width:100%; padding:14px; border:none; border-radius:12px; background: linear-gradient(135deg,#0B1E4D,#0091EA); color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
 </style>
+<link rel="stylesheet" href="return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
 
-<div class="mr-wrap">
+<div class="mr-wrap rv2-design">
     <div class="mr-card">
         <div class="mr-header"><h2>✍️ Manual Return (ইনভয়েস ছাড়া)</h2></div>
         <div class="mr-body">
@@ -75,7 +76,7 @@ if (!$return_workspace_embed) {
                 </div>
             <?php endif; ?>
 
-            <form action="actions/save_manual_return.php" method="POST" id="manualForm">
+            <form action="actions/save_manual_return.php" method="POST" id="manualForm" target="_top">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                 <input type="hidden" name="customer_id" id="customerIdInput">
                 <input type="hidden" name="customer_name" id="customerNameInput" value="রিটেল কাস্টমার">
@@ -176,14 +177,17 @@ var PRODUCTS = <?php echo json_encode($products, JSON_UNESCAPED_UNICODE); ?>;
 function setupSearch(inputId, resultsId, dataset, onSelect, formatFn) {
     var input = document.getElementById(inputId);
     var results = document.getElementById(resultsId);
+    var searchVersion = 0;
 
     function closeResults() {
+        searchVersion++;
         results.classList.remove('open');
         results.style.display = 'none';
         results.innerHTML = '';
     }
 
     input.addEventListener('input', function () {
+        var version = ++searchVersion;
         var q = input.value.trim().toLowerCase();
         if (q === '') { closeResults(); return; }
 
@@ -200,6 +204,7 @@ function setupSearch(inputId, resultsId, dataset, onSelect, formatFn) {
                 return '<button type="button" class="mr-result-item" data-i="' + dataset.indexOf(item) + '">' + formatFn(item) + '</button>';
             }).join('');
         }
+        if (version !== searchVersion) return;
         results.style.display = 'block';
         results.classList.add('open');
     });

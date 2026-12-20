@@ -115,6 +115,9 @@ function ensure_return_v2_schema($db) {
     if (!in_array('line_reason', $sri_cols, true)) {
         @$db->query("ALTER TABLE sale_return_items ADD COLUMN line_reason VARCHAR(100) NULL AFTER discount_pct");
     }
+    if (!in_array('unit_id', $sri_cols, true)) {
+        @$db->query("ALTER TABLE sale_return_items ADD COLUMN unit_id INT NULL AFTER is_replacement");
+    }
 }
 
 /* স্বয়ংক্রিয় রিটার্ন নম্বর — RET-20260904-0001 প্যাটার্নে */
@@ -163,17 +166,64 @@ function generate_return_no($db) {
  * ইতিমধ্যে কোনো ইনভয়েসের কোন পণ্য কত পরিমাণ ফেরত হয়ে গেছে (approved/completed
  * স্ট্যাটাসের রিটার্ন থেকে) — যাতে বিক্রিত পরিমাণের বেশি ফেরত নেওয়া না যায়।
  */
-function get_already_returned_qty($db, $sale_id, $product_id) {
-    $stmt = $db->prepare(
-        "SELECT COALESCE(SUM(sri.returned_qty), 0) AS total
+function get_already_returned_qty($db, $sale_id, $product_id, $lock_rows = false) {
+    $v2_total = 0.0;
+    $v2_sql = "SELECT sri.returned_qty
          FROM sale_return_items sri
          JOIN sale_returns_v2 sr ON sri.return_id = sr.id
          WHERE sr.sale_id = ? AND sri.product_id = ? AND sri.is_replacement = 0
-           AND sr.status IN ('approved', 'completed')"
-    );
-    $stmt->bind_param('ii', $sale_id, $product_id);
-    $stmt->execute();
-    return (float)($stmt->get_result()->fetch_assoc()['total'] ?? 0);
+           AND sr.status IN ('approved', 'completed')";
+    if ($lock_rows) {
+        $v2_sql .= ' FOR UPDATE';
+    } else {
+        $v2_sql = "SELECT COALESCE(SUM(sri.returned_qty), 0) AS returned_qty
+         FROM sale_return_items sri
+         JOIN sale_returns_v2 sr ON sri.return_id = sr.id
+         WHERE sr.sale_id = ? AND sri.product_id = ? AND sri.is_replacement = 0
+           AND sr.status IN ('approved', 'completed')";
+    }
+    $stmt = $db->prepare($v2_sql);
+    if ($stmt) {
+        $stmt->bind_param('ii', $sale_id, $product_id);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        if ($lock_rows) {
+            while ($row = $result->fetch_assoc()) {
+                $v2_total += (float)$row['returned_qty'];
+            }
+        } else {
+            $v2_total = (float)($result->fetch_assoc()['returned_qty'] ?? 0);
+        }
+        $stmt->close();
+    }
+
+    $legacy_total = 0.0;
+    $legacy_sql = "SELECT qty
+         FROM sale_returns
+         WHERE sale_id = ? AND product_id = ? AND return_type IN ('with_invoice', 'exchange')";
+    if ($lock_rows) {
+        $legacy_sql .= ' FOR UPDATE';
+    } else {
+        $legacy_sql = "SELECT COALESCE(SUM(qty), 0) AS qty
+         FROM sale_returns
+         WHERE sale_id = ? AND product_id = ? AND return_type IN ('with_invoice', 'exchange')";
+    }
+    $legacyStmt = @$db->prepare($legacy_sql);
+    if ($legacyStmt) {
+        $legacyStmt->bind_param('ii', $sale_id, $product_id);
+        $legacyStmt->execute();
+        $legacyResult = $legacyStmt->get_result();
+        if ($lock_rows) {
+            while ($row = $legacyResult->fetch_assoc()) {
+                $legacy_total += (float)$row['qty'];
+            }
+        } else {
+            $legacy_total = (float)($legacyResult->fetch_assoc()['qty'] ?? 0);
+        }
+        $legacyStmt->close();
+    }
+
+    return round($v2_total + $legacy_total, 4);
 }
 
 /**
@@ -552,6 +602,7 @@ function ame_return_v2_save_and_complete_invoice_return(
     $total_discount = 0.0;
     $clean_items = [];
     $combined_reason = [];
+    $batch_qty_by_product = [];
 
     foreach ($items_raw as $item) {
         if (!is_array($item)) {
@@ -584,7 +635,7 @@ function ame_return_v2_save_and_complete_invoice_return(
             if (!$sale_id) {
                 throw new RuntimeException('⚠️ বিক্রয় মেমো নির্বাচন করুন।');
             }
-            $si_stmt = $db->prepare('SELECT qty, sale_price FROM sale_items WHERE sale_id = ? AND product_id = ?');
+            $si_stmt = $db->prepare('SELECT qty, sale_price FROM sale_items WHERE sale_id = ? AND product_id = ? FOR UPDATE');
             $si_stmt->bind_param('ii', $sale_id, $product_id);
             $si_stmt->execute();
             $si = $si_stmt->get_result()->fetch_assoc();
@@ -597,14 +648,16 @@ function ame_return_v2_save_and_complete_invoice_return(
             if ($unit_price < 0) {
                 $unit_price = (float)$si['sale_price'];
             }
-            $already_returned = get_already_returned_qty($db, $sale_id, $product_id);
-            $remaining = $sold_qty - $already_returned;
+            $already_returned = get_already_returned_qty($db, $sale_id, $product_id, true);
+            $batch_qty = (float)($batch_qty_by_product[$product_id] ?? 0);
+            $remaining = $sold_qty - $already_returned - $batch_qty;
             if ($remaining <= 0) {
                 throw new RuntimeException('⚠️ এই পণ্যের আর ফেরতযোগ্য পরিমাণ নেই।');
             }
             if ($qty > $remaining + 0.001) {
                 throw new RuntimeException('⚠️ সর্বোচ্চ ফেরত ' . $remaining);
             }
+            $batch_qty_by_product[$product_id] = $batch_qty + $qty;
         }
 
         $gross = round($qty * $unit_price, 2);
@@ -754,6 +807,62 @@ function complete_return_transaction($db, $return_id, $performed_by, $is_english
     $items_stmt->bind_param('i', $return_id);
     $items_stmt->execute();
     $items = $items_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $items_stmt->close();
+
+    $stock_net = [];
+    foreach ($items as $item) {
+            $qty = (float)$item['returned_qty'];
+            $unit_id = (int)($item['unit_id'] ?? 0);
+            if ($unit_id <= 0 && !empty($ret['sale_id']) && is_file(__DIR__ . '/unit_engine.php')) {
+                require_once __DIR__ . '/unit_engine.php';
+                $find = $db->prepare('SELECT unit_id FROM sale_items WHERE sale_id=? AND product_id=? AND unit_id IS NOT NULL ORDER BY id DESC LIMIT 1');
+                $sale_id = (int)$ret['sale_id'];
+                $product_id = (int)$item['product_id'];
+                $find->bind_param('ii', $sale_id, $product_id);
+                $find->execute();
+                $found = $find->get_result()->fetch_assoc();
+                $find->close();
+                $unit_id = (int)($found['unit_id'] ?? 0);
+            }
+            if ($unit_id > 0 && is_file(__DIR__ . '/unit_engine.php')) {
+                require_once __DIR__ . '/unit_engine.php';
+                $qty = (float)ame_unit_to_base($db, (int)$item['product_id'], (string)$item['returned_qty'], $unit_id);
+            }
+            $pid = (int)$item['product_id'];
+            $stock_net[$pid] = (float)($stock_net[$pid] ?? 0) + ($item['is_replacement'] ? -$qty : $qty);
+    }
+
+    foreach ($stock_net as $pid => $net) {
+        $store_id = function_exists('current_store_id') ? (int)current_store_id() : 0;
+        if ($store_id > 0 && function_exists('ame_store_stock_change')) {
+            if (!ame_store_stock_change($db, $store_id, $pid, $net, $net < -0.001)) {
+                throw new RuntimeException('পণ্য #' . $pid . ' স্টক যথেষ্ট নেই বা স্টক আপডেট করা যায়নি।');
+            }
+        } else {
+            $lock = $db->prepare('SELECT stock FROM products WHERE id = ? FOR UPDATE');
+            if (!$lock) {
+                throw new RuntimeException('পণ্যের স্টক লক করা যায়নি।');
+            }
+            $lock->bind_param('i', $pid);
+            $lock->execute();
+            $product = $lock->get_result()->fetch_assoc();
+            $lock->close();
+            if (!$product) {
+                throw new RuntimeException('পণ্য #' . $pid . ' খুঁজে পাওয়া যায়নি।');
+            }
+            $new_stock = (float)$product['stock'] + $net;
+            if ($new_stock < -0.001) {
+                throw new RuntimeException('পণ্য #' . $pid . ' স্টক যথেষ্ট নেই।');
+            }
+            $upd = $db->prepare('UPDATE products SET stock = ? WHERE id = ?');
+            if (!$upd) {
+                throw new RuntimeException('পণ্যের স্টক আপডেট করা যায়নি।');
+            }
+            $upd->bind_param('di', $new_stock, $pid);
+            $upd->execute();
+            $upd->close();
+        }
+    }
 
     foreach ($items as $item) {
             $qty = (float)$item['returned_qty'];
@@ -773,15 +882,6 @@ function complete_return_transaction($db, $return_id, $performed_by, $is_english
                 require_once __DIR__ . '/unit_engine.php';
                 $qty = (float)ame_unit_to_base($db, (int)$item['product_id'], (string)$item['returned_qty'], $unit_id);
             }
-            if ($item['is_replacement']) {
-            $upd = $db->prepare("UPDATE products SET stock = stock - ? WHERE id = ?");
-            $upd->bind_param('di', $qty, $item['product_id']);
-            $upd->execute();
-        } else {
-            $upd = $db->prepare("UPDATE products SET stock = stock + ? WHERE id = ?");
-            $upd->bind_param('di', $qty, $item['product_id']);
-            $upd->execute();
-        }
             if ($unit_id > 0 && function_exists('ame_unit_move')) {
                 $signed = $item['is_replacement'] ? ame_unit_num((string)(-1 * $qty)) : ame_unit_num((string)$qty);
                 ame_unit_move($db, (int)$item['product_id'], $signed, [

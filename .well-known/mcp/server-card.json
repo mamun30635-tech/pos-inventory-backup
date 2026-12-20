@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "2025-06-18",
+  "name": "mavo12-public",
+  "title": "মা ইঞ্জিনিয়ারিং ওয়ার্কশপ এন্ড মামুন ট্রেডার্স",
+  "description": "Read-only public shop facts for AI agents. No POS, ledger, customer, or payment tools.",
+  "version": "10.98.1207",
+  "website": "https://mavo12.online/",
+  "documentation": "https://mavo12.online/llms.txt",
+  "transport": {
+    "type": "http",
+    "endpoint": "https://mavo12.online/mcp_public.php",
+    "methods": ["GET"]
+  },
+  "authentication": {
+    "required": false,
+    "schemes": [],
+    "notes": "Public GET only. Staff POS and ledger stay behind login."
+  },
+  "permissions": {
+    "read": ["shop_profile", "public_pages"],
+    "write": []
+  },
+  "tools": [
+    {
+      "name": "shop_profile",
+      "description": "Business name, address, phone, and public URLs from shop settings.",
+      "endpoint": "https://mavo12.online/mcp_public.php?tool=shop_profile",
+      "method": "GET"
+    },
+    {
+      "name": "public_pages",
+      "description": "Canonical public page URLs (home, about, services, contact, FAQ, privacy, terms).",
+      "endpoint": "https://mavo12.online/mcp_public.php?tool=public_pages",
+      "method": "GET"
+    }
+  ],
+  "limitations": [
+    "This host is PHP over HTTPS, not a persistent MCP SSE process.",
+    "Agents should use GET mcp_public.php or HTML/JSON-LD/llms.txt.",
+    "No customer data, orders, payments, SMS, or OTP tools are exposed."
+  ]
+}

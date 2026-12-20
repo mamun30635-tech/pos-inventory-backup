@@ -1,0 +1,17 @@
+{
+    "tenant_id": "seba-auto-service",
+    "display_name_bn": "সেবা অটো সার্ভিস",
+    "shop_name": "সেবা অটো সার্ভিস",
+    "shop_tagline": "টমটম · মিশুক — অরজিনাল পার্টস · পাইকারি ও খুচরা",
+    "shop_address": "২নং পুল, হবিগঞ্জ",
+    "shop_phone": "01711118537",
+    "shop_logo": "seba-auto-service-logo.png",
+    "demo_admin_user": "admin",
+    "demo_admin_pass": "SebaDemo#2026",
+    "owner_super_user": "mamun",
+    "owner_super_pass": "MamunDev#2026",
+    "skip_auto_super_bootstrap": true,
+    "hide_platform_tools_for_non_super": true,
+    "memo_eid_enabled": false,
+    "memo_offer_enabled": false
+}

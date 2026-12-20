@@ -1,0 +1,160 @@
+/**
+ * Aponshop ERP sidebar — SaaS-grade navigation (Linear / Stripe tone).
+ * Works with partials/sidebar-style.php + sidebar-icons.css.
+ */
+
+.custom-sidebar {
+    --sb-chip-size: 30px;
+    --sb-chip-radius: 8px;
+    --sb-icon-size: 24px;
+    --sb-stroke: 1.75;
+}
+
+.menu-icon-chip,
+.menu-list .sb-sub-icon-chip:not(.sb-sub-icon-chip-lg) {
+    width: var(--sb-chip-size) !important;
+    height: var(--sb-chip-size) !important;
+    min-width: var(--sb-chip-size) !important;
+    border-radius: var(--sb-chip-radius) !important;
+    margin-right: 0 !important;
+    background: var(--sb-chip-tint, rgba(0, 63, 143, 0.1)) !important;
+    color: var(--sb-chip-color, #003F8F) !important;
+    border: 1px solid color-mix(in srgb, var(--sb-chip-color, #003F8F) 14%, transparent) !important;
+    box-shadow: none !important;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.menu-icon-chip svg,
+.menu-list .sb-sub-icon-chip svg {
+    width: var(--sb-icon-size) !important;
+    height: var(--sb-icon-size) !important;
+}
+
+.menu-list .sb-sub-icon-chip-lg {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+    background: var(--sb-chip-tint, rgba(0, 63, 143, 0.1)) !important;
+    color: var(--sb-chip-color, #003F8F) !important;
+    border: 1px solid color-mix(in srgb, var(--sb-chip-color, #003F8F) 14%, transparent) !important;
+    box-shadow: none !important;
+}
+
+.menu-list .sb-sub-icon:not(.sb-sub-icon-chip) svg {
+    width: 18px;
+    height: 18px;
+}
+
+.direct-link:hover .menu-icon-chip,
+.menu-head:hover .menu-icon-chip,
+.direct-link.active .menu-icon-chip {
+    transform: none;
+    background: color-mix(in srgb, var(--sb-chip-color, #003F8F) 16%, transparent) !important;
+    border-color: color-mix(in srgb, var(--sb-chip-color, #003F8F) 22%, transparent) !important;
+}
+
+.menu-section {
+    margin-top: 2px;
+}
+
+.menu-list a {
+    padding: 0.42rem 0.5rem 0.42rem 0.35rem !important;
+    border-radius: 8px !important;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.menu-list a:hover {
+    background: rgba(0, 63, 143, 0.05) !important;
+}
+
+.sb-quick {
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid rgba(11, 30, 77, 0.07);
+}
+
+.sb-store-switch label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0B1E4D;
+}
+
+.sb-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    opacity: 0.72;
+}
+
+.sb-chevron svg {
+    width: 16px;
+    height: 16px;
+}
+
+@media (max-width: 768px) {
+    .custom-sidebar {
+        box-shadow: 8px 0 32px rgba(15, 23, 42, 0.18) !important;
+    }
+}
+
+/* ——— মেনু লেখা পাঠযোগ্যতা (v10.98.1123 — আরও বড়) ——— */
+html body #mySidebar.custom-sidebar {
+    --sb-menu-font: 17px;
+    --sb-menu-font-sub: 16px;
+    --sb-menu-font-kicker: 13px;
+    --sb-menu-row: 48px;
+    --sb-menu-row-sub: 44px;
+}
+
+html body #mySidebar.custom-sidebar .direct-link,
+html body #mySidebar.custom-sidebar .menu-head {
+    font-size: var(--sb-menu-font) !important;
+    min-height: var(--sb-menu-row) !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+}
+
+html body #mySidebar.custom-sidebar .menu-list a {
+    font-size: var(--sb-menu-font-sub) !important;
+    min-height: var(--sb-menu-row-sub) !important;
+}
+
+html body #mySidebar.custom-sidebar .sb-quick-label,
+html body #mySidebar.custom-sidebar .menu-section > .fam-desk-kicker {
+    font-size: var(--sb-menu-font-kicker) !important;
+}
+
+html body #mySidebar.custom-sidebar .sb-store-caption,
+html body #mySidebar.custom-sidebar .sb-store-switch select {
+    font-size: 15px !important;
+}
+
+html body #mySidebar.custom-sidebar .sb-quick-badge {
+    font-size: 12.5px !important;
+    padding: 3px 9px !important;
+}
+
+html body #mySidebar.custom-sidebar .user-pill-name,
+html body #mySidebar.custom-sidebar .brand-info h4 {
+    font-size: 17px !important;
+}
+
+html body #mySidebar.custom-sidebar .brand-tagline {
+    font-size: 13px !important;
+}
+
+@media (max-width: 991.98px), (pointer: coarse) {
+    html body #mySidebar.custom-sidebar {
+        --sb-menu-font: 18px;
+        --sb-menu-font-sub: 17px;
+        --sb-menu-font-kicker: 14px;
+        --sb-menu-row: 50px;
+        --sb-menu-row-sub: 46px;
+    }
+}

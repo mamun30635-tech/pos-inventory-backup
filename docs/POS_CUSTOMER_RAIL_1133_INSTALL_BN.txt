@@ -1,0 +1,18 @@
+POS ক্রেতা টাইপ রেডিও উপরের ডানে — 10.98.1133
+================================================
+
+কী হয়েছে
+----------
+- রিটেইল / নিবন্ধিত / সাপ্লায়ার রেডিও #posToolbarCustomerRadios
+  এখন K·P·D ও যিকির লাইনের ডানে (ame-pos-top-strip)।
+- নাম: cus_type_toolbar — JS লজিক অপরিবর্তিত।
+- নিচের ফাঁকা সারি সরে ক্রেতার তথ্য বক্স উপরে এসেছে।
+
+ফাইল (public_html/)
+--------------------
+  modules/sales/pos_workspace.php (MARKUP)
+  assets/css/ame-pos-pro-ui.831.css
+  includes/config.php, VERSION.txt, APONSHOP_STACK_UPDATE.txt
+
+ইনস্টল: Easy Update → pos.php হার্ড রিফ্রেশ।
+footer-এ ame-pos-pro-ui.831.css লোড থাকতে হবে (1130+ প্যাচ)।

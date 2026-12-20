@@ -1,0 +1,103 @@
+/* Login card hugs the form. Page background fills the screen; the gold box is not a tall strip. */
+html,
+body.ame-lock-page {
+    min-height: 100vh !important;
+    height: auto !important;
+    background: #071428 !important;
+    color: #fffef2 !important;
+}
+
+body.ame-lock-page {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    box-sizing: border-box !important;
+}
+
+body.ame-lock-page .ame-lock {
+    display: block !important;
+    width: min(400px, 100%) !important;
+    max-width: 400px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    flex: 0 0 auto !important;
+    margin: 0 auto !important;
+    padding: 16px 18px 18px !important;
+    background: #0a3d22 !important;
+    color: #fffef2 !important;
+    border: 3px solid #ffe14a !important;
+    border-radius: 18px !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4) !important;
+}
+
+body.ame-lock-page .ame-lock-status {
+    padding: 0 0 8px !important;
+    font-size: 11px !important;
+}
+
+body.ame-lock-page .ame-lock-brand {
+    margin: 0 0 12px !important;
+}
+
+body.ame-lock-page .ame-lock-icon {
+    width: min(72vw, 220px) !important;
+    margin: 0 auto 8px !important;
+    padding: 6px !important;
+}
+
+body.ame-lock-page .ame-lock-icon img {
+    max-height: 72px !important;
+}
+
+body.ame-lock-page .ame-lock-brand h1 {
+    font-size: 18px !important;
+    line-height: 1.25 !important;
+    color: #ffe14a !important;
+    -webkit-text-fill-color: #ffe14a !important;
+}
+
+body.ame-lock-page .ame-lock-status,
+body.ame-lock-page .ame-lock-brand p,
+body.ame-lock-page .ame-lock label,
+body.ame-lock-page .ame-lock .forgot {
+    color: #fffef2 !important;
+    -webkit-text-fill-color: #fffef2 !important;
+}
+
+body.ame-lock-page .ame-lock .field {
+    margin-bottom: 8px !important;
+}
+
+body.ame-lock-page .ame-lock input[type="text"],
+body.ame-lock-page .ame-lock input[type="password"],
+body.ame-lock-page .ame-lock input[type="email"] {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    border: 2px solid #ffe14a !important;
+    padding: 10px 44px 10px 12px !important;
+}
+
+body.ame-lock-page .ame-lock .enter {
+    margin-top: 4px !important;
+    min-height: 46px !important;
+    background: #ffe14a !important;
+    color: #042814 !important;
+    -webkit-text-fill-color: #042814 !important;
+    font-weight: 900 !important;
+}
+
+body.ame-lock-page .ame-lock-icon {
+    background: #ffffff !important;
+}
+
+body.ame-lock-page .ame-lock > .hint,
+body.ame-lock-page .ame-lock-install {
+    display: none !important;
+}
+
+body.ame-lock-page .ame-lock .forgot {
+    margin-top: 10px !important;
+}

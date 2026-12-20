@@ -1,0 +1,38 @@
+APONSHOP — অ্যাডমিন বনাম সুপার অ্যাডমিন
+======================================
+
+দোকানের অ্যাডমিন
+----------------
+লগইন: /login.php
+জিমেইল OTP লাগে না।
+কাজের রোল: রোল কন্ট্রোল পাতা।
+
+সুপার অ্যাডমিন
+--------------
+লগইন: /super_admin_login.php
+১. ইউজারনেম ও পাসওয়ার্ড
+২. নির্ধারিত জিমেইলে ৬ অঙ্কের OTP
+৩. সঠিক OTP মিললেই ডেস্ক: /modules/settings/super_admin.php
+
+দোকানের লগইনে সুপার অ্যাডমিন অ্যাকাউন্ট ঢোকে না।
+
+জিমেইলে OTP
+-----------
+.env:
+  SUPER_ADMIN_OTP_EMAIL=you@gmail.com
+  SMTP_HOST=smtp.gmail.com
+  SMTP_PORT=587
+  SMTP_SECURE=tls
+  SMTP_USER=you@gmail.com
+  SMTP_PASS=xxxx xxxx xxxx xxxx   (Gmail App Password, ১৬ অক্ষর)
+
+অথবা Brevo: BREVO_API_KEY ও BREVO_SENDER_EMAIL
+
+নিরাপত্তা
+---------
+OTP HMAC হ্যাশ — প্লেইন কোড DB-তে নেই
+মেয়াদ ৫ মিনিট
+ভুল চেষ্টা ৫ বার
+Resend: ৬০ সেকেন্ড, সেশনে সর্বোচ্চ ৪
+ঘণ্টায় সর্বোচ্চ ৮ পাঠানো
+সঠিক OTP ছাড়া সেশন regenerate হয় না

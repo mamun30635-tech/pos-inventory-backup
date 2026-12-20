@@ -1,0 +1,82 @@
+/* Home: logo above every icon, centered. Clock on the icon row, far-visible. */
+html body.ame-home-gallery .master-header-fixed {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  row-gap: 6px !important;
+}
+
+html body.ame-home-gallery .master-header-fixed .hdr-brand-clock {
+  display: contents !important;
+}
+
+html body.ame-home-gallery .master-header-fixed .hdr-brand-box,
+html body.ame-home-gallery .master-header-fixed .hdr-brand-link {
+  order: -2 !important;
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  margin: 2px 0 0 !important;
+  background: transparent !important;
+  visibility: visible !important;
+  height: auto !important;
+}
+
+html body.ame-home-gallery .master-header-fixed .hdr-brand-png,
+html body.ame-home-gallery .master-header-fixed .hdr-brand-box img {
+  display: block !important;
+  visibility: visible !important;
+  height: 46px !important;
+  max-height: 46px !important;
+  width: auto !important;
+  max-width: min(72vw, 240px) !important;
+  object-fit: contain !important;
+}
+
+html body.ame-home-gallery .master-header-fixed .hdr-btn-group {
+  order: 0 !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+html body.ame-home-gallery .master-header-fixed .hdr-clock {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  order: 8 !important;
+  margin-left: auto !important;
+  padding: 4px 10px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: linear-gradient(180deg, #0d6b36 0%, #042814 100%) !important;
+  color: #ffe14a !important;
+  -webkit-text-fill-color: #ffe14a !important;
+  border: 2px solid #ffe14a !important;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 0 #02140a,
+    0 0 8px #ffe14a !important;
+  line-height: 1.1 !important;
+}
+
+html body.ame-home-gallery .master-header-fixed .hdr-clock small,
+html body.ame-home-gallery .master-header-fixed #hdr-clock-date {
+  color: #fff7b0 !important;
+  -webkit-text-fill-color: #fff7b0 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+html body.ame-home-gallery .master-header-fixed .hdr-clock span,
+html body.ame-home-gallery .master-header-fixed #hdr-clock-time {
+  color: #ffe14a !important;
+  -webkit-text-fill-color: #ffe14a !important;
+  font-size: 22px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.06em !important;
+}

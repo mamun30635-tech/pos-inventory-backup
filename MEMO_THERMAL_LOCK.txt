@@ -1,0 +1,10 @@
+MEMO THERMAL LOCK — চিরস্থায়ী
+তিন ইঞ্চি (৮০মিমি/৫৮মিমি) POS মেমোর উপরের হেডার ছোট রাখা মালিকের সিদ্ধান্ত। সহজ আপডেট প্রথমবার এই ফাইল বসাবে, তারপর আর ওভাররাইট করবে না।
+খুলতে শুধু সার্ভার রুটে MEMO_THERMAL_UNLOCK.txt (জিপে যাবে না)। মালিকের অনুমতি ছাড়া নয়।
+
+A4 মেমো বড়ই থাকবে। বিক্রয়/খাতার হিসাব অপরিবর্তিত।
+
+- MEMO_THERMAL_LOCK.txt
+- assets/css/invoice-print-fix.css
+- assets/css/memo-clear.css
+- assets/js/ame-memo-file.js

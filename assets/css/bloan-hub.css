@@ -1,0 +1,646 @@
+/* 10.98.1092 — ঋণ হাব + রুম (APONSHOP ERP; shell.css = viewport + FAB) */
+
+html body.ame-bloan-hub #main-content .bl-hub-page,
+html body.ame-bloan-room #main-content .bl-room {
+  margin: 0 auto !important;
+  padding: 12px 14px 8px !important;
+  box-sizing: border-box !important;
+}
+
+html body.ame-bloan-page #main-content .bl h1 {
+  margin: 0;
+  font-size: clamp(20px, 4vw, 26px) !important;
+  font-weight: 900 !important;
+  color: #0b1e4d !important;
+  -webkit-text-fill-color: #0b1e4d !important;
+}
+
+html body.ame-bloan-page #main-content .bl-lead {
+  margin: 4px 0 0 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #526074 !important;
+  -webkit-text-fill-color: #526074 !important;
+  line-height: 1.4 !important;
+}
+
+html body.ame-bloan-page #main-content .bl-kicker {
+  margin: 0 0 4px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #0f766e !important;
+  -webkit-text-fill-color: #0f766e !important;
+}
+
+html body.ame-bloan-page #main-content .bl-kpi {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin: 0 0 14px !important;
+}
+
+html body.ame-bloan-page #main-content .bl-kpi-card {
+  padding: 12px 12px 10px !important;
+  border-radius: 14px !important;
+  border: 1px solid #dbe4f0 !important;
+  background: #ffffff !important;
+  min-width: 0 !important;
+}
+
+html body.ame-bloan-page #main-content .bl-kpi-card span {
+  display: block !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+}
+
+html body.ame-bloan-page #main-content .bl-kpi-card strong {
+  display: block !important;
+  margin-top: 4px !important;
+  font-size: clamp(13px, 3.2vw, 20px) !important;
+  font-weight: 900 !important;
+  color: #0b1e4d !important;
+  -webkit-text-fill-color: #0b1e4d !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html body.ame-bloan-page #main-content .bl-hub-empty {
+  padding: 28px 16px !important;
+  border: 1px dashed #cbd5e1 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  text-align: center !important;
+}
+
+/* ——— ঋণ রেজিস্টার (কার্ড তালিকা, এক লাইনে জোড়া নয়) ——— */
+html body.ame-bloan-page #main-content .bl-hub {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+html body.ame-bloan-page #main-content .bl-tile-wrap {
+  position: relative;
+  min-width: 0;
+  z-index: 0;
+}
+
+html body.ame-bloan-page #main-content .bl-tile-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 50;
+  margin: 0;
+  padding: 0;
+  pointer-events: auto;
+  isolation: isolate;
+}
+
+html body.ame-bloan-page #main-content .bl-tile-wrap.is-dup .bl-tile {
+  border-color: #f59e0b !important;
+  position: relative;
+  z-index: 1;
+  padding-right: 38px !important;
+  box-sizing: border-box !important;
+}
+
+html body.ame-bloan-page #main-content .bl-tile {
+  display: grid !important;
+  grid-template-columns: 48px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  text-align: left !important;
+  gap: 10px 12px !important;
+  padding: 14px 14px !important;
+  min-height: 0 !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--bl-border, #d5deea) !important;
+  background: #ffffff !important;
+  text-decoration: none !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+
+html body.ame-bloan-page #main-content .bl-tile:hover {
+  border-color: var(--bl-mark, #0f766e) !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1) !important;
+}
+
+html body.ame-bloan-page #main-content .bl-tile-mark {
+  width: 48px !important;
+  height: 48px !important;
+  flex-shrink: 0 !important;
+  border-radius: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--bl-mark, #1e40af) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-weight: 900 !important;
+  font-size: 15px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+html body.ame-bloan-page #main-content .bl-loan-main,
+html body.ame-bloan-page #main-content .bl-loan-side,
+html body.ame-bloan-page #main-content .bl-loan-line {
+  display: flex !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+html body.ame-bloan-page #main-content .bl-loan-main {
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+html body.ame-bloan-page #main-content .bl-loan-line {
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+html body.ame-bloan-page #main-content .bl-loan-side {
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  text-align: right !important;
+  gap: 2px !important;
+}
+
+html body.ame-bloan-page #main-content .bl-tile-name,
+html body.ame-bloan-page #main-content .bl-tile-branch {
+  display: block !important;
+  width: auto !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+html body.ame-bloan-page #main-content .bl-tile-name {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  color: #0b1e4d !important;
+  -webkit-text-fill-color: #0b1e4d !important;
+  line-height: 1.3 !important;
+}
+
+html body.ame-bloan-page #main-content .bl-tile-branch {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #0f766e !important;
+  -webkit-text-fill-color: #0f766e !important;
+}
+
+html body.ame-bloan-page #main-content .bl-loan-type {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+}
+
+html body.ame-bloan-page #main-content .bl-loan-kicker {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+}
+
+html body.ame-bloan-page #main-content .bl-tile-meta {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  color: #0b1e4d !important;
+  -webkit-text-fill-color: #0b1e4d !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+
+html body.ame-bloan-page #main-content .bl-tile-go {
+  margin-top: 2px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  color: #047857 !important;
+  -webkit-text-fill-color: #047857 !important;
+}
+
+html body.ame-bloan-page #main-content .bl-dup-del {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #dc2626 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  touch-action: manipulation;
+}
+
+html body.ame-bloan-page #main-content .bl-dup-del-locked {
+  background: #94a3b8 !important;
+  cursor: not-allowed;
+  opacity: 0.95;
+}
+
+html body.ame-bloan-page #main-content .bl-dup-del:not(.bl-dup-del-locked) {
+  background: #dc2626 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+html body.ame-bloan-page #main-content .bl-dup-box {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #fcd34d;
+  background: #fffbeb !important;
+}
+
+html body.ame-bloan-page #main-content .bl-dup-box h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #92400e !important;
+  -webkit-text-fill-color: #92400e !important;
+}
+
+html body.ame-bloan-page #main-content .bl-dup-box p,
+html body.ame-bloan-page #main-content .bl-dup-box li {
+  font-size: 12px;
+  color: #78350f !important;
+  -webkit-text-fill-color: #78350f !important;
+}
+
+html body.ame-bloan-page #main-content .bl-bar-slim,
+html body.ame-bloan-page #main-content .bl-search-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.6fr) minmax(120px, 0.7fr) auto !important;
+  gap: 10px !important;
+  align-items: end !important;
+  margin-bottom: 14px !important;
+  padding: 12px !important;
+  border: 1px solid #dbe4f0 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  box-sizing: border-box !important;
+}
+
+html body.ame-bloan-page #main-content .bl-search-card label {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+html body.ame-bloan-page #main-content .bl-bar-slim input,
+html body.ame-bloan-page #main-content .bl-bar-slim select {
+  flex: none !important;
+  width: 100% !important;
+  min-height: 44px !important;
+}
+
+html body.ame-bloan-page #main-content .bl-search-acts {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+html body.ame-bloan-page #main-content .bl-search-acts .bl-btn {
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  width: auto !important;
+}
+
+/* ——— রুম ——— */
+html body.ame-bloan-room #main-content .bl-back {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-weight: 800;
+  color: #1e3a8a !important;
+  -webkit-text-fill-color: #1e3a8a !important;
+  text-decoration: none !important;
+}
+
+html body.ame-bloan-room #main-content .bl-room-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: 16px;
+  border: 2px solid var(--bl-border, #d5deea);
+  background: var(--bl-card, #fff) !important;
+  margin-bottom: 12px;
+}
+
+html body.ame-bloan-room #main-content .bl-room-mark {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bl-mark, #1e40af) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-weight: 900;
+  font-size: 20px;
+}
+
+html body.ame-bloan-room #main-content .bl-room-branch {
+  margin: 2px 0;
+  font-weight: 700;
+  color: #0f766e !important;
+  -webkit-text-fill-color: #0f766e !important;
+}
+
+html body.ame-bloan-room #main-content .bl-room-due {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}
+
+html body.ame-bloan-room #main-content .bl-room-card {
+  margin-bottom: 12px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  border: 1px solid #d4c4a8;
+  background: #fffefb !important;
+  box-shadow: 0 1px 0 rgba(11, 30, 77, 0.04);
+}
+
+/* ——— স্টেটমেন্ট: তালিকা লুকানো যতক্ষণ না খোলা ——— */
+html body.ame-bloan-room #main-content .bl-stmt-card.bl-stmt-open {
+  border-color: #9ca8bd;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-title {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-title-main {
+  display: block;
+  font-size: 16px;
+  font-weight: 900;
+  color: #0b1e4d !important;
+  -webkit-text-fill-color: #0b1e4d !important;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-title-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid #c9d4e4;
+  background: #f8fafc !important;
+  color: #0b1e4d !important;
+  -webkit-text-fill-color: #0b1e4d !important;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none !important;
+  cursor: pointer;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-act-go {
+  background: #e8f5ec !important;
+  border-color: #86b894;
+  color: #0b5c2a !important;
+  -webkit-text-fill-color: #0b5c2a !important;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-open .bl-stmt-act-go {
+  background: #0b5c2a !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-body-collapsed {
+  display: none !important;
+}
+
+@media (min-width: 520px) {
+  html body.ame-bloan-room #main-content .bl-stmt-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  html body.ame-bloan-room #main-content .bl-stmt-actions {
+    width: auto;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(3, auto);
+    min-width: 240px;
+  }
+}
+
+html body.ame-bloan-room #main-content .bl-room-card h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  color: #0b1e4d !important;
+  -webkit-text-fill-color: #0b1e4d !important;
+}
+
+html body.ame-bloan-room #main-content .bl-room-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-table th,
+html body.ame-bloan-room #main-content .bl-stmt-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid #e8eef5;
+  font-size: 13px;
+  vertical-align: top;
+}
+
+html body.ame-bloan-room #main-content .bl-stmt-desc {
+  max-width: 200px;
+  word-break: break-word;
+}
+
+html body.ame-bloan-page #main-content .bl-plus {
+  color: #047857 !important;
+  -webkit-text-fill-color: #047857 !important;
+  font-weight: 800 !important;
+}
+
+html body.ame-bloan-page #main-content .bl-minus {
+  color: #9f1239 !important;
+  -webkit-text-fill-color: #9f1239 !important;
+  font-weight: 800 !important;
+}
+
+html body.ame-bloan-page #main-content .bl-sav {
+  color: #0e7490 !important;
+  -webkit-text-fill-color: #0e7490 !important;
+}
+
+html body.ame-bloan-page #main-content .bl-btn-sm {
+  min-height: 32px !important;
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+}
+
+/* bloan-desk.521 নীল টেক্সট ওভাররাইড — টাইল ভিতর */
+html body.ame-bloan-page #main-content a.bl-tile *,
+html body.ame-bloan-page #main-content a.bl-tile {
+  pointer-events: auto;
+}
+
+html body.ame-bloan-hub #main-content .bl-table,
+html body.ame-bloan-hub #main-content .bl-cards {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  html body.ame-bloan-page #main-content .bl-kpi {
+    grid-template-columns: 1fr !important;
+  }
+  html body.ame-bloan-page #main-content .bl-search-card {
+    grid-template-columns: 1fr !important;
+  }
+  html body.ame-bloan-page #main-content .bl-tile {
+    grid-template-columns: 44px minmax(0, 1fr) !important;
+  }
+  html body.ame-bloan-page #main-content .bl-loan-side {
+    grid-column: 2 / -1 !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    text-align: left !important;
+    gap: 8px !important;
+  }
+}
+
+html body.ame-bloan-page .bl-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10000060 !important;
+  display: none;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  overflow: auto !important;
+  background: rgba(15, 23, 42, 0.45) !important;
+  padding: 12px !important;
+}
+
+html body.ame-bloan-page .bl-modal.open {
+  display: flex !important;
+}
+
+html body.ame-bloan-page .bl-modal .bl-sheet {
+  width: min(480px, 100%) !important;
+  background: #fff !important;
+  border-radius: 14px !important;
+  padding: 14px !important;
+  margin: 8px auto 24px !important;
+}
+
+html body.ame-bloan-page .bl-form label {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+}
+
+html body.ame-bloan-page .bl-form input,
+html body.ame-bloan-page .bl-form select {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  min-height: 44px !important;
+}
+
+html body.ame-bloan-page .bl-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+}
+
+html body.ame-bloan-page .bl-ok,
+html body.ame-bloan-page .bl-err {
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+}

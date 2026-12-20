@@ -1,0 +1,478 @@
+/* পণ্য বদল — ERP ইঙ্ক #0B1E4D, দূর থেকে পড়ার জন্য কনট্রাস্ট */
+.ex-page {
+    --ex-ink: #0b1e4d;
+    --ex-ink-soft: #334155;
+    --ex-line: #cbd5e1;
+    --ex-surface: #ffffff;
+    --ex-page: #e8eef5;
+    --ex-return: #b91c1c;
+    --ex-give: #0f766e;
+    --ex-focus: #003f8f;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 14px 28px;
+    font-family: "Noto Sans Bengali", "Segoe UI", system-ui, sans-serif;
+    color: var(--ex-ink);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+.ex-panel {
+    background: var(--ex-surface);
+    border: 2px solid var(--ex-line);
+    border-radius: 14px;
+    box-shadow: 0 10px 32px rgba(11, 30, 77, 0.1);
+    overflow: visible;
+}
+
+.ex-panel-head {
+    padding: 16px 18px;
+    background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+    border-bottom: 3px solid #003f8f;
+    border-radius: 12px 12px 0 0;
+}
+
+.ex-panel-head h1 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--ex-ink);
+    letter-spacing: 0.02em;
+}
+
+.ex-panel-head p {
+    margin: 8px 0 0;
+    font-size: 0.86rem;
+    color: var(--ex-ink-soft);
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.ex-panel-body {
+    padding: 16px 18px 20px;
+    background: var(--ex-page);
+}
+
+.ex-field {
+    margin-bottom: 14px;
+    position: relative;
+}
+
+.ex-field label {
+    display: block;
+    font-weight: 800;
+    font-size: 0.8rem;
+    color: var(--ex-ink);
+    margin-bottom: 6px;
+    letter-spacing: 0.03em;
+}
+
+.ex-field input,
+.ex-field textarea,
+.ex-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 13px;
+    border: 2px solid var(--ex-line);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background: #fff;
+    color: var(--ex-ink);
+    font-weight: 600;
+}
+
+.ex-field input::placeholder,
+.ex-field textarea::placeholder {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.ex-field input:focus,
+.ex-field textarea:focus {
+    outline: none;
+    border-color: var(--ex-focus);
+    box-shadow: 0 0 0 3px rgba(0, 63, 143, 0.18);
+}
+
+.ex-chip {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 2px solid var(--ex-line);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ex-ink);
+}
+
+.ex-chip.show {
+    display: flex;
+}
+
+.ex-chip button {
+    border: none;
+    background: #fef2f2;
+    color: var(--ex-return);
+    font-weight: 800;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+}
+
+.ex-drop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 1200;
+    max-height: min(50vh, 280px);
+    overflow-y: auto;
+    background: #fff;
+    border: 2px solid var(--ex-line);
+    border-radius: 10px;
+    box-shadow: 0 14px 36px rgba(11, 30, 77, 0.15);
+    display: none;
+}
+
+.ex-drop.open {
+    display: block;
+}
+
+.ex-drop button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border: none;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ex-ink);
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.ex-drop button:hover {
+    background: #e8eef5;
+}
+
+.ex-drop small {
+    display: block;
+    color: var(--ex-ink-soft);
+    font-size: 0.78rem;
+    margin-top: 3px;
+    font-weight: 600;
+}
+
+.ex-price-box {
+    background: #fff;
+    border: 2px solid var(--ex-line);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+}
+
+.ex-price-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.ex-price-bar > span {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--ex-ink);
+    width: 100%;
+}
+
+.ex-price-bar button {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--ex-line);
+    background: #fff;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    color: var(--ex-ink);
+}
+
+.ex-price-bar button.is-on {
+    border-color: #003f8f;
+    background: #003f8f;
+    color: #fff;
+}
+
+.ex-block {
+    border: 2px solid var(--ex-line);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+    background: #fff;
+}
+
+.ex-block.return {
+    border-left: 5px solid var(--ex-return);
+}
+
+.ex-block.give {
+    border-left: 5px solid var(--ex-give);
+}
+
+.ex-block h2 {
+    margin: 0 0 12px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--ex-ink);
+}
+
+.ex-block.return h2::before {
+    content: "↩ ";
+    color: var(--ex-return);
+}
+
+.ex-block.give h2::before {
+    content: "→ ";
+    color: var(--ex-give);
+}
+
+.ex-add-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: 10px;
+}
+
+.ex-add-row .ex-field {
+    flex: 1 1 180px;
+    margin: 0;
+}
+
+.ex-add-btn {
+    flex: 0 0 auto;
+    min-height: 46px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    background: var(--ex-ink);
+    color: #fff;
+}
+
+.ex-add-btn.give {
+    background: var(--ex-give);
+}
+
+.ex-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 2px solid var(--ex-line);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.ex-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    min-width: 520px;
+}
+
+.ex-table th {
+    text-align: left;
+    padding: 10px 10px;
+    background: #dbeafe;
+    color: var(--ex-ink);
+    font-weight: 800;
+    font-size: 0.82rem;
+    border-bottom: 2px solid #93c5fd;
+    white-space: nowrap;
+}
+
+.ex-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+    color: var(--ex-ink);
+    font-weight: 600;
+}
+
+.ex-table tbody tr:nth-child(even) td {
+    background: #f8fafc;
+}
+
+.ex-table td b {
+    font-weight: 800;
+    color: var(--ex-ink);
+    font-size: 0.9rem;
+}
+
+.ex-table input[type="number"] {
+    width: 80px;
+    padding: 8px 10px;
+    border: 2px solid var(--ex-line);
+    border-radius: 8px;
+    font-weight: 800;
+    text-align: right;
+    font-size: 0.88rem;
+    color: var(--ex-ink);
+    background: #fff;
+}
+
+.ex-table input[type="number"]:focus {
+    border-color: var(--ex-focus);
+    outline: none;
+}
+
+.ex-table .ex-del {
+    border: 2px solid #fecaca;
+    background: #fff;
+    color: var(--ex-return);
+    font-weight: 800;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.ex-empty td {
+    text-align: center;
+    color: var(--ex-ink-soft);
+    padding: 18px;
+    font-weight: 700;
+}
+
+.ex-totals {
+    background: #f0fdf4;
+    color: var(--ex-ink);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    border: 2px solid #86efac;
+    box-shadow: 0 4px 14px rgba(15, 118, 110, 0.08);
+}
+
+.ex-totals .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    border-bottom: 1px solid #bbf7d0;
+    color: var(--ex-ink);
+}
+
+.ex-totals .row span:last-child {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #047857;
+}
+
+.ex-totals .final {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--ex-ink);
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    border: 2px solid #6ee7b7;
+}
+
+.ex-totals .final.pay {
+    color: #c2410c;
+    border-color: #fdba74;
+    background: #fff7ed;
+}
+
+.ex-totals .final.credit {
+    color: #047857;
+    border-color: #6ee7b7;
+    background: #ecfdf5;
+}
+
+.ex-bal {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #86efac;
+    font-size: 0.88rem;
+    color: var(--ex-ink);
+}
+
+.ex-bal .row span:last-child {
+    color: var(--ex-ink);
+}
+
+.ex-bal.show {
+    display: block;
+}
+
+.ex-submit {
+    width: 100%;
+    min-height: 52px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: var(--ex-give);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    box-shadow: 0 6px 20px rgba(15, 118, 110, 0.35);
+}
+
+.ex-alert {
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.ex-alert.err {
+    background: #fef2f2;
+    color: var(--ex-return);
+    border: 2px solid #fecaca;
+}
+
+.ex-note {
+    font-size: 0.82rem;
+    color: #b45309;
+    margin: 8px 0 0;
+    font-weight: 700;
+    display: none;
+}
+
+.ex-note.show {
+    display: block;
+}
+
+.ex-page a[href="dashboard.php"] {
+    color: var(--ex-focus) !important;
+    font-weight: 800 !important;
+}
+
+@media (min-width: 600px) {
+    .ex-page {
+        font-size: 16px;
+    }
+    .ex-table {
+        font-size: 0.92rem;
+    }
+}

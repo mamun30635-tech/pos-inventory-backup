@@ -1,0 +1,29 @@
+# Finished modules — owner permission required to change these paths.
+# Format: one "- relative/path" line. Folders end with /.
+# Unlock one job with MODULE_UNLOCK.txt (never commit that file).
+# php tools/module_lock_check.php
+
+- modules/sales/
+- modules/returns/
+- modules/customers/
+- modules/purchase/
+- modules/suppliers/
+- modules/inventory/
+- modules/hrm/
+- modules/accounts/
+- modules/shop_rent/
+- modules/workshop/
+- includes/sales/
+- includes/ledger_lock.php
+- includes/running_ledger.php
+- includes/purchase_functions.php
+- includes/supplier_settlement.php
+- includes/return_v2_functions.php
+- includes/shop_rent.php
+- LEDGER_LOCK.txt
+- WORKER_SERVICE_LOCK.txt
+- SPEED.txt
+- MEMO_THERMAL_LOCK.txt
+- assets/css/invoice-print-fix.css
+- assets/css/memo-clear.css
+- assets/js/ame-memo-file.js

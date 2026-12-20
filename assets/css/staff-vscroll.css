@@ -1,0 +1,120 @@
+/* Desktop + phone: staff/engineer pickers scroll up-down, never left-right.
+   Unlocked filename (not pos-*) so Easy Update can apply it. */
+html body #ameDutyPanel.is-open,
+html body #ameDutyPanel.is-open[hidden] {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    max-height: min(78vh, 640px) !important;
+    overflow: hidden !important;
+}
+
+html body #ameDutyPanel .ame-duty-card {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    min-height: 0 !important;
+    max-height: min(78vh, 640px) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+}
+
+html body #ameDutyPanel .ame-duty-list,
+html body #ameDutyList {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    flex: 1 1 auto !important;
+    min-height: 160px !important;
+    max-height: min(70vh, 520px) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+}
+
+html body #ameDutyPanel .ame-duty-row,
+html body #ameDutyList .ame-duty-row,
+html body #ameDutyPanel .ame-duty-row * {
+    flex-wrap: nowrap !important;
+}
+
+html body #ameDutyPanel .ame-duty-row {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+html body.ame-pos-terminal-page .ame-eng-search-wrap {
+    overflow: visible !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+
+html body.ame-pos-terminal-page .ame-eng-search-res.is-open,
+html body.ame-pos-terminal-page #main-content .ame-eng-search-res.is-open {
+    position: fixed !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    top: 72px !important;
+    left: 16px !important;
+    right: auto !important;
+    bottom: 16px !important;
+    width: min(420px, calc(100vw - 24px)) !important;
+    max-width: min(420px, calc(100vw - 24px)) !important;
+    height: auto !important;
+    max-height: calc(100vh - 88px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    z-index: 1000005 !important;
+}
+
+html body.ame-pos-terminal-page .ame-eng-search-item,
+html body.ame-pos-terminal-page .ame-eng-search-item * {
+    flex-wrap: nowrap !important;
+}
+
+html body.ame-pos-terminal-page .ame-eng-search-item {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+html body.ame-pos-terminal-page .ame-eng-search-item:last-child {
+    padding-bottom: 14px !important;
+}
+
+html body.ame-pos-terminal-page #amePosServiceBox:not([hidden]),
+html body.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox:not([hidden]) {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    flex-wrap: nowrap !important;
+    max-width: min(720px, calc(100vw - 24px)) !important;
+}
+
+@media (min-width: 900px) {
+    html body #ameDutyPanel .ame-duty-list,
+    html body #ameDutyList {
+        max-height: min(68vh, 560px) !important;
+    }
+
+    html body.ame-pos-terminal-page .ame-eng-search-res.is-open,
+    html body.ame-pos-terminal-page #main-content .ame-eng-search-res.is-open {
+        top: 72px !important;
+        left: 16px !important;
+        bottom: 16px !important;
+        max-height: calc(100vh - 88px) !important;
+        width: min(420px, calc(100vw - 32px)) !important;
+    }
+}

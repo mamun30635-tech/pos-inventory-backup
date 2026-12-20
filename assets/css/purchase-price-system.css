@@ -1,0 +1,196 @@
+/**
+ * 10.98.1089 — ক্রয় মূল্য সিস্টেম (ERP / APONSHOP): এক রঙের গ্রিড, ট্যাবুলার টাকা।
+ */
+
+:root {
+    --ame-pur-navy: #0b1e4d;
+    --ame-pur-teal: #0f766e;
+    --ame-pur-line: #dbe4f0;
+    --ame-pur-paper: #f7f1e4;
+    --ame-pur-ink: #334155;
+    --ame-pur-buy: #b45309;
+    --ame-pur-sale: #047857;
+    --ame-pur-ws: #1d4ed8;
+    --ame-pur-dealer: #6b21a8;
+}
+
+.ame-pur-money,
+.ame-pur-money-out,
+.pb-num.ame-pur-money-out {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+/* ——— নতুন ক্রয় (classic desk) ——— */
+body.ame-purchase-classic {
+    --pb-green: var(--ame-pur-teal);
+    --pb-navy: var(--ame-pur-navy);
+}
+
+body.ame-purchase-classic .er-rate-buy,
+body.ame-purchase-classic .er-rate-ws,
+body.ame-purchase-classic .er-rate-retail,
+body.ame-purchase-classic .er-rate-dealer {
+    background: #fff;
+    border: 1px solid var(--ame-pur-line);
+    border-left-width: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body.ame-purchase-classic .er-rate-buy { border-left-color: var(--ame-pur-buy); }
+body.ame-purchase-classic .er-rate-ws { border-left-color: var(--ame-pur-ws); }
+body.ame-purchase-classic .er-rate-retail { border-left-color: var(--ame-pur-sale); }
+body.ame-purchase-classic .er-rate-dealer { border-left-color: var(--ame-pur-dealer); }
+
+body.ame-purchase-classic .er-rate label {
+    color: var(--ame-pur-ink);
+    font-size: 11px;
+    text-transform: none;
+    letter-spacing: 0.02em;
+}
+
+body.ame-purchase-classic .ame-pur-price-in,
+body.ame-purchase-classic .er-rate .pb-input.ame-pur-price-in,
+body.ame-purchase-classic .pb-table .pb-cell.ame-pur-price-in {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    font-weight: 700;
+    padding-right: 8px;
+}
+
+body.ame-purchase-classic .pb-table th:nth-child(7),
+body.ame-purchase-classic .pb-table th:nth-child(8),
+body.ame-purchase-classic .pb-table th:nth-child(9),
+body.ame-purchase-classic .pb-table th:nth-child(10),
+body.ame-purchase-classic .pb-table th:nth-child(11) {
+    background: #1e3a8a;
+}
+
+body.ame-purchase-classic .er-card.er-sum {
+    background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+    border: 1px solid var(--ame-pur-line);
+    box-shadow: 0 6px 18px rgba(11, 30, 77, 0.06);
+}
+
+body.ame-purchase-classic .er-sum-row strong,
+body.ame-purchase-classic .er-sum-net span:last-child,
+body.ame-purchase-classic #supDue {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+}
+
+body.ame-purchase-classic .er-sum-net {
+    padding-top: 10px;
+    border-top: 2px solid var(--ame-pur-line);
+    margin-top: 8px;
+}
+
+body.ame-purchase-classic .ame-pc-cust-adj-box strong {
+    font-variant-numeric: tabular-nums;
+    font-size: 17px;
+    color: var(--ame-pur-navy);
+}
+
+body.ame-purchase-classic .pc-supplier-info {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+}
+
+/* ——— ইতিহাস ——— */
+html body.ame-purchase-history-page,
+html body.ame-purchase-history-page #main-content {
+    background: var(--ame-pur-paper) !important;
+    color: var(--ame-pur-navy) !important;
+}
+
+html body.ame-purchase-history-page #phist.phist {
+    width: min(980px, 100%);
+    margin: 0 auto;
+    padding: 14px 12px 28px;
+    background: transparent;
+    box-sizing: border-box;
+}
+
+html body.ame-purchase-history-page #phist .phist-hero {
+    background: #fff;
+    border: 2px solid var(--ame-pur-teal);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+}
+
+html body.ame-purchase-history-page #phist h3 {
+    margin: 0 0 4px;
+    font-size: clamp(22px, 4vw, 28px);
+    font-weight: 900;
+    color: var(--ame-pur-navy);
+}
+
+html body.ame-purchase-history-page #phist .phist-lead {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ame-pur-ink);
+}
+
+html body.ame-purchase-history-page #phist .phist-card {
+    border: 1px solid var(--ame-pur-line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+}
+
+html body.ame-purchase-history-page #phist th {
+    background: #1e3a8a !important;
+    font-size: 13px;
+}
+
+html body.ame-purchase-history-page #phist td.ame-pur-money {
+    text-align: right !important;
+    font-weight: 800;
+    color: var(--ame-pur-navy);
+}
+
+html body.ame-purchase-history-page #phist .acts a {
+    border-radius: 10px !important;
+    min-height: 34px !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+}
+
+html body.ame-purchase-history-page #phist a.phist-new {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    margin-top: 14px;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: var(--ame-pur-teal) !important;
+    color: #fff !important;
+    text-decoration: none;
+    font-weight: 900;
+}
+
+/* ——— ডিজিটাল মেমো ——— */
+body.ame-purchase-memo-price .memo-table td.tr.ame-pur-money,
+body.ame-purchase-memo-price .memo-sum-row span:last-child.ame-pur-money {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+body.ame-purchase-memo-price .memo-sum-row.bold span:last-child {
+    color: var(--ame-pur-navy);
+}
+
+@media (max-width: 720px) {
+    body.ame-purchase-classic .er-rate-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    body.ame-purchase-classic .er-add {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}

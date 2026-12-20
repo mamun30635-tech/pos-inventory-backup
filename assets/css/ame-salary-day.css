@@ -1,0 +1,160 @@
+/* দৈনিক বেতন ও কাজের স্টেটমেন্ট — স্পষ্ট তারিখ/ধরন */
+.sd-cal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.sd-cal a {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid #d4c4a8;
+  background: #fff;
+  color: #3d2a12;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+}
+.sd-cal a.on {
+  background: #0b1e4d;
+  color: #fff;
+  border-color: #0b1e4d;
+}
+.sd-date-line {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #334155;
+}
+.sd-date-line b {
+  color: #0b1e4d;
+  font-size: 16px;
+}
+.sd-type {
+  display: inline-block;
+  margin: 4px 0 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #e0e7ff;
+  color: #1e3a8a;
+}
+.sd-type-daily { background: #ecfdf5; color: #047857; }
+.sd-type-monthly { background: #fff7ed; color: #9a3412; }
+.sd-type-percentage { background: #eef2ff; color: #1d4ed8; }
+.sp-mode.on small { color: #5b4630 !important; }
+.ws-paybox {
+  background: #ecfdf5;
+  border: 1px solid #86efac;
+  border-radius: 16px;
+  padding: 14px;
+  margin: 12px 0;
+}
+.ws-paybox h2 { margin: 0 0 8px; font-size: 16px; color: #14532d; }
+.ws-paybox form { display: grid; gap: 8px; max-width: 420px; }
+.ws-paybox select, .ws-paybox button {
+  min-height: 44px;
+  border-radius: 10px;
+  font-weight: 800;
+}
+.ws-paybox button {
+  background: #15803d;
+  color: #fff;
+  border: 0;
+  cursor: pointer;
+}
+.wl-person a {
+  display: inline-block;
+  margin-top: 8px;
+  margin-right: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e3a8a;
+  text-decoration: none;
+}
+.wl-person a.pay {
+  color: #15803d;
+}
+.wd-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.wd-roster a {
+  display: block;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px 12px;
+  text-decoration: none;
+  color: inherit;
+}
+.wd-roster a.on { border-color: #0b1e4d; box-shadow: 0 0 0 2px #0b1e4d33; }
+.wd-roster b { display: block; color: #0b1e4d; }
+.wd-roster small { display: block; color: #64748b; font-size: 12px; }
+@media (max-width: 700px) {
+  .sd-cal a { width: 32px; height: 32px; }
+}
+.ws-bank {
+  background: #fff;
+  border: 1px solid #d4c4a8;
+  border-radius: 18px;
+  overflow: hidden;
+  margin: 14px 0 20px;
+}
+.ws-bank-head {
+  background: linear-gradient(180deg, #0b1e4d 0%, #16316e 100%);
+  color: #fff;
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ws-bank-head small { display: block; opacity: .8; font-size: 11px; letter-spacing: .04em; }
+.ws-bank-head b { display: block; font-size: 18px; }
+.ws-bank-head .bal { text-align: right; }
+.ws-bank-head .bal b { font-size: 26px; }
+.ws-bank table { width: 100%; border-collapse: collapse; }
+.ws-bank th {
+  background: #efe6d4;
+  color: #3d2a12;
+  font-size: 11px;
+  text-align: left;
+  padding: 10px 12px;
+}
+.ws-bank td { padding: 10px 12px; border-bottom: 1px solid #edf0f5; font-size: 13px; vertical-align: top; }
+.ws-bank tr.ws-on td { background: #f8fafc; }
+.ws-bank .cr { color: #166534; font-weight: 800; text-align: right; white-space: nowrap; }
+.ws-bank .dr { color: #9a3412; font-weight: 800; text-align: right; white-space: nowrap; }
+.ws-bank .num { text-align: right; font-weight: 800; white-space: nowrap; }
+.ws-bank .foot td { background: #0b1e4d; color: #fff; font-weight: 800; }
+.ws-bank .foot .cr, .ws-bank .foot .dr, .ws-bank .foot .num { color: #fff; }
+.ws-memo {
+  display: inline-block;
+  color: #1d4ed8;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ws-party { display: block; font-weight: 800; color: #0f172a; }
+.ws-sub { display: block; color: #64748b; font-size: 12px; margin-top: 2px; }
+.ws-detail {
+  margin: 0 0 16px;
+  border: 2px solid #0b1e4d;
+  border-radius: 16px;
+  background: #f8fafc;
+  padding: 14px 16px;
+}
+.ws-detail h3 { margin: 0 0 8px; color: #0b1e4d; font-size: 16px; }
+.ws-detail dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 10px; margin: 0; font-size: 14px; }
+.ws-detail dt { color: #64748b; font-weight: 700; }
+.ws-detail dd { margin: 0; font-weight: 800; color: #0f172a; }
+@media (max-width: 800px) {
+  .ws-bank th:nth-child(6), .ws-bank td:nth-child(6) { display: none; }
+}

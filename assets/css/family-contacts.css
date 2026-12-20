@@ -1,0 +1,430 @@
+/* পরিচিত ডেস্ক — scoped to contacts only (teal / indigo / gold) */
+
+.fam-app[data-desk="contacts"] {
+  --fc-teal: var(--fam-accent-2, #0d9488);
+  --fc-indigo: var(--fam-accent, #4338ca);
+  --fc-gold: #d97706;
+  --fc-ink: #0f172a;
+  --fc-muted: #64748b;
+  --fc-line: #e2e8f0;
+  --fc-card: #ffffff;
+  --fc-soft: #f8fafc;
+}
+
+.fam-app[data-desk="contacts"] .fc-hero {
+  margin: 0 0 1rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 14px;
+  background: linear-gradient(125deg, rgba(13, 148, 136, 0.12), rgba(67, 56, 202, 0.1) 55%, rgba(217, 119, 6, 0.08));
+  border: 1px solid var(--fc-line);
+}
+
+.fam-app[data-desk="contacts"] .fc-hero-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fc-teal);
+}
+
+.fam-app[data-desk="contacts"] .fc-hero h2 {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--fc-indigo);
+  line-height: 1.25;
+}
+
+.fam-app[data-desk="contacts"] .fc-hero p {
+  margin: 0.45rem 0 0;
+  font-size: 0.95rem;
+  color: var(--fc-muted);
+  max-width: 42rem;
+}
+
+.fam-app[data-desk="contacts"] .fc-chips {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 0.25rem 0 0.75rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.fam-app[data-desk="contacts"] .fc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--fc-line);
+  background: var(--fc-card);
+  color: var(--fc-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.fam-app[data-desk="contacts"] .fc-chip:hover {
+  border-color: var(--fc-teal);
+}
+
+.fam-app[data-desk="contacts"] .fc-chip.on {
+  background: linear-gradient(135deg, var(--fc-indigo), #3730a3);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(67, 56, 202, 0.35);
+}
+
+.fam-app[data-desk="contacts"] .fc-chip-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.08);
+  color: inherit;
+}
+
+.fam-app[data-desk="contacts"] .fc-chip.on .fc-chip-n {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.fam-app[data-desk="contacts"] .fc-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .fam-app[data-desk="contacts"] .fc-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .fam-app[data-desk="contacts"] .fc-layout .fc-aside {
+    order: 2;
+  }
+
+  .fam-app[data-desk="contacts"] .fc-layout .fc-main {
+    order: 1;
+  }
+}
+
+.fam-app[data-desk="contacts"] .fc-panel {
+  background: var(--fc-card);
+  border: 1px solid var(--fc-line);
+  border-radius: 14px;
+  padding: 1.1rem 1.15rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.fam-app[data-desk="contacts"] .fc-panel h2 {
+  margin: 0 0 0.85rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fc-indigo);
+}
+
+.fam-app[data-desk="contacts"] .fc-list-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.fam-app[data-desk="contacts"] .fc-list-hd h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.fam-app[data-desk="contacts"] .fc-list-count {
+  font-size: 0.88rem;
+  color: var(--fc-muted);
+  font-weight: 600;
+}
+
+.fam-app[data-desk="contacts"] .fc-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.fam-app[data-desk="contacts"] .fc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--fc-line);
+  background: var(--fc-soft);
+}
+
+.fam-app[data-desk="contacts"] .fc-card-lead {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.fam-app[data-desk="contacts"] .fc-avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(145deg, var(--fc-teal), var(--fc-indigo));
+  flex-shrink: 0;
+}
+
+.fam-app[data-desk="contacts"] .fc-card-body {
+  min-width: 0;
+}
+
+.fam-app[data-desk="contacts"] .fc-name {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fc-ink) !important;
+  line-height: 1.3;
+}
+
+.fam-app[data-desk="contacts"] .fc-meta,
+.fam-app[data-desk="contacts"] .fc-org {
+  display: block;
+}
+
+@media (min-width: 480px) {
+  .fam-app[data-desk="contacts"] .fc-name {
+    font-size: 1.12rem;
+  }
+}
+
+.fam-app[data-desk="contacts"] .fc-meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: var(--fc-muted);
+  line-height: 1.35;
+}
+
+.fam-app[data-desk="contacts"] .fc-org {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--fc-gold);
+  font-weight: 600;
+}
+
+.fam-app[data-desk="contacts"] .fc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin-top: 0.15rem;
+  width: 100%;
+}
+
+.fam-app[data-desk="contacts"] .fc-actions .fam-mini {
+  border-radius: 8px;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--fc-line);
+  background: #fff;
+}
+
+.fam-app[data-desk="contacts"] .fc-actions .fam-mini[href^="tel:"],
+.fam-app[data-desk="contacts"] .fc-actions .fam-mini[href^="sms:"] {
+  color: var(--fc-teal);
+  border-color: rgba(13, 148, 136, 0.35);
+}
+
+.fam-app[data-desk="contacts"] .fc-actions .fam-mini[href*="wa.me"] {
+  color: #15803d;
+  border-color: rgba(21, 128, 61, 0.35);
+}
+
+.fam-app[data-desk="contacts"] .fc-section-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1rem 0 0.65rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid rgba(67, 56, 202, 0.15);
+}
+
+.fam-app[data-desk="contacts"] .fc-section-hd:first-child {
+  margin-top: 0;
+}
+
+.fam-app[data-desk="contacts"] .fc-section-hd span {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--fc-indigo);
+}
+
+.fam-app[data-desk="contacts"] .fc-section-hd em {
+  font-style: normal;
+  font-size: 0.82rem;
+  color: var(--fc-muted);
+  font-weight: 600;
+}
+
+.fam-app[data-desk="contacts"] .fc-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.fam-app[data-desk="contacts"] .fc-empty-ico {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.15), rgba(67, 56, 202, 0.12));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+}
+
+.fam-app[data-desk="contacts"] .fc-empty h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+  color: var(--fc-ink);
+}
+
+.fam-app[data-desk="contacts"] .fc-empty p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--fc-muted);
+  max-width: 28rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.fam-app[data-desk="contacts"] .fc-hint {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px dashed rgba(217, 119, 6, 0.45);
+  background: rgba(217, 119, 6, 0.06);
+}
+
+.fam-app[data-desk="contacts"] .fc-hint-hd {
+  margin: 0 0 0.65rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #92400e;
+}
+
+.fam-app[data-desk="contacts"] .fc-hint-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fam-app[data-desk="contacts"] .fc-hint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid var(--fc-line);
+}
+
+.fam-app[data-desk="contacts"] .fc-hint-row strong {
+  font-size: 0.95rem;
+}
+
+.fam-app[data-desk="contacts"] .fc-hint-row small {
+  display: block;
+  color: var(--fc-muted);
+  font-size: 0.82rem;
+}
+
+.fam-app[data-desk="contacts"] .fc-hint-btn {
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--fc-gold), #b45309);
+}
+
+.fam-app[data-desk="contacts"] .fc-hint-bulk {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fam-app[data-desk="contacts"] .fc-hint-bulk label {
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.fam-app[data-desk="contacts"] select[name="group_id"]:invalid,
+.fam-app[data-desk="contacts"] select[name="group_id"][required]:not(:has(option:checked:not([value=""]))) {
+  border-color: var(--fc-gold);
+}
+
+/* data-desk may be overwritten by family-desks.812.js on load — keep list visible */
+.fam-app.fc-contacts-page .fc-cards {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 2rem;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.fam-app.fc-contacts-page .fc-card.fam-row {
+  display: flex !important;
+  flex-direction: column;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-height: 3.5rem;
+  border: 1px solid var(--fc-line, #e2e8f0);
+  background: var(--fc-soft, #f8fafc);
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+}
+
+.fam-app.fc-contacts-page .fc-name,
+.fam-app.fc-contacts-page .fam-row strong {
+  color: #003f8f !important;
+  -webkit-text-fill-color: #003f8f !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+}
+
+.fam-app.fc-contacts-page .fc-meta,
+.fam-app.fc-contacts-page .fc-org,
+.fam-app.fc-contacts-page .fam-row small {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}

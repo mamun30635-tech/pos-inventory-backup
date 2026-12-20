@@ -1,0 +1,40 @@
+/* পপআপের × / বাতিল — ক্লিক নিশ্চিত (মোবাইল + ওভারলে) */
+[data-ame-close],
+[data-hr-close],
+[data-close],
+[data-eh-close],
+[data-pa-sheet-close],
+[data-sale-keys-close],
+.ame-duty-x,
+.ame-sale-keys-x,
+.ame-pos-modal-x,
+.eh-close,
+.ame-due-edit-close,
+#ameDueEditClose,
+.ia-close,
+.pa-dp-x,
+.ame-pos-title-cancel,
+button[aria-label="Close"],
+button[aria-label="বন্ধ"] {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  touch-action: manipulation;
+  position: relative;
+  z-index: 3;
+}
+
+.ame-due-edit-overlay.is-open,
+#hrDraw:not([hidden]),
+#ameSaleKeys:not([hidden]),
+.ame-sale-keys:not([hidden]),
+#ameDutyPanel.is-open,
+#amePosOverlay:not([hidden]) ~ * ,
+body.ame-pos-terminal-page #main-content .ame-sale-desk #ameProductSearchModal:has(#search-res:not(:empty)),
+body.ame-pos-terminal-page #main-content .ame-sale-desk #ameCustomerSuggestModal:has(#posCustomerSearchList:not([hidden])) {
+  pointer-events: auto !important;
+}
+
+body.ame-pos-terminal-page #amePosOverlay:not([hidden]) + #ameServiceNotice:not([hidden]),
+body.ame-pos-terminal-page .ame-pos-modal-bar .ame-pos-modal-x {
+  z-index: 1000006 !important;
+}

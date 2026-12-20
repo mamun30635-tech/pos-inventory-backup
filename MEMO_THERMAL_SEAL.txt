@@ -1,0 +1,3 @@
+80mm memo header sealed. Easy Update will not replace compact thermal CSS/JS.
+To edit: put MEMO_THERMAL_UNLOCK.txt in this folder, then delete it when done.
+2026-12-06T01:00:02+06:00

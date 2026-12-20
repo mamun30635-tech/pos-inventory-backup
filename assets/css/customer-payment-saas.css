@@ -1,0 +1,367 @@
+/**
+ * Customer payment receive — SaaS/ERP overlay (Stripe-style).
+ * Works with customer-payment.css; does not change form field names.
+ */
+
+.cpay-page.cpd {
+  --cpay-slate: #0f172a;
+  --cpay-slate-muted: #64748b;
+  --cpay-line: #e2e8f0;
+  --cpay-surface: #f8fafc;
+  --cpay-primary: #0b3d91;
+  --cpay-primary-hover: #082f6e;
+  --cpay-success: #047857;
+  --cpay-danger: #be123c;
+  --cpay-radius: 14px;
+}
+
+.cpay-page .cpay-label,
+.cpay-page .cpd-label.cpay-label {
+  color: var(--cpay-slate-muted) !important;
+  -webkit-text-fill-color: var(--cpay-slate-muted) !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.cpay-profile-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  grid-template-columns: none !important;
+}
+
+.cpay-search-row {
+  width: 100%;
+}
+
+.cpay-search-row input {
+  border-radius: 12px !important;
+  min-height: 46px !important;
+  font-size: 15px !important;
+}
+
+.cpay-search-btn {
+  border-radius: 12px !important;
+  min-height: 46px !important;
+}
+
+.cpay-customer-card {
+  display: grid;
+  grid-template-columns: 1fr minmax(140px, 200px);
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--cpay-line);
+  border-radius: var(--cpay-radius);
+  background: #fff;
+  align-items: stretch;
+}
+
+.cpay-customer-card__left {
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.cpay-customer-card__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: right;
+  border-left: 1px solid var(--cpay-line);
+  padding-left: 12px;
+}
+
+.cpay-customer-card__right .cpay-badge {
+  position: static !important;
+  margin-bottom: 6px;
+}
+
+.cpay-kpi-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cpay-slate-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cpay-kpi-value {
+  font-size: clamp(1.35rem, 4vw, 1.75rem) !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  min-height: auto !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+
+.cpay-meta-line {
+  margin: 2px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cpay-slate);
+  -webkit-text-fill-color: var(--cpay-slate);
+}
+
+.cpay-meta-quiet {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--cpay-slate-muted);
+}
+
+.cpay-result {
+  display: grid !important;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.cpay-result__bal {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cpay-primary);
+  white-space: nowrap;
+}
+
+.cpay-money-field {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--cpay-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.cpay-money-prefix {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-weight: 700;
+  color: var(--cpay-slate-muted);
+  background: var(--cpay-surface);
+  border-right: 1px solid var(--cpay-line);
+}
+
+.cpay-money-input {
+  border: 0 !important;
+  border-radius: 0 !important;
+  min-height: 46px !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none !important;
+}
+
+.cpay-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cpay-chip {
+  border: 1px solid var(--cpay-line);
+  background: var(--cpay-surface);
+  color: var(--cpay-slate);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cpay-chip:active {
+  transform: scale(0.98);
+}
+
+.cpay-account-balance-chip {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--cpay-surface);
+  border: 1px solid var(--cpay-line);
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cpay-account-balance-chip strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--cpay-primary);
+}
+
+.cpay-select,
+.cpd .method-trigger {
+  min-height: 46px !important;
+  border-radius: 12px !important;
+  border-color: var(--cpay-line) !important;
+}
+
+.cpay-pex-card {
+  border: 1px solid var(--cpay-line);
+  border-radius: var(--cpay-radius);
+  padding: 10px !important;
+  background: var(--cpay-surface) !important;
+}
+
+.cpay-pex-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px 2px;
+  text-align: left;
+}
+
+.cpay-pex-toggle small {
+  display: block;
+  font-size: 12px;
+  color: var(--cpay-slate-muted);
+  font-weight: 600;
+}
+
+.cpay-pex-body.is-collapsed {
+  display: none !important;
+}
+
+.cpay-schedule-grid .cpd-label {
+  color: var(--cpay-slate-muted) !important;
+  -webkit-text-fill-color: var(--cpay-slate-muted) !important;
+}
+
+.cpay-impact-bar {
+  border: 1px solid #c7d2fe !important;
+  background: linear-gradient(135deg, #eef2ff, #f8fafc) !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+}
+
+.cpay-impact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cpay-impact-item b {
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  color: var(--cpay-slate);
+}
+
+.cpay-impact-item--result b {
+  color: var(--cpay-primary);
+  font-size: 18px;
+}
+
+.cpay-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cpay-line);
+}
+
+.cpay-action-bar__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cpay-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--cpay-line);
+  background: #fff;
+  color: var(--cpay-slate);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.cpay-btn-muted {
+  color: var(--cpay-slate-muted);
+}
+
+.cpay-primary-cta {
+  flex: 1 1 220px;
+  min-height: 50px !important;
+  border-radius: 12px !important;
+  font-size: 16px !important;
+  background: var(--cpay-primary) !important;
+  box-shadow: 0 8px 24px rgba(11, 61, 145, 0.25);
+}
+
+.cpay-primary-cta:disabled {
+  opacity: 0.65;
+}
+
+.cpay-page .ame-pay-sec {
+  border: 1px solid var(--cpay-line) !important;
+  border-radius: var(--cpay-radius) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.cpay-page .ame-pay-sec-kicker {
+  color: var(--cpay-slate-muted) !important;
+  -webkit-text-fill-color: var(--cpay-slate-muted) !important;
+}
+
+.cpay-page .ame-pay-sec-code {
+  border: 1px dashed var(--cpay-line) !important;
+  border-radius: 12px !important;
+}
+
+.cpay-page .cpd-table thead th {
+  background: var(--cpay-surface) !important;
+  color: var(--cpay-slate) !important;
+  -webkit-text-fill-color: var(--cpay-slate) !important;
+  font-weight: 700 !important;
+  border-bottom: 1px solid var(--cpay-line) !important;
+}
+
+.cpay-page .cpd-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .cpay-customer-card {
+    grid-template-columns: 1fr;
+  }
+  .cpay-customer-card__right {
+    border-left: 0;
+    border-top: 1px solid var(--cpay-line);
+    padding-left: 0;
+    padding-top: 10px;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .cpay-action-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .cpay-primary-cta {
+    width: 100%;
+  }
+}

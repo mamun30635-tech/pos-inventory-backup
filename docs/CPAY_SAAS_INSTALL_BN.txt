@@ -1,0 +1,16 @@
+ক্রেতার পেমেন্ট গ্রহণ — 10.98.1121
+================================
+টর্চ মোড / Easy Update ফাইল:
+- modules/customers/payment-receive.php
+- assets/css/customer-payment-saas.css
+- assets/js/customer-payment-ux.js
+- includes/config.php (প্রিফ্লাইট)
+- VERSION.txt
+
+ছোঁয়া হয়নি: process_payment.php, ame_payment_shield_pre.php, ame_ledger_party_gate.php
+
+টেস্ট:
+1) সার্চ টাইপ করলেই বকেয়াসহ তালিকা
+2) Quick chips + Live impact bar
+3) পেমেন্ট → রসিদ + WhatsApp
+4) নিরাপত্তা কোড + ডাবল সাবমিট গার্ড

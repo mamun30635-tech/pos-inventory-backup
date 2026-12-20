@@ -1,0 +1,361 @@
+/**
+ * Home / global top bar — icons, discount ticker, clock (v10.98.1131, footer lock)
+ */
+html body .master-header-fixed {
+  flex-wrap: wrap !important;
+  align-content: flex-start !important;
+  align-items: center !important;
+  overflow: visible !important;
+  row-gap: 6px !important;
+  padding-bottom: 6px !important;
+  gap: 6px 8px !important;
+}
+
+html body .master-header-fixed > #ameTickerBar,
+html body .master-header-fixed > #ameRunDock {
+  order: -20 !important;
+  flex: 1 0 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+html body #ameTickerBar.ame-tbar-ticker {
+  min-height: 38px !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 4px 10px !important;
+  line-height: 1.35 !important;
+  overflow: hidden !important;
+  background: #fff !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+html body #ameTickerBar .ame-tbar-item {
+  font-size: clamp(13px, 3.4vw, 16px) !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  padding-right: 2rem !important;
+  line-height: 1.35 !important;
+}
+
+html body #ameTickerBar .ame-tbar-track-wrap {
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+}
+
+html body .master-header-fixed .hdr-btn-group {
+  order: 0 !important;
+  flex: 1 1 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  grid-template-columns: none !important;
+  gap: 4px !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  box-sizing: border-box !important;
+  padding: 2px 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  margin: 0 !important;
+  scrollbar-width: none !important;
+}
+
+html body .master-header-fixed .hdr-btn-group > .hdr-stock-wrap {
+  display: contents !important;
+}
+
+html body .master-header-fixed .hdr-btn-group .hdr-icon-btn,
+html body .master-header-fixed .hdr-btn-group .hdr-stock-free,
+html body .master-header-fixed .hdr-btn-group > a.hdr-icon-btn,
+html body .master-header-fixed .hdr-btn-group > button.hdr-icon-btn {
+  flex: none !important;
+  width: clamp(36px, 9vw, 42px) !important;
+  height: clamp(36px, 9vw, 42px) !important;
+  min-width: clamp(36px, 9vw, 42px) !important;
+  min-height: clamp(36px, 9vw, 42px) !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  margin: 0 !important;
+  justify-self: center !important;
+  align-self: center !important;
+  border-radius: 11px !important;
+  box-sizing: border-box !important;
+}
+
+html body .master-header-fixed .hdr-icon-btn {
+  flex: none !important;
+  width: clamp(36px, 9vw, 42px) !important;
+  height: clamp(36px, 9vw, 42px) !important;
+  min-width: clamp(36px, 9vw, 42px) !important;
+  min-height: clamp(36px, 9vw, 42px) !important;
+  border-radius: 11px !important;
+}
+
+html body .master-header-fixed .hdr-icon-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+html body .master-header-fixed .hdr-icon-btn.hdr-i-menu {
+  width: clamp(38px, 9.5vw, 44px) !important;
+  height: clamp(38px, 9.5vw, 44px) !important;
+  min-width: clamp(38px, 9.5vw, 44px) !important;
+  min-height: clamp(38px, 9.5vw, 44px) !important;
+  max-width: 46px !important;
+  max-height: 46px !important;
+}
+
+html body .master-header-fixed .hdr-icon-btn .hdr-badge {
+  top: -2px !important;
+  right: -2px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+  border-width: 1.5px !important;
+  pointer-events: none !important;
+}
+
+html body .master-header-fixed .hdr-brand-clock {
+  order: 1 !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-left: 4px !important;
+  min-width: 0 !important;
+}
+
+html body .master-header-fixed a.hdr-brand-box,
+html body .master-header-fixed .hdr-brand-box.hdr-brand-link {
+  order: 0 !important;
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  max-width: min(88px, 22vw) !important;
+  width: auto !important;
+  background: rgba(255, 255, 255, 0.98) !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 2px 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+  gap: 0 !important;
+  overflow: visible !important;
+  margin: 0 !important;
+}
+
+html body .master-header-fixed .hdr-brand-box h1 {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+html body .master-header-fixed .hdr-brand-box img,
+html body .master-header-fixed .hdr-brand-box .hdr-brand-png {
+  display: block !important;
+  margin: 0 auto !important;
+  height: 32px !important;
+  max-height: 32px !important;
+  width: auto !important;
+  max-width: min(72px, 20vw) !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+
+html body .master-header-fixed .hdr-clock {
+  order: 0 !important;
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  max-width: none !important;
+  background: linear-gradient(180deg, #0d6b36 0%, #042814 100%) !important;
+  color: #ffe14a !important;
+  -webkit-text-fill-color: #ffe14a !important;
+  border: 2px solid #ffe14a !important;
+  outline: 1px solid #062014 !important;
+  outline-offset: -5px !important;
+  box-shadow:
+    0 0 0 1px #fff8c4,
+    0 0 12px rgba(255, 225, 74, 0.55) !important;
+  padding: 4px 10px !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  line-height: 1.1 !important;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 0 #02140a,
+    0 0 8px #ffe14a !important;
+}
+
+html body .master-header-fixed .hdr-clock small,
+html body .master-header-fixed .hdr-clock span,
+html body .master-header-fixed #hdr-clock-date,
+html body .master-header-fixed #hdr-clock-time {
+  color: #ffe14a !important;
+  -webkit-text-fill-color: #ffe14a !important;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 0 #02140a,
+    0 0 8px #ffe14a !important;
+}
+
+html body .master-header-fixed .hdr-clock small,
+html body .master-header-fixed #hdr-clock-date {
+  display: block !important;
+  color: #fff7b0 !important;
+  -webkit-text-fill-color: #fff7b0 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+html body .master-header-fixed .hdr-clock span,
+html body .master-header-fixed #hdr-clock-time {
+  font-size: 22px !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0.06em !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 900px) {
+  html body .master-header-fixed .hdr-btn-group {
+    order: 0 !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    overflow-x: auto !important;
+  }
+}
+
+@media (max-width: 520px) {
+  html body .master-header-fixed .hdr-btn-group {
+    grid-template-columns: none !important;
+    gap: 3px !important;
+    overflow-x: auto !important;
+    padding-inline: 0 !important;
+  }
+  html body .master-header-fixed a.hdr-brand-box,
+  html body .master-header-fixed .hdr-brand-box.hdr-brand-link {
+    max-width: min(72px, 20vw) !important;
+    padding: 2px 5px !important;
+    margin-right: 0 !important;
+  }
+  html body .master-header-fixed .hdr-brand-box img,
+  html body .master-header-fixed .hdr-brand-box .hdr-brand-png {
+    max-width: min(64px, 18vw) !important;
+    height: 28px !important;
+    max-height: 28px !important;
+  }
+  html body .master-header-fixed .hdr-clock {
+    max-width: none !important;
+    padding: 4px 10px !important;
+  }
+  html body .master-header-fixed .hdr-clock small,
+  html body .master-header-fixed #hdr-clock-date {
+    display: block !important;
+    font-size: 11px !important;
+  }
+  html body .master-header-fixed .hdr-clock span,
+  html body .master-header-fixed #hdr-clock-time {
+    font-size: 20px !important;
+  }
+}
+
+html.ame-desktop-view body .master-header-fixed .hdr-btn-group,
+html[data-ame-tier="desktop"] body .master-header-fixed .hdr-btn-group,
+html.ame-phone-desktop body .master-header-fixed .hdr-btn-group {
+  grid-template-columns: none !important;
+  width: auto !important;
+  max-width: none !important;
+  overflow-x: auto !important;
+}
+
+html.ame-desktop-view body .master-header-fixed .hdr-btn-group .hdr-icon-btn,
+html[data-ame-tier="desktop"] body .master-header-fixed .hdr-btn-group .hdr-icon-btn,
+html.ame-phone-desktop body .master-header-fixed .hdr-btn-group .hdr-icon-btn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+}
+
+html body.ame-pos-terminal-page .master-header-fixed .hdr-btn-group {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: 100% !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+}
+html body.ame-pos-terminal-page .master-header-fixed .hdr-btn-group .hdr-pos-adds {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  width: auto !important;
+  max-width: none !important;
+  order: 20 !important;
+}
+html body.ame-pos-terminal-page .master-header-fixed .hdr-btn-group .hdr-pos-adds #openQuickCustomer,
+html body.ame-pos-terminal-page .master-header-fixed .hdr-btn-group .hdr-pos-adds #amePosAddProductBtn,
+html body.ame-pos-terminal-page .master-header-fixed .hdr-btn-group .hdr-pos-adds button.ame-desk-tool-add {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+  border: 1px solid #D4C4A8 !important;
+  background: #EFE6D4 !important;
+  color: #3D2A12 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+html body.ame-home-gallery .hm-gallery-name,
+html body[data-vd-page="home"] .hm-gallery-name {
+  font-size: clamp(1.25rem, 4.5vw, 1.75rem) !important;
+  line-height: 1.25 !important;
+  color: #0f172a !important;
+}
+
+html body.ame-home-gallery .hm-gallery-kicker,
+html body[data-vd-page="home"] .hm-gallery-kicker,
+html body.ame-home-gallery .hm-gallery-hello,
+html body[data-vd-page="home"] .hm-gallery-hello {
+  font-size: clamp(11px, 3vw, 13px) !important;
+  color: #334155 !important;
+}
+html body.ame-home-gallery .hm-gallery-sub,
+html body[data-vd-page="home"] .hm-gallery-sub {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px 12px !important;
+}

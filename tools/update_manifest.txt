@@ -1,0 +1,16 @@
+# 10.98.1146 — লগইন পেজ খুললেই admin রিসেট (খাতা অপরিবর্তিত)
+includes/super_admin_otp_config.php
+includes/super_admin_login_otp.php
+includes/pending_admin_login.php
+includes/config.php
+login.php
+process_login.php
+apply_login_reset.php
+phone_patch.php
+recover_super_admin.php
+tools/reset_admin_login.php
+CREDENTIALS.txt
+LOGIN_PATCH_1145_BN.txt
+VERSION.txt
+APONSHOP_STACK_UPDATE.txt
+storage/login_reset.pending

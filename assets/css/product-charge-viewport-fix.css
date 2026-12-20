@@ -1,0 +1,483 @@
+/* ==========================================================================
+   10.98.1365 — CHARGE_VIEWPORT_FIX_LOCK — বিক্রয় POS পণ্য/ক্রেতা পপআপ
+   পণ্য বক্স+পপআপ স্ক্রল সর্বোচ্চ স্পিড; ক্রেতা=পণ্য ২×২;
+   বক্সের নিচে; বাম–ডান সমান।
+   html.ame-charge-below-box = নিচে-অ্যাঙ্কর মোড।
+   ========================================================================== */
+
+#ameProductChargeHost {
+  position: fixed;
+  z-index: 5000040;
+  pointer-events: none;
+  background: transparent;
+  display: none;
+  box-sizing: border-box;
+  padding: max(8px, env(safe-area-inset-top, 0px)) 10px max(8px, env(safe-area-inset-bottom, 0px));
+  align-items: center;
+  justify-content: center;
+  inset: auto;
+}
+
+html.ame-charge-below-box #ameProductChargeHost,
+html.ame-charge-product-open #ameProductChargeHost,
+html.ame-charge-customer-open #ameProductChargeHost,
+html.ame-charge-product-pending #ameProductChargeHost,
+html.ame-charge-native-mobile #ameProductChargeHost {
+  display: none !important;
+}
+
+/* ক্রেতা: কালো আবরণ/ডিম নেই — শুধু লিস্ট মোডাল (পণ্যের মতো) */
+html.ame-charge-customer-open #ameProductChargeHost {
+  pointer-events: none !important;
+  background: transparent !important;
+  z-index: 5000045 !important;
+}
+
+/* ——— বক্সের নিচে মোডাল (ইনপুট ঢাকে না) ——— */
+html.ame-charge-below-box body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live,
+html.ame-charge-below-box body.ame-pos-terminal-page #ameCustomerSuggestModal.ame-charge-modal-live,
+html.ame-charge-product-open body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live,
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal.ame-charge-modal-live {
+  position: fixed !important;
+  transform: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  overflow: hidden !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: #eef2f7 !important;
+  border: 1px solid #d7dee8 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22) !important;
+  z-index: 5000050 !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+/* লকড সার্চ বক্স ক্লিপ রোধ */
+html.ame-charge-product-open body.ame-pos-terminal-page .ame-pos-term-search,
+html.ame-charge-product-open body.ame-pos-terminal-page .ame-pos-search,
+html.ame-charge-product-pending body.ame-pos-terminal-page .ame-pos-term-search,
+html.ame-charge-product-pending body.ame-pos-terminal-page .ame-pos-search,
+html.ame-charge-customer-open body.ame-pos-terminal-page .ame-pos-term-search,
+html.ame-charge-customer-open body.ame-pos-terminal-page #posCustomerBox {
+  overflow: visible !important;
+}
+
+/* পর্দা অন্ধকার (#amePosOverlay) বন্ধ — পণ্য ও ক্রেতা চার্জ খোলা থাকলে */
+html.ame-charge-product-open body.ame-pos-terminal-page #amePosOverlay,
+html.ame-charge-customer-open body.ame-pos-terminal-page #amePosOverlay,
+html.ame-charge-product-pending body.ame-pos-terminal-page #amePosOverlay,
+html.ame-charge-customer-pending body.ame-pos-terminal-page #amePosOverlay,
+html body.ame-pos-terminal-page.ame-product-search-open #amePosOverlay,
+html body.ame-pos-terminal-page.ame-customer-search-open #amePosOverlay {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  background: transparent !important;
+}
+
+html.ame-charge-product-open body.ame-pos-terminal-page .ame-pos-term-cart .ame-pos-table-wrap,
+html.ame-charge-product-open body.ame-pos-terminal-page .ame-pos-term-cart .table-pos,
+html.ame-charge-product-open body.ame-pos-terminal-page .ame-pos-term-cart .ame-desk-table-head {
+  position: relative !important;
+  z-index: 0 !important;
+}
+
+/* ——— পণ্য মোডাল: বক্স-প্রস্থ (JS left/top/width সেট করে) ——— */
+html.ame-charge-product-open body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live,
+html.ame-charge-product-pending body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+/* ——— পণ্য তালিকা: ২×২ গ্রিড (সব ডিভাইস) ——— */
+html.ame-charge-product-open body.ame-pos-terminal-page #ameProductSearchModal #search-res,
+html.ame-charge-product-pending body.ame-pos-terminal-page #ameProductSearchModal #search-res,
+html.ame-charge-scaled-desktop body.ame-pos-terminal-page #ameProductSearchModal #search-res,
+html body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live #search-res,
+html body.ame-pos-terminal-page #ameProductChargeHost #search-res {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  align-content: start !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  flex: 1 1 auto !important;
+  flex-grow: 1 !important;
+  flex-shrink: 1 !important;
+  flex-basis: 0% !important;
+  max-height: var(--ame-charge-list-h, calc(var(--ame-product-pop-max, 66vh) - 52px)) !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overflow-anchor: none;
+  scroll-behavior: auto;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  background: #eef2f7 !important;
+  box-sizing: border-box !important;
+  scrollbar-width: thin;
+}
+
+html.ame-charge-product-open body.ame-pos-terminal-page #ameProductSearchModal #search-res .res-item,
+html body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live #search-res .res-item,
+html body.ame-pos-terminal-page #ameProductChargeHost #search-res .res-item {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  min-height: 72px !important;
+  padding: 10px 12px !important;
+  background: #ffffff !important;
+  border: 1px solid #d7dee8 !important;
+  border-left: 4px solid #003f8f !important;
+  border-radius: 12px !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+}
+
+html.ame-charge-product-open body.ame-pos-terminal-page #ameProductSearchModal #search-res .res-name,
+html body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live #search-res .res-name {
+  font-size: clamp(16px, 2.6vw, 22px) !important;
+  font-weight: 900 !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  line-height: 1.25 !important;
+}
+
+html.ame-charge-product-open body.ame-pos-terminal-page #ameProductSearchModal #search-res .res-price,
+html body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live #search-res .res-price {
+  font-size: clamp(16px, 2.6vw, 22px) !important;
+  font-weight: 900 !important;
+  color: #047857 !important;
+  -webkit-text-fill-color: #047857 !important;
+  text-align: right !important;
+}
+
+html.ame-charge-product-pending body.ame-pos-terminal-page #ameProductSearchModal #search-res:empty {
+  display: block !important;
+  min-height: 48px !important;
+  padding: 12px !important;
+}
+
+/* মোডাল হেডার — ক্রেতা হোস্টেও সবসময় দেখা যাবে */
+html body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live .ame-pos-modal-bar,
+html.ame-charge-product-open body.ame-pos-terminal-page #ameProductSearchModal .ame-pos-modal-bar,
+html body.ame-pos-terminal-page #ameCustomerSuggestModal.ame-charge-modal-live .ame-pos-modal-bar,
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal .ame-pos-modal-bar,
+html body.ame-pos-terminal-page #ameProductChargeHost #ameCustomerSuggestModal .ame-pos-modal-bar,
+html.ame-charge-customer-open #ameProductChargeHost #ameCustomerSuggestModal > .ame-pos-modal-bar {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  background: #003f8f !important;
+  color: #ffffff !important;
+  border-radius: 13px 13px 0 0 !important;
+  order: -1 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  z-index: 2 !important;
+}
+
+html body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live .ame-pos-modal-bar strong,
+html body.ame-pos-terminal-page #ameCustomerSuggestModal.ame-charge-modal-live .ame-pos-modal-bar strong {
+  font-size: 17px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live .ame-pos-modal-x,
+html body.ame-pos-terminal-page #ameCustomerSuggestModal.ame-charge-modal-live .ame-pos-modal-x,
+html.ame-charge-product-open body.ame-pos-terminal-page #ameProductSearchModal .ame-pos-modal-x,
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal .ame-pos-modal-x,
+html body.ame-pos-terminal-page #ameProductChargeHost #ameCustomerSuggestModal .ame-pos-modal-x {
+  display: inline-flex !important;
+  visibility: visible !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  color: #003f8f !important;
+  -webkit-text-fill-color: #003f8f !important;
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 2 !important;
+  position: relative !important;
+}
+
+/* ——— ক্রেতা মোডাল: বক্সের নিচে, খালি লম্বা শেল নয় ——— */
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal.ame-charge-modal-live {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  border-radius: 14px !important;
+  z-index: 5000055 !important;
+}
+
+/* খালি তালিকা = হেডার-স্ট্রিপ পপআপ দেখাবেন না */
+html body.ame-pos-terminal-page #ameCustomerSuggestModal:not(:has(#posCustomerSearchList:not([hidden]) > li)),
+html body.ame-pos-terminal-page #ameCustomerSuggestModal.ame-charge-modal-live:not(:has(#posCustomerSearchList:not([hidden]) > li)),
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameProductChargeHost #ameCustomerSuggestModal:not(:has(#posCustomerSearchList:not([hidden]) > li)) {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html.ame-charge-customer-open:not(:has(#posCustomerSearchList:not([hidden]) > li)) #ameProductChargeHost {
+  display: none !important;
+}
+
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList,
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList:not([hidden]),
+html body.ame-pos-terminal-page #ameCustomerSuggestModal.ame-charge-modal-live #posCustomerSearchList,
+html body.ame-pos-terminal-page #ameProductChargeHost #ameCustomerSuggestModal #posCustomerSearchList:not([hidden]) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  flex: 1 1 auto !important;
+  flex-direction: unset !important;
+  justify-content: start !important;
+  align-content: start !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  max-height: var(--ame-customer-list-h, var(--ame-charge-list-h, 260px)) !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  order: 1 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+  contain: layout paint style !important;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  background: #eef2f7 !important;
+  box-sizing: border-box !important;
+  list-style: none !important;
+  scrollbar-gutter: stable;
+}
+
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList li,
+html body.ame-pos-terminal-page #ameCustomerSuggestModal.ame-charge-modal-live #posCustomerSearchList li {
+  display: contents !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ক্রেতা কার্ড = পণ্য কার্ড একই প্রভাব (২×২ গ্রিড আইটেম) */
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList button.res-item,
+html body.ame-pos-terminal-page #ameCustomerSuggestModal.ame-charge-modal-live #posCustomerSearchList button.res-item,
+html body.ame-pos-terminal-page #ameProductChargeHost #ameCustomerSuggestModal #posCustomerSearchList button.res-item {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 76px !important;
+  height: auto !important;
+  padding: 12px 14px !important;
+  border: 1px solid #d7dee8 !important;
+  border-left: 4px solid #003f8f !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 88px;
+}
+
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList button.res-item .res-copy,
+html body.ame-pos-terminal-page #ameProductChargeHost #ameCustomerSuggestModal button .res-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList button.res-item .res-name,
+html body.ame-pos-terminal-page #ameProductChargeHost #ameCustomerSuggestModal button .res-name,
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList button.res-item strong,
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList button.res-item .name,
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList button.res-item .cust-name {
+  display: block !important;
+  width: 100% !important;
+  font-size: clamp(16px, 2.6vw, 22px) !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  word-break: break-word !important;
+}
+
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList button.res-item .res-meta,
+html body.ame-pos-terminal-page #ameProductChargeHost #ameCustomerSuggestModal button .res-meta,
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList button.res-item small,
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList button.res-item .phone {
+  display: block !important;
+  width: 100% !important;
+  flex: 0 0 auto !important;
+  font-size: clamp(13px, 3.2vw, 16px) !important;
+  font-weight: 700 !important;
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  line-height: 1.3 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+}
+
+html.ame-charge-customer-open body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList button.res-item .res-price,
+html body.ame-pos-terminal-page #ameProductChargeHost #ameCustomerSuggestModal button .res-price {
+  display: block !important;
+  width: 100% !important;
+  align-self: stretch !important;
+  margin: 0 !important;
+  font-size: clamp(16px, 2.6vw, 22px) !important;
+  font-weight: 900 !important;
+  color: #047857 !important;
+  -webkit-text-fill-color: #047857 !important;
+  text-align: right !important;
+  border-top: 0 !important;
+  padding-top: 0 !important;
+  white-space: nowrap !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+
+html.ame-charge-customer-scroll-active body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList.ame-charge-scroll-list::-webkit-scrollbar {
+  width: 8px !important;
+}
+html.ame-charge-customer-scroll-active body.ame-pos-terminal-page #ameCustomerSuggestModal #posCustomerSearchList.ame-charge-scroll-list::-webkit-scrollbar-thumb {
+  background: #94a3b8 !important;
+  border-radius: 8px !important;
+}
+
+/* নির্বাচিত ক্রেতার নাম চার্জ ফিল্ডে স্পষ্ট */
+html body.ame-pos-terminal-page #amePosChargePair #posCustomerInfoField.has-customer,
+html body.ame-pos-terminal-page #main-content .ame-sale-desk #posCustomerInfoField.has-customer,
+html body.ame-pos-terminal-page #main-content .ame-sale-desk #posCustomerInfoField[data-ame-customer-picked="1"] {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  opacity: 1 !important;
+  font-weight: 800 !important;
+}
+
+/* ডুপ্লিকেট «সংরক্ষিত ক্রেতা» ক্রোম লুকান (টুলবার প্রাইমারি) */
+html body.ame-pos-terminal-page .ame-sale-desk .pos-customer-panel[data-ame-primary-customer="1"] .pos-customer-tabs,
+html body.ame-pos-terminal-page .ame-sale-desk .pos-customer-panel[data-ame-primary-customer="1"] .pos-customer-summary,
+html body.ame-pos-terminal-page .ame-sale-desk .pos-customer-panel[data-ame-primary-customer="1"] #registeredCustomerInfo {
+  display: none !important;
+}
+
+/* ========== নিচে-অ্যাঙ্কর: বাম–ডান সমান গটার; JS left/top/width মান্য ========== */
+html.ame-charge-below-box body.ame-pos-terminal-page #main-content .ame-sale-desk #ameProductSearchModal:has(#search-res:not(:empty)),
+html.ame-charge-below-box body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #ameProductSearchModal:has(#search-res:not(:empty)),
+html.ame-charge-below-box body.ame-pos-terminal-page #ameProductSearchModal:has(#search-res:not(:empty)),
+html.ame-charge-below-box body.ame-pos-terminal-page #main-content .ame-sale-desk #ameCustomerSuggestModal:has(#posCustomerSearchList:not([hidden])),
+html.ame-charge-below-box body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #ameCustomerSuggestModal:has(#posCustomerSearchList:not([hidden])),
+html.ame-charge-below-box body.ame-pos-terminal-page #ameCustomerSuggestModal:has(#posCustomerSearchList:not([hidden])),
+html.ame-charge-below-box.ame-charge-customer-open body.ame-sales-pro.ame-pos-terminal-page #ameCustomerSuggestModal {
+  position: fixed !important;
+  transform: none !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  z-index: 5000050 !important;
+  /* left/top/width/max-height: charge-viewport-fix.js placeBelowAnchor (equal L/R) */
+}
+
+/* অ্যাঙ্কর বক্স ক্লিপ করবে না */
+html.ame-charge-below-box body.ame-pos-terminal-page #posCustomerBox,
+html.ame-charge-below-box body.ame-pos-terminal-page .ame-pos-term-search,
+html.ame-charge-below-box body.ame-pos-terminal-page .ame-pos-search {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+html.ame-charge-viewport-owned body.ame-pos-terminal-page #ameProductSearchModal #search-res,
+html.ame-charge-viewport-owned body.ame-pos-terminal-page #ameProductSearchModal #search-res:not(:empty) {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+@media (max-width: 720px) {
+  html.ame-charge-product-open body.ame-pos-terminal-page #ameProductSearchModal #search-res,
+  html body.ame-pos-terminal-page #ameProductSearchModal.ame-charge-modal-live #search-res,
+  html.ame-charge-viewport-owned body.ame-pos-terminal-page #ameProductSearchModal #search-res {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+
+  html.ame-charge-product-open body.ame-pos-terminal-page #ameProductSearchModal #search-res .res-item {
+    min-height: 70px !important;
+    padding: 10px 12px !important;
+  }
+}
+
+@supports (top: env(safe-area-inset-top)) {
+  #ameProductChargeHost {
+    padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

@@ -1,0 +1,6 @@
+Aponshop module seal active.
+Locked folders: 11
+Locked files: 13
+Easy Update skips sealed paths unless MODULE_UNLOCK.txt lists that module.
+Remove MODULE_SEAL.txt + MODULE_SEAL_UNLOCK.txt only when rebuilding all modules.
+2026-12-18T19:32:16+06:00

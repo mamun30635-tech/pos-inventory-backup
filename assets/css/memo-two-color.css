@@ -1,0 +1,170 @@
+/* Memo paper: black + green text, one white background. Logo images stay as printed. Toolbar is not memo ink. */
+:root {
+    --memo-black: #000000;
+    --memo-green: #0B7A3B;
+    --memo-paper: #ffffff;
+}
+
+#memo-container,
+.memo-wrapper,
+.invoice-box,
+#spayMemo,
+#ame-memo-capture-clone,
+.tm-card,
+.spay-memo {
+    --memo-black: #000000;
+    --memo-green: #0B7A3B;
+    --memo-paper: #ffffff;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+}
+
+#memo-container *:not(img):not(svg):not(path),
+.memo-wrapper *:not(img):not(svg):not(path),
+.invoice-box *:not(img):not(svg):not(path),
+#spayMemo *:not(img):not(svg):not(path),
+#ame-memo-capture-clone *:not(img):not(svg):not(path),
+.tm-card *:not(img):not(svg):not(path),
+.spay-memo *:not(img):not(svg):not(path) {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #D1D5DB !important;
+    outline-color: #D1D5DB !important;
+    box-shadow: none !important;
+}
+
+#memo-container .ame-logo-eid,
+.memo-wrapper .ame-logo-eid,
+.invoice-box .ame-logo-eid,
+#spayMemo .ame-logo-eid,
+#ame-memo-capture-clone .ame-logo-eid,
+.tm-card .ame-logo-eid,
+#memo-container .ame-memo-side,
+.memo-wrapper .ame-memo-side,
+#ame-memo-capture-clone .ame-memo-side,
+#memo-container .memo-shop-phone,
+.memo-wrapper .memo-shop-phone,
+.invoice-box .memo-shop-phone,
+#memo-container .memo-meta-item .val,
+#ame-memo-capture-clone .memo-meta-item .val,
+#memo-container .memo-table td:not(:first-child),
+#ame-memo-capture-clone .memo-table td:not(:first-child),
+#memo-container .memo-table td.tr,
+#ame-memo-capture-clone .memo-table td.tr,
+#memo-container .memo-sum-row > span:last-child,
+#ame-memo-capture-clone .memo-sum-row > span:last-child,
+#memo-container .rv-settle-now,
+#ame-memo-capture-clone .rv-settle-now,
+#memo-container .ame-paper-row > span:last-child,
+#ame-memo-capture-clone .ame-paper-row > span:last-child,
+#memo-container .ame-paper-proof,
+#ame-memo-capture-clone .ame-paper-proof,
+body.ame-paper-80mm td.right,
+body.ame-paper-58mm td.right,
+body.ame-paper-80mm .due,
+body.ame-paper-58mm .due {
+    color: #0B7A3B !important;
+    -webkit-text-fill-color: #0B7A3B !important;
+}
+
+#memo-container .memo-table th,
+#ame-memo-capture-clone .memo-table th {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+}
+
+#memo-container img,
+.memo-wrapper img,
+.invoice-box img,
+#spayMemo img,
+#ame-memo-capture-clone img,
+.tm-card img,
+img.ame-print-logo,
+.memo-logo {
+    color: unset !important;
+    -webkit-text-fill-color: unset !important;
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+#memo-container .memo-badge,
+.memo-wrapper .memo-badge,
+.invoice-box .memo-badge {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+}
+
+html[data-ame-memo-standalone] .inv-action-bar,
+html[data-ame-memo-standalone] .inv-action-bar *,
+html[data-ame-memo-standalone] .no-print,
+html[data-ame-memo-standalone] .no-print *,
+html[data-ame-memo-standalone] .ame-c-hit,
+html[data-ame-memo-standalone] .ame-c-hit * {
+    -webkit-text-fill-color: unset !important;
+}
+
+html[data-ame-memo-standalone] .inv-action-bar .inv-btn {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+html[data-ame-memo-standalone] .inv-action-bar .inv-btn-print { background: #003F8F !important; border-color: #003F8F !important; }
+html[data-ame-memo-standalone] .inv-action-bar .inv-btn-pdf { background: #04933A !important; border-color: #04933A !important; }
+html[data-ame-memo-standalone] .inv-action-bar .inv-btn-img { background: #4F46E5 !important; border-color: #4F46E5 !important; }
+html[data-ame-memo-standalone] .inv-action-bar .inv-btn-share { background: #0284C7 !important; border-color: #0284C7 !important; }
+html[data-ame-memo-standalone] .inv-action-bar .inv-btn-wa { background: #25D366 !important; border-color: #25D366 !important; }
+html[data-ame-memo-standalone] .inv-action-bar .inv-btn-tg { background: #229ED9 !important; border-color: #229ED9 !important; }
+html[data-ame-memo-standalone] .inv-action-bar .inv-btn-edit { background: #D97706 !important; border-color: #D97706 !important; }
+html[data-ame-memo-standalone] .inv-action-bar .inv-btn-home { background: #111827 !important; border-color: #111827 !important; }
+html[data-ame-memo-standalone] .inv-action-bar .inv-btn-back {
+    background: #ffffff !important;
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+    border-color: #D1D5DB !important;
+}
+
+@media print {
+    #memo-container,
+    .memo-wrapper,
+    #ame-memo-capture-clone {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+    }
+    #memo-container *:not(img):not(svg):not(path),
+    .memo-wrapper *:not(img):not(svg):not(path),
+    #ame-memo-capture-clone *:not(img):not(svg):not(path) {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+    }
+    #memo-container .ame-logo-eid,
+    #memo-container .ame-memo-side,
+    #memo-container .memo-shop-phone,
+    #memo-container .memo-meta-item .val,
+    html body.ame-paper-a4 #memo-container,
+    #memo-container .memo-table td:not(:first-child),
+    #memo-container .memo-table td.tr,
+    #memo-container .memo-sum-row > span:last-child,
+    #ame-memo-capture-clone .ame-logo-eid,
+    #ame-memo-capture-clone .ame-memo-side,
+    #ame-memo-capture-clone .memo-shop-phone,
+    #ame-memo-capture-clone .memo-meta-item .val,
+    #ame-memo-capture-clone .memo-table td:last-child,
+    #ame-memo-capture-clone .memo-table td.tr,
+    #ame-memo-capture-clone .memo-sum-row > span:last-child {
+        color: #0B7A3B !important;
+        -webkit-text-fill-color: #0B7A3B !important;
+    }
+    #memo-container img,
+    img.ame-print-logo,
+    .memo-logo {
+        color: unset !important;
+        -webkit-text-fill-color: unset !important;
+        background: transparent !important;
+    }
+}

@@ -1,0 +1,79 @@
+/* 10.98.1229 — কার্টে ভিতরের স্ক্রল বক্স নেই; টেবিল অটো-হাইট; মোট অ্যামাউন্ট শেষ সারি */
+
+html.ame-pos-terminal-page,
+html body.ame-pos-terminal-page {
+  height: auto !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+html body.ame-pos-terminal-page #main-content,
+html body.ame-sales-pro.ame-pos-terminal-page #main-content,
+html body.ame-master-shell.ame-pos-terminal-page #main-content,
+html body.ame-pos-terminal-page .ame-pos-page,
+html body.ame-pos-terminal-page .ame-sale-desk,
+html body.ame-pos-terminal-page .ame-pos-shell,
+html body.ame-pos-terminal-page .ame-desk-main,
+html body.ame-pos-terminal-page .ame-pos-grid,
+html body.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  flex: 0 0 auto !important;
+}
+
+html body.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart {
+  display: block !important;
+}
+
+html body.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart .ame-pos-table-wrap,
+html body.ame-pos-terminal-page #main-content .ame-sale-desk #amePosCartTableWrap,
+html body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart .ame-pos-table-wrap,
+html.ame-is-phone body.ame-pos-terminal-page #main-content .ame-pos-table-wrap,
+html.ame-force-phone body.ame-pos-terminal-page #main-content .ame-pos-table-wrap,
+html.ame-phone-desktop body.ame-pos-terminal-page #main-content .ame-pos-table-wrap,
+body.ame-force-phone.ame-pos-terminal-page #main-content .ame-pos-table-wrap,
+html body.ame-fit-on.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart .ame-pos-table-wrap {
+  display: block !important;
+  flex: none !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  html body.ame-pos-terminal-page #main-content .ame-pos-table-wrap,
+  html body.ame-pos-terminal-page .ame-pos-table-wrap {
+    max-height: none !important;
+    height: auto !important;
+    overflow-y: visible !important;
+  }
+}
+
+html body.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart .table-pos tfoot#cart-lines-foot,
+body.ame-pos-tier-wide.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart .table-pos tfoot#cart-lines-foot,
+body.ame-pos-tier-tablet.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart .table-pos tfoot#cart-lines-foot,
+body.ame-pos-tier-phone.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart .table-pos tfoot#cart-lines-foot {
+  display: table-footer-group !important;
+  position: static !important;
+  bottom: auto !important;
+}
+
+html body.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart .table-pos tfoot#cart-lines-foot td,
+html body.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart .table-pos tr.ame-pos-cart-total-row td {
+  background: #eef3fb !important;
+  color: #0b3a82 !important;
+  font-weight: 800 !important;
+  border-top: 2px solid #0b3a82 !important;
+}
+
+html body.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart .ame-pos-cart-total-bar,
+html body.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart .ame-pos-cart-scroll-hint {
+  display: none !important;
+}

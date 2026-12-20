@@ -1,0 +1,136 @@
+# https://mavo12.online — public shop pages only
+User-agent: GPTBot
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: Bytespider
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: CCBot
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: meta-externalagent
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: Anthropic-User
+Allow: /
+Disallow: /modules/
+Disallow: /includes/
+Allow: /login.php
+Disallow: /uploads/
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /$
+Allow: /about
+Allow: /about.php
+Allow: /about.md
+Allow: /contact
+Allow: /contact.php
+Allow: /contact.md
+Allow: /services
+Allow: /services.php
+Allow: /services.md
+Allow: /privacy
+Allow: /privacy.php
+Allow: /privacy.md
+Allow: /terms
+Allow: /terms.php
+Allow: /terms.md
+Allow: /faq
+Allow: /faq.php
+Allow: /faq.md
+Allow: /index.md
+Allow: /sitemap.xml
+Allow: /llms.txt
+Allow: /robots.txt
+Allow: /favicon.ico
+Allow: /favicon.png
+Allow: /assets/
+Allow: /site_md.php
+Allow: /.well-known/mcp/
+Allow: /.well-known/mcp.json
+Allow: /mcp_public.php
+Disallow: /modules/
+Disallow: /includes/
+Disallow: /partials/
+Disallow: /storage/
+Disallow: /uploads/
+Disallow: /data/
+Disallow: /logs/
+Allow: /login.php
+Disallow: /one_day_login.php
+Disallow: /process_
+Disallow: /session_ping.php
+Disallow: /client-error.php
+Disallow: /warm.php
+Disallow: /index.php
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /.env
+
+Sitemap: https://mavo12.online/sitemap.xml

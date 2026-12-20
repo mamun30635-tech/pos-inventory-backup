@@ -1,0 +1,4 @@
+Sales module sealed (layout lock 10.98.1321). Easy Update skips modules/sales, POS assets, header/footer, charge fix.
+Unlock: POS_LAYOUT_UNLOCK.txt in this folder; delete when finished.
+See SALES_MODULE_LAYOUT_LOCK.txt in update ZIP.
+2026-12-18T19:32:16+06:00

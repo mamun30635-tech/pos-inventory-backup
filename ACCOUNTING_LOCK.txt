@@ -1,0 +1,15 @@
+ACCOUNTING LOCK — চিরস্থায়ী
+সহজ আপডেট UI/স্পিড/জুম বদলাতে পারে। টাকা, খাতা, বকেয়া, ক্যাশবই, পার্টনার হিসাবের PHP এই ZIP ওভাররাইট করবে না।
+খুলতে হলে শুধু সার্ভার রুটে ACCOUNTING_UNLOCK.txt (জিপে যাবে না)। মালিকের অনুমতি ছাড়া নয়।
+
+যা আপডেট হবে: CSS, JS, হেডার, ভিউপোর্ট জুম, টুলস, সহজ আপডেট, one_click, রাউটার।
+যা বন্ধ: নিচের হিসাব ফাইল + modules/accounts/ + includes/sales/
+
+- ACCOUNTING_LOCK.txt
+- includes/accounting_lock.php
+- includes/party_amount_shield.php
+- includes/pre_domain_amount_restore.php
+- includes/pre_domain_party_amounts.json
+- modules/sales/process_sale.php
+- modules/sales/sale_inventory.php
+- modules/sales/sale_common.php

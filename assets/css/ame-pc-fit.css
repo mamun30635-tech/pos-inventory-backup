@@ -1,0 +1,130 @@
+/*
+ * Permanent PC-fit (10.98.1252)
+ * Do not restack the computer layout on phones/tablets.
+ * Zoom is done by ame-desktop-site.js (viewport width=1366 + scale).
+ * Does not change prices, ledgers, or sale math.
+ */
+
+html.ame-pc-fit,
+html.ame-phone-desktop {
+  --ame-pc-width: 1366px;
+}
+
+html.ame-pc-fit.ame-force-phone,
+html.ame-pc-fit.ame-is-phone {
+  /* JS strips these; keep layout as PC if a late script adds them back */
+}
+
+html.ame-pc-fit body.ame-pos-terminal-page .ame-pos-page.ame-sale-pro .ame-pos-shell,
+html.ame-pc-fit.ame-force-phone body.ame-pos-terminal-page .ame-pos-shell,
+html.ame-pc-fit.ame-is-phone body.ame-pos-terminal-page .ame-pos-shell,
+html.ame-pc-fit body.ame-force-phone .ame-pos-shell {
+  display: block !important;
+  grid-template-columns: none !important;
+}
+
+html.ame-pc-fit body.ame-pos-terminal-page .ame-pos-page.ame-sale-pro .ame-pos-shell .ame-pos-grid {
+  display: grid !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+html.ame-pc-fit.ame-force-phone .ame-pos-table-wrap,
+html.ame-pc-fit.ame-is-phone .ame-pos-table-wrap,
+html.ame-pc-fit body.ame-force-phone .ame-pos-table-wrap,
+html.ame-pc-fit body.ame-pos-terminal-page .ame-pos-table-wrap {
+  max-height: none !important;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  html.ame-pc-fit .ame-pos-shell,
+  html.ame-phone-desktop .ame-pos-shell {
+    display: block !important;
+    flex-direction: unset !important;
+    grid-template-columns: none !important;
+  }
+  html.ame-pc-fit .ame-pos-table-wrap,
+  html.ame-phone-desktop .ame-pos-table-wrap {
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+}
+
+/* Draft/complete memo list — stack down the page; never a left-right strip */
+html.ame-pc-fit body.ame-pos-terminal-page .pos-draft-drawer.open,
+html.ame-pc-fit body.ame-pos-terminal-page #draftDrawer.open,
+html.ame-pc-fit body.ame-pos-terminal-page #completeDrawer.open {
+  display: flex !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+}
+
+html.ame-pc-fit body.ame-pos-terminal-page .pos-draft-drawer.open .pos-recent-modal,
+html.ame-pc-fit body.ame-pos-terminal-page .pos-draft-drawer.open .pos-draft-panel,
+html.ame-pc-fit body.ame-pos-terminal-page #draftDrawer.open .pos-recent-modal,
+html.ame-pc-fit body.ame-pos-terminal-page #draftDrawer.open .pos-draft-panel,
+html.ame-pc-fit body.ame-pos-terminal-page #completeDrawer.open .pos-recent-modal,
+html.ame-pc-fit body.ame-pos-terminal-page #completeDrawer.open .pos-draft-panel {
+  width: min(560px, calc(100% - 48px)) !important;
+  max-width: min(560px, calc(100% - 48px)) !important;
+  min-width: 0 !important;
+  max-height: min(88vh, 900px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+}
+
+html.ame-pc-fit body.ame-pos-terminal-page #draftDrawer .ame-memo-board,
+html.ame-pc-fit body.ame-pos-terminal-page #completeDrawer .ame-memo-board,
+html.ame-pc-fit body.ame-pos-terminal-page #draftDrawer .pos-recent-table-wrap,
+html.ame-pc-fit body.ame-pos-terminal-page #completeDrawer .pos-recent-table-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: min(70vh, 720px) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+}
+
+html.ame-pc-fit body.ame-pos-terminal-page #draftDrawer .ame-memo-card,
+html.ame-pc-fit body.ame-pos-terminal-page #completeDrawer .ame-memo-card {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+html.ame-pc-fit body.ame-pos-terminal-page #draftDrawer .pos-recent-table {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+html.ame-pc-fit body.ame-pos-terminal-page #draftDrawer .pos-recent-table td,
+html.ame-pc-fit body.ame-pos-terminal-page #draftDrawer .pos-recent-table th {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}

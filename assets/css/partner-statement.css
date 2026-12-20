@@ -1,0 +1,497 @@
+/* 10.98.1057 — dead ladder CSS removed; 10.98.1056 সারসংক্ষেপ ৭ বক্স */
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page { background:#fff !important; color:#0f172a !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-head { min-height:104px !important; height:auto !important; overflow:visible !important; align-items:flex-start !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc { width:min(100%,300px) !important; max-width:300px !important; background:#fff !important; border:1.5px solid #bfd3f2 !important; border-left:5px solid #1d4ed8 !important; box-shadow:none !important; overflow:visible !important; padding-bottom:12px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-kicker { color:#c2410c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-title { color:#0b3a82 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-grid span { color:#475569 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-grid b { color:#0f172a !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-grid b:nth-of-type(1) { color:#7c3aed !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-grid b:nth-of-type(2) { color:#0e7490 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-grid b:nth-of-type(3) { color:#15803d !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-grid b:nth-of-type(4) { color:#b45309 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-grid span { display:block !important; padding:4px 6px !important; border:1px solid #bfd3f2 !important; border-radius:4px !important; background:#fff !important; line-height:1.3 !important; overflow:visible !important; white-space:normal !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-grid b { display:block !important; padding:4px 6px !important; border:1px solid #bfd3f2 !important; border-radius:4px !important; background:#fff !important; line-height:1.3 !important; overflow:visible !important; white-space:normal !important; text-overflow:clip !important; word-break:break-word !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-shop { color:#0b3a82 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-addr { color:#7c3aed !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell { background:#fff !important; border:1.5px solid #bfd3f2 !important; border-left:5px solid #1d4ed8 !important; box-shadow:none !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c2 { border-color:#99d8d0 !important; border-left-color:#0d9488 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c3 { border-color:#d4c2f7 !important; border-left-color:#7c3aed !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c4 { border-color:#f8cfae !important; border-left-color:#ea580c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c1 .psp-partner-name { color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c2 .psp-partner-name { color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c3 .psp-partner-name { color:#6d28d9 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c4 .psp-partner-name { color:#c2410c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-partner-share { background:#fff !important; border:1.5px solid #bfd3f2 !important; color:#b45309 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec-name { color:#0b3a82 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec-sub { color:#0e7490 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec-count { background:#fff !important; border:1.5px solid #bfd3f2 !important; color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .psp-sec-count { background:#fff !important; border-color:#f3b6c4 !important; color:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .psp-sec-count { background:#fff !important; border-color:#f8cfae !important; color:#c2410c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .psp-sec-dot { background:#ea580c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .psp-sec-dot { background:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.set .psp-sec-dot { background:#0d9488 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-foot { color:#475569 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-foot span:last-child { color:#7c3aed !important; }
+
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page { padding:22px 22px 54px !important; font-size:14px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-shop { font-size:21px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-addr { font-size:13px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc { width:300px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-kicker { font-size:10.5px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-title { font-size:18px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-grid { font-size:13px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-grid b { font-size:13px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell { height:56px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-partner-name { font-size:17px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-partner-share { font-size:13.5px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec-name { font-size:17.5px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec-sub { font-size:14px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec-count { font-size:13.5px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec-title { height:34px !important; margin-bottom:6px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-foot { font-size:13px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table { min-width:0 !important; width:100% !important; border-collapse:collapse !important; table-layout:fixed !important; background:#fff !important; border:1.5px solid #94a3b8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th { position:static !important; white-space:nowrap !important; overflow:hidden !important; height:46px !important; background:#fff !important; color:#0b3a82 !important; font-size:14px !important; font-weight:900 !important; text-align:left !important; padding:0 4px !important; line-height:1.2 !important; border-top:2px solid #1d4ed8 !important; border-bottom:2px solid #1d4ed8 !important; border-left:1px solid #cbd5e1 !important; border-right:1px solid #cbd5e1 !important; vertical-align:middle !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th small { background:transparent !important; border:0 !important; padding:0 !important; display:block !important; font-size:11.5px !important; font-weight:700 !important; color:#64748b !important; line-height:1.2 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table th { border-top-color:#be123c !important; border-bottom-color:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-table th { border-top-color:#ea580c !important; border-bottom-color:#ea580c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th.num,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table td.num { text-align:right !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th.psh1 { color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th.psh2 { color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th.psh3 { color:#6d28d9 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th.psh4 { color:#c2410c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td { height:36px !important; max-height:36px !important; padding:0 4px !important; border-bottom:1px solid #dbe5f3 !important; border-left:1px solid #dbe5f3 !important; border-right:1px solid #dbe5f3 !important; font-size:14px !important; line-height:36px !important; white-space:nowrap !important; overflow:hidden !important; background:#fff !important; color:#0f172a !important; font-weight:700 !important; vertical-align:middle !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.num { background:#fafbff !important; box-shadow:inset 0 0 0 1px #e2e8f0 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.sl { font-weight:900 !important; color:#7c3aed !important; font-size:13.5px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.c-cat { color:#6d28d9 !important; font-weight:800 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.c-prod { color:#1e3a8a !important; font-weight:700 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.c-amt { color:#1d4ed8 !important; font-weight:800 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.c-qty { color:#0e7490 !important; font-weight:800 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.c-pur { color:#c2410c !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.pos { color:#15803d !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.neg { color:#be123c !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.psh1 { color:#1d4ed8 !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.psh2 { color:#0f766e !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.psh3 { color:#6d28d9 !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.psh4 { color:#c2410c !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table .cut { display:block !important; overflow:hidden !important; text-overflow:ellipsis !important; white-space:nowrap !important; line-height:36px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table .pcl { display:block !important; white-space:normal !important; overflow:hidden !important; max-height:34px !important; line-height:17px !important; font-size:13.5px !important; word-break:break-word !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table td.c-two { padding-top:0 !important; padding-bottom:0 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table td.c-two .cut.d1 { line-height:19px !important; margin-top:2px !important; font-size:14px !important; font-weight:800 !important; color:#0e7490 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table td.c-two .cut.d2 { line-height:14px !important; font-size:11.5px !important; font-weight:800 !important; color:#b45309 !important; letter-spacing:0 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table td.c-cus .cut.nm { line-height:19px !important; margin-top:2px !important; font-size:14px !important; font-weight:800 !important; color:#0f172a !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table td.c-cus .cut.cid { line-height:14px !important; font-size:11.5px !important; font-weight:800 !important; color:#be185d !important; letter-spacing:.1px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-hdr td { background:linear-gradient(90deg,#eff6ff 0%,#fff 55%) !important; color:#0b3a82 !important; border-top:2px solid #3b82f6 !important; border-bottom:1px solid #bfdbfe !important; border-left:5px solid #1d4ed8 !important; height:auto !important; min-height:40px !important; padding:8px 10px !important; vertical-align:middle !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-cat-wrap { display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:6px 8px !important; line-height:1.35 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-cat-tag { display:inline-block !important; background:#1d4ed8 !important; color:#fff !important; font-size:11px !important; font-weight:900 !important; padding:2px 7px !important; border-radius:4px !important; letter-spacing:.3px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-cat-title { font-size:15.5px !important; font-weight:900 !important; color:#0b3a82 !important; flex:1 1 auto !important; min-width:40% !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-cat-cont { font-size:11px !important; font-weight:800 !important; color:#b45309 !important; background:#fffbeb !important; border:1px solid #fcd34d !important; padding:1px 6px !important; border-radius:99px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-cat-n { font-size:12.5px !important; font-weight:800 !important; color:#0f766e !important; margin-left:auto !important; white-space:nowrap !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td { background:#ecfdf5 !important; border-top:1.5px solid #6ee7b7 !important; border-bottom:2px solid #34d399 !important; padding:6px 4px 8px !important; height:auto !important; line-height:1.25 !important; vertical-align:bottom !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.pst-sum-lbl { padding-left:8px !important; vertical-align:middle !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.pst-sum-lbl b { display:block !important; font-size:13.5px !important; color:#0f766e !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.pst-sum-lbl small { display:block !important; font-size:11px !important; font-weight:700 !important; color:#64748b !important; margin-top:2px !important; line-height:1.2 !important; word-break:break-word !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.num { text-align:right !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.num .pst-sum-k { display:block !important; font-size:9.5px !important; font-weight:800 !important; color:#64748b !important; text-transform:uppercase !important; letter-spacing:.2px !important; margin-bottom:2px !important; line-height:1.1 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.num b { display:block !important; font-size:13.5px !important; font-weight:900 !important; color:#0f766e !important; white-space:nowrap !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.num.neg b { color:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-table tbody tr.pst-cat-hdr td { border-left-color:#ea580c !important; border-top-color:#fb923c !important; background:linear-gradient(90deg,#fff7ed 0%,#fff 55%) !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-cat-tag { background:#ea580c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-table tbody tr.pst-cat-end td { background:#fff7ed !important; border-top-color:#fdba74 !important; border-bottom-color:#fb923c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td { height:auto !important; min-height:48px !important; max-height:none !important; line-height:1.3 !important; padding:8px 4px !important; vertical-align:middle !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td.num .pst-sum-k { display:block !important; font-size:9.5px !important; font-weight:800 !important; color:#64748b !important; margin-bottom:2px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td.pst-trow-lbl .pst-trow-meta { display:block !important; font-size:12px !important; font-weight:700 !important; color:#64748b !important; line-height:1.2 !important; margin-top:2px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-table tbody tr.pst-cat td { border-left-color:#ea580c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table tbody tr.pst-cat-hdr td { border-left-color:#be123c !important; border-top-color:#fda4af !important; background:linear-gradient(90deg,#fff1f2 0%,#fff 55%) !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-cat-tag { background:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table tbody tr.pst-cat-end td { background:#fff1f2 !important; border-top-color:#fecdd3 !important; border-bottom-color:#fda4af !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table tbody tr.pst-cat-end td.pst-sum-lbl b { color:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-empty td { height:90px !important; max-height:none !important; line-height:90px !important; text-align:center !important; color:#64748b !important; font-weight:700 !important; font-size:16px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td { height:auto !important; min-height:54px !important; max-height:none !important; line-height:1.35 !important; border-top:2.5px solid #1d4ed8 !important; border-bottom:2.5px solid #1d4ed8 !important; font-size:15px !important; font-weight:900 !important; background:#fff !important; color:#0b3a82 !important; padding:8px 6px !important; overflow:visible !important; vertical-align:middle !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table tbody tr.pst-trow td { border-top-color:#be123c !important; border-bottom-color:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-table tbody tr.pst-trow td { border-top-color:#ea580c !important; border-bottom-color:#ea580c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td.num { line-height:1.25 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td.num .pst-sum-k { display:block !important; line-height:1.15 !important; margin-bottom:3px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td.num b { display:block !important; font-size:15.5px !important; font-weight:900 !important; line-height:1.3 !important; white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td b { font-size:16px !important; font-weight:900 !important; color:#0b3a82 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td span { font-size:13px !important; font-weight:800 !important; color:#0e7490 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td.hi { color:#15803d !important; font-size:15.5px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.num b { line-height:1.35 !important; padding-bottom:2px !important; overflow:visible !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-ptrow td { border-top:1.5px dashed #94a3b8 !important; background:#f8fafc !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td.num b,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-ptrow td.num b { font-size:15.5px !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat td span { white-space:normal !important; line-height:1.35 !important; max-height:none !important; float:none !important; display:inline !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set { min-width:0 !important; width:100% !important; border-collapse:collapse !important; table-layout:fixed !important; background:#fff !important; border:2px solid #0d9488 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set th { position:static !important; overflow:visible !important; height:auto !important; min-height:48px !important; background:#fff !important; color:#0b3a82 !important; font-size:13.5px !important; font-weight:900 !important; text-align:left !important; padding:8px 6px !important; line-height:1.3 !important; border-bottom:2px solid #0d9488 !important; vertical-align:bottom !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set th.num { text-align:center !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set td.num { text-align:right !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set th .nm { background:transparent !important; font-size:12.5px !important; color:inherit !important; display:block !important; overflow:visible !important; max-height:none !important; line-height:1.35 !important; white-space:normal !important; word-break:break-word !important; overflow-wrap:anywhere !important; text-align:center !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set th.psh1 { color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.psh1 { color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set th.psh2 { color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.psh2 { color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set th.psh3 { color:#6d28d9 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.psh3 { color:#6d28d9 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set th.psh4 { color:#c2410c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.psh4 { color:#c2410c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td { height:44px !important; max-height:44px !important; padding:0 10px !important; border-bottom:1px solid #dbe5f3 !important; font-size:17px !important; line-height:44px !important; white-space:nowrap !important; overflow:hidden !important; background:#fff !important; color:#0f172a !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.lbl { color:#0b3a82 !important; font-size:16px !important; line-height:1.2 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.lbl small { font-size:12px !important; font-weight:700 !important; color:#7c3aed !important; margin-left:4px !important; display:block !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.tot { background:#fff !important; border-left:2px solid #bfd3f2 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.pos { color:#15803d !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.neg { color:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.net td { border-top:2px solid #0d9488 !important; border-bottom:2px solid #0d9488 !important; font-size:18px !important; height:50px !important; max-height:50px !important; line-height:50px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.net td.lbl { color:#0f766e !important; line-height:1.2 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.grand td { height:auto !important; min-height:64px !important; max-height:none !important; line-height:1.35 !important; padding:12px 8px !important; background:#fffbeb !important; font-size:22px !important; font-weight:900 !important; border-bottom:0 !important; border-top:4px solid #b45309 !important; overflow:visible !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.grand td.lbl { color:#0b3a82 !important; font-size:19px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.grand td.tot { color:#b45309 !important; font-size:24px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.r-carry td { background:#eff6ff !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.r-carry td.tot b { font-size:22px !important; color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc { margin-top:14px !important; border:1.5px solid #bfd3f2 !important; border-radius:12px !important; padding:10px 14px !important; background:#fff !important; box-sizing:border-box !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-formula { font-size:14.5px !important; font-weight:800 !important; color:#0e7490 !important; margin-bottom:6px !important; white-space:normal !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row { display:flex !important; justify-content:space-between !important; align-items:baseline !important; gap:10px !important; font-size:15px !important; font-weight:800 !important; color:#0f172a !important; padding:3px 0 !important; border-top:1px dashed #dbe5f3 !important; background:#fff !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row .k { font-weight:900 !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; max-width:200px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row .v { white-space:nowrap !important; text-align:right !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row .v b { font-size:16.5px !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row.psh1 { color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row.psh2 { color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row.psh3 { color:#6d28d9 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row.psh4 { color:#c2410c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net { display:flex !important; justify-content:space-between !important; align-items:center !important; gap:10px !important; margin-top:8px !important; padding:9px 12px !important; border:2.5px solid #0d9488 !important; border-radius:10px !important; background:#fff !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .k { font-size:17.5px !important; font-weight:900 !important; color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .k small { font-size:13px !important; font-weight:700 !important; color:#7c3aed !important; margin-left:4px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .v { font-size:16.5px !important; font-weight:800 !important; color:#0f172a !important; white-space:nowrap !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .v b { font-size:23px !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .v b.pos { color:#15803d !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .v b.neg { color:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-carry { border-color:#1d4ed8 !important; background:#f8fbff !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-carry .k { color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-grand-bal { border-color:#b45309 !important; background:#fffbeb !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-grand-bal .k { color:#b45309 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-grand-bal .v b { color:#b45309 !important; font-size:26px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-grand-final { margin-top:14px !important; padding:16px 16px !important; border-width:3px !important; border-color:#b45309 !important; background:linear-gradient(135deg,#fffbeb 0%,#fff 40%) !important; box-shadow:0 6px 18px rgba(180,83,9,.2) !important; flex-direction:column !important; align-items:stretch !important; gap:8px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-grand-final .k { font-size:20px !important; color:#b45309 !important; text-align:center !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-grand-final .v { text-align:center !important; white-space:normal !important; line-height:1.4 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-grand-final .v .cl-grand-sub { display:block !important; font-size:14px !important; font-weight:800 !important; color:#475569 !important; margin-bottom:6px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-grand-final .v b { display:block !important; font-size:34px !important; font-weight:900 !important; color:#b45309 !important; letter-spacing:-0.5px !important; font-variant-numeric:tabular-nums !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-grand-final .v .cl-grand-path { display:block !important; margin-top:8px !important; font-size:13px !important; font-weight:800 !important; color:#64748b !important; line-height:1.45 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-grand-formula { display:block !important; width:100% !important; text-align:center !important; font-size:14px !important; font-weight:800 !important; color:#475569 !important; margin:6px 0 4px !important; line-height:1.45 !important; word-break:break-word !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-grand-formula b { color:#b45309 !important; font-size:16px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-wrap { margin:0 0 14px !important; padding:14px 12px !important; border:2px solid #0d9488 !important; border-radius:14px !important; background:linear-gradient(180deg,#f0fdfa 0%,#fff 70%) !important; width:100% !important; box-sizing:border-box !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-head { margin-bottom:12px !important; text-align:center !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-title { margin:0 !important; font-size:17px !important; font-weight:900 !important; color:#065f46 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-sub { margin:4px 0 0 !important; font-size:12px !important; font-weight:700 !important; color:#64748b !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-stack { display:flex !important; flex-direction:column !important; gap:8px !important; width:100% !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box { box-sizing:border-box !important; width:100% !important; padding:12px 14px !important; border:1.5px solid #a7f3d0 !important; border-radius:10px !important; background:#fff !important; display:flex !important; flex-direction:row !important; align-items:center !important; gap:10px !important; min-width:0 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.hi,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.tone-fund { border-color:#0d9488 !important; border-width:2px !important; background:#ecfdf5 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.tone-partner { border-color:#99f6e4 !important; background:#f8fffe !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-n { flex:0 0 auto !important; font-size:12px !important; font-weight:800 !important; color:#94a3b8 !important; min-width:1.4em !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-main { flex:1 1 auto !important; min-width:0 !important; display:flex !important; flex-wrap:wrap !important; align-items:baseline !important; justify-content:space-between !important; gap:6px 12px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-k { flex:1 1 10em !important; font-size:13px !important; font-weight:800 !important; color:#334155 !important; line-height:1.35 !important; text-align:left !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-v { flex:0 1 auto !important; font-size:clamp(17px,5vw,26px) !important; font-weight:900 !important; font-variant-numeric:tabular-nums !important; color:#0b3a82 !important; text-align:right !important; margin-left:auto !important; word-break:break-word !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.tone-pos .psp-flow-v { color:#15803d !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.tone-neg .psp-flow-v { color:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.tone-fund .psp-flow-v,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.tone-hi .psp-flow-v { color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-ledger { margin:10px 0 0 !important; padding:8px 10px !important; font-size:12px !important; font-weight:800 !important; color:#64748b !important; text-align:center !important; line-height:1.45 !important; border-top:1px dashed #cbd5e1 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-ledger span { display:block !important; font-size:11px !important; font-weight:700 !important; color:#94a3b8 !important; margin-top:2px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-detail-fold { margin-top:12px !important; width:100% !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-detail-fold-sum { cursor:pointer !important; font-size:14px !important; font-weight:900 !important; color:#0f766e !important; padding:10px 12px !important; border:1.5px dashed #99f6e4 !important; border-radius:10px !important; background:#f8fffe !important; list-style:none !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-detail-fold-body { margin-top:10px !important; }
+@media print {
+  html body :is(#pspStage#pspStage) .psp-detail-fold { display:block !important; }
+  html body :is(#pspStage#pspStage) .psp-detail-fold > .psp-detail-fold-body { display:block !important; }
+  html body :is(#pspStage#pspStage) .psp-detail-fold-sum { display:none !important; }
+}
+@media (max-width:420px) {
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-main { flex-direction:column !important; align-items:flex-start !important; }
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-v { text-align:left !important; margin-left:0 !important; width:100% !important; }
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-exp-editable { cursor:pointer !important; position:relative !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-exp-editable::after { content:"✎" !important; font-size:11px !important; margin-left:4px !important; color:#0d9488 !important; opacity:.85 !important; }
+html body .psp-expmodal { position:fixed !important; inset:0 !important; z-index:12000 !important; background:rgba(15,23,42,.55) !important; display:flex !important; align-items:center !important; justify-content:center !important; padding:16px !important; contain:strict !important; }
+html body .psp-expmodal[hidden] { display:none !important; }
+html body .psp-expmodal.psp-exp-open .psp-expbox { animation:psp-exp-in .14s ease-out !important; }
+html body .psp-expmodal.psp-exp-saving .psp-expbox { opacity:.92 !important; pointer-events:none !important; }
+html body :is(#pspStage#pspStage) tr.psp-exp-flash { outline:2px solid #0d9488 !important; outline-offset:-2px !important; transition:outline .2s ease !important; }
+@keyframes psp-exp-in { from { opacity:.6; transform:translateY(6px) scale(.98); } to { opacity:1; transform:none; } }
+html body .psp-expbox { width:min(420px,100%) !important; background:#fff !important; border-radius:14px !important; padding:18px 16px !important; box-shadow:0 12px 40px rgba(0,0,0,.2) !important; border:2px solid #0d9488 !important; }
+html body .psp-exptitle { font-size:18px !important; font-weight:900 !important; color:#065f46 !important; margin-bottom:6px !important; }
+html body .psp-exphint { font-size:13px !important; font-weight:700 !important; color:#64748b !important; margin:0 0 12px !important; line-height:1.45 !important; }
+html body .psp-explbl { display:block !important; font-size:13px !important; font-weight:800 !important; color:#334155 !important; margin-bottom:10px !important; }
+html body .psp-explbl input { display:block !important; width:100% !important; margin-top:4px !important; padding:10px 12px !important; font-size:16px !important; font-weight:800 !important; border:2px solid #cbd5e1 !important; border-radius:8px !important; }
+html body .psp-experr { color:#be123c !important; font-size:13px !important; font-weight:800 !important; margin:0 0 8px !important; }
+html body .psp-expbtns { display:flex !important; gap:8px !important; justify-content:flex-end !important; margin-top:8px !important; }
+@media print { html body :is(#pspStage#pspStage) .psp-exp-editable::after { display:none !important; } }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-ledger-strip { margin-top:10px !important; padding:10px !important; border:1.5px solid #cbd5e1 !important; border-radius:10px !important; background:#f8fafc !important; text-align:center !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-ledger-k { display:block !important; font-size:13px !important; font-weight:800 !important; color:#64748b !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-ledger-v { display:block !important; font-size:22px !important; font-weight:900 !important; color:#475569 !important; margin:4px 0 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-ledger-sub { display:block !important; font-size:11px !important; font-weight:700 !important; color:#94a3b8 !important; line-height:1.4 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-fund-close-grand { border-color:#0d9488 !important; background:linear-gradient(135deg,#ccfbf1 0%,#fff 50%) !important; box-shadow:0 6px 16px rgba(13,148,136,.22) !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-fund-close-grand .psp-month-close-grand-k,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-fund-close-grand .psp-month-close-grand-v b { color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-fund-total { border-color:#0d9488 !important; background:#ecfdf5 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-fund-total .k { color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-net-period { border-color:#0d9488 !important; border-width:2px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-banner { margin:0 0 12px !important; padding:12px 14px !important; border:2px solid #0f766e !important; border-radius:12px !important; background:#ecfdf5 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-h { font-size:17px !important; font-weight:900 !important; color:#065f46 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-h small { display:block !important; font-size:12px !important; font-weight:700 !important; color:#475569 !important; margin-top:2px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-meta { margin:4px 0 8px !important; font-size:13px !important; font-weight:800 !important; color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-grid { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)) !important; gap:8px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-cell { border:1.5px solid #99f6e4 !important; border-radius:8px !important; padding:8px 10px !important; background:#fff !important; display:flex !important; flex-direction:column !important; gap:2px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-cell .nm { font-size:13px !important; font-weight:800 !important; color:#334155 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-cell b { font-size:20px !important; font-weight:900 !important; color:#047857 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-cell small { font-size:11px !important; font-weight:700 !important; color:#64748b !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-cell.tot { border-color:#0f766e !important; background:#f0fdfa !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-hero { display:flex !important; flex-wrap:wrap !important; align-items:center !important; justify-content:center !important; gap:8px !important; margin-top:12px !important; padding:12px 10px !important; border-radius:999px !important; background:linear-gradient(90deg,#eff6ff 0%,#ecfdf5 50%,#fffbeb 100%) !important; border:2px solid #1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill { display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; min-width:100px !important; padding:8px 14px !important; border-radius:999px !important; background:#fff !important; border:2px solid #bfd3f2 !important; box-shadow:0 2px 8px rgba(29,78,216,.12) !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill span { font-size:11px !important; font-weight:800 !important; color:#64748b !important; text-transform:uppercase !important; letter-spacing:.3px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill b { font-size:18px !important; font-weight:900 !important; color:#0b3a82 !important; line-height:1.2 !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.profit b.pos { color:#15803d !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.main { border-color:#1d4ed8 !important; background:#dbeafe !important; min-width:130px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.main b { font-size:22px !important; color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-plus,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-eq,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-minus { font-size:22px !important; font-weight:900 !important; color:#0f766e !important; line-height:1 !important; padding:0 2px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-minus { color:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-sep { font-size:20px !important; font-weight:900 !important; color:#64748b !important; padding:0 4px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-hero.psp-carry-exp-net { margin-top:8px !important; background:linear-gradient(90deg,#fff1f2 0%,#fef3c7 45%,#ecfdf5 100%) !important; border-color:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.expense { border-color:#fda4af !important; background:#fff1f2 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.expense b.neg { color:#be123c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.net { border-color:#0d9488 !important; background:#ecfdf5 !important; min-width:118px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.net b { color:#0f766e !important; font-size:20px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.grand { border-color:#7c3aed !important; background:#f5f3ff !important; min-width:118px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.grand b { color:#6d28d9 !important; font-size:20px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.main.lite { border-color:#93c5fd !important; background:#f0f9ff !important; min-width:100px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.main.lite b { font-size:17px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.net small,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.grand small { display:block !important; margin-top:3px !important; font-size:10px !important; font-weight:700 !important; color:#64748b !important; text-transform:none !important; letter-spacing:0 !important; line-height:1.2 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-net-note { margin:8px 0 0 !important; font-size:12px !important; font-weight:700 !important; color:#475569 !important; text-align:center !important; line-height:1.45 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-total.psp-face-total-net { margin-top:8px !important; border-top-style:dashed !important; font-size:14px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-total.psp-face-total-net b { font-size:16px !important; color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close { margin:18px 0 4px !important; padding:14px 12px 12px !important; border:2px solid #0f766e !important; border-radius:14px !important; background:linear-gradient(180deg,#f0fdfa 0%,#fff 55%) !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-h { margin:0 0 10px !important; font-size:17px !important; font-weight:900 !important; color:#065f46 !important; text-align:center !important; line-height:1.35 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-hero { margin-top:0 !important; border-color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-line { margin:10px 0 0 !important; font-size:14px !important; font-weight:800 !important; color:#334155 !important; line-height:1.5 !important; text-align:center !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-line .psp-month-close-period { display:inline-block !important; font-weight:900 !important; color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-line strong { font-variant-numeric:tabular-nums !important; color:#0b3a82 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-line strong.pos { color:#15803d !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-grand { margin-top:12px !important; padding:14px 12px !important; border:3px solid #b45309 !important; border-radius:12px !important; background:linear-gradient(135deg,#fffbeb 0%,#fff 45%) !important; box-shadow:0 6px 16px rgba(180,83,9,.18) !important; display:flex !important; flex-direction:column !important; align-items:center !important; gap:6px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-grand-k { font-size:18px !important; font-weight:900 !important; color:#b45309 !important; text-align:center !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-grand-k small { display:block !important; font-size:12px !important; font-weight:800 !important; color:#78716c !important; margin-top:3px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-grand-v b { display:block !important; font-size:32px !important; font-weight:900 !important; color:#b45309 !important; font-variant-numeric:tabular-nums !important; letter-spacing:-0.5px !important; line-height:1.15 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.r-open-det td { background:#f0fdf4 !important; font-size:13.5px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.r-seed td { background:#ecfdf5 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-sabek-profit { border-color:#1d4ed8 !important; background:#f8fbff !important; margin-top:8px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-wrap { margin:0 0 14px !important; padding:12px 14px !important; border:2px solid #1d4ed8 !important; border-radius:12px !important; background:#f8fbff !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-title { margin:0 0 10px !important; font-size:17px !important; font-weight:900 !important; color:#0b3a82 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-title small { display:block !important; font-size:13px !important; font-weight:700 !important; color:#475569 !important; margin-top:3px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-grid { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)) !important; gap:10px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face { border:1.5px solid #bfd3f2 !important; border-radius:10px !important; padding:10px 12px !important; background:#fff !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-name { font-size:15px !important; font-weight:900 !important; margin-bottom:8px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-line { display:flex !important; justify-content:space-between !important; font-size:14px !important; font-weight:800 !important; padding:2px 0 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-line.plus .amt { color:#15803d !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-eq { display:flex !important; justify-content:space-between !important; margin-top:6px !important; padding-top:8px !important; border-top:2px dashed #94a3b8 !important; font-size:15px !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-eq .amt b { font-size:20px !important; color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-total { margin-top:10px !important; padding-top:10px !important; border-top:2px solid #1d4ed8 !important; display:flex !important; flex-wrap:wrap !important; justify-content:space-between !important; gap:8px !important; font-weight:900 !important; font-size:15px !important; color:#0b3a82 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-total b { font-size:18px !important; color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.r-carry td { background:#f8fbff !important; border-top:2px solid #1d4ed8 !important; border-bottom:2px solid #1d4ed8 !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-formula { margin-top:8px !important; font-size:13.5px !important; height:auto !important; min-height:18px !important; color:#0e7490 !important; font-weight:700 !important; white-space:normal !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-formula.note { color:#be123c !important; margin-top:6px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-minis { display:block !important; margin-top:0 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-minis .psp-sec { margin-top:20px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-minis .psp-sec:first-child { margin-top:0 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini { min-width:0 !important; width:100% !important; border-collapse:collapse !important; table-layout:fixed !important; background:#fff !important; border:1.5px solid #bfd3f2 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini th { position:static !important; height:36px !important; background:#fff !important; color:#0b3a82 !important; font-size:14px !important; font-weight:900 !important; text-align:left !important; padding:0 8px !important; line-height:36px !important; border-bottom:2px solid #1d4ed8 !important; white-space:nowrap !important; overflow:hidden !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini th.num,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini td.num { text-align:right !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini th.psh1 { color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini td.psh1 { color:#1d4ed8 !important !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini th.psh2 { color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini td.psh2 { color:#0f766e !important !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini th.psh3 { color:#6d28d9 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini td.psh3 { color:#6d28d9 !important !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini th.psh4 { color:#c2410c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini td.psh4 { color:#c2410c !important !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td { height:33px !important; padding:0 8px !important; border-bottom:1px solid #dbe5f3 !important; font-size:14px !important; line-height:33px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; background:#fff !important; color:#1e3a8a !important; font-weight:800 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.num { color:#0e7490 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.c-amt { color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.pos { color:#15803d !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.neg { color:#be123c !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.c-pur { color:#c2410c !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.c-date { color:#0e7490 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.nm { color:#0f172a !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.more { color:#7c3aed !important; text-align:center !important; font-size:13px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tfoot td { white-space:nowrap !important; overflow:hidden !important; height:38px !important; padding:0 8px !important; background:#fff !important; color:#0b3a82 !important; font-size:14.5px !important; font-weight:900 !important; line-height:38px !important; border-top:2px solid #0b3a82 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-wd { margin-top:12px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign { display:flex !important; gap:16px !important; margin-top:16px !important; margin-bottom:24px !important; height:112px !important; align-items:flex-end !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig { flex:1 1 0 !important; min-width:0 !important; display:flex !important; flex-direction:column !important; justify-content:flex-end !important; position:relative !important; cursor:pointer !important; background:#fff !important; border:1.5px dashed #9db8e6 !important; border-radius:10px !important; padding:0 6px 6px !important; box-sizing:border-box !important; height:104px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig.signed { border-style:solid !important; border-color:#bfd3f2 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig i { display:flex !important; align-items:flex-end !important; justify-content:center !important; width:100% !important; position:relative !important; height:60px !important; border-bottom:1.5px solid #475569 !important; font-style:normal !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig .psp-sig-img { position:relative !important; display:block !important; margin:0 auto !important; max-width:calc(100% - 8px) !important; max-height:58px !important; width:auto !important; height:auto !important; object-fit:contain !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig .psp-sig-img[hidden] { display:none !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig .psp-sig-name { font-size:14px !important; font-weight:900 !important; color:#0b3a82 !important; text-align:center !important; padding-top:3px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; display:block !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig:nth-child(1) .psp-sig-name { color:#1d4ed8 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig:nth-child(2) .psp-sig-name { color:#0f766e !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig:last-child .psp-sig-name { color:#c2410c !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig .psp-sig-hint { position:absolute !important; left:0 !important; right:0 !important; top:10px !important; text-align:center !important; font-style:normal !important; font-size:13px !important; font-weight:800 !important; color:#7c3aed !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig.signed .psp-sig-hint { display:none !important; }
+
+.psp-docs { grid-template-columns: repeat(4, 1fr) !important; }
+.psp-doc-tab { font-size: 13.5px !important; padding: 10px 4px !important; }
+@media (max-width: 560px) { .psp-docs { grid-template-columns: repeat(2, 1fr) !important; } }
+@media (max-width: 560px) {
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-hero { border-radius:16px !important; padding:10px 8px !important; }
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill { min-width:86px !important; padding:6px 10px !important; }
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill b { font-size:15px !important; }
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.main b { font-size:19px !important; }
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-hero.psp-carry-exp-net { gap:6px !important; }
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.net b,
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.grand b { font-size:16px !important; }
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-net-note { font-size:11px !important; padding:0 4px !important; }
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-grand-final .v b { font-size:28px !important; }
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-grand-v b { font-size:26px !important; }
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-h { font-size:15px !important; }
+  html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-line { font-size:13px !important; }
+}
+.psp-sigmodal { position: fixed; inset: 0; z-index: 100001; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.psp-sigmodal[hidden] { display: none; }
+.psp-sigbox { width: min(680px, 100%); background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
+.psp-sigtitle { font-size: 17px; font-weight: 900; color: #0b3a82; margin-bottom: 8px; }
+#pspSigCanvas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 260; background: #fff; border: 2px dashed #1d4ed8; border-radius: 12px; touch-action: none; cursor: crosshair; }
+.psp-sigtip { margin: 6px 0 10px; font-size: 12.5px; color: #475569; font-weight: 700; }
+.psp-sigbtns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.psp-sigbtns > button { grid-column: span 2; }
+.psp-sigbtns > button.wide { grid-column: span 3; }
+.psp-sigtip { font-size: 13.5px; }
+.psp-prep { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 0; padding: 5px 12px; border-radius: 999px; border: 1.5px solid #bfd3f2; background: #fff; color: #0e7490; font-size: 13px; font-weight: 800; }
+.psp-prep[hidden] { display: none; }
+.psp-prep.ok { color: #15803d; border-color: #86d3a3; }
+.psp-ready { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100002; display: flex; justify-content: center; padding: 12px; background: rgba(15, 23, 42, .5); }
+.psp-ready[hidden] { display: none; }
+.psp-ready-box { width: min(420px, 100%); background: #fff; border-radius: 16px; padding: 16px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
+.psp-ready-box p { margin: 0 0 12px; font-size: 15px; font-weight: 800; color: #0b3a82; }
+.psp-ready-box .psp-btn { width: 100%; font-size: 16px; padding: 12px; }
+.psp-ready-box .psp-btn.soft { margin-top: 8px; }
+@media (max-width: 560px) { .psp-sigbtns > button.wide { grid-column: span 3; } .psp-sigbtns > button { grid-column: span 3; } }
+@media print { .psp-sig-hint { display: none !important; } .psp-sign .psp-sig { border-color: transparent !important; } .psp-prep, .psp-ready { display: none !important; } }
+
+@media screen { #pspStage.psp-stage { align-items: center !important; margin-left: auto; margin-right: auto; } .psp-wrap { overflow-x: hidden; } }
+
+/* সারসংক্ষেপ পাতা — কন্টেন্ট বেশি হলে কেটে যাবে না, ফুটার ওপরে এলোমেলো হবে না */
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page.psp-page-cats {
+  height: auto !important;
+  min-height: 1123px !important;
+  overflow: visible !important;
+  padding-bottom: 56px !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page.psp-page-cats .psp-foot {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin-top: 18px !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page.psp-page-summary {
+  height: auto !important;
+  min-height: 1123px !important;
+  overflow: visible !important;
+  padding-bottom: 68px !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page.psp-page-summary .psp-foot {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin-top: 18px !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page.psp-page-summary .psp-body {
+  overflow: visible !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page-summary .pst-set tbody td.lbl {
+  white-space: normal !important;
+  height: auto !important;
+  max-height: none !important;
+  line-height: 1.35 !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  vertical-align: top !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page-summary .pst-set tbody tr.r-open td,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page-summary .pst-set tbody tr.net td,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page-summary .pst-set tbody tr.grand td {
+  height: auto !important;
+  max-height: none !important;
+  line-height: 1.35 !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period { width:100% !important; border-collapse:collapse !important; border:1.5px solid #0d9488 !important; margin:10px 0 !important; table-layout:fixed !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period th,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period td {
+  white-space: normal !important;
+  line-height: 1.35 !important;
+  padding: 8px 6px !important;
+  border: 1px solid #cbd5e1 !important;
+  overflow: visible !important;
+  vertical-align: middle !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period td.num,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period th.num { text-align:right !important; background:#fafbff !important; font-weight:800 !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period tfoot td { background:#ecfdf5 !important; font-weight:900 !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-cell b { line-height:1.25 !important; overflow:visible !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set td.num,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set th.num { border-left:1px solid #cbd5e1 !important; border-right:1px solid #cbd5e1 !important; white-space:nowrap !important; overflow:visible !important; font-variant-numeric:tabular-nums !important; padding:8px 6px !important; }
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 5px !important;
+  padding: 10px 0 !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row .k {
+  max-width: none !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.35 !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row .v {
+  white-space: normal !important;
+  text-align: left !important;
+  line-height: 1.5 !important;
+  word-break: break-word !important;
+  overflow: visible !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .v {
+  white-space: normal !important;
+  text-align: left !important;
+  line-height: 1.5 !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-period-hint {
+  margin: 0 0 12px !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  white-space: normal !important;
+}
+
+/* 10.98.1065 — #pspCap capture clones: static footer, no absolute ghost stripe */
+html body #pspCap#pspCap .psp-page.psp-cap-snap,
+html body #pspCap#pspCap .psp-page {
+  position: relative !important;
+  overflow: hidden !important;
+}
+html body #pspCap#pspCap .psp-page .psp-foot {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin-top: 18px !important;
+  width: auto !important;
+}

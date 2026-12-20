@@ -1,0 +1,174 @@
+/* 10.98.1333 — ইঞ্জিনিয়ার ও মেরামত: ডেস্কটপে কর্মী তালিকা উপর–নিচ (ভার্টিকাল স্ক্রল), বাম–ডান ক্যারousel নয় */
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-desk,
+body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-pos-service-desk {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-panel,
+body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-eng-roster-panel {
+  min-width: 0;
+  width: 100%;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-list,
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-track,
+body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-eng-roster-list,
+body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-eng-roster-track {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  max-height: min(38vh, 280px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 4px 2px 0;
+  box-sizing: border-box;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-item,
+body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-eng-roster-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #d7dee8;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-item:hover,
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-item:focus-visible,
+body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-eng-roster-item:hover {
+  border-color: #003f8f;
+  background: #eff6ff;
+  outline: none;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-item.is-picked,
+body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-eng-roster-item.is-picked {
+  border-color: #003f8f;
+  border-left-width: 4px;
+  background: #e8f0ff;
+  box-shadow: 0 1px 2px rgba(0, 63, 143, 0.12);
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-name,
+body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-eng-roster-name {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: inherit;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-item small,
+body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-eng-roster-item small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-empty,
+body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-eng-roster-empty {
+  padding: 12px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-work,
+body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-pos-service-work {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (min-width: 700px) {
+  body.ame-pos-terminal-page #amePosServiceBox:not([hidden]),
+  body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox:not([hidden]) {
+    width: min(920px, calc(100vw - 24px)) !important;
+    max-width: min(960px, calc(100vw - 24px)) !important;
+  }
+
+  body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-desk,
+  body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-pos-service-desk {
+    display: grid;
+    grid-template-columns: minmax(220px, 36%) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-list,
+  body.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-track,
+  body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-eng-roster-list,
+  body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-eng-roster-track {
+    max-height: min(52vh, 440px);
+  }
+
+  /* ডেস্কটপ: বাম প্যানেল থেকে নির্বাচন; সারিতে সার্চ ড্রপডাউন লুকানো */
+  body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-row .ame-eng-search-wrap .ame-svc-eng-q,
+  body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-pos-service-row .ame-eng-search-wrap .ame-svc-eng-q {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-row .ame-eng-search-res,
+  body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-pos-service-row .ame-eng-search-res {
+    display: none !important;
+  }
+
+  body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-row.is-roster-focus .ame-eng-search-wrap::before,
+  body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-pos-service-row.is-roster-focus .ame-eng-search-wrap::before {
+    content: attr(data-picked-label);
+    display: block;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #475569;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+}
+
+/* ট্যাবলেট/ডেস্কটপ টায়ার ক্লাস (responsive-fix) */
+body.ame-screen-desktop.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-list,
+body.ame-screen-desktop.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-track,
+body.ame-screen-tablet.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-list,
+body.ame-screen-tablet.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-track,
+body.ame-pos-tier-wide.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-list,
+body.ame-pos-tier-wide.ame-pos-terminal-page #amePosServiceBox .ame-eng-roster-track {
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}

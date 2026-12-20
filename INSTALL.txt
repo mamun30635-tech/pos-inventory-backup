@@ -1,0 +1,15 @@
+APONSHOP complete project v10.98.1389
+
+Professional sale package: full code, empty schema, installer, .env template.
+Live customer/sales rows and live database passwords are not included.
+
+Install:
+1. Extract the ZIP at the hosting account root (public_html/ at ZIP root).
+2. Create an empty MySQL database.
+3. Open /install.php and enter this domain plus database details.
+   install.php writes public_html/.env (mode 0600) and creates tables.
+4. Optional: import database/schema.sql first, then install.php.
+5. Sign in with the admin created by install. Change the password immediately.
+6. Set shop name, logo and phone in Settings.
+
+If File Manager hides .env, use env.example.txt. Do not extract over a live shop.

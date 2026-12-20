@@ -1,0 +1,88 @@
+/**
+ * Aponshop Phase 1 — unified shell (header + sidebar + main canvas).
+ * Loads after theme.css / master-header; uses existing :root tokens only.
+ */
+
+html.ame-platform-contract {
+  font-family:
+    "Noto Sans Bengali",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html.ame-platform-contract body {
+  font-variant-numeric: tabular-nums;
+  background: var(--brand-bg, #fff);
+  color: var(--brand-black, #0f172a);
+}
+
+#main-content.ame-print-root {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  padding-inline: clamp(0.65rem, 2.2vw, 1.25rem);
+  box-sizing: border-box;
+}
+
+.master-header,
+.hdr-wrap,
+.ame-header-bar {
+  border-bottom: 1px solid var(--brand-border-soft, var(--brand-border, #e2e8f0));
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+
+.hdr-icon-btn {
+  border: 0;
+  border-radius: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  transition: background 0.18s ease, transform 0.12s ease;
+}
+
+.hdr-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hdr-icon-btn:active {
+  transform: scale(0.97);
+}
+
+.custom-sidebar {
+  border-right: 1px solid var(--sb-border, var(--brand-border-soft, #e2e8f0));
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.06);
+}
+
+.custom-sidebar .menu-icon-chip,
+.custom-sidebar .sb-sub-icon-chip {
+  border: 0 !important;
+  box-shadow: none;
+}
+
+.custom-sidebar a,
+.custom-sidebar button {
+  border-radius: 10px;
+}
+
+.sidebar-backdrop.active {
+  background: var(--brand-backdrop, rgba(15, 23, 42, 0.38));
+}
+
+@media (min-width: 992px) {
+  body:not(.ame-pos-terminal-page) #main-content {
+    transition: margin-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (max-width: 575.98px) {
+  #main-content.ame-print-root {
+    padding-inline: max(0.5rem, env(safe-area-inset-left, 0px))
+      max(0.5rem, env(safe-area-inset-right, 0px));
+  }
+}

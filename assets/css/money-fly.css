@@ -1,0 +1,88 @@
+.ame-fly-layer,
+.ame-fly-vault,
+.ame-fly-bit {
+  z-index: 9000000 !important;
+}
+.ame-fly-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.ame-fly-vault {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.92);
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #fff;
+  font: 800 15px/1.2 "Noto Sans Bengali", system-ui, sans-serif;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  letter-spacing: -0.02em;
+}
+.ame-fly-vault.is-on {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  transition: opacity 0.2s ease, transform 0.35s cubic-bezier(.22,1,.36,1);
+}
+.ame-fly-vault.is-in { background: #166534; }
+.ame-fly-vault.is-out { background: #9a3412; }
+.ame-fly-vault.is-xfer { background: #1e3a8a; }
+.ame-fly-bit {
+  position: fixed;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+  opacity: 0;
+}
+.ame-fly-coin {
+  width: 42px;
+  height: 42px;
+  margin: -21px 0 0 -21px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 800 18px/1 "Noto Sans Bengali", system-ui, sans-serif;
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+}
+.ame-fly-note {
+  width: 54px;
+  height: 30px;
+  margin: -15px 0 0 -27px;
+  border-radius: 6px;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.25);
+}
+.ame-fly-in.ame-fly-coin {
+  background: radial-gradient(circle at 30% 28%, #86efac, #16a34a 58%, #166534);
+}
+.ame-fly-in.ame-fly-note { background: #16a34a; }
+.ame-fly-out.ame-fly-coin {
+  background: radial-gradient(circle at 30% 28%, #fdba74, #ea580c 58%, #9a3412);
+}
+.ame-fly-out.ame-fly-note { background: #ea580c; }
+.ame-fly-xfer.ame-fly-coin {
+  background: radial-gradient(circle at 30% 28%, #93c5fd, #2563eb 58%, #1e3a8a);
+}
+.ame-fly-xfer.ame-fly-note { background: #2563eb; }
+.ame-fly-hit-in {
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.5), 0 10px 28px rgba(22, 163, 74, 0.2) !important;
+}
+.ame-fly-hit-out {
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.45), 0 10px 28px rgba(234, 88, 12, 0.18) !important;
+}
+.ame-fly-hit-xfer {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.45), 0 10px 28px rgba(37, 99, 235, 0.18) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ame-fly-bit { display: none !important; }
+}
+@media (max-width: 640px) {
+  .ame-fly-vault { top: 52px; font-size: 13px; padding: 8px 16px; }
+  .ame-fly-coin { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+}

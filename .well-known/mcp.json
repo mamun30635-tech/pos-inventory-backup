@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mavo12-public": {
+      "url": "https://mavo12.online/mcp_public.php",
+      "card": "https://mavo12.online/.well-known/mcp/server-card.json"
+    }
+  }
+}

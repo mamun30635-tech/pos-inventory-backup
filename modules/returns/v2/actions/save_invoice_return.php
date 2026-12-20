@@ -92,6 +92,7 @@ try {
     $total_discount = 0;
     $clean_items = [];
     $combined_reason = [];
+    $batch_qty_by_product = [];
 
     // ================= প্রতিটা লাইন আইটেম সার্ভার-সাইডে পুনরায় যাচাই =================
     foreach ($items_raw as $item) {
@@ -117,10 +118,11 @@ try {
             if ($unit_price < 0) { $unit_price = 0; }
             $sold_qty = null;
         } else {
-            $si_stmt = $db->prepare("SELECT qty, sale_price FROM sale_items WHERE sale_id = ? AND product_id = ?");
+            $si_stmt = $db->prepare("SELECT qty, sale_price FROM sale_items WHERE sale_id = ? AND product_id = ? FOR UPDATE");
             $si_stmt->bind_param('ii', $sale_id, $product_id);
             $si_stmt->execute();
             $si = $si_stmt->get_result()->fetch_assoc();
+            $si_stmt->close();
 
             if (!$si) {
                 throw new RuntimeException('⚠️ এই পণ্যটা মূল ইনভয়েসে পাওয়া যায়নি।');
@@ -131,8 +133,9 @@ try {
             $unit_price = round((float)($item['unit_price'] ?? $si['sale_price']), 2);
             if ($unit_price < 0) { $unit_price = (float)$si['sale_price']; }
 
-            $already_returned = get_already_returned_qty($db, $sale_id, $product_id);
-            $remaining = $sold_qty - $already_returned;
+            $already_returned = get_already_returned_qty($db, $sale_id, $product_id, true);
+            $batch_qty = (float)($batch_qty_by_product[$product_id] ?? 0);
+            $remaining = $sold_qty - $already_returned - $batch_qty;
 
             if ($remaining <= 0) {
                 throw new RuntimeException('⚠️ এই পণ্যের আর কোনো ফেরতযোগ্য quantity নেই।');
@@ -140,6 +143,7 @@ try {
             if ($qty > $remaining + 0.001) {
                 throw new RuntimeException('⚠️ ফেরতের পরিমাণ বিক্রিত পরিমাণের চেয়ে বেশি হতে পারবে না (সর্বোচ্চ ' . $remaining . ')।');
             }
+            $batch_qty_by_product[$product_id] = $batch_qty + $qty;
         }
 
         $gross = round($qty * $unit_price, 2);

@@ -52,8 +52,13 @@ if ($account_id) {
     }
 }
 
-if ($product_id <= 0 || $qty <= 0 || $unit_price < 0) {
-    $_SESSION['error'] = 'পণ্য, পরিমাণ ও মূল্য সঠিকভাবে দিন।';
+if ($product_id <= 0) {
+    $_SESSION['error'] = 'একটি পণ্য নির্বাচন করুন।';
+    header('Location: ../create_manual_return.php');
+    exit;
+}
+if ($qty <= 0 || $unit_price < 0) {
+    $_SESSION['error'] = 'পরিমাণ ও মূল্য সঠিকভাবে দিন।';
     header('Location: ../create_manual_return.php');
     exit;
 }

@@ -213,15 +213,25 @@ ame_sales_return_include_nav('exchange');
         var input = document.getElementById(inputId);
         var drop = document.getElementById(dropId);
         var timer = null;
+        var searchVersion = 0;
         var rows = [];
+        function close() {
+            clearTimeout(timer);
+            searchVersion++;
+            drop.classList.remove('open');
+            drop.style.display = 'none';
+            drop.innerHTML = '';
+        }
         input.addEventListener('input', function () {
             clearTimeout(timer);
+            var version = ++searchVersion;
             var q = input.value.trim();
-            if (q.length < 1) { drop.classList.remove('open'); drop.innerHTML = ''; return; }
+            if (q.length < 1) { close(); return; }
             timer = setTimeout(function () {
                 fetch('actions/search_lookup.php?kind=' + encodeURIComponent(kind) + '&q=' + encodeURIComponent(q) + '&limit=40', { credentials: 'same-origin' })
                     .then(function (r) { return r.json(); })
                     .then(function (data) {
+                        if (version !== searchVersion) return;
                         rows = data.rows || [];
                         if (!rows.length) {
                             drop.innerHTML = '<button type="button" disabled style="color:#94a3b8">মিল নেই</button>';
@@ -230,6 +240,7 @@ ame_sales_return_include_nav('exchange');
                                 return '<button type="button" data-ri="' + i + '">' + formatRow(row) + '</button>';
                             }).join('');
                         }
+                        drop.style.display = 'block';
                         drop.classList.add('open');
                     });
             }, 160);
@@ -238,13 +249,13 @@ ame_sales_return_include_nav('exchange');
             var el = ev.target.closest('[data-ri]');
             if (!el) return;
             var row = rows[Number(el.getAttribute('data-ri'))];
-            if (row) onSelect(exNormProduct(row));
-            drop.classList.remove('open');
+            close();
             input.value = '';
+            if (row) onSelect(exNormProduct(row));
         });
         document.addEventListener('click', function (e) {
             if (!e.target.closest('#' + inputId) && !e.target.closest('#' + dropId)) {
-                drop.classList.remove('open');
+                close();
             }
         });
     }

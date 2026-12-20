@@ -18,8 +18,7 @@ include __DIR__ . '/../../../partials/header.php';
 ame_sales_return_include_nav('invoice');
 ?>
 <style>
-    :root { --sr-primary:#059669; --sr-primary-dark:#047857; --sr-bg:#F0FDF4; --sr-border:#D1FAE5; --sr-danger:#DC2626; }
-    .sr-wrap { padding: 14px; max-width: 960px; margin: 0 auto; }
+    .sr-wrap { --sr-primary:#059669; --sr-primary-dark:#047857; --sr-bg:#F0FDF4; --sr-border:#D1FAE5; --sr-danger:#DC2626; padding: 14px; max-width: 960px; margin: 0 auto; }
 
     .sr-topbar { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
     .sr-topbar h2 { margin:0; color:#0F172A; font-size:19px; }
@@ -395,33 +394,50 @@ if (registryCustSearch && registryCustResults) {
     var prodBtn = document.getElementById('registryProdSearchBtn');
     var prodBox = document.getElementById('registryProdResults');
     if (!prodInput || !prodBox) return;
+    var timer = null;
+    var searchVersion = 0;
+    function closeProductResults() {
+        clearTimeout(timer);
+        searchVersion++;
+        prodBox.classList.remove('open');
+        prodBox.style.display = 'none';
+        prodBox.innerHTML = '';
+    }
 
     function runRegistryProductSearch() {
+        clearTimeout(timer);
+        var version = ++searchVersion;
         if (!srRegistryCustomerId) {
             prodBox.innerHTML = '<div class="sr-result-item" style="color:#B45309;font-weight:700;">আগে উপরে রেজিস্টার ক্রেতা বেছে নিন।</div>';
+            prodBox.style.display = 'block';
             prodBox.classList.add('open');
             return;
         }
         var q = prodInput.value.trim();
         prodBox.innerHTML = '<div class="sr-result-item">খোঁজা হচ্ছে...</div>';
+        prodBox.style.display = 'block';
         prodBox.classList.add('open');
-        fetch('actions/search_customer_products.php?customer_id=' + encodeURIComponent(String(srRegistryCustomerId)) + '&q=' + encodeURIComponent(q), { credentials: 'same-origin' })
-            .then(function (res) { return res.json(); })
-            .then(function (data) {
-                if (data.status !== 'success' || !data.lines || !data.lines.length) {
-                    prodBox.innerHTML = '<div class="sr-result-item">' + srEsc(data.message || 'ফেরতযোগ্য পণ্য পাওয়া যায়নি।') + '</div>';
-                    return;
-                }
-                prodBox.innerHTML = data.lines.map(function (ln, idx) {
-                    return '<button type="button" class="sr-result-item" data-reg-prod="' + idx + '">'
-                        + srEsc(ln.product_name) + ' <small>মেমো ' + srEsc(ln.invoice_number)
-                        + ' · বাকি ' + Number(ln.remaining).toFixed(2) + ' · ৳' + Number(ln.unit_price).toFixed(2) + '</small></button>';
-                }).join('');
-                prodBox._lines = data.lines;
-            })
-            .catch(function () {
-                prodBox.innerHTML = '<div class="sr-result-item">সার্ভার ত্রুটি।</div>';
-            });
+        timer = setTimeout(function () {
+            fetch('actions/search_customer_products.php?customer_id=' + encodeURIComponent(String(srRegistryCustomerId)) + '&q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (version !== searchVersion) return;
+                    if (data.status !== 'success' || !data.lines || !data.lines.length) {
+                        prodBox.innerHTML = '<div class="sr-result-item">' + srEsc(data.message || 'ফেরতযোগ্য পণ্য পাওয়া যায়নি।') + '</div>';
+                        return;
+                    }
+                    prodBox.innerHTML = data.lines.map(function (ln, idx) {
+                        return '<button type="button" class="sr-result-item" data-reg-prod="' + idx + '">'
+                            + srEsc(ln.product_name) + ' <small>মেমো ' + srEsc(ln.invoice_number)
+                            + ' · বাকি ' + Number(ln.remaining).toFixed(2) + ' · ৳' + Number(ln.unit_price).toFixed(2) + '</small></button>';
+                    }).join('');
+                    prodBox._lines = data.lines;
+                })
+                .catch(function () {
+                    if (version !== searchVersion) return;
+                    prodBox.innerHTML = '<div class="sr-result-item">সার্ভার ত্রুটি।</div>';
+                });
+        }, 160);
     }
 
     prodBtn.addEventListener('click', runRegistryProductSearch);
@@ -436,8 +452,12 @@ if (registryCustSearch && registryCustResults) {
         if (!hit || !prodBox._lines) return;
         var ln = prodBox._lines[Number(hit.getAttribute('data-reg-prod'))];
         if (!ln) return;
+        closeProductResults();
         loadInvoiceMemo(ln.search_ref, ln.product_id);
-        prodBox.classList.remove('open');
+    });
+    document.addEventListener('click', function (ev) {
+        if (!ev.target.closest('#registryProdSearch') && !ev.target.closest('#registryProdSearchBtn')
+            && !ev.target.closest('#registryProdResults')) closeProductResults();
     });
 })();
 
@@ -474,16 +494,25 @@ function srMoney(n) {
 }
 function srBindLookup(input, box, kind, paint, pick) {
     var timer = null;
+    var searchVersion = 0;
     var rows = [];
-    function close() { box.classList.remove('open'); box.innerHTML = ''; }
+    function close() {
+        clearTimeout(timer);
+        searchVersion++;
+        box.classList.remove('open');
+        box.style.display = 'none';
+        box.innerHTML = '';
+    }
     input.addEventListener('input', function () {
         var q = input.value.trim();
         clearTimeout(timer);
         if (!q) { close(); return; }
+        var version = ++searchVersion;
         timer = setTimeout(function () {
             fetch('actions/search_lookup.php?kind=' + kind + '&q=' + encodeURIComponent(q), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
                 .then(function (res) { return res.json(); })
                 .then(function (data) {
+                    if (version !== searchVersion) return;
                     rows = (data && data.rows) ? data.rows : [];
                     if (!rows.length) {
                         box.innerHTML = '<div class="sr-result-item">কোনো মিল পাওয়া যায়নি</div>';
@@ -492,10 +521,13 @@ function srBindLookup(input, box, kind, paint, pick) {
                             return '<button type="button" class="sr-result-item" data-idx="' + idx + '">' + paint(row) + '</button>';
                         }).join('');
                     }
+                    box.style.display = 'block';
                     box.classList.add('open');
                 })
                 .catch(function () {
+                    if (version !== searchVersion) return;
                     box.innerHTML = '<div class="sr-result-item">সার্চ লোড হয়নি। আবার লিখুন।</div>';
+                    box.style.display = 'block';
                     box.classList.add('open');
                 });
         }, 160);
@@ -505,9 +537,9 @@ function srBindLookup(input, box, kind, paint, pick) {
         if (!hit) return;
         var row = rows[Number(hit.getAttribute('data-idx'))];
         if (!row) return;
-        pick(row);
-        input.value = '';
         close();
+        input.value = '';
+        pick(row);
     });
     return close;
 }

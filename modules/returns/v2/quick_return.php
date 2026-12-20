@@ -181,6 +181,15 @@ ame_sales_return_include_nav('quick');
     var custBox = document.getElementById('qrCustResults');
     var prodIn = document.getElementById('qrProdSearch');
     var prodBox = document.getElementById('qrProdResults');
+    var productSearchVersion = 0;
+
+    function closeProductResults() {
+        clearTimeout(prodIn._t);
+        productSearchVersion++;
+        prodBox.classList.remove('open');
+        prodBox.style.display = 'none';
+        prodBox.innerHTML = '';
+    }
 
     function esc(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -193,15 +202,25 @@ ame_sales_return_include_nav('quick');
     }
     function bindSearch(input, box, kind, onPick) {
         var timer = null;
+        var searchVersion = 0;
         var rows = [];
+        function close() {
+            clearTimeout(timer);
+            searchVersion++;
+            box.classList.remove('open');
+            box.style.display = 'none';
+            box.innerHTML = '';
+        }
         input.addEventListener('input', function () {
             clearTimeout(timer);
+            var version = ++searchVersion;
             var q = input.value.trim();
-            if (!q) { box.classList.remove('open'); box.innerHTML = ''; return; }
+            if (!q) { close(); return; }
             timer = setTimeout(function () {
                 fetch('actions/search_lookup.php?kind=' + kind + '&q=' + encodeURIComponent(q), { credentials: 'same-origin' })
                     .then(function (r) { return r.json(); })
                     .then(function (data) {
+                        if (version !== searchVersion) return;
                         rows = data.rows || [];
                         box.innerHTML = rows.length
                             ? rows.map(function (row, i) {
@@ -210,6 +229,7 @@ ame_sales_return_include_nav('quick');
                                     : esc(row.name)) + '</button>';
                             }).join('')
                             : '<div class="qr-result-item" style="cursor:default;">মিল নেই</div>';
+                        box.style.display = 'block';
                         box.classList.add('open');
                     });
             }, 160);
@@ -218,9 +238,12 @@ ame_sales_return_include_nav('quick');
             var b = ev.target.closest('[data-i]');
             if (!b) return;
             var row = rows[Number(b.getAttribute('data-i'))];
-            if (row) onPick(row);
-            box.classList.remove('open');
+            close();
             input.value = '';
+            if (row) onPick(row);
+        });
+        document.addEventListener('click', function (ev) {
+            if (!ev.target.closest('#' + input.id) && !ev.target.closest('#' + box.id)) close();
         });
     }
 
@@ -236,13 +259,16 @@ ame_sales_return_include_nav('quick');
     });
 
     prodIn.addEventListener('input', function () {
-        if (!state.customerId) return;
+        if (!state.customerId) { closeProductResults(); return; }
         var q = prodIn.value.trim();
         clearTimeout(prodIn._t);
+        if (!q) { closeProductResults(); return; }
+        var version = ++productSearchVersion;
         prodIn._t = setTimeout(function () {
             fetch('actions/search_customer_products.php?customer_id=' + state.customerId + '&q=' + encodeURIComponent(q), { credentials: 'same-origin' })
                 .then(function (r) { return r.json(); })
                 .then(function (data) {
+                    if (version !== productSearchVersion) return;
                     var lines = data.lines || [];
                     prodBox.innerHTML = lines.length
                         ? lines.map(function (ln, i) {
@@ -254,6 +280,7 @@ ame_sales_return_include_nav('quick');
                         }).join('')
                         : '<div class="qr-result-item" style="cursor:default;">ফেরতযোগ্য পণ্য নেই</div>';
                     prodBox._lines = lines;
+                    prodBox.style.display = 'block';
                     prodBox.classList.add('open');
                 });
         }, 180);
@@ -264,6 +291,7 @@ ame_sales_return_include_nav('quick');
         if (!b || !prodBox._lines) return;
         var ln = prodBox._lines[Number(b.getAttribute('data-li'))];
         if (!ln) return;
+        closeProductResults();
         ln.ask_price = Number(ln.unit_price) || Number(ln.retail_price) || 0;
         state.line = ln;
         state.priceType = 'retail';
@@ -283,13 +311,17 @@ ame_sales_return_include_nav('quick');
         document.getElementById('qrSummary').classList.add('show');
         document.getElementById('qrSubmitBtn').disabled = false;
         qrSyncPriceUi();
-        prodBox.classList.remove('open');
         prodIn.value = ln.product_name;
+    });
+
+    document.addEventListener('click', function (ev) {
+        if (!ev.target.closest('#qrProdSearch') && !ev.target.closest('#qrProdResults')) closeProductResults();
     });
 
     function resetProduct() {
         state.line = null;
         state.priceType = 'retail';
+        closeProductResults();
         qrShowPriceNote('');
         ['qrSaleId', 'qrProductId', 'qrUnitPrice'].forEach(function (id) { document.getElementById(id).value = ''; });
         document.getElementById('qrProdChip').classList.remove('show');

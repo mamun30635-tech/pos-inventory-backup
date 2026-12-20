@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../../../includes/config.php';
+require_once __DIR__ . '/../../../../includes/account_functions.php';
 require_once __DIR__ . '/../../../../includes/return_v2_functions.php';
 
 ensure_return_v2_schema($db);
@@ -13,47 +14,65 @@ csrf_verify();
 $customer_id = (int)($_POST['customer_id'] ?? 0);
 $sale_id = (int)($_POST['sale_id'] ?? 0);
 $product_id = (int)($_POST['product_id'] ?? 0);
+$account_id = (int)($_POST['account_id'] ?? 0);
 $qty = round((float)($_POST['qty'] ?? 1), 2);
 $unit_price = round((float)($_POST['unit_price'] ?? 0), 2);
 $sales_type = in_array($_POST['sales_type'] ?? '', ['retail', 'wholesale'], true) ? $_POST['sales_type'] : 'retail';
 $reason = substr(trim((string)($_POST['reason'] ?? 'গ্রাহক ফেরত')), 0, 100);
 
-if ($customer_id <= 0 || $sale_id <= 0 || $product_id <= 0) {
-    $_SESSION['error'] = 'ক্রেতা ও পণ্য নির্বাচন করুন।';
-    header('Location: ../quick_return.php');
-    exit;
-}
-if ($qty <= 0) {
-    $_SESSION['error'] = 'ফেরত পরিমাণ দিন।';
+if ($product_id <= 0 || $qty <= 0 || $unit_price < 0) {
+    $_SESSION['error'] = 'সঠিক পণ্য, পরিমাণ ও মূল্য নির্বাচন করুন।';
     header('Location: ../quick_return.php');
     exit;
 }
 
-$saleCheck = $db->prepare(
-    "SELECT s.id, s.customer_id, c.name AS customer_name
-     FROM sales s
-     LEFT JOIN customers c ON c.id = s.customer_id
-     WHERE s.id = ? AND s.status = 'completed' AND s.customer_id = ?
-     LIMIT 1"
-);
-if (!$saleCheck) {
-    $_SESSION['error'] = 'ডাটাবেস ত্রুটি।';
-    header('Location: ../quick_return.php');
-    exit;
-}
-$saleCheck->bind_param('ii', $sale_id, $customer_id);
-$saleCheck->execute();
-$sale = $saleCheck->get_result()->fetch_assoc();
-$saleCheck->close();
-if (!$sale) {
-    $_SESSION['error'] = 'এই পণ্যটি ওই ক্রেতার মেমোতে নেই বা মেমো সম্পন্ন নয়।';
-    header('Location: ../quick_return.php');
-    exit;
-}
-
-$customer_name = trim((string)($sale['customer_name'] ?? ''));
-if ($customer_name === '') {
-    $customer_name = 'রেজিস্টার ক্রেতা';
+$refund_method = 'customer_balance';
+$selected_account = null;
+if ($customer_id > 0) {
+    if ($sale_id <= 0) {
+        $_SESSION['error'] = 'নিবন্ধিত ক্রেতার সম্পন্ন মেমো নির্বাচন করুন।';
+        header('Location: ../quick_return.php');
+        exit;
+    }
+    $saleCheck = $db->prepare(
+        "SELECT s.id, s.customer_id, c.name AS customer_name
+         FROM sales s
+         LEFT JOIN customers c ON c.id = s.customer_id
+         WHERE s.id = ? AND s.status = 'completed' AND s.customer_id = ?
+         LIMIT 1"
+    );
+    if (!$saleCheck) {
+        $_SESSION['error'] = 'ডাটাবেস ত্রুটি।';
+        header('Location: ../quick_return.php');
+        exit;
+    }
+    $saleCheck->bind_param('ii', $sale_id, $customer_id);
+    $saleCheck->execute();
+    $sale = $saleCheck->get_result()->fetch_assoc();
+    $saleCheck->close();
+    if (!$sale) {
+        $_SESSION['error'] = 'এই পণ্যটি ওই ক্রেতার মেমোতে নেই বা মেমো সম্পন্ন নয়।';
+        header('Location: ../quick_return.php');
+        exit;
+    }
+    $customer_name = trim((string)($sale['customer_name'] ?? '')) ?: 'Retail Customer';
+} else {
+    $sale_id = 0;
+    $customer_name = 'Retail Customer';
+    if ($account_id <= 0) {
+        $_SESSION['error'] = 'Retail Customer ফেরতের জন্য পেমেন্ট অ্যাকাউন্ট নির্বাচন করুন।';
+        header('Location: ../quick_return.php');
+        exit;
+    }
+    try {
+        $selected_account = ame_require_active_account($db, $account_id);
+    } catch (Throwable $e) {
+        $_SESSION['error'] = $e->getMessage();
+        header('Location: ../quick_return.php');
+        exit;
+    }
+    $payment_method = ame_account_payment_method($selected_account);
+    $refund_method = $payment_method === 'bank' ? 'bank_transfer' : ($payment_method === 'mobile' ? 'mobile_banking' : 'cash_refund');
 }
 
 $item = [
@@ -72,14 +91,14 @@ try {
     $result = ame_return_v2_save_and_complete_invoice_return(
         $db,
         $user_id,
-        $sale_id,
-        $customer_id,
+        $sale_id > 0 ? $sale_id : null,
+        $customer_id > 0 ? $customer_id : null,
         $customer_name,
         $sales_type,
         [$item],
-        false,
-        'customer_balance',
-        null,
+        $customer_id <= 0,
+        $refund_method,
+        $selected_account ? $account_id : null,
         'দ্রুত ফেরত — ক্রেতা + পণ্য'
     );
     $db->commit();

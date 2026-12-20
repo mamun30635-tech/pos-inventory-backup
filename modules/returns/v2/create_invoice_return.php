@@ -102,8 +102,9 @@ if (!$return_workspace_embed) {
     .sr-memo-btn.ex { background:#EDE9FE; color:#5B21B6; }
     .sr-memo-muted { color:#94A3B8; font-size:11px; }
 </style>
+<link rel="stylesheet" href="return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
 
-<div class="sr-wrap">
+<div class="sr-wrap rv2-design">
     <div class="sr-topbar">
         <div>
             <h2>🔄 বিক্রয় ফেরত <span style="font-weight:400; color:#94A3B8; font-size:14px;">Sales Return</span></h2>
@@ -127,11 +128,11 @@ if (!$return_workspace_embed) {
         <div class="sr-summary-card highlight"><div class="lbl">মোট ফেরত</div><div class="val" id="summaryTotal">৳0.00</div></div>
     </div>
 
-    <form action="actions/save_invoice_return.php" method="POST" id="returnForm">
+    <form action="actions/save_invoice_return.php" method="POST" id="returnForm" target="_top">
         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
         <input type="hidden" name="sale_id" id="saleIdInput">
         <input type="hidden" name="customer_id" id="customerIdInput">
-        <input type="hidden" name="customer_name" id="customerNameInput">
+        <input type="hidden" name="customer_name" id="customerNameInput" value="Retail Customer">
         <input type="hidden" name="sales_type" id="salesTypeInput" value="retail">
         <input type="hidden" name="items_json" id="itemsJsonInput">
         <input type="hidden" name="refund_method" id="refundMethodInput" value="customer_balance">

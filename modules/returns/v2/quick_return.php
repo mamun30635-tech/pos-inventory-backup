@@ -1,9 +1,11 @@
 <?php
 require_once __DIR__ . '/../../../includes/config.php';
+require_once __DIR__ . '/../../../includes/account_functions.php';
 require_once __DIR__ . '/../../../includes/return_v2_functions.php';
 require_once __DIR__ . '/../sales_return_module.php';
 
 ensure_return_v2_schema($db);
+$accounts = ame_active_accounts($db);
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -50,11 +52,12 @@ if (!$return_workspace_embed) {
     .qr-price-inp { width: 100px; text-align: right; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #e2e8f0; font-weight: 700; }
     .qr-price-inp:focus { border-color: #dc2626; outline: none; }
 </style>
+<link rel="stylesheet" href="return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
 
-<div class="qr-wrap">
+<div class="qr-wrap rv2-design">
     <div class="qr-hero">
         <h2>⚡ দ্রুত বিক্রয় ফেরত</h2>
-        <p>① রেজিস্টার ক্রেতার নাম → ② পণ্য বেছে নিন → এক ক্লিকে স্টক + বকেয়া আপডেট ও শেয়ারযোগ্য মেমো</p>
+        <p>① কাস্টমার বাছুন বা Retail Customer-এর জন্য ফাঁকা রাখুন → ② পণ্য বেছে নিন → ফেরত সম্পন্ন করে প্রিন্টযোগ্য মেমো তৈরি করুন</p>
     </div>
 
     <?php if (!empty($_SESSION['error'])): ?>
@@ -63,9 +66,10 @@ if (!$return_workspace_embed) {
         </div>
     <?php endif; ?>
 
-    <form method="post" action="actions/quick_customer_return.php" id="quickReturnForm">
+    <form method="post" action="actions/quick_customer_return.php" id="quickReturnForm" target="_top">
         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
         <input type="hidden" name="customer_id" id="qrCustomerId" value="">
+        <input type="hidden" name="customer_name" id="qrCustomerName" value="Retail Customer">
         <input type="hidden" name="sale_id" id="qrSaleId" value="">
         <input type="hidden" name="product_id" id="qrProductId" value="">
         <input type="hidden" name="unit_price" id="qrUnitPrice" value="">
@@ -73,16 +77,16 @@ if (!$return_workspace_embed) {
 
         <div class="qr-step">
             <span class="qr-step-num">১</span>
-            <h3>রেজিস্টার ক্রেতা</h3>
-            <input type="text" class="qr-input" id="qrCustSearch" autocomplete="off" placeholder="নাম, ফোন বা কোড লিখুন...">
+            <h3>কাস্টমার (ঐচ্ছিক)</h3>
+            <input type="text" class="qr-input" id="qrCustSearch" autocomplete="off" placeholder="নাম, ফোন বা কোড — Retail Customer হলে খালি রাখুন">
             <div class="qr-results" id="qrCustResults"></div>
-            <div class="qr-chip" id="qrCustChip"><strong id="qrCustName"></strong><br><small id="qrCustBal"></small></div>
+            <div class="qr-chip" id="qrCustChip"><strong id="qrCustName"></strong><br><small id="qrCustBal"></small><button type="button" id="qrClearCustomer">কাস্টমার সরান</button></div>
         </div>
 
         <div class="qr-step">
             <span class="qr-step-num">২</span>
-            <h3>পণ্য (ক্রেতার যেকোনো মেমো থেকে)</h3>
-            <input type="text" class="qr-input" id="qrProdSearch" autocomplete="off" placeholder="পণ্যের নাম বা কোড..." disabled>
+            <h3 id="qrProductHeading">পণ্য (ক্যাটালগ থেকে)</h3>
+            <input type="text" class="qr-input" id="qrProdSearch" autocomplete="off" placeholder="পণ্যের নাম বা কোড লিখুন...">
             <div class="qr-results" id="qrProdResults"></div>
             <div class="qr-chip" id="qrProdChip"><strong id="qrProdName"></strong><br><small id="qrProdMeta"></small></div>
         </div>
@@ -90,6 +94,13 @@ if (!$return_workspace_embed) {
         <div class="qr-step qr-summary" id="qrSummary">
             <span class="qr-step-num">৩</span>
             <h3>ফেরত নিশ্চিত করুন</h3>
+            <div id="qrRetailAccountGroup">
+                <label for="qrAccountSelect">Retail Customer ফেরত পেমেন্ট অ্যাকাউন্ট *</label>
+                <select name="account_id" id="qrAccountSelect" required>
+                    <?php echo ame_render_account_options($accounts, 0, 'যে অ্যাকাউন্ট থেকে ফেরত যাবে'); ?>
+                </select>
+                <p class="qr-muted">নিবন্ধিত কাস্টমার বাছলে তার ব্যালেন্সে সমন্বয় হবে; কাস্টমার না বাছলে নির্বাচিত অ্যাকাউন্ট থেকে ফেরত যাবে।</p>
+            </div>
             <div class="qr-price-modes" id="qrPriceModes" role="group" aria-label="ফেরতের দামের ধরন">
                 <span>ফেরতের দাম</span>
                 <button type="button" data-qr-price="wholesale">পাইকারি</button>
@@ -116,7 +127,7 @@ if (!$return_workspace_embed) {
 
 <script>
 (function () {
-    var state = { customerId: 0, line: null, priceType: 'retail' };
+    var state = { customerId: 0, customerName: 'Retail Customer', line: null, priceType: 'retail' };
     var qrTypeLabels = { wholesale: 'পাইকারি', retail: 'খুচরা', dealer: 'ডিলার', price: 'প্রাইস' };
 
     function qrUnitFor(line, type) {
@@ -185,7 +196,21 @@ if (!$return_workspace_embed) {
     var custBox = document.getElementById('qrCustResults');
     var prodIn = document.getElementById('qrProdSearch');
     var prodBox = document.getElementById('qrProdResults');
+    var retailAccountGroup = document.getElementById('qrRetailAccountGroup');
+    var accountSelect = document.getElementById('qrAccountSelect');
+    var productHeading = document.getElementById('qrProductHeading');
     var productSearchVersion = 0;
+
+    function syncCustomerMode() {
+        var retail = !state.customerId;
+        state.customerName = retail ? 'Retail Customer' : state.customerName;
+        document.getElementById('qrCustomerName').value = state.customerName;
+        retailAccountGroup.style.display = retail ? 'block' : 'none';
+        accountSelect.required = retail;
+        if (!retail) accountSelect.value = '';
+        productHeading.textContent = retail ? 'পণ্য (ক্যাটালগ থেকে)' : 'পণ্য (কাস্টমারের মেমো থেকে)';
+        prodIn.placeholder = retail ? 'পণ্যের নাম বা কোড লিখুন...' : 'পণ্যের নাম বা কোড...';
+    }
 
     function closeProductResults() {
         clearTimeout(prodIn._t);
@@ -253,36 +278,68 @@ if (!$return_workspace_embed) {
 
     bindSearch(custIn, custBox, 'customer', function (c) {
         state.customerId = Number(c.id) || 0;
+        state.customerName = c.name || 'Retail Customer';
         document.getElementById('qrCustomerId').value = state.customerId;
         document.getElementById('qrCustName').textContent = c.name;
         document.getElementById('qrCustBal').textContent = fmtBal(c.balance);
         document.getElementById('qrCustChip').classList.add('show');
-        prodIn.disabled = false;
+        syncCustomerMode();
         prodIn.focus();
         resetProduct();
     });
 
+    document.getElementById('qrClearCustomer').addEventListener('click', function () {
+        state.customerId = 0;
+        state.customerName = 'Retail Customer';
+        document.getElementById('qrCustomerId').value = '';
+        document.getElementById('qrCustChip').classList.remove('show');
+        syncCustomerMode();
+        resetProduct();
+    });
+
     prodIn.addEventListener('input', function () {
-        if (!state.customerId) { closeProductResults(); return; }
         var q = prodIn.value.trim();
         clearTimeout(prodIn._t);
         if (!q) { closeProductResults(); return; }
         var version = ++productSearchVersion;
         prodIn._t = setTimeout(function () {
-            fetch('actions/search_customer_products.php?customer_id=' + state.customerId + '&q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+            var searchUrl = state.customerId
+                ? 'actions/search_customer_products.php?customer_id=' + state.customerId + '&q=' + encodeURIComponent(q)
+                : 'actions/search_lookup.php?kind=product&q=' + encodeURIComponent(q);
+            fetch(searchUrl, { credentials: 'same-origin' })
                 .then(function (r) { return r.json(); })
                 .then(function (data) {
                     if (version !== productSearchVersion) return;
-                    var lines = data.lines || [];
+                    var lines = state.customerId
+                        ? (data.lines || [])
+                        : (data.rows || []).map(function (row) {
+                            return {
+                                sale_id: null,
+                                product_id: row.id,
+                                product_name: row.name,
+                                invoice_number: 'Retail Customer',
+                                remaining: null,
+                                unit_price: row.sale_price,
+                                retail_price: row.sale_price,
+                                wholesale_price: row.wholesale_price,
+                                dealer_price: row.dealer_price,
+                                ask_price: row.sale_price,
+                                manual: true
+                            };
+                        });
                     prodBox.innerHTML = lines.length
                         ? lines.map(function (ln, i) {
+                            var meta = ln.manual
+                                ? 'Retail Customer · খুচরা ৳' + Number(ln.retail_price || ln.unit_price || 0).toFixed(2)
+                                    + ' · পাইকারি ৳' + Number(ln.wholesale_price || 0).toFixed(2)
+                                : 'মেমো ' + esc(ln.invoice_number) + ' · বাকি ' + Number(ln.remaining).toFixed(2)
+                                    + ' · খুচরা ৳' + Number(ln.retail_price || ln.unit_price || 0).toFixed(2)
+                                    + ' · পাইকারি ৳' + Number(ln.wholesale_price || 0).toFixed(2)
+                                    + ' · ডিলার ৳' + Number(ln.dealer_price || 0).toFixed(2);
                             return '<button type="button" class="qr-result-item" data-li="' + i + '">' + esc(ln.product_name)
-                                + '<small>মেমো ' + esc(ln.invoice_number) + ' · বাকি ' + Number(ln.remaining).toFixed(2)
-                                + ' · খু ৳' + Number(ln.retail_price || ln.unit_price || 0).toFixed(0)
-                                + ' পা ৳' + Number(ln.wholesale_price || 0).toFixed(0)
-                                + ' ডি ৳' + Number(ln.dealer_price || 0).toFixed(0) + '</small></button>';
+                                + '<small>' + meta + '</small></button>';
                         }).join('')
-                        : '<div class="qr-result-item" style="cursor:default;">ফেরতযোগ্য পণ্য নেই</div>';
+                        : '<div class="qr-result-item" style="cursor:default;">' + (state.customerId ? 'ফেরতযোগ্য পণ্য নেই' : 'কোনো পণ্য পাওয়া যায়নি') + '</div>';
                     prodBox._lines = lines;
                     prodBox.style.display = 'block';
                     prodBox.classList.add('open');
@@ -302,16 +359,23 @@ if (!$return_workspace_embed) {
         document.querySelectorAll('#qrPriceModes [data-qr-price]').forEach(function (btn) {
             btn.classList.toggle('is-on', btn.getAttribute('data-qr-price') === 'retail');
         });
-        document.getElementById('qrSaleId').value = ln.sale_id;
+        document.getElementById('qrSaleId').value = ln.sale_id || '';
         document.getElementById('qrProductId').value = ln.product_id;
         document.getElementById('qrProdName').textContent = ln.product_name;
-        document.getElementById('qrProdMeta').textContent = 'মেমো ' + ln.invoice_number + ' · সর্বোচ্চ ' + Number(ln.remaining).toFixed(2)
-            + ' · খুচরা ৳' + Number(ln.retail_price || ln.unit_price || 0).toFixed(2)
-            + ' · পাইকারি ৳' + Number(ln.wholesale_price || 0).toFixed(2)
-            + ' · ডিলার ৳' + Number(ln.dealer_price || 0).toFixed(2);
+        document.getElementById('qrProdMeta').textContent = ln.manual
+            ? 'Retail Customer · ক্যাটালগ পণ্য · খুচরা ৳' + Number(ln.retail_price || ln.unit_price || 0).toFixed(2)
+            : 'মেমো ' + ln.invoice_number + ' · সর্বোচ্চ ' + Number(ln.remaining).toFixed(2)
+                + ' · খুচরা ৳' + Number(ln.retail_price || ln.unit_price || 0).toFixed(2)
+                + ' · পাইকারি ৳' + Number(ln.wholesale_price || 0).toFixed(2)
+                + ' · ডিলার ৳' + Number(ln.dealer_price || 0).toFixed(2);
         document.getElementById('qrProdChip').classList.add('show');
-        document.getElementById('qrQty').max = ln.remaining;
-        document.getElementById('qrQty').value = Math.min(1, Number(ln.remaining));
+        if (ln.manual) {
+            document.getElementById('qrQty').removeAttribute('max');
+            document.getElementById('qrQty').value = 1;
+        } else {
+            document.getElementById('qrQty').max = ln.remaining;
+            document.getElementById('qrQty').value = Math.min(1, Number(ln.remaining));
+        }
         document.getElementById('qrSummary').classList.add('show');
         document.getElementById('qrSubmitBtn').disabled = false;
         qrSyncPriceUi();
@@ -334,6 +398,7 @@ if (!$return_workspace_embed) {
         document.getElementById('qrPriceInp').value = '0';
         prodIn.value = '';
     }
+    syncCustomerMode();
 })();
 </script>
 

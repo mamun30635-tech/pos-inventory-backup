@@ -18,8 +18,9 @@ if (!$return_workspace_embed) {
 <?php $exCssVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/sales-return-module.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
 <link rel="stylesheet" href="/assets/css/exchange-desk.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
 
-<div class="ex-page">
+<div class="ex-page rv2-design">
     <div class="ex-panel">
         <div class="ex-panel-head">
             <h1>পণ্য বদল (এক্সচেঞ্জ)</h1>
@@ -30,10 +31,10 @@ if (!$return_workspace_embed) {
                 <div class="ex-alert err"><?php echo htmlspecialchars((string) $_SESSION['error']); unset($_SESSION['error']); ?></div>
             <?php endif; ?>
 
-            <form action="actions/save_exchange.php" method="post" id="exchangeForm">
+            <form action="actions/save_exchange.php" method="post" id="exchangeForm" target="_top">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="customer_id" id="customerIdInput" value="">
-                <input type="hidden" name="customer_name" id="customerNameInput" value="">
+                <input type="hidden" name="customer_name" id="customerNameInput" value="Retail Customer">
                 <input type="hidden" name="return_items_json" id="returnItemsJson" value="[]">
                 <input type="hidden" name="replacement_items_json" id="replaceItemsJson" value="[]">
                 <input type="hidden" name="adjustment" id="adjustmentInput" value="0">
@@ -43,6 +44,7 @@ if (!$return_workspace_embed) {
                     <label>কাস্টমার (ঐচ্ছিক)</label>
                     <input type="text" id="custSearch" autocomplete="off" placeholder="নাম বা ফোন দিয়ে খুঁজুন…">
                     <div class="ex-drop" id="custResults"></div>
+                    <small>কাস্টমার না বাছলে Retail Customer হিসেবে সংরক্ষণ হবে।</small>
                     <div class="ex-chip" id="custChip">
                         <span id="custChipText"></span>
                         <button type="button" id="custClear">সরান</button>
@@ -142,6 +144,7 @@ if (!$return_workspace_embed) {
     var exState = { priceType: 'retail', custBalance: null, returnPick: null, givePick: null };
     var exReturnLines = [];
     var exGiveLines = [];
+    var exSearchClosers = {};
 
     function esc(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -226,6 +229,7 @@ if (!$return_workspace_embed) {
             drop.style.display = 'none';
             drop.innerHTML = '';
         }
+        exSearchClosers[inputId] = close;
         input.addEventListener('input', function () {
             clearTimeout(timer);
             var version = ++searchVersion;
@@ -291,7 +295,7 @@ if (!$return_workspace_embed) {
     document.getElementById('custClear').addEventListener('click', function () {
         exState.custBalance = null;
         document.getElementById('customerIdInput').value = '';
-        document.getElementById('customerNameInput').value = '';
+        document.getElementById('customerNameInput').value = 'Retail Customer';
         document.getElementById('custChip').classList.remove('show');
         calcExchange();
     });
@@ -310,6 +314,8 @@ if (!$return_workspace_embed) {
     }
 
     function exAddLine(side) {
+        var inputId = side === 'return' ? 'returnProdSearch' : 'giveProdSearch';
+        if (exSearchClosers[inputId]) exSearchClosers[inputId]();
         var pick = side === 'return' ? exState.returnPick : exState.givePick;
         if (!pick) {
             alert(side === 'return' ? 'ফেরত পণ্য বেছে নিন (সার্চ থেকে)।' : 'বদলি পণ্য বেছে নিন (সার্চ থেকে)।');

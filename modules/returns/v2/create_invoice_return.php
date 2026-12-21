@@ -1,5 +1,10 @@
 <?php
 /* 10.98.726 */
+if (!headers_sent()) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+}
 require_once __DIR__ . '/../../../includes/config.php';
 require_once __DIR__ . '/../../../includes/account_functions.php';
 require_once __DIR__ . '/../../../includes/return_v2_functions.php';

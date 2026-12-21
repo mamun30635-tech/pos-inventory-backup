@@ -78,7 +78,7 @@ if (!function_exists('ame_ret_v2_respond_success')) {
                 'return_no' => $return_no,
                 'redirect' => $viewUrl,
                 'message' => $message,
-            ], JSON_UNESCAPED_UNICODE);
+            ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             exit;
         }
 
@@ -103,7 +103,7 @@ if (!function_exists('ame_ret_v2_respond_error')) {
                 'success' => false,
                 'message' => $message,
                 'error' => $message,
-            ], JSON_UNESCAPED_UNICODE);
+            ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             exit;
         }
 

@@ -13,6 +13,7 @@ $workspaceFramePaths = [
     'manual' => 'create_manual_return.php',
     'exchange' => 'create_exchange.php',
 ];
+$workspaceFrameVer = (defined('AME_SALES_RETURN_MODULE_REV') ? AME_SALES_RETURN_MODULE_REV : '1') . '-rv2-20261221-r3';
 ?>
 <section id="returnWorkspace" class="rvw-workspace rv2-workspace" aria-label="বিক্রয় ফেরত workspace" <?php echo $workspaceInitiallyHidden ? 'hidden' : ''; ?>>
     <div class="rvw-heading">
@@ -33,15 +34,16 @@ $workspaceFramePaths = [
     </div>
     <?php foreach ($workspaceTabs as $tabId => $tab): ?>
         <?php $isActive = $tabId === $workspaceInitialTab; ?>
+        <?php $frameUrl = $workspaceFramePaths[$tabId] . '?workspace_embed=1&v=' . rawurlencode($workspaceFrameVer); ?>
         <section class="rvw-panel" id="return-panel-<?php echo htmlspecialchars($tabId, ENT_QUOTES, 'UTF-8'); ?>"
                  role="tabpanel" aria-labelledby="return-tab-<?php echo htmlspecialchars($tabId, ENT_QUOTES, 'UTF-8'); ?>"
                  <?php echo $isActive ? '' : 'hidden'; ?>>
             <iframe class="rvw-frame" title="<?php echo htmlspecialchars($tab['title'], ENT_QUOTES, 'UTF-8'); ?>"
                     data-workspace-frame="<?php echo htmlspecialchars($tabId, ENT_QUOTES, 'UTF-8'); ?>"
                     <?php if ($isActive && !$workspaceInitiallyHidden): ?>
-                        src="<?php echo htmlspecialchars($workspaceFramePaths[$tabId] . '?workspace_embed=1', ENT_QUOTES, 'UTF-8'); ?>"
+                        src="<?php echo htmlspecialchars($frameUrl, ENT_QUOTES, 'UTF-8'); ?>"
                     <?php else: ?>
-                        data-src="<?php echo htmlspecialchars($workspaceFramePaths[$tabId] . '?workspace_embed=1', ENT_QUOTES, 'UTF-8'); ?>"
+                        data-src="<?php echo htmlspecialchars($frameUrl, ENT_QUOTES, 'UTF-8'); ?>"
                     <?php endif; ?>></iframe>
         </section>
     <?php endforeach; ?>

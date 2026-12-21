@@ -15,14 +15,17 @@
         var target = appendCacheBust(url);
         if (!target) return;
         try {
-            if (window.top && window.top !== window) {
-                window.top.location.replace(target);
+            target = new URL(target, window.location.href).href;
+        } catch (e) {}
+        try {
+            if (window.top) {
+                window.top.location.href = target;
                 return;
             }
         } catch (err) {
-            // Fall through to current window if top is inaccessible.
+            // Fall through to current window if top is blocked.
         }
-        window.location.replace(target);
+        window.location.assign(target);
     }
 
     function setFormError(form, message) {
@@ -113,9 +116,18 @@
             window.AmeSubmitWait.veil('সংরক্ষণ হচ্ছে, মেমো খোলা হচ্ছে…');
         }
 
-        var actionUrl = form.getAttribute('action') || form.action;
-        var formData = new FormData(form);
-        formData.set('_ajax', '1');
+        var actionUrl = '';
+        var formData = null;
+        try {
+            var rawAction = form.getAttribute('action') || form.action || '';
+            actionUrl = new URL(rawAction, window.location.href).href;
+            formData = new FormData(form);
+            formData.set('_ajax', '1');
+        } catch (prepErr) {
+            resetFormState(form);
+            setFormError(form, 'ফর্ম পাঠাতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+            return;
+        }
 
         fetch(actionUrl, {
             method: 'POST',
@@ -133,13 +145,14 @@
                     return null;
                 }
                 return res.text().then(function (text) {
+                    var clean = String(text || '').replace(/^\uFEFF/, '').trim();
                     var data = null;
                     try {
-                        data = text ? JSON.parse(text) : null;
+                        data = clean ? JSON.parse(clean) : null;
                     } catch (e) {
                         data = null;
                     }
-                    return { res: res, data: data, raw: text };
+                    return { res: res, data: data, raw: clean };
                 });
             })
             .then(function (payload) {
@@ -161,9 +174,9 @@
             });
     };
 
-    window.addEventListener('pageshow', function () {
+    window.addEventListener('pageshow', function (ev) {
         document.querySelectorAll('form[id]').forEach(function (form) {
-            if (form.__ameRetSubmitting) {
+            if (form.__ameRetSubmitting || (ev && ev.persisted)) {
                 resetFormState(form);
             }
         });

@@ -1,7 +1,15 @@
 <?php
+if (!headers_sent()) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+}
 require_once __DIR__ . '/../../../includes/config.php';
+require_once __DIR__ . '/../../../includes/account_functions.php';
 require_once __DIR__ . '/../../../includes/return_v2_functions.php';
 ensure_return_v2_schema($db);
+
+$accounts = ame_active_accounts($db);
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -17,7 +25,11 @@ if (!$return_workspace_embed) {
 <?php $exCssVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/exchange-desk.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-readability-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-exchange-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<?php endif; ?>
+<?php if ($return_workspace_embed): ?>
+<link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
+<script src="/assets/js/ame-account-select.js?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 <?php endif; ?>
 
 <div class="ex-page rv2-design">
@@ -39,6 +51,8 @@ if (!$return_workspace_embed) {
                 <input type="hidden" name="replacement_items_json" id="replaceItemsJson" value="[]">
                 <input type="hidden" name="adjustment" id="adjustmentInput" value="0">
                 <input type="hidden" name="sales_type" id="salesTypeInput" value="retail">
+                <input type="hidden" name="refund_method" id="exRefundMethod" value="customer_balance">
+                <input type="hidden" name="posted_account_id" id="exPostedAccountId" value="">
 
                 <div class="ex-field">
                     <label>কাস্টমার (ঐচ্ছিক)</label>
@@ -62,59 +76,61 @@ if (!$return_workspace_embed) {
                     <p class="ex-note" id="exPriceNote"></p>
                 </div>
 
-                <section class="ex-block return" aria-labelledby="exReturnTitle">
-                    <h2 id="exReturnTitle">কাস্টমার ফেরত দিচ্ছে</h2>
-                    <div class="ex-add-row">
-                        <div class="ex-field">
-                            <label>পণ্য যোগ</label>
-                            <input type="text" id="returnProdSearch" autocomplete="off" placeholder="নাম বা কোড…">
-                            <div class="ex-drop" id="returnProdResults"></div>
+                <div class="ex-split-grid">
+                    <section class="ex-block return" aria-labelledby="exReturnTitle">
+                        <h2 id="exReturnTitle">কাস্টমার ফেরত দিচ্ছে</h2>
+                        <div class="ex-add-row">
+                            <div class="ex-field">
+                                <label>পণ্য যোগ</label>
+                                <input type="text" id="returnProdSearch" autocomplete="off" placeholder="নাম, আইডি বা কোড…">
+                                <div class="ex-drop" id="returnProdResults"></div>
+                            </div>
+                            <button type="button" class="ex-add-btn" id="returnAddBtn">+ লাইন</button>
                         </div>
-                        <button type="button" class="ex-add-btn" id="returnAddBtn">+ লাইন</button>
-                    </div>
-                    <div class="ex-table-wrap">
-                        <table class="ex-table" aria-label="ফেরত পণ্য">
-                            <thead>
-                                <tr>
-                                    <th style="width:28px">#</th>
-                                    <th>পণ্য</th>
-                                    <th>পরিমাণ</th>
-                                    <th>দর/ইউনিট</th>
-                                    <th>মোট</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody id="returnBody"><tr class="ex-empty"><td colspan="6">উপরে সার্চ করে লাইন যোগ করুন</td></tr></tbody>
-                        </table>
-                    </div>
-                </section>
+                        <div class="ex-table-wrap">
+                            <table class="ex-table" aria-label="ফেরত পণ্য">
+                                <thead>
+                                    <tr>
+                                        <th style="width:28px">#</th>
+                                        <th>পণ্য</th>
+                                        <th>পরিমাণ</th>
+                                        <th>দর/ইউনিট</th>
+                                        <th>মোট</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="returnBody"><tr class="ex-empty"><td colspan="6">উপরে সার্চ করে লাইন যোগ করুন</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
 
-                <section class="ex-block give" aria-labelledby="exGiveTitle">
-                    <h2 id="exGiveTitle">কাস্টমারকে দেওয়া হবে</h2>
-                    <div class="ex-add-row">
-                        <div class="ex-field">
-                            <label>পণ্য যোগ</label>
-                            <input type="text" id="giveProdSearch" autocomplete="off" placeholder="নাম বা কোড…">
-                            <div class="ex-drop" id="giveProdResults"></div>
+                    <section class="ex-block give" aria-labelledby="exGiveTitle">
+                        <h2 id="exGiveTitle">কাস্টমারকে দেওয়া হবে</h2>
+                        <div class="ex-add-row">
+                            <div class="ex-field">
+                                <label>পণ্য যোগ</label>
+                                <input type="text" id="giveProdSearch" autocomplete="off" placeholder="নাম, আইডি বা কোড…">
+                                <div class="ex-drop" id="giveProdResults"></div>
+                            </div>
+                            <button type="button" class="ex-add-btn give" id="giveAddBtn">+ লাইন</button>
                         </div>
-                        <button type="button" class="ex-add-btn give" id="giveAddBtn">+ লাইন</button>
-                    </div>
-                    <div class="ex-table-wrap">
-                        <table class="ex-table" aria-label="বদলি পণ্য">
-                            <thead>
-                                <tr>
-                                    <th style="width:28px">#</th>
-                                    <th>পণ্য</th>
-                                    <th>পরিমাণ</th>
-                                    <th>দর/ইউনিট</th>
-                                    <th>মোট</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody id="giveBody"><tr class="ex-empty"><td colspan="6">উপরে সার্চ করে লাইন যোগ করুন</td></tr></tbody>
-                        </table>
-                    </div>
-                </section>
+                        <div class="ex-table-wrap">
+                            <table class="ex-table" aria-label="বদলি পণ্য">
+                                <thead>
+                                    <tr>
+                                        <th style="width:28px">#</th>
+                                        <th>পণ্য</th>
+                                        <th>পরিমাণ</th>
+                                        <th>দর/ইউনিট</th>
+                                        <th>মোট</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="giveBody"><tr class="ex-empty"><td colspan="6">উপরে সার্চ করে লাইন যোগ করুন</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
 
                 <div class="ex-totals">
                     <div class="row"><span>ফেরত মোট</span><span id="oldValueDisplay">৳0.00</span></div>
@@ -124,7 +140,24 @@ if (!$return_workspace_embed) {
                         <div class="row"><span>সাবেক ব্যালেন্স</span><span id="exPrevDue">—</span></div>
                         <div class="row"><span>এক্সচেঞ্জ সমন্বয়</span><span id="exAdjLine">৳0.00</span></div>
                         <div class="row" style="font-weight:800;"><span>মেমো শেষে সর্বমোট</span><span id="exAfterDue">—</span></div>
+                        <div class="ex-bal-note" id="exBalAccountNote" style="display:none;"></div>
                     </div>
+                </div>
+
+                <div class="ex-field ex-account-box" id="exAccountBox" style="display:none;">
+                    <label for="exAccountSelect" id="exAccountLabel">কোন অ্যাকাউন্টে বাড়তি টাকা জমা হবে (+) *</label>
+                    <select class="ame-account-select" data-ame-account-select="1" data-ame-direction="receive" name="account_id" id="exAccountSelect">
+                        <option value="">অ্যাকাউন্ট নির্বাচন করুন</option>
+                        <?php foreach ($accounts as $acc):
+                            $accId = (int)($acc['id'] ?? 0);
+                            if ($accId < 1) continue;
+                            $accType = ame_account_payment_method($acc);
+                            $accMethod = $accType === 'bank' ? 'bank_transfer' : ($accType === 'mobile' ? 'mobile_banking' : 'cash_refund');
+                            $accLabel = ame_account_option_label($acc);
+                        ?>
+                        <option value="<?php echo $accId; ?>" data-type="<?php echo htmlspecialchars((string)($acc['account_type'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" data-method="<?php echo htmlspecialchars($accMethod, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($accLabel, ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
 
                 <div class="ex-field">
@@ -302,12 +335,50 @@ if (!$return_workspace_embed) {
         exAddLine('give');
     }, fmtProd);
 
+    function syncExCustomerBalanceOption(hasCustomer) {
+        var sel = document.getElementById('exAccountSelect');
+        if (!sel) return;
+        var existing = sel.querySelector('option[value="customer_balance"]');
+        if (hasCustomer) {
+            if (!existing) {
+                var opt = document.createElement('option');
+                opt.value = 'customer_balance';
+                opt.setAttribute('data-type', 'due');
+                opt.setAttribute('data-method', 'customer_balance');
+                opt.textContent = 'গ্রাহক ব্যালেন্স সমন্বয় (বকেয়া/জমায় যুক্ত হবে)';
+                sel.appendChild(opt);
+            }
+        } else if (existing) {
+            if (sel.value === 'customer_balance') {
+                sel.value = '';
+                document.getElementById('exPostedAccountId').value = '';
+                document.getElementById('exRefundMethod').value = 'cash_refund';
+            }
+            existing.remove();
+        }
+    }
+
+    function exInferMethod(option) {
+        if (!option) return 'cash_refund';
+        var explicit = option.getAttribute('data-method');
+        if (explicit) return explicit;
+        var txt = String(option.textContent || '').toLowerCase();
+        if (txt.indexOf('bank') !== -1 || txt.indexOf('ব্যাংক') !== -1 || txt.indexOf('ডাচ') !== -1 || txt.indexOf('dutch') !== -1) {
+            return 'bank_transfer';
+        }
+        if (txt.indexOf('mobile') !== -1 || txt.indexOf('bkash') !== -1 || txt.indexOf('nagad') !== -1 || txt.indexOf('rocket') !== -1 || txt.indexOf('বিকাশ') !== -1 || txt.indexOf('রকেট') !== -1 || txt.indexOf('মোবাইল') !== -1) {
+            return 'mobile_banking';
+        }
+        return 'cash_refund';
+    }
+
     setupRemoteSearch('custSearch', 'custResults', 'customer', function (c) {
         document.getElementById('customerIdInput').value = c.id;
         document.getElementById('customerNameInput').value = c.name;
         exState.custBalance = Number(c.balance);
         document.getElementById('custChipText').textContent = c.name + ' · ' + exFmtBal(c.balance);
         document.getElementById('custChip').classList.add('show');
+        syncExCustomerBalanceOption(true);
         calcExchange();
     }, function (c) {
         return esc(c.name) + '<small>' + esc(c.phone || '') + ' · ' + exFmtBal(c.balance) + '</small>';
@@ -318,6 +389,7 @@ if (!$return_workspace_embed) {
         document.getElementById('customerIdInput').value = '';
         document.getElementById('customerNameInput').value = 'Retail Customer';
         document.getElementById('custChip').classList.remove('show');
+        syncExCustomerBalanceOption(false);
         calcExchange();
     });
 
@@ -428,18 +500,87 @@ if (!$return_workspace_embed) {
             resultEl.className = 'final';
             resultEl.textContent = 'সমান মূল্য — কোনো সমন্বয় লাগবে না';
         }
-        var balBox = document.getElementById('exBalanceBox');
+        var accBox = document.getElementById('exAccountBox');
+        var accLabel = document.getElementById('exAccountLabel');
+        var accSel = document.getElementById('exAccountSelect');
+        var postedEl = document.getElementById('exPostedAccountId');
+        var methodEl = document.getElementById('exRefundMethod');
         var cid = parseInt(document.getElementById('customerIdInput').value || '0', 10);
+
+        if (accBox && accLabel && accSel) {
+            if (diff > 0.005) {
+                accBox.style.display = 'block';
+                accBox.classList.add('is-receive');
+                accBox.classList.remove('is-pay');
+                accLabel.textContent = 'কোন অ্যাকাউন্টে বাড়তি টাকা জমা হবে (+) *';
+                accSel.setAttribute('data-ame-direction', 'receive');
+                accSel.required = true;
+            } else if (diff < -0.005) {
+                accBox.style.display = 'block';
+                accBox.classList.add('is-pay');
+                accBox.classList.remove('is-receive');
+                accLabel.textContent = 'কোন অ্যাকাউন্ট থেকে ফেরতের টাকা যাবে (-) *';
+                accSel.setAttribute('data-ame-direction', 'pay');
+                accSel.required = true;
+            } else {
+                accBox.style.display = 'none';
+                accBox.classList.remove('is-receive', 'is-pay');
+                accSel.required = false;
+                if (postedEl) postedEl.value = '';
+                if (methodEl) methodEl.value = 'customer_balance';
+            }
+        }
+
+        var balBox = document.getElementById('exBalanceBox');
+        var balNote = document.getElementById('exBalAccountNote');
         if (balBox && cid > 0 && exState.custBalance !== null) {
             var prev = Number(exState.custBalance) || 0;
-            var after = prev + diff;
+            var pickedVal = accSel ? String(accSel.value || '').trim() : '';
+            var settledByAccount = Math.abs(diff) > 0.005 && pickedVal !== '' && pickedVal !== 'customer_balance';
+            var after = settledByAccount ? prev : (prev + diff);
             balBox.classList.add('show');
             document.getElementById('exPrevDue').textContent = exFmtBal(prev);
-            document.getElementById('exAdjLine').textContent = (diff >= 0 ? '+' : '') + '৳' + diff.toFixed(2);
+            document.getElementById('exAdjLine').textContent = settledByAccount
+                ? '৳0.00 (অ্যাকাউন্টে পরিশোধ/জমা)'
+                : ((diff >= 0 ? '+' : '') + '৳' + diff.toFixed(2));
             document.getElementById('exAfterDue').textContent = exFmtBal(after);
+            if (balNote) {
+                if (settledByAccount) {
+                    balNote.textContent = 'পার্থক্য নির্বাচিত অ্যাকাউন্টে সরাসরি সমন্বয় হবে — গ্রাহক বকেয়ায় যোগ/বিয়োগ হবে না।';
+                    balNote.style.display = 'block';
+                } else {
+                    balNote.textContent = '';
+                    balNote.style.display = 'none';
+                }
+            }
         } else if (balBox) {
             balBox.classList.remove('show');
+            if (balNote) {
+                balNote.textContent = '';
+                balNote.style.display = 'none';
+            }
         }
+    }
+
+    var exAccSelectEl = document.getElementById('exAccountSelect');
+    if (exAccSelectEl) {
+        exAccSelectEl.addEventListener('change', function () {
+            var val = String(this.value || '').trim();
+            var postedEl = document.getElementById('exPostedAccountId');
+            var methodEl = document.getElementById('exRefundMethod');
+            if (val === 'customer_balance') {
+                if (postedEl) postedEl.value = '';
+                if (methodEl) methodEl.value = 'customer_balance';
+            } else if (val !== '') {
+                if (postedEl) postedEl.value = val;
+                var opt = this.options[this.selectedIndex];
+                if (methodEl) methodEl.value = exInferMethod(opt);
+            } else {
+                if (postedEl) postedEl.value = '';
+                if (methodEl) methodEl.value = 'customer_balance';
+            }
+            calcExchange();
+        });
     }
 
     document.getElementById('exchangeForm').addEventListener('submit', function (e) {
@@ -454,6 +595,37 @@ if (!$return_workspace_embed) {
             e.preventDefault();
             alert('পরিমাণ ও দর সঠিক দিন।');
             return;
+        }
+        var diff = parseFloat(document.getElementById('adjustmentInput').value || '0') || 0;
+        var cid = parseInt(document.getElementById('customerIdInput').value || '0', 10);
+        var accSel = document.getElementById('exAccountSelect');
+        var postedEl = document.getElementById('exPostedAccountId');
+        var methodEl = document.getElementById('exRefundMethod');
+        if (Math.abs(diff) > 0.005) {
+            var rawVal = accSel ? String(accSel.value || '').trim() : '';
+            if (rawVal === 'customer_balance') {
+                if (cid <= 0) {
+                    e.preventDefault();
+                    alert('গ্রাহক ব্যালেন্স সমন্বয়ের জন্য আগে নিবন্ধিত কাস্টমার নির্বাচন করুন।');
+                    if (accSel) accSel.focus();
+                    return;
+                }
+                if (postedEl) postedEl.value = '';
+                if (methodEl) methodEl.value = 'customer_balance';
+            } else if (rawVal !== '') {
+                if (postedEl) postedEl.value = rawVal;
+                if (methodEl) methodEl.value = exInferMethod(accSel.options[accSel.selectedIndex]);
+            } else {
+                e.preventDefault();
+                alert(diff > 0.005
+                    ? '⚠️ কোন অ্যাকাউন্টে বাড়তি টাকা জমা হবে তা নির্বাচন করুন।'
+                    : '⚠️ কোন অ্যাকাউন্ট থেকে ফেরতের টাকা যাবে তা নির্বাচন করুন।');
+                if (accSel) accSel.focus();
+                return;
+            }
+        } else {
+            if (postedEl) postedEl.value = '';
+            if (methodEl) methodEl.value = 'customer_balance';
         }
         if (!document.getElementById('customerNameInput').value.trim()) {
             document.getElementById('customerNameInput').value = 'Retail Customer';
@@ -476,6 +648,7 @@ if (!$return_workspace_embed) {
                 exState.custBalance = Number(found.balance);
                 document.getElementById('custChipText').textContent = found.name + ' · ' + exFmtBal(found.balance);
                 document.getElementById('custChip').classList.add('show');
+                syncExCustomerBalanceOption(true);
                 calcExchange();
             });
     }

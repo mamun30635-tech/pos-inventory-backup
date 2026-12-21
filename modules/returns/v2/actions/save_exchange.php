@@ -2,6 +2,7 @@
 require_once __DIR__ . '/_redirect_helper.php';
 ame_ret_v2_no_cache_headers();
 require_once __DIR__ . '/../../../../includes/config.php';
+require_once __DIR__ . '/../../../../includes/account_functions.php';
 require_once __DIR__ . '/../../../../includes/return_v2_functions.php';
 ensure_return_v2_schema($db);
 
@@ -119,6 +120,56 @@ $old_value = round($old_value, 2);
 $new_value = round($new_value, 2);
 $adjustment = round($new_value - $old_value, 2);
 
+$allowed_refund_methods = ['customer_balance', 'cash_refund', 'bank_transfer', 'mobile_banking'];
+$refund_method = in_array($_POST['refund_method'] ?? '', $allowed_refund_methods, true) ? (string)$_POST['refund_method'] : 'customer_balance';
+$raw_account = trim((string)($_POST['account_id'] ?? ''));
+if ($raw_account === '' || $raw_account === 'customer_balance') {
+    if ($raw_account === 'customer_balance') {
+        $refund_method = 'customer_balance';
+    }
+    $posted_raw = trim((string)($_POST['posted_account_id'] ?? ''));
+    if ($raw_account === '' && $posted_raw !== '' && $posted_raw !== 'customer_balance') {
+        $raw_account = $posted_raw;
+    }
+}
+
+$account_id = null;
+$selected_account = null;
+if (abs($adjustment) >= 0.005) {
+    if ($raw_account !== '' && $raw_account !== 'customer_balance') {
+        $resolved_acc = ame_posted_shop_account_id($db, $raw_account);
+        if (!$resolved_acc && ctype_digit($raw_account)) {
+            $resolved_acc = (int)$raw_account;
+        }
+        if ($resolved_acc && $resolved_acc > 0) {
+            try {
+                $selected_account = ame_require_active_account($db, (int)$resolved_acc);
+                $account_id = (int)$resolved_acc;
+                $pm = ame_account_payment_method($selected_account);
+                $refund_method = $pm === 'bank' ? 'bank_transfer' : ($pm === 'mobile' ? 'mobile_banking' : 'cash_refund');
+            } catch (Throwable $e) {
+                ame_ret_v2_respond_error($e->getMessage(), '../create_exchange.php', 400);
+            }
+        }
+    }
+    if ($selected_account === null) {
+        if ($refund_method === 'customer_balance' && $customer_id) {
+            $account_id = null;
+        } else {
+            $msg = $adjustment > 0.005
+                ? '⚠️ কোন অ্যাকাউন্টে বাড়তি টাকা জমা হবে তা নির্বাচন করুন।'
+                : '⚠️ কোন অ্যাকাউন্ট থেকে ফেরতের টাকা যাবে তা নির্বাচন করুন।';
+            ame_ret_v2_respond_error($msg, '../create_exchange.php', 400);
+        }
+    }
+} else {
+    $refund_method = 'customer_balance';
+    $account_id = null;
+}
+
+$settle_via_account = ($selected_account !== null && $account_id !== null && abs($adjustment) >= 0.005);
+$orig_customer_id = $customer_id;
+
 $transaction_started = false;
 
 try {
@@ -127,20 +178,27 @@ try {
 
     $return_no = generate_return_no($db);
     $user_id = (int) ($_SESSION['user_id'] ?? 0);
+    // When settling the exchange difference directly through a cash/bank/mobile
+    // account, pass NULL customer_id into complete_return_transaction() so it
+    // updates stock without double-posting the difference to customer_ledger,
+    // then restore customer_id on the saved return row inside the same txn.
+    $insert_customer_id = $settle_via_account ? null : $customer_id;
 
     $stmt = $db->prepare(
-        "INSERT INTO sale_returns_v2 (return_no, customer_id, customer_name, sales_type, return_type, return_amount, exchange_amount, customer_adjustment, reason, return_date, status, created_by)
-         VALUES (?, ?, ?, ?, 'exchange', ?, ?, ?, ?, CURDATE(), 'pending_approval', ?)"
+        "INSERT INTO sale_returns_v2 (return_no, customer_id, customer_name, sales_type, return_type, return_amount, exchange_amount, customer_adjustment, refund_method, account_id, reason, return_date, status, created_by)
+         VALUES (?, ?, ?, ?, 'exchange', ?, ?, ?, ?, ?, ?, CURDATE(), 'pending_approval', ?)"
     );
     $stmt->bind_param(
-        'sissdddsi',
+        'sissdddsisi',
         $return_no,
-        $customer_id,
+        $insert_customer_id,
         $customer_name,
         $sales_type,
         $old_value,
         $new_value,
         $adjustment,
+        $refund_method,
+        $account_id,
         $reason,
         $user_id
     );
@@ -174,20 +232,58 @@ try {
     }
     $item_stmt->close();
 
-    $approve = $db->prepare("UPDATE sale_returns_v2 SET status = 'approved', approved_by = ?, approved_at = NOW(), refund_method = 'customer_balance' WHERE id = ?");
-    $approve->bind_param('ii', $user_id, $return_id);
+    $approve = $db->prepare("UPDATE sale_returns_v2 SET status = 'approved', approved_by = ?, approved_at = NOW(), refund_method = ?, account_id = ? WHERE id = ?");
+    $approve->bind_param('isii', $user_id, $refund_method, $account_id, $return_id);
     $approve->execute();
     $approve->close();
 
     ame_return_v2_ensure_customer_ledger();
     complete_return_transaction($db, $return_id, $user_id, false);
 
-    $pay_status = $customer_id ? 'adjusted' : 'paid';
-    $upd_pay = $db->prepare('UPDATE sale_returns_v2 SET payment_status = ? WHERE id = ?');
-    if ($upd_pay) {
-        $upd_pay->bind_param('si', $pay_status, $return_id);
-        $upd_pay->execute();
-        $upd_pay->close();
+    if ($settle_via_account) {
+        if ($adjustment > 0.005) {
+            account_credit(
+                (int)$account_id,
+                $adjustment,
+                'sale_exchange_v2',
+                $return_id,
+                'পণ্য এক্সচেঞ্জ — বাড়তি টাকা জমা (' . $return_no . ')'
+            );
+        } else {
+            account_debit(
+                (int)$account_id,
+                abs($adjustment),
+                'sale_exchange_v2',
+                $return_id,
+                'পণ্য এক্সচেঞ্জ — ফেরত পরিশোধ (' . $return_no . ')',
+                true
+            );
+        }
+        if ($orig_customer_id) {
+            $restore = $db->prepare('UPDATE sale_returns_v2 SET customer_id = ?, payment_status = ? WHERE id = ?');
+            if ($restore) {
+                $paidStatus = 'paid';
+                $restore->bind_param('isi', $orig_customer_id, $paidStatus, $return_id);
+                $restore->execute();
+                $restore->close();
+            }
+        } else {
+            $upd_pay = $db->prepare('UPDATE sale_returns_v2 SET payment_status = ? WHERE id = ?');
+            if ($upd_pay) {
+                $paidStatus = 'paid';
+                $upd_pay->bind_param('si', $paidStatus, $return_id);
+                $upd_pay->execute();
+                $upd_pay->close();
+            }
+        }
+    } else {
+        $pay_status = $orig_customer_id ? 'adjusted' : 'paid';
+        $upd_pay = $db->prepare('UPDATE sale_returns_v2 SET payment_status = ? WHERE id = ?');
+        if ($upd_pay) {
+            $upd_pay->bind_param('si', $pay_status, $return_id);
+            $upd_pay->execute();
+            $upd_pay->close();
+        }
     }
 
     log_activity('Exchange Created', 'Returns', $return_no . ' — ফেরত ৳' . $old_value . ' / বদলি ৳' . $new_value);
@@ -196,7 +292,14 @@ try {
     $transaction_started = false;
 
     $msg = 'এক্সচেঞ্জ সম্পন্ন (' . $return_no . ')। ফেরত ' . count($return_lines) . ' লাইন, বদলি ' . count($replace_lines) . ' লাইন।';
-    if ($customer_id) {
+    if ($settle_via_account) {
+        $acc_name = trim((string)($selected_account['account_name'] ?? ''));
+        if ($adjustment > 0.005) {
+            $msg .= ' «' . $acc_name . '» অ্যাকাউন্টে +৳' . number_format($adjustment, 2) . ' জমা হয়েছে।';
+        } else {
+            $msg .= ' «' . $acc_name . '» অ্যাকাউন্ট থেকে −৳' . number_format(abs($adjustment), 2) . ' মাইনাস হয়েছে।';
+        }
+    } elseif ($orig_customer_id) {
         $snap = $db->prepare('SELECT previous_due, balance_after FROM sale_returns_v2 WHERE id = ? LIMIT 1');
         if ($snap) {
             $snap->bind_param('i', $return_id);
@@ -215,5 +318,5 @@ try {
         $db->rollback();
     }
     error_log('Exchange save failed: ' . $e->getMessage());
-    ame_ret_v2_respond_error('সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।', '../create_exchange.php', 400);
+    ame_ret_v2_respond_error($e->getMessage() ?: 'সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।', '../create_exchange.php', 400);
 }

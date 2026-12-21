@@ -188,6 +188,9 @@ try {
         "INSERT INTO sale_returns_v2 (return_no, customer_id, customer_name, sales_type, return_type, return_amount, exchange_amount, customer_adjustment, refund_method, account_id, reason, return_date, status, created_by)
          VALUES (?, ?, ?, ?, 'exchange', ?, ?, ?, ?, ?, ?, CURDATE(), 'pending_approval', ?)"
     );
+    if (!$stmt) {
+        throw new RuntimeException('এক্সচেঞ্জ সংরক্ষণের কোয়েরি তৈরি করা যায়নি।');
+    }
     $stmt->bind_param(
         'sissdddsisi',
         $return_no,
@@ -205,11 +208,17 @@ try {
     $stmt->execute();
     $return_id = (int) $stmt->insert_id;
     $stmt->close();
+    if ($return_id <= 0) {
+        throw new RuntimeException('এক্সচেঞ্জ আইডি তৈরি হয়নি।');
+    }
 
     $item_stmt = $db->prepare(
         "INSERT INTO sale_return_items (return_id, product_id, returned_qty, unit_price, line_total, is_replacement)
          VALUES (?, ?, ?, ?, ?, ?)"
     );
+    if (!$item_stmt) {
+        throw new RuntimeException('এক্সচেঞ্জ পণ্যের কোয়েরি তৈরি করা যায়নি।');
+    }
 
     $is_replacement = 0;
     foreach ($return_lines as $ln) {

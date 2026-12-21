@@ -33,8 +33,8 @@ if ($raw_account === '') {
     $raw_account = trim((string)($_POST['posted_account_id'] ?? ''));
 }
 $account_id = $raw_account !== '' ? ame_posted_shop_account_id($db, $raw_account) : null;
-if (!$account_id && !empty($_POST['account_id'])) {
-    $account_id = (int)$_POST['account_id'];
+if (!$account_id && $raw_account !== '' && ctype_digit($raw_account)) {
+    $account_id = (int)$raw_account;
 }
 if ($account_id <= 0 || $registered_invoice) {
     $account_id = null;
@@ -97,9 +97,13 @@ try {
         if ($is_manual) {
             // ================= ম্যানুয়াল মোড: শুধু পণ্যের বাস্তব অস্তিত্ব যাচাই =================
             $p_stmt = $db->prepare("SELECT id, sale_price FROM products WHERE id = ?");
+            if (!$p_stmt) {
+                throw new RuntimeException('⚠️ পণ্যের কোয়েরি তৈরি করা যায়নি।');
+            }
             $p_stmt->bind_param('i', $product_id);
             $p_stmt->execute();
             $p = $p_stmt->get_result()->fetch_assoc();
+            $p_stmt->close();
 
             if (!$p) {
                 throw new RuntimeException('⚠️ নির্বাচিত পণ্যকে খুঁজে পাওয়া যায়নি।');

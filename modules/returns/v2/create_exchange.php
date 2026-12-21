@@ -25,7 +25,7 @@ if (!$return_workspace_embed) {
 <?php $exCssVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/exchange-desk.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-nopaintbug-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-tabsfix-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
@@ -351,6 +351,8 @@ if (!$return_workspace_embed) {
         } else if (existing) {
             if (sel.value === 'customer_balance') {
                 sel.value = '';
+                sel.removeAttribute('data-ame-locked');
+                sel.removeAttribute('data-ame-user');
                 document.getElementById('exPostedAccountId').value = '';
                 document.getElementById('exRefundMethod').value = 'cash_refund';
             }
@@ -514,6 +516,7 @@ if (!$return_workspace_embed) {
                 accBox.classList.remove('is-pay');
                 accLabel.textContent = 'কোন অ্যাকাউন্টে বাড়তি টাকা জমা হবে (+) *';
                 accSel.setAttribute('data-ame-direction', 'receive');
+                accSel.disabled = false;
                 accSel.required = true;
             } else if (diff < -0.005) {
                 accBox.style.display = 'block';
@@ -521,6 +524,7 @@ if (!$return_workspace_embed) {
                 accBox.classList.remove('is-receive');
                 accLabel.textContent = 'কোন অ্যাকাউন্ট থেকে ফেরতের টাকা যাবে (-) *';
                 accSel.setAttribute('data-ame-direction', 'pay');
+                accSel.disabled = false;
                 accSel.required = true;
             } else {
                 accBox.style.display = 'none';
@@ -584,6 +588,7 @@ if (!$return_workspace_embed) {
     }
 
     document.getElementById('exchangeForm').addEventListener('submit', function (e) {
+        calcExchange();
         if (!exReturnLines.length || !exGiveLines.length) {
             e.preventDefault();
             alert('ফেরত ও বদলি — উভয় পক্ষে অন্তত একটি পণ্যের লাইন থাকতে হবে।');
@@ -602,6 +607,7 @@ if (!$return_workspace_embed) {
         var postedEl = document.getElementById('exPostedAccountId');
         var methodEl = document.getElementById('exRefundMethod');
         if (Math.abs(diff) > 0.005) {
+            if (accSel) accSel.disabled = false;
             var rawVal = accSel ? String(accSel.value || '').trim() : '';
             if (rawVal === 'customer_balance') {
                 if (cid <= 0) {

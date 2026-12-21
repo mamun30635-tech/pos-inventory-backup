@@ -64,7 +64,7 @@ if (!$return_workspace_embed) {
     .mr-submit-btn { width:100%; padding:14px; border:none; border-radius:12px; background: linear-gradient(135deg,#0B1E4D,#0091EA); color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
 </style>
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-nopaintbug-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-tabsfix-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): $mrAccAssetVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($mrAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>">
@@ -111,7 +111,7 @@ if (!$return_workspace_embed) {
                 <div class="mr-row">
                     <div class="mr-group">
                         <label for="qtyInput">পরিমাণ *</label>
-                        <input type="number" name="qty" id="qtyInput" step="0.01" min="0.01" required oninput="calcTotal()">
+                        <input type="number" name="qty" id="qtyInput" step="0.01" min="0.01" value="1" required oninput="calcTotal()">
                     </div>
                     <div class="mr-group">
                         <label for="priceInput">রিটার্ন মূল্য (প্রতি ইউনিট) *</label>
@@ -305,7 +305,7 @@ document.getElementById('custSearch').addEventListener('input', function () {
     if (this.value.trim() !== '') clearCustomer();
 });
 document.getElementById('prodSearch').addEventListener('input', function () {
-    if (this.value.trim() !== '') clearProduct();
+    if (this.value.trim() !== '') clearProductSelection();
 });
 
 var closeProductResults = setupRemoteSearch('prodSearch', 'prodResults', 'product', function (p) {
@@ -315,6 +315,9 @@ var closeProductResults = setupRemoteSearch('prodSearch', 'prodResults', 'produc
     document.getElementById('prodChipText').textContent = p.name + ' (' + chipMeta + ')';
     document.getElementById('prodChip').classList.add('show');
     document.getElementById('priceInput').value = Number(p.sale_price || 0);
+    if (!document.getElementById('qtyInput').value || parseFloat(document.getElementById('qtyInput').value) <= 0) {
+        document.getElementById('qtyInput').value = '1';
+    }
     calcTotal();
 }, function (p) {
     var meta = ['ID: ' + Number(p.id)];
@@ -329,13 +332,21 @@ function clearCustomer() {
     document.getElementById('customerIdInput').value = '';
     document.getElementById('customerNameInput').value = 'রিটেল কাস্টমার';
     document.getElementById('custChip').classList.remove('show');
+    var sel = document.getElementById('mrAccountSelect');
+    if (sel && sel.value === 'customer_balance') {
+        sel.removeAttribute('data-ame-locked');
+        sel.removeAttribute('data-ame-user');
+    }
     syncMrCustomerBalanceOption(false);
 }
-function clearProduct() {
-    if (closeProductResults) closeProductResults();
+function clearProductSelection() {
     document.getElementById('productIdInput').value = '';
     document.getElementById('productNameInput').value = '';
     document.getElementById('prodChip').classList.remove('show');
+}
+function clearProduct() {
+    if (closeProductResults) closeProductResults();
+    clearProductSelection();
 }
 
 function calcTotal() {

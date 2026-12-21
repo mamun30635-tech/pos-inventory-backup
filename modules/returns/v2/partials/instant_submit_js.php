@@ -471,7 +471,9 @@
                     return;
                 }
                 var errMsg = (data && (data.message || data.error)) ||
-                    (res.status === 403 ? 'নিরাপত্তা যাচাই ব্যর্থ হয়েছে (CSRF)। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।' : 'সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+                    (res.status === 403
+                        ? 'নিরাপত্তা যাচাই ব্যর্থ হয়েছে (CSRF)। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।'
+                        : ('সংরক্ষণে সমস্যা হয়েছে (HTTP ' + res.status + ')। আবার চেষ্টা করুন।'));
                 resetFormState(form);
                 if (modal) {
                     setModalIdle(modal);

@@ -25,7 +25,7 @@ if (!$return_workspace_embed) {
 <?php $exCssVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/exchange-desk.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-simple-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-native-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
@@ -43,7 +43,7 @@ if (!$return_workspace_embed) {
                 <div class="ex-alert err"><?php echo htmlspecialchars((string) $_SESSION['error']); unset($_SESSION['error']); ?></div>
             <?php endif; ?>
 
-            <form action="actions/save_exchange.php" method="post" id="exchangeForm" target="_top" data-confirm="custom" data-ame-allow-resubmit="1">
+            <form action="actions/save_exchange.php" method="POST" id="exchangeForm" target="_top" data-confirm="custom" data-ame-allow-resubmit="1">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="customer_id" id="customerIdInput" value="">
                 <input type="hidden" name="customer_name" id="customerNameInput" value="Retail Customer">
@@ -636,9 +636,7 @@ if (!$return_workspace_embed) {
         if (!document.getElementById('customerNameInput').value.trim()) {
             document.getElementById('customerNameInput').value = 'Retail Customer';
         }
-        if (typeof window.ameReturnSubmitAjax === 'function') {
-            window.ameReturnSubmitAjax(this, e);
-        }
+        // Valid: allow native POST (target="_top") -> 303 Redirect to view.php
     });
 
     var params = new URLSearchParams(window.location.search);
@@ -660,5 +658,4 @@ if (!$return_workspace_embed) {
     }
 })();
 </script>
-<?php include __DIR__ . '/partials/instant_submit_js.php'; ?>
 <?php if (!$return_workspace_embed) include __DIR__ . '/../../../partials/footer.php'; ?>

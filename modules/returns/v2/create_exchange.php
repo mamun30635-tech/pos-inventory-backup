@@ -453,9 +453,13 @@ if (!$return_workspace_embed) {
         if (bad) {
             e.preventDefault();
             alert('পরিমাণ ও দর সঠিক দিন।');
+            return;
         }
         if (!document.getElementById('customerNameInput').value.trim()) {
             document.getElementById('customerNameInput').value = 'Retail Customer';
+        }
+        if (typeof window.ameReturnSubmitAjax === 'function') {
+            window.ameReturnSubmitAjax(this, e);
         }
     });
 
@@ -477,4 +481,5 @@ if (!$return_workspace_embed) {
     }
 })();
 </script>
+<?php include __DIR__ . '/partials/instant_submit_js.php'; ?>
 <?php if (!$return_workspace_embed) include __DIR__ . '/../../../partials/footer.php'; ?>

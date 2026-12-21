@@ -1,12 +1,13 @@
 <?php
+require_once __DIR__ . '/_redirect_helper.php';
+ame_ret_v2_no_cache_headers();
 require_once __DIR__ . '/../../../../includes/config.php';
 require_once __DIR__ . '/../../../../includes/account_functions.php';
 require_once __DIR__ . '/../../../../includes/return_v2_functions.php';
 ensure_return_v2_schema($db);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../create_manual_return.php');
-    exit;
+    ame_ret_v2_respond_error('শুধু POST রিকোয়েস্ট অনুমোদিত।', '../create_manual_return.php', 405);
 }
 csrf_verify();
 
@@ -46,39 +47,27 @@ if ($account_id) {
             $refund_method = $pm === 'bank' ? 'bank_transfer' : ($pm === 'mobile' ? 'mobile_banking' : 'cash_refund');
         }
     } catch (Throwable $e) {
-        $_SESSION['error'] = $e->getMessage();
-        header('Location: ../create_manual_return.php');
-        exit;
+        ame_ret_v2_respond_error($e->getMessage(), '../create_manual_return.php', 400);
     }
 }
 
 if ($product_id <= 0) {
-    $_SESSION['error'] = 'একটি পণ্য নির্বাচন করুন।';
-    header('Location: ../create_manual_return.php');
-    exit;
+    ame_ret_v2_respond_error('একটি পণ্য নির্বাচন করুন।', '../create_manual_return.php', 400);
 }
 if ($qty <= 0 || $unit_price < 0) {
-    $_SESSION['error'] = 'পরিমাণ ও মূল্য সঠিকভাবে দিন।';
-    header('Location: ../create_manual_return.php');
-    exit;
+    ame_ret_v2_respond_error('পরিমাণ ও মূল্য সঠিকভাবে দিন।', '../create_manual_return.php', 400);
 }
 if ($reason === '') {
-    $_SESSION['error'] = 'ফেরতের কারণ লিখুন।';
-    header('Location: ../create_manual_return.php');
-    exit;
+    ame_ret_v2_respond_error('ফেরতের কারণ লিখুন।', '../create_manual_return.php', 400);
 }
 if (!$customer_id && !$account_id) {
-    $_SESSION['error'] = '⚠️ কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস হবে তা নির্বাচন করুন।';
-    header('Location: ../create_manual_return.php');
-    exit;
+    ame_ret_v2_respond_error('⚠️ কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস হবে তা নির্বাচন করুন।', '../create_manual_return.php', 400);
 }
 if ($refund_method !== 'customer_balance' && !$selected_account) {
     try {
         $selected_account = ame_require_active_account($db, (int)$account_id);
     } catch (Throwable $e) {
-        $_SESSION['error'] = $e->getMessage();
-        header('Location: ../create_manual_return.php');
-        exit;
+        ame_ret_v2_respond_error($e->getMessage(), '../create_manual_return.php', 400);
     }
 }
 
@@ -87,9 +76,7 @@ $check = $db->prepare("SELECT id FROM products WHERE id = ?");
 $check->bind_param('i', $product_id);
 $check->execute();
 if ($check->get_result()->num_rows === 0) {
-    $_SESSION['error'] = 'নির্বাচিত পণ্যকে খুঁজে পাওয়া যায়নি।';
-    header('Location: ../create_manual_return.php');
-    exit;
+    ame_ret_v2_respond_error('নির্বাচিত পণ্যকে খুঁজে পাওয়া যায়নি।', '../create_manual_return.php', 400);
 }
 
 $transaction_started = false;
@@ -133,18 +120,15 @@ try {
 
     if ($selected_account && $refund_method !== 'customer_balance') {
         $acc_name = trim((string)($selected_account['account_name'] ?? ''));
-        $_SESSION['success'] = 'বিক্রয় ফেরত সম্পন্ন হয়েছে (' . $return_no . ')। «' . $acc_name . '» একাউন্ট থেকে −৳' . number_format((float)$total, 2) . ' মাইনাস হয়েছে।';
+        $successMsg = 'বিক্রয় ফেরত সম্পন্ন হয়েছে (' . $return_no . ')। «' . $acc_name . '» একাউন্ট থেকে −৳' . number_format((float)$total, 2) . ' মাইনাস হয়েছে।';
     } else {
-        $_SESSION['success'] = 'ম্যানুয়াল রিটার্ন সম্পন্ন হয়েছে (' . $return_no . ')। গ্রাহক ব্যালেন্স সমন্বয় হলে স্টেটমেন্টে ক্রেডিট বসেছে।';
+        $successMsg = 'ম্যানুয়াল রিটার্ন সম্পন্ন হয়েছে (' . $return_no . ')। গ্রাহক ব্যালেন্স সমন্বয় হলে স্টেটমেন্টে ক্রেডিট বসেছে।';
     }
-    header('Location: ../view.php?id=' . $return_id);
-    exit;
+    ame_ret_v2_respond_success((int)$return_id, $successMsg, (string)$return_no);
 } catch (Throwable $e) {
     if ($transaction_started) {
         $db->rollback();
     }
     error_log('Manual return save failed: ' . $e->getMessage());
-    $_SESSION['error'] = $e->getMessage() ?: 'সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
-    header('Location: ../create_manual_return.php');
-    exit;
+    ame_ret_v2_respond_error($e->getMessage() ?: 'সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।', '../create_manual_return.php', 400);
 }

@@ -403,6 +403,10 @@ document.getElementById('manualForm').addEventListener('submit', function (e) {
     if (name && name.value.trim() === '') {
         name.value = 'রিটেল কাস্টমার';
     }
+    if (typeof window.ameReturnSubmitAjax === 'function') {
+        window.ameReturnSubmitAjax(this, e);
+    }
 });
 </script>
+<?php include __DIR__ . '/partials/instant_submit_js.php'; ?>
 <?php if (!$return_workspace_embed) include __DIR__ . '/../../../partials/footer.php'; ?>

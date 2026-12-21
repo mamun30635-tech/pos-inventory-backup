@@ -260,7 +260,7 @@ $ame_wa_text = $ame_shop_name . "\n"
 $ame_wa_url = 'https://wa.me/' . $ame_wa_phone . '?text=' . rawurlencode($ame_wa_text);
 $ame_file_base = 'return-' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $ret['return_no']);
 ?>
-<div class="rv-wrap">
+<div class="rv-wrap rv2-design">
     <?php if (!empty($_SESSION['success'])): ?>
         <div class="no-print" style="background:#E8F5E9; color:#0B8043; padding:12px 16px; border-radius:10px; margin-bottom:12px; font-size:13px;">
             <?php echo htmlspecialchars($_SESSION['success']); unset($_SESSION['success']); ?>

@@ -10,7 +10,6 @@ $showWorkspace = in_array($requestedWorkspaceTab, $workspaceTabs, true);
 include __DIR__ . '/../../../partials/header.php';
 ame_sales_return_include_nav($showWorkspace ? $requestedWorkspaceTab : 'dashboard');
 ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2', ENT_QUOTES, 'UTF-8'); ?>">
 <?php
 
 $today = date('Y-m-d');

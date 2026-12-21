@@ -17,8 +17,6 @@ if (!$return_workspace_embed) {
     ame_sales_return_include_nav('quick');
 }
 ?>
-<?php if ($return_workspace_embed): ?><style>html, body { margin:0; padding:0; background:transparent; }</style><?php endif; ?>
-<link rel="stylesheet" href="/assets/css/sales-return-module.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
 <style>
     .qr-wrap { max-width: 520px; margin: 0 auto; padding: 14px; }
     .qr-hero { text-align: center; margin-bottom: 18px; }
@@ -52,7 +50,7 @@ if (!$return_workspace_embed) {
     .qr-price-inp { width: 100px; text-align: right; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #e2e8f0; font-weight: 700; }
     .qr-price-inp:focus { border-color: #dc2626; outline: none; }
 </style>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-design-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 
 <div class="qr-wrap rv2-design">
     <div class="qr-hero">

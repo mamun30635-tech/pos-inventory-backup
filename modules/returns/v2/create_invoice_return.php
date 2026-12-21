@@ -20,7 +20,6 @@ if (!$return_workspace_embed) {
     ame_sales_return_include_nav('invoice');
 }
 ?>
-<?php if ($return_workspace_embed): ?><style>html, body { margin:0; padding:0; background:transparent; }</style><?php endif; ?>
 <style>
     .sr-wrap { --sr-primary:#059669; --sr-primary-dark:#047857; --sr-bg:#F0FDF4; --sr-border:#D1FAE5; --sr-danger:#DC2626; padding: 14px; max-width: 960px; margin: 0 auto; }
 
@@ -102,7 +101,7 @@ if (!$return_workspace_embed) {
     .sr-memo-btn.ex { background:#EDE9FE; color:#5B21B6; }
     .sr-memo-muted { color:#94A3B8; font-size:11px; }
 </style>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-design-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 
 <div class="sr-wrap rv2-design">
     <div class="sr-topbar">

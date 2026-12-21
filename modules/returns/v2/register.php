@@ -126,22 +126,7 @@ $type_labels = [
     'exchange' => '🔄 Exchange',
 ];
 ?>
-<style>
-    .rr-wrap { padding: 15px; }
-    .rr-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
-    .rr-header h2 { margin:0; color:#0B1E4D; font-size:19px; }
-    .rr-filters { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-    .rr-filters select { padding:9px 12px; border-radius:9px; border:1.5px solid #CFE3F7; font-size:12.5px; }
-    .rr-table-wrap { background:#fff; border-radius:16px; overflow-x:auto; box-shadow:0 4px 18px rgba(11,30,77,0.08); }
-    .rr-table { width:100%; border-collapse:collapse; font-size:12px; min-width:900px; }
-    .rr-table th { background:#0B1E4D; color:#fff; padding:10px 8px; text-align:left; white-space:nowrap; }
-    .rr-table td { padding:9px 8px; border-bottom:1px solid #F1F5F9; white-space:nowrap; }
-    .rr-badge { padding:3px 9px; border-radius:16px; font-size:10px; font-weight:800; }
-    .rr-empty { text-align:center; color:#999; padding:40px; font-size:13px; }
-    .rr-link { color:#0091EA; text-decoration:none; font-weight:700; }
-</style>
-
-<div class="rr-wrap">
+<div class="rr-wrap rv2-design">
     <div class="rr-header">
         <h2>📋 Return Register<?php if ($kpi_title !== ''): ?> <span style="font-size:14px;font-weight:700;color:#64748B;">— <?php echo htmlspecialchars($kpi_title, ENT_QUOTES, 'UTF-8'); ?></span><?php endif; ?></h2>
         <a href="dashboard.php" class="rr-link">← ড্যাশবোর্ডে ফিরে যান</a>

@@ -7,7 +7,6 @@ if (!headers_sent()) {
 require_once __DIR__ . '/../../../includes/config.php';
 require_once __DIR__ . '/../../../includes/return_v2_functions.php';
 require_once __DIR__ . '/../../../includes/memo_lang.php';
-ensure_return_v2_schema($db);
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));

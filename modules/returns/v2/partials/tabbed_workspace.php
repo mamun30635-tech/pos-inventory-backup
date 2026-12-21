@@ -14,7 +14,7 @@ $workspaceFramePaths = [
     'exchange' => 'create_exchange.php',
 ];
 ?>
-<section id="returnWorkspace" class="rvw-workspace" aria-label="বিক্রয় ফেরত workspace" <?php echo $workspaceInitiallyHidden ? 'hidden' : ''; ?>>
+<section id="returnWorkspace" class="rvw-workspace rv2-workspace" aria-label="বিক্রয় ফেরত workspace" <?php echo $workspaceInitiallyHidden ? 'hidden' : ''; ?>>
     <div class="rvw-heading">
         <h1>বিক্রয় ফেরত</h1>
         <p>একই workspace-এ দ্রুত ফেরত, ইনভয়েস, হাতে লেখা ও পণ্য বদলের ফর্ম ব্যবহার করুন।</p>
@@ -46,20 +46,6 @@ $workspaceFramePaths = [
         </section>
     <?php endforeach; ?>
 </section>
-
-<style>
-    .rvw-workspace { padding: 14px; }
-    .rvw-workspace[hidden], .rvw-panel[hidden] { display:none; }
-    .rvw-heading { margin: 0 0 14px; }
-    .rvw-heading h1 { margin:0; color:#0B1E4D; font-size:20px; }
-    .rvw-heading p { margin:5px 0 0; color:#64748B; font-size:13px; }
-    .rvw-tablist { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; }
-    .rvw-tab { flex:1 0 auto; min-height:44px; padding:9px 14px; border:1.5px solid #CBD5E1; border-radius:10px; background:#fff; color:#0B1E4D; font:inherit; font-weight:800; cursor:pointer; }
-    .rvw-tab.is-active { border-color:#0B8043; background:#0B8043; color:#fff; }
-    .rvw-tab:focus-visible { outline:3px solid #93C5FD; outline-offset:2px; }
-    .rvw-panel { min-width:0; }
-    .rvw-frame { display:block; width:100%; min-height:480px; border:0; background:transparent; }
-</style>
 
 <script>
 (function () {

@@ -72,21 +72,99 @@
         return base + sep + '_t=' + Date.now();
     }
 
+    function clearOverlaysInContext(win, doc) {
+        if (!doc) return;
+        try {
+            if (doc.documentElement) {
+                doc.documentElement.classList.remove('rv2-modal-lock');
+                if (doc.documentElement.style.overflow === 'hidden') {
+                    doc.documentElement.style.overflow = '';
+                }
+            }
+            if (doc.body) {
+                doc.body.classList.remove('rv2-modal-lock');
+                if (doc.body.style.overflow === 'hidden') {
+                    doc.body.style.overflow = '';
+                }
+            }
+            var modals = doc.querySelectorAll('#rv2ConfirmModal, .rv2-confirm-backdrop');
+            for (var i = 0; i < modals.length; i++) {
+                modals[i].classList.remove('is-open');
+                modals[i].style.display = 'none';
+                if (modals[i].parentNode) {
+                    modals[i].parentNode.removeChild(modals[i]);
+                }
+            }
+            var veils = doc.querySelectorAll('#ameProcessVeil, .ame-process-veil');
+            for (var j = 0; j < veils.length; j++) {
+                veils[j].classList.remove('is-on');
+                veils[j].style.display = 'none';
+            }
+            if (win) {
+                win.__rv2ConfirmModal = null;
+                if (win.AmeSubmitWait && typeof win.AmeSubmitWait.hideVeil === 'function') {
+                    win.AmeSubmitWait.hideVeil();
+                }
+            }
+            if (doc.body) {
+                void doc.body.offsetHeight;
+            }
+        } catch (e) {}
+    }
+
+    function clearAllOverlaysAndLocks() {
+        clearOverlaysInContext(window, document);
+        try {
+            if (window.top && window.top !== window && window.top.document) {
+                clearOverlaysInContext(window.top, window.top.document);
+            }
+        } catch (e) {}
+    }
+
     function navigateTop(url) {
         var target = appendCacheBust(url);
         if (!target) return;
         try {
             target = new URL(target, window.location.href).href;
         } catch (e) {}
-        try {
-            if (window.top && window.top.location) {
-                window.top.location.replace(target);
-                return;
+
+        // Tear down backdrop-filter overlays and overflow:hidden scroll locks
+        // before navigation to prevent Chrome Android blank compositor layer.
+        clearAllOverlaysAndLocks();
+
+        var go = function () {
+            try {
+                if (window.top && window.top.location) {
+                    window.top.location.href = target;
+                    return;
+                }
+            } catch (err) {
+                // Fall through to current window if top navigation is blocked.
             }
-        } catch (err) {
-            // Fall through to current window if top navigation is blocked.
+            window.location.href = target;
+        };
+
+        var raf = null;
+        try {
+            raf = (window.top && typeof window.top.requestAnimationFrame === 'function')
+                ? window.top.requestAnimationFrame.bind(window.top)
+                : (typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame.bind(window) : null);
+        } catch (e) {
+            raf = typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame.bind(window) : null;
         }
-        window.location.href = target;
+
+        if (raf) {
+            var navigated = false;
+            var runOnce = function () {
+                if (navigated) return;
+                navigated = true;
+                go();
+            };
+            raf(runOnce);
+            setTimeout(runOnce, 60);
+        } else {
+            setTimeout(go, 0);
+        }
     }
 
     function setFormError(form, message) {

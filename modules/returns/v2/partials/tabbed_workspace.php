@@ -13,7 +13,7 @@ $workspaceFramePaths = [
     'manual' => 'create_manual_return.php',
     'exchange' => 'create_exchange.php',
 ];
-$workspaceFrameVer = (defined('AME_SALES_RETURN_MODULE_REV') ? AME_SALES_RETURN_MODULE_REV : '1') . '-rv2-20261221-modal-center';
+$workspaceFrameVer = (defined('AME_SALES_RETURN_MODULE_REV') ? AME_SALES_RETURN_MODULE_REV : '1') . '-rv2-20261221-nopaint';
 ?>
 <section id="returnWorkspace" class="rvw-workspace rv2-workspace" aria-label="বিক্রয় ফেরত workspace" <?php echo $workspaceInitiallyHidden ? 'hidden' : ''; ?>>
     <div class="rvw-heading">

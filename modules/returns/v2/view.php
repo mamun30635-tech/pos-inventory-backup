@@ -175,11 +175,11 @@ include __DIR__ . '/../../../partials/header.php';
 ame_sales_return_include_nav('register');
 
 $status_meta = [
-    'draft' => ['label' => ame_ui('খসড়া', 'Draft'), 'bg' => '#F1F5F9', 'color' => '#64748B'],
-    'pending_approval' => ['label' => ame_ui('⏳ অনুমোদনের অপেক্ষায়', '⏳ Waiting for approval'), 'bg' => '#FFF3E0', 'color' => '#E65100'],
-    'approved' => ['label' => ame_ui('✅ অনুমোদিত (সম্পন্ন করা বাকি)', '✅ Approved (not finished)'), 'bg' => '#E1F5FE', 'color' => '#0091EA'],
-    'completed' => ['label' => ame_ui('🎉 সম্পন্ন', '🎉 Completed'), 'bg' => '#E8F5E9', 'color' => '#0B8043'],
-    'cancelled' => ['label' => ame_ui('❌ বাতিল', '❌ Cancelled'), 'bg' => '#FFEBEE', 'color' => '#C62828'],
+    'draft' => ['label' => ame_ui('খসড়া', 'Draft'), 'bg' => '#E2E8F0', 'color' => '#1E293B'],
+    'pending_approval' => ['label' => ame_ui('⏳ অনুমোদনের অপেক্ষায়', '⏳ Waiting for approval'), 'bg' => '#FFEDD5', 'color' => '#9A3412'],
+    'approved' => ['label' => ame_ui('✅ অনুমোদিত (সম্পন্ন করা বাকি)', '✅ Approved (not finished)'), 'bg' => '#DBEAFE', 'color' => '#1E40AF'],
+    'completed' => ['label' => ame_ui('🎉 সম্পন্ন', '🎉 Completed'), 'bg' => '#DCFCE7', 'color' => '#166534'],
+    'cancelled' => ['label' => ame_ui('❌ বাতিল', '❌ Cancelled'), 'bg' => '#FEE2E2', 'color' => '#991B1B'],
 ];
 $meta = $status_meta[$ret['status']] ?? $status_meta['draft'];
 ?>
@@ -262,15 +262,24 @@ $ame_file_base = 'return-' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $ret[
 ?>
 <div class="rv-wrap rv2-design">
     <?php if (!empty($_SESSION['success'])): ?>
-        <div class="no-print" style="background:#E8F5E9; color:#0B8043; padding:12px 16px; border-radius:10px; margin-bottom:12px; font-size:13px;">
+        <div class="no-print" style="background:#DCFCE7; color:#166534; border:1.5px solid #86EFAC; padding:12px 16px; border-radius:10px; margin-bottom:12px; font-size:15px; font-weight:800;">
             <?php echo htmlspecialchars($_SESSION['success']); unset($_SESSION['success']); ?>
         </div>
     <?php endif; ?>
     <?php if (!empty($_SESSION['error'])): ?>
-        <div class="no-print" style="background:#FFEBEE; color:#C62828; padding:12px 16px; border-radius:10px; margin-bottom:12px; font-size:13px;">
+        <div class="no-print" style="background:#FEE2E2; color:#991B1B; border:1.5px solid #FCA5A5; padding:12px 16px; border-radius:10px; margin-bottom:12px; font-size:15px; font-weight:800;">
             <?php echo htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?>
         </div>
     <?php endif; ?>
+    <?php
+        $ame_new_ret_tab = $ame_is_exchange ? 'exchange' : (($ret['return_type'] ?? '') === 'manual' ? 'manual' : (($ret['return_type'] ?? '') === 'invoice_based' ? 'invoice' : 'quick'));
+        $ame_new_ret_url = 'workspace.php?tab=' . rawurlencode($ame_new_ret_tab);
+    ?>
+    <div class="rv-quick-nav no-print" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 auto 12px;">
+        <a href="dashboard.php" class="inv-btn inv-btn-home" style="flex:1; min-width:130px; background:#0f2942; color:#fff; border-color:#0f2942;">⊞ <?php echo ame_ui('ড্যাশবোর্ড', 'Dashboard'); ?></a>
+        <a href="<?php echo htmlspecialchars($ame_new_ret_url, ENT_QUOTES, 'UTF-8'); ?>" class="inv-btn inv-btn-pdf" style="flex:1; min-width:140px; background:#059669; color:#fff; border-color:#059669;">＋ <?php echo $ame_is_exchange ? ame_ui('নতুন এক্সচেঞ্জ', 'New Exchange') : ame_ui('নতুন রিটার্ন', 'New Return'); ?></a>
+        <a href="register.php" class="inv-btn inv-btn-print" style="flex:1; min-width:120px; background:#1d4ed8; color:#fff; border-color:#1d4ed8;">📋 <?php echo ame_ui('রেজিস্টার', 'Register'); ?></a>
+    </div>
     <nav class="inv-action-bar no-print" aria-label="<?php echo ame_ui('ফেরত মেমো অপশন', 'Return memo options'); ?>">
         <button type="button" class="inv-btn inv-btn-print" data-ret-act="print-image"><?php echo ame_ui('প্রিন্ট', 'Print'); ?></button>
         <button type="button" class="inv-btn inv-btn-pdf" data-ret-act="download"><?php echo ame_ui('পিডিএফ', 'PDF'); ?></button>
@@ -472,8 +481,10 @@ $ame_file_base = 'return-' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $ret[
                 <button type="button" class="rv-btn rv-btn-print" onclick="shareVoucher()"><?php echo ame_ui('শেয়ার', 'Share'); ?></button>
             </div>
 
-    <div style="margin-top:16px; text-align:center;" class="no-print">
-        <a href="register.php" style="color:#0091EA; text-decoration:none; font-size:14px; font-weight:700;">← <?php echo ame_ui('রেজিস্টারে ফিরে যান', 'Back to the register'); ?></a>
+    <div style="margin-top:16px; display:flex; flex-wrap:wrap; justify-content:center; gap:10px;" class="no-print">
+        <a href="dashboard.php" class="inv-btn inv-btn-home" style="min-width:130px; background:#0f2942; color:#fff; border-color:#0f2942;">⊞ <?php echo ame_ui('ড্যাশবোর্ডে ফিরুন', 'Back to Dashboard'); ?></a>
+        <a href="<?php echo htmlspecialchars($ame_new_ret_url, ENT_QUOTES, 'UTF-8'); ?>" class="inv-btn inv-btn-pdf" style="min-width:140px; background:#059669; color:#fff; border-color:#059669;">＋ <?php echo $ame_is_exchange ? ame_ui('নতুন এক্সচেঞ্জ', 'New Exchange') : ame_ui('নতুন রিটার্ন', 'New Return'); ?></a>
+        <a href="register.php" class="inv-btn inv-btn-back" style="min-width:130px;">← <?php echo ame_ui('রেজিস্টারে ফিরে যান', 'Back to the register'); ?></a>
     </div>
 </div>
 

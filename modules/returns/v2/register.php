@@ -114,11 +114,11 @@ try {
 }
 
 $status_meta = [
-    'draft' => ['label' => 'খসড়া', 'bg' => '#F1F5F9', 'color' => '#64748B'],
-    'pending_approval' => ['label' => 'অনুমোদনের অপেক্ষায়', 'bg' => '#FFF3E0', 'color' => '#E65100'],
-    'approved' => ['label' => 'অনুমোদিত', 'bg' => '#E1F5FE', 'color' => '#0091EA'],
-    'completed' => ['label' => 'সম্পন্ন', 'bg' => '#E8F5E9', 'color' => '#0B8043'],
-    'cancelled' => ['label' => 'বাতিল', 'bg' => '#FFEBEE', 'color' => '#C62828'],
+    'draft' => ['label' => 'খসড়া', 'bg' => '#E2E8F0', 'color' => '#1E293B'],
+    'pending_approval' => ['label' => 'অনুমোদনের অপেক্ষায়', 'bg' => '#FFEDD5', 'color' => '#9A3412'],
+    'approved' => ['label' => 'অনুমোদিত', 'bg' => '#DBEAFE', 'color' => '#1E40AF'],
+    'completed' => ['label' => 'সম্পন্ন', 'bg' => '#DCFCE7', 'color' => '#166534'],
+    'cancelled' => ['label' => 'বাতিল', 'bg' => '#FEE2E2', 'color' => '#991B1B'],
 ];
 $type_labels = [
     'invoice_based' => '🧾 Invoice-based',
@@ -128,11 +128,11 @@ $type_labels = [
 ?>
 <div class="rr-wrap rv2-design">
     <div class="rr-header">
-        <h2>📋 Return Register<?php if ($kpi_title !== ''): ?> <span style="font-size:14px;font-weight:700;color:#e2e8f0;">— <?php echo htmlspecialchars($kpi_title, ENT_QUOTES, 'UTF-8'); ?></span><?php endif; ?></h2>
+        <h2>📋 Return Register<?php if ($kpi_title !== ''): ?> <span style="font-size:15px;font-weight:700;color:#ffffff;">— <?php echo htmlspecialchars($kpi_title, ENT_QUOTES, 'UTF-8'); ?></span><?php endif; ?></h2>
         <a href="dashboard.php" class="rr-link">← ড্যাশবোর্ডে ফিরে যান</a>
     </div>
     <?php if ($filter_kpi !== '' || $filter_date !== '' || $filter_sales_type !== ''): ?>
-        <p style="margin:0 0 12px;font-size:12px;color:#64748B;">ড্যাশবোর্ড থেকে ফিল্টার করা তালিকা — প্রতিটি সারিতে <strong>দেখুন</strong> ক্লিক করে মেমো ও শেয়ার খুলুন।</p>
+        <p style="margin:0 0 12px;font-size:14px;font-weight:600;color:#1E293B;">ড্যাশবোর্ড থেকে ফিল্টার করা তালিকা — প্রতিটি সারিতে <strong>দেখুন</strong> ক্লিক করে মেমো ও শেয়ার খুলুন।</p>
     <?php endif; ?>
 
     <form method="GET" class="rr-filters">
@@ -188,7 +188,7 @@ $type_labels = [
                 <tr>
                     <td style="font-weight:700;"><?php echo htmlspecialchars($r['return_no']); ?></td>
                     <td><?php echo $r['sale_id'] ? '#' . (int)$r['sale_id'] : '—'; ?></td>
-                    <td><?php echo htmlspecialchars($r['customer_name'] ?: 'N/A'); ?> <span style="color:#94A3B8; font-size:10px;">(<?php echo htmlspecialchars($r['sales_type']); ?>)</span></td>
+                    <td><?php echo htmlspecialchars($r['customer_name'] ?: 'N/A'); ?> <span style="color:#334155; font-size:12px; font-weight:700;">(<?php echo htmlspecialchars($r['sales_type']); ?>)</span></td>
                     <td><?php echo $type_labels[$r['return_type']] ?? htmlspecialchars($r['return_type']); ?></td>
                     <td>৳<?php echo number_format((float)$r['return_amount'], 2); ?></td>
                     <td>৳<?php echo number_format((float)$r['exchange_amount'], 2); ?></td>

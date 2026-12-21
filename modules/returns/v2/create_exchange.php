@@ -17,7 +17,7 @@ if (!$return_workspace_embed) {
 <?php $exCssVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/exchange-desk.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-design-20261221-fix', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-readability-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 
 <div class="ex-page rv2-design">
@@ -228,6 +228,7 @@ if (!$return_workspace_embed) {
             drop.classList.remove('open');
             drop.style.display = 'none';
             drop.innerHTML = '';
+            rows = [];
         }
         exSearchClosers[inputId] = close;
         input.addEventListener('input', function () {
@@ -236,22 +237,38 @@ if (!$return_workspace_embed) {
             var q = input.value.trim();
             if (q.length < 1) { close(); return; }
             timer = setTimeout(function () {
-                fetch('actions/search_lookup.php?kind=' + encodeURIComponent(kind) + '&q=' + encodeURIComponent(q) + '&limit=40', { credentials: 'same-origin' })
-                    .then(function (r) { return r.json(); })
+                fetch('actions/search_lookup.php?kind=' + encodeURIComponent(kind) + '&q=' + encodeURIComponent(q) + '&limit=80', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                    .then(function (r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.json();
+                    })
                     .then(function (data) {
                         if (version !== searchVersion) return;
-                        rows = data.rows || [];
-                        if (!rows.length) {
-                            drop.innerHTML = '<button type="button" disabled style="color:#94a3b8">মিল নেই</button>';
+                        if (!data || data.ok === false) {
+                            drop.innerHTML = '<button type="button" disabled style="color:#991b1b;font-weight:700;">সার্চ লোড হয়নি</button>';
                         } else {
-                            drop.innerHTML = rows.map(function (row, i) {
-                                return '<button type="button" data-ri="' + i + '">' + formatRow(row) + '</button>';
-                            }).join('');
+                            rows = Array.isArray(data.rows) ? data.rows : [];
+                            if (!rows.length) {
+                                drop.innerHTML = '<button type="button" disabled style="color:#334155;font-weight:600;">মিল নেই</button>';
+                            } else {
+                                drop.innerHTML = rows.map(function (row, i) {
+                                    return '<button type="button" data-ri="' + i + '">' + formatRow(row) + '</button>';
+                                }).join('');
+                            }
                         }
+                        drop.style.display = 'block';
+                        drop.classList.add('open');
+                    })
+                    .catch(function () {
+                        if (version !== searchVersion) return;
+                        drop.innerHTML = '<button type="button" disabled style="color:#991b1b;font-weight:700;">সার্ভার সংযোগ সমস্যা</button>';
                         drop.style.display = 'block';
                         drop.classList.add('open');
                     });
             }, 160);
+        });
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') close();
         });
         drop.addEventListener('click', function (ev) {
             var el = ev.target.closest('[data-ri]');
@@ -269,7 +286,11 @@ if (!$return_workspace_embed) {
     }
 
     function fmtProd(p) {
-        return esc(p.name) + '<small>খু ৳' + p.sale_price.toFixed(0) + ' · স্টক ' + p.stock.toFixed(2) + '</small>';
+        var meta = ['ID ' + Number(p.id)];
+        if (p.code) meta.push(esc(p.code));
+        meta.push('খু ৳' + Number(p.sale_price || 0).toFixed(0));
+        meta.push('স্টক ' + Number(p.stock || 0).toFixed(2));
+        return esc(p.name) + '<small>' + meta.join(' · ') + '</small>';
     }
 
     setupRemoteSearch('returnProdSearch', 'returnProdResults', 'product', function (p) {
@@ -347,7 +368,7 @@ if (!$return_workspace_embed) {
             tr.innerHTML =
                 '<td>' + (idx + 1) + '</td>' +
                 '<td><b>' + esc(line.product.name) + '</b>' +
-                (side === 'give' ? '<br><small style="color:#64748b">স্টক ' + line.product.stock.toFixed(2) + '</small>' : '') +
+                (side === 'give' ? '<br><small style="color:#334155;font-weight:600;">স্টক ' + line.product.stock.toFixed(2) + '</small>' : '') +
                 '</td>' +
                 '<td><input type="number" min="0.01" step="0.01" value="' + line.qty + '" data-side="' + side + '" data-idx="' + idx + '" data-f="qty"></td>' +
                 '<td><input type="number" min="0" step="0.01" value="' + line.unit_price.toFixed(2) + '" data-side="' + side + '" data-idx="' + idx + '" data-f="unit_price"' + (priceReadonly ? ' readonly' : '') + '></td>' +
@@ -424,7 +445,7 @@ if (!$return_workspace_embed) {
     document.getElementById('exchangeForm').addEventListener('submit', function (e) {
         if (!exReturnLines.length || !exGiveLines.length) {
             e.preventDefault();
-            alert('ফেরত ও বদলি — উভয় পक्षে অন্তত একটি পণ্যের লাইন থাকতে হবে।');
+            alert('ফেরত ও বদলি — উভয় পক্ষে অন্তত একটি পণ্যের লাইন থাকতে হবে।');
             return;
         }
         var bad = exReturnLines.some(function (l) { return l.qty <= 0 || l.unit_price < 0; })

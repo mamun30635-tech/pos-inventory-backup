@@ -31,84 +31,83 @@ if (!$return_workspace_embed) {
     .sr-summary-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:16px; }
     @media (max-width:900px) { .sr-summary-grid { grid-template-columns:repeat(2,1fr); } }
     .sr-summary-card { background:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 4px 14px rgba(15,23,42,0.06); border:1px solid #F1F5F9; }
-    .sr-summary-card .lbl { font-size:10.5px; color:#94A3B8; font-weight:700; text-transform:uppercase; }
-    .sr-summary-card .val { font-size:14px; font-weight:800; color:#0F172A; margin-top:4px; }
-    .sr-summary-card.highlight .val { color:var(--sr-primary); font-size:16px; }
+    .sr-summary-card .lbl { font-size:12px; color:#334155; font-weight:800; text-transform:uppercase; }
+    .sr-summary-card .val { font-size:16px; font-weight:800; color:#0F172A; margin-top:4px; }
+    .sr-summary-card.highlight .val { color:var(--sr-primary); font-size:18px; }
 
     .sr-card { background:#fff; border-radius:16px; box-shadow:0 4px 16px rgba(15,23,42,0.06); padding:16px; margin-bottom:14px; }
-    .sr-card-title { display:flex; align-items:center; gap:8px; font-weight:800; color:#0F172A; font-size:13.5px; margin-bottom:12px; }
+    .sr-card-title { display:flex; align-items:center; gap:8px; font-weight:800; color:#0F172A; font-size:15px; margin-bottom:12px; }
 
     .sr-grid-2 { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
     @media (max-width:700px) { .sr-grid-2 { grid-template-columns: 1fr; } }
 
     .sr-field { margin-bottom:0; position:relative; }
-    .sr-field label { display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:5px; }
+    .sr-field label { display:block; font-size:13.5px; font-weight:800; color:#0F172A; margin-bottom:6px; }
     .sr-field input, .sr-field select, .sr-field textarea {
-        width:100%; padding:11px 13px; border:1.5px solid #E2E8F0; border-radius:10px; font-size:13px; box-sizing:border-box; font-family:inherit;
+        width:100%; padding:11px 13px; border:1.5px solid #94A3B8; border-radius:10px; font-size:14.5px; color:#0F172A; font-weight:600; box-sizing:border-box; font-family:inherit;
     }
-    .sr-field input:focus, .sr-field select:focus, .sr-field textarea:focus { outline:none; border-color:var(--sr-primary); box-shadow:0 0 0 3px rgba(5,150,105,0.12); }
+    .sr-field input:focus, .sr-field select:focus, .sr-field textarea:focus { outline:none; border-color:var(--sr-primary); box-shadow:0 0 0 3px rgba(5,150,105,0.14); }
 
-    .sr-search-btn { background:linear-gradient(135deg,var(--sr-primary),var(--sr-primary-dark)); color:#fff; border:none; border-radius:10px; padding:0 18px; font-weight:800; font-size:13px; cursor:pointer; height:43px; }
+    .sr-search-btn { background:linear-gradient(135deg,var(--sr-primary),var(--sr-primary-dark)); color:#fff; border:none; border-radius:10px; padding:0 18px; font-weight:800; font-size:14px; cursor:pointer; height:44px; }
 
     .sr-card { position:relative; }
-    .sr-results { position:absolute; left:0; right:0; top:calc(100% + 4px); background:#fff; border:1.5px solid #111; border-radius:12px; box-shadow:0 14px 30px rgba(15,23,42,0.18); max-height:360px; overflow-y:auto; z-index:80; display:none; }
+    .sr-results { position:absolute; left:0; right:0; top:calc(100% + 4px); background:#fff; border:1.5px solid #64748B; border-radius:12px; box-shadow:0 14px 30px rgba(15,23,42,0.18); max-height:360px; overflow-y:auto; z-index:1200; display:none; }
     .sr-results.open { display:block; }
-    .sr-result-item { padding:10px 13px; cursor:pointer; border-bottom:1px solid #E5E7EB; font-size:14px; font-weight:800; color:#111; background:#fff; text-align:left; width:100%; }
-    .sr-result-item:hover { background:#F8FAFC; }
-    .sr-result-item small { color:#111; display:block; font-size:12px; font-weight:600; margin-top:3px; }
+    .sr-result-item { padding:10px 13px; cursor:pointer; border:0; border-bottom:1px solid #E2E8F0; font-size:15px; font-weight:800; color:#0F172A; background:#fff; text-align:left; width:100%; }
+    .sr-result-item:hover { background:#EFF6FF; }
+    .sr-result-item small { color:#334155; display:block; font-size:13px; font-weight:600; margin-top:3px; }
 
-    .sr-cust-chip { display:none; align-items:center; gap:10px; background:var(--sr-bg); border:1.5px solid var(--sr-border); border-radius:12px; padding:10px 12px; margin-top:8px; }
+    .sr-cust-chip { display:none; align-items:center; gap:10px; background:var(--sr-bg); border:1.5px solid var(--sr-border); border-radius:12px; padding:10px 12px; margin-top:8px; color:#0F172A; }
     .sr-cust-chip.show { display:flex; }
-    .sr-avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--sr-primary),var(--sr-primary-dark)); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex-shrink:0; }
+    .sr-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--sr-primary),var(--sr-primary-dark)); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex-shrink:0; }
 
     .sr-table-wrap { overflow-x:auto; }
-    .sr-items-table { width:100%; border-collapse:collapse; font-size:11.5px; min-width:900px; }
-    .sr-items-table th { background:#0F172A; color:#fff; padding:9px 7px; text-align:left; white-space:nowrap; }
-    .sr-items-table td { padding:7px; border-bottom:1px solid #F1F5F9; }
-    .sr-items-table input, .sr-items-table select { width:74px; padding:6px; border:1.5px solid #E2E8F0; border-radius:6px; font-size:11.5px; }
-    .sr-items-table select.sr-price-type { width:92px; }
+    .sr-items-table { width:100%; border-collapse:collapse; font-size:13.5px; min-width:900px; color:#0F172A; }
+    .sr-items-table th { background:#0F172A; color:#fff; padding:10px 8px; text-align:left; white-space:nowrap; font-weight:800; }
+    .sr-items-table td { padding:8px; border-bottom:1px solid #CBD5E1; font-weight:600; color:#0F172A; }
+    .sr-items-table input, .sr-items-table select { width:78px; padding:6px; border:1.5px solid #94A3B8; border-radius:6px; font-size:13px; color:#0F172A; font-weight:700; }
+    .sr-items-table select.sr-price-type { width:96px; }
     .sr-price-modes { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 10px; }
-    .sr-price-modes span { font-size:12px; font-weight:800; color:#111; }
-    .sr-price-modes button { min-height:32px; padding:4px 10px; border-radius:8px; border:1.5px solid #111; background:#fff; color:#111; font-weight:800; font-size:12px; cursor:pointer; }
-    .sr-price-modes button.is-on { border-width:2.5px; text-decoration:underline; }
+    .sr-price-modes span { font-size:13.5px; font-weight:800; color:#0F172A; }
+    .sr-price-modes button { min-height:36px; padding:5px 12px; border-radius:8px; border:1.5px solid #64748B; background:#fff; color:#0F172A; font-weight:800; font-size:13px; cursor:pointer; }
+    .sr-price-modes button.is-on { border-color:#1D4ED8; background:#DBEAFE; color:#1E3A8A; }
     .sr-remove-btn { color:var(--sr-danger); cursor:pointer; font-weight:800; }
-    .sr-empty-row td { text-align:center; color:#94A3B8; padding:26px; font-size:12.5px; }
+    .sr-empty-row td { text-align:center; color:#334155; font-weight:700; padding:26px; font-size:14px; }
 
-    .sr-radio-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-    @media (max-width:600px) { .sr-radio-grid { grid-template-columns:1fr; } }
-    .sr-radio-option { border:1.5px solid #E2E8F0; border-radius:10px; padding:12px; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12.5px; font-weight:600; }
-    .sr-radio-option.active { border-color:var(--sr-primary); background:var(--sr-bg); color:var(--sr-primary-dark); font-weight:800; }
+    .sr-char-counter { text-align:right; font-size:12px; font-weight:700; color:#334155; margin-top:4px; }
 
-    .sr-char-counter { text-align:right; font-size:10.5px; color:#94A3B8; margin-top:3px; }
-
-    .sr-calc-row { display:flex; justify-content:space-between; padding:7px 0; font-size:12.5px; border-bottom:1px solid #F1F5F9; }
-    .sr-calc-row.total { font-weight:800; color:var(--sr-primary-dark); font-size:16px; border-bottom:none; padding-top:10px; }
+    .sr-calc-row { display:flex; justify-content:space-between; padding:8px 0; font-size:14.5px; font-weight:700; color:#0F172A; border-bottom:1px solid #CBD5E1; }
+    .sr-calc-row.total { font-weight:800; color:var(--sr-primary-dark); font-size:18px; border-bottom:none; padding-top:10px; }
 
     .sr-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
-    .sr-btn { flex:1; min-width:120px; padding:14px; border:none; border-radius:12px; font-weight:800; font-size:14px; cursor:pointer; }
-    .sr-btn-cancel { background:#F1F5F9; color:#64748B; }
+    .sr-btn { flex:1; min-width:120px; padding:14px; border:none; border-radius:12px; font-weight:800; font-size:15px; cursor:pointer; }
+    .sr-btn-cancel { background:#E2E8F0; color:#0F172A; border:1px solid #94A3B8; }
     .sr-btn-submit { background:linear-gradient(135deg,var(--sr-primary),var(--sr-primary-dark)); color:#fff; }
 
-    .sr-registry-balance { margin-top:10px; padding:12px 14px; border-radius:12px; background:#FFFBEB; border:1px solid #FDE68A; font-size:13px; font-weight:800; color:#92400E; display:none; }
+    .sr-registry-balance { margin-top:10px; padding:12px 14px; border-radius:12px; background:#FFFBEB; border:1.5px solid #F59E0B; font-size:14.5px; font-weight:800; color:#78350F; display:none; }
     .sr-registry-balance.show { display:block; }
-    .sr-memo-table { width:100%; border-collapse:collapse; font-size:12px; margin-top:10px; }
-    .sr-memo-table th { background:#0F172A; color:#fff; padding:8px 6px; text-align:left; white-space:nowrap; }
-    .sr-memo-table td { padding:8px 6px; border-bottom:1px solid #F1F5F9; vertical-align:middle; }
+    .sr-memo-table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:10px; color:#0F172A; }
+    .sr-memo-table th { background:#0F172A; color:#fff; padding:9px 8px; text-align:left; white-space:nowrap; font-weight:800; }
+    .sr-memo-table td { padding:8px 8px; border-bottom:1px solid #CBD5E1; vertical-align:middle; font-weight:600; color:#0F172A; }
     .sr-memo-actions { display:flex; flex-wrap:wrap; gap:6px; }
-    .sr-memo-btn { border:none; border-radius:8px; padding:6px 10px; font-size:11px; font-weight:800; cursor:pointer; text-decoration:none; display:inline-block; }
+    .sr-memo-btn { border:none; border-radius:8px; padding:7px 11px; font-size:12.5px; font-weight:800; cursor:pointer; text-decoration:none; display:inline-block; }
     .sr-memo-btn.open { background:var(--sr-primary); color:#fff; }
-    .sr-memo-btn.memo { background:#E0F2FE; color:#0369A1; }
+    .sr-memo-btn.memo { background:#DBEAFE; color:#1E40AF; }
     .sr-memo-btn.ex { background:#EDE9FE; color:#5B21B6; }
-    .sr-memo-muted { color:#94A3B8; font-size:11px; }
+    .sr-memo-muted { color:#334155; font-size:13px; font-weight:600; }
 </style>
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-design-20261221-fix', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-readability-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<?php endif; ?>
+<?php if ($return_workspace_embed): $srAccAssetVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
+<link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($srAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>">
+<script src="/assets/js/ame-account-select.js?v=<?php echo htmlspecialchars($srAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 <?php endif; ?>
 
 <div class="sr-wrap rv2-design">
     <div class="sr-topbar">
         <div>
-            <h2>🔄 বিক্রয় ফেরত <span style="font-weight:400; color:#e2e8f0; font-size:14px;">Sales Return</span></h2>
+            <h2>🔄 বিক্রয় ফেরত <span style="font-weight:700; color:#ffffff; font-size:15px;">Sales Return</span></h2>
             <p>গ্রাহকের কাছ থেকে ফেরত আসা পণ্যের হিসাব তৈরি ও সংরক্ষণ করুন</p>
         </div>
         <a href="dashboard.php" class="sr-back-link">← ড্যাশবোর্ডে ফিরে যান</a>
@@ -174,10 +173,10 @@ if (!$return_workspace_embed) {
                 <input type="text" id="invoiceSearchInput" placeholder="মেমো #, বিক্রয় নম্বর বা INV-20261114-060739" style="flex:1;">
                 <button type="button" class="sr-search-btn" onclick="searchInvoice()">🔍 খুঁজুন</button>
             </div>
-            <div id="searchNote" style="font-size:11.5px; color:#94A3B8; margin-top:8px;">বিক্রয় ইতিহাসে যে মেমো নম্বর (#60739) বা পূর্ণ ইনভয়েস নম্বর দেখায় — যেকোনো একটি দিলেই গ্রাহক ও পণ্য লোড হবে।</div>
+            <div id="searchNote" style="font-size:13px; font-weight:600; color:#334155; margin-top:8px;">বিক্রয় ইতিহাসে যে মেমো নম্বর (#60739) বা পূর্ণ ইনভয়েস নম্বর দেখায় — যেকোনো একটি দিলেই গ্রাহক ও পণ্য লোড হবে।</div>
             <div class="sr-cust-chip" id="custChip">
                 <div class="sr-avatar" id="custAvatar">?</div>
-                <div><strong id="custChipName"></strong><br><small style="color:#64748B;" id="custChipMeta"></small></div>
+                <div><strong id="custChipName"></strong><br><small style="color:#334155;font-weight:600;" id="custChipMeta"></small></div>
             </div>
         </div>
         </div>
@@ -199,15 +198,15 @@ if (!$return_workspace_embed) {
             <div class="sr-card">
                 <div class="sr-card-title">📦 পণ্য নির্বাচন করে যোগ করুন</div>
                 <div style="position:relative;">
-                    <input type="text" id="manualProdSearch" autocomplete="off" placeholder="পণ্যের নাম বা আইডি দিয়ে খুঁজুন...">
+                    <input type="text" id="manualProdSearch" autocomplete="off" placeholder="পণ্যের নাম, আইডি, কোড বা বারকোড দিয়ে খুঁজুন...">
                     <div class="sr-results" id="manualProdResults"></div>
                 </div>
-                <p style="font-size:11px; color:#94A3B8; margin:8px 0 0;">ⓘ ম্যানুয়াল মোডে ফেরত পরিমাণ কোনো পূর্ববর্তী ইনভয়েসের সাথে যাচাই করা হয় না।</p>
+                <p style="font-size:12.5px; font-weight:600; color:#334155; margin:8px 0 0;">ⓘ ম্যানুয়াল মোডে ফেরত পরিমাণ কোনো পূর্ববর্তী ইনভয়েসের সাথে যাচাই করা হয় না।</p>
             </div>
         </div>
 
         <div class="sr-card">
-            <div class="sr-card-title">📋 ফেরত পণ্যের তালিকা <span style="font-weight:400; color:#94A3B8;">Return Items</span></div>
+            <div class="sr-card-title">📋 ফেরত পণ্যের তালিকা <span style="font-weight:600; color:#334155;">Return Items</span></div>
             <div class="sr-price-modes" id="srPriceModes">
                 <span>ফেরতের দাম</span>
                 <button type="button" data-sr-price="wholesale">পাইকারি</button>
@@ -215,7 +214,7 @@ if (!$return_workspace_embed) {
                 <button type="button" data-sr-price="dealer">ডিলার</button>
                 <button type="button" data-sr-price="price">প্রাইস</button>
             </div>
-            <p id="srPriceNote" role="status" style="display:none; margin:6px 0 0; font-size:12px; font-weight:700; color:#B45309;"></p>
+            <p id="srPriceNote" role="status" style="display:none; margin:6px 0 0; font-size:13px; font-weight:700; color:#92400E;"></p>
             <div class="sr-table-wrap">
                 <table class="sr-items-table">
                     <thead>
@@ -230,52 +229,40 @@ if (!$return_workspace_embed) {
 
         <div class="sr-grid-2">
             <div class="sr-card" id="refundPayCard">
-                <div class="sr-card-title">💳 ফেরত পদ্ধতি ও একাউন্ট <span style="font-weight:400; color:#94A3B8;">Refund Method &amp; Account</span></div>
+                <div class="sr-card-title">💳 ফেরত পদ্ধতি ও একাউন্ট <span style="font-weight:600; color:#334155;">Refund Method &amp; Account</span></div>
                 <input type="hidden" name="posted_account_id" id="postedAccountId" value="">
-                <div class="sr-field" id="accountGroup" style="display:block; margin-bottom:12px;">
-                    <label>কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস (−) হবে *</label>
-                    <select class="ame-account-select" data-ame-account-select="1" data-ame-direction="pay" name="account_id" id="accountSelect">
-                        <?php echo ame_render_account_options($accounts, 0, 'যে অ্যাকাউন্ট থেকে ফেরত যাবে'); ?>
+                <div class="sr-field" id="accountGroup" style="display:block; margin-bottom:10px;">
+                    <label for="accountSelect">কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস (−) হবে *</label>
+                    <select class="ame-account-select" data-ame-account-select="1" data-ame-direction="pay" name="account_id" id="accountSelect" required>
+                        <option value="">যে অ্যাকাউন্ট থেকে ফেরত যাবে</option>
+                        <?php foreach ($accounts as $acc):
+                            $accId = (int)($acc['id'] ?? 0);
+                            if ($accId < 1) continue;
+                            $accType = ame_account_payment_method($acc);
+                            $accMethod = $accType === 'bank' ? 'bank_transfer' : ($accType === 'mobile' ? 'mobile_banking' : 'cash_refund');
+                            $accLabel = ame_account_option_label($acc);
+                        ?>
+                        <option value="<?php echo $accId; ?>" data-type="<?php echo htmlspecialchars((string)($acc['account_type'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" data-method="<?php echo htmlspecialchars($accMethod, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($accLabel, ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
-                <div style="font-size:11.5px; font-weight:700; color:#334155; margin-bottom:6px;">অথবা দ্রুত একাউন্ট / সমন্বয় পদ্ধতি নির্বাচন করুন:</div>
-                <div class="sr-radio-grid" style="margin-bottom:8px;">
-                    <?php foreach ($accounts as $acc):
-                        $accId = (int)($acc['id'] ?? 0);
-                        if ($accId < 1) continue;
-                        $accName = trim((string)($acc['account_name'] ?? ''));
-                        $accType = ame_account_payment_method($acc);
-                        $accMethod = $accType === 'bank' ? 'bank_transfer' : ($accType === 'mobile' ? 'mobile_banking' : 'cash_refund');
-                        $accIcon = $accType === 'bank' ? '🏦' : ($accType === 'mobile' ? '📱' : '💵');
-                    ?>
-                    <div class="sr-radio-option sr-acc-quick-btn" data-acc-id="<?php echo $accId; ?>" data-method="<?php echo $accMethod; ?>" data-acc-name="<?php echo htmlspecialchars($accName, ENT_QUOTES, 'UTF-8'); ?>" onclick="pickReturnAccount(<?php echo $accId; ?>, '<?php echo $accMethod; ?>', this)">
-                        <?php echo $accIcon . ' ' . htmlspecialchars($accName, ENT_QUOTES, 'UTF-8'); ?>
-                    </div>
-                    <?php endforeach; ?>
-                    <div class="sr-radio-option" id="custBalanceOption" data-val="customer_balance" onclick="setRefundMethod('customer_balance')">👤 গ্রাহক ব্যালেন্স সমন্বয়</div>
-                </div>
-                <div class="sr-radio-grid" style="margin-top:6px;">
-                    <div class="sr-radio-option" data-val="cash_refund" onclick="setRefundMethod('cash_refund')">💵 নগদ ফেরত</div>
-                    <div class="sr-radio-option" data-val="bank_transfer" onclick="setRefundMethod('bank_transfer')">🏦 ব্যাংক ট্রান্সফার</div>
-                    <div class="sr-radio-option" data-val="mobile_banking" onclick="setRefundMethod('mobile_banking')">📱 মোবাইল ব্যাংকিং</div>
-                </div>
-                <div style="background:#FEF2F2; border:1px solid #FECACA; color:#991B1B; padding:10px 12px; border-radius:9px; font-size:12px; font-weight:800; margin-top:10px; display:none;" id="accountDeductPreview">
+                <div style="background:#FEF2F2; border:1px solid #FCA5A5; color:#991B1B; padding:10px 12px; border-radius:9px; font-size:13.5px; font-weight:800; margin-top:10px; display:none;" id="accountDeductPreview">
                     🔻 নির্বাচিত একাউন্ট থেকে মাইনাস হবে: <span id="deductAccName">—</span> (<span id="deductAccAmt">−৳0.00</span>)
                 </div>
-                <div style="background:var(--sr-bg); color:var(--sr-primary-dark); padding:10px 12px; border-radius:9px; font-size:11.5px; margin-top:10px;" id="balanceNote">
-                    যে একাউন্ট নির্বাচন করবেন সেই একাউন্ট থেকে ফেরতের টাকা মাইনাস (−) হবে। নিবন্ধিত গ্রাহকের বকেয়া থেকে সমন্বয় করতে চাইলে «গ্রাহক ব্যালেন্স সমন্বয়» নির্বাচন করুন।
+                <div style="background:var(--sr-bg); border:1px solid var(--sr-border); color:var(--sr-primary-dark); padding:10px 12px; border-radius:9px; font-size:13px; font-weight:600; margin-top:10px;" id="balanceNote">
+                    যে একাউন্ট নির্বাচন করবেন সেই একাউন্ট থেকে ফেরতের টাকা মাইনাস (−) হবে।
                 </div>
             </div>
 
             <div class="sr-card">
-                <div class="sr-card-title">📝 মন্তব্য <span style="font-weight:400; color:#94A3B8;">Notes (Optional)</span></div>
+                <div class="sr-card-title">📝 মন্তব্য <span style="font-weight:600; color:#334155;">Notes (Optional)</span></div>
                 <textarea name="notes" id="notesInput" rows="4" maxlength="500" placeholder="ফেরতের বিষয়ে অতিরিক্ত তথ্য লিখুন..." oninput="updateCharCounter()"></textarea>
                 <div class="sr-char-counter"><span id="charCount">0</span>/500</div>
             </div>
         </div>
 
         <div class="sr-card">
-            <div class="sr-card-title">🧮 হিসাবের তথ্য <span style="font-weight:400; color:#94A3B8;">Return Calculation</span></div>
+            <div class="sr-card-title">🧮 হিসাবের তথ্য <span style="font-weight:600; color:#334155;">Return Calculation</span></div>
             <div class="sr-calc-row"><span>উপ-মোট (Subtotal)</span><span id="subtotalDisplay">৳0.00</span></div>
             <div class="sr-calc-row"><span>মোট ছাড় (-)</span><span id="discountDisplay">৳0.00</span></div>
             <div class="sr-calc-row total"><span>মোট ফেরত / Net Return</span><span id="netTotalDisplay">৳0.00</span></div>
@@ -451,6 +438,8 @@ if (registryCustSearch && registryCustResults) {
         if (ev.key === 'Enter') {
             ev.preventDefault();
             runRegistryProductSearch();
+        } else if (ev.key === 'Escape') {
+            closeProductResults();
         }
     });
     prodBox.addEventListener('click', function (ev) {
@@ -467,17 +456,44 @@ if (registryCustSearch && registryCustResults) {
     });
 })();
 
+function syncSrCustomerBalanceOption(hasManualCustomer) {
+    var sel = document.getElementById('accountSelect');
+    if (!sel) return;
+    var existing = sel.querySelector('option[value="customer_balance"]');
+    if (hasManualCustomer) {
+        if (!existing) {
+            var opt = document.createElement('option');
+            opt.value = 'customer_balance';
+            opt.setAttribute('data-type', 'due');
+            opt.setAttribute('data-method', 'customer_balance');
+            opt.textContent = 'গ্রাহক ব্যালেন্স সমন্বয় (বকেয়া থেকে বাদ)';
+            sel.appendChild(opt);
+        }
+        sel.required = false;
+    } else {
+        if (existing) {
+            if (sel.value === 'customer_balance') {
+                sel.value = '';
+                var posted = document.getElementById('postedAccountId');
+                if (posted) posted.value = '';
+            }
+            existing.remove();
+        }
+        sel.required = !registeredInvoice;
+    }
+}
+
 function switchReturnMode(mode) {
     document.getElementById('isManualInput').value = mode === 'manual' ? '1' : '0';
     document.getElementById('invoiceModeSection').style.display = mode === 'invoice' ? 'block' : 'none';
     document.getElementById('manualModeSection').style.display = mode === 'manual' ? 'block' : 'none';
 
-    document.getElementById('invoiceModeTab').style.borderColor = mode === 'invoice' ? 'var(--sr-primary)' : '#E2E8F0';
+    document.getElementById('invoiceModeTab').style.borderColor = mode === 'invoice' ? 'var(--sr-primary)' : '#94A3B8';
     document.getElementById('invoiceModeTab').style.background = mode === 'invoice' ? 'var(--sr-bg)' : '#fff';
-    document.getElementById('invoiceModeTab').style.color = mode === 'invoice' ? 'var(--sr-primary-dark)' : '#64748B';
-    document.getElementById('manualModeTab').style.borderColor = mode === 'manual' ? 'var(--sr-primary)' : '#E2E8F0';
+    document.getElementById('invoiceModeTab').style.color = mode === 'invoice' ? 'var(--sr-primary-dark)' : '#0F172A';
+    document.getElementById('manualModeTab').style.borderColor = mode === 'manual' ? 'var(--sr-primary)' : '#94A3B8';
     document.getElementById('manualModeTab').style.background = mode === 'manual' ? 'var(--sr-bg)' : '#fff';
-    document.getElementById('manualModeTab').style.color = mode === 'manual' ? 'var(--sr-primary-dark)' : '#64748B';
+    document.getElementById('manualModeTab').style.color = mode === 'manual' ? 'var(--sr-primary-dark)' : '#0F172A';
 
     cart = [];
     renderCart();
@@ -487,6 +503,7 @@ function switchReturnMode(mode) {
     document.getElementById('custChip').classList.remove('show');
     document.getElementById('manualCustChip').classList.remove('show');
     document.getElementById('summaryCustomer').textContent = 'রিটেল কাস্টমার';
+    syncSrCustomerBalanceOption(false);
     applyRegisteredReturnLock(false, 0);
 }
 
@@ -508,6 +525,7 @@ function srBindLookup(input, box, kind, paint, pick) {
         box.classList.remove('open');
         box.style.display = 'none';
         box.innerHTML = '';
+        rows = [];
     }
     input.addEventListener('input', function () {
         var q = input.value.trim();
@@ -515,13 +533,22 @@ function srBindLookup(input, box, kind, paint, pick) {
         if (!q) { close(); return; }
         var version = ++searchVersion;
         timer = setTimeout(function () {
-            fetch('actions/search_lookup.php?kind=' + kind + '&q=' + encodeURIComponent(q), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-                .then(function (res) { return res.json(); })
+            fetch('actions/search_lookup.php?kind=' + encodeURIComponent(kind) + '&q=' + encodeURIComponent(q) + '&limit=80', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
                 .then(function (data) {
                     if (version !== searchVersion) return;
-                    rows = (data && data.rows) ? data.rows : [];
+                    if (!data || data.ok === false) {
+                        box.innerHTML = '<div class="sr-result-item" style="color:#991B1B;">সার্চ লোড হয়নি। আবার লিখুন।</div>';
+                        box.style.display = 'block';
+                        box.classList.add('open');
+                        return;
+                    }
+                    rows = Array.isArray(data.rows) ? data.rows : [];
                     if (!rows.length) {
-                        box.innerHTML = '<div class="sr-result-item">কোনো মিল পাওয়া যায়নি</div>';
+                        box.innerHTML = '<div class="sr-result-item" style="color:#334155;">কোনো মিল পাওয়া যায়নি</div>';
                     } else {
                         box.innerHTML = rows.map(function (row, idx) {
                             return '<button type="button" class="sr-result-item" data-idx="' + idx + '">' + paint(row) + '</button>';
@@ -532,11 +559,14 @@ function srBindLookup(input, box, kind, paint, pick) {
                 })
                 .catch(function () {
                     if (version !== searchVersion) return;
-                    box.innerHTML = '<div class="sr-result-item">সার্চ লোড হয়নি। আবার লিখুন।</div>';
+                    box.innerHTML = '<div class="sr-result-item" style="color:#991B1B;">সার্চ লোড হয়নি। আবার লিখুন।</div>';
                     box.style.display = 'block';
                     box.classList.add('open');
                 });
         }, 160);
+    });
+    input.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') close();
     });
     box.addEventListener('click', function (ev) {
         var hit = ev.target.closest('[data-idx]');
@@ -566,6 +596,7 @@ var closeCust = srBindLookup(manualCustSearch, manualCustResults, 'customer', fu
     document.getElementById('manualCustChipName').textContent = c.name;
     document.getElementById('manualCustChip').classList.add('show');
     document.getElementById('summaryCustomer').textContent = c.name;
+    syncSrCustomerBalanceOption(true);
 });
 
 var manualProdSearch = document.getElementById('manualProdSearch');
@@ -907,63 +938,32 @@ function updateDeductPreview() {
     }
 }
 
-function pickReturnAccount(accId, method, btnEl) {
-    var sel = document.getElementById('accountSelect');
-    if (sel) {
-        sel.setAttribute('data-ame-user', '1');
-        sel.setAttribute('data-ame-locked', String(accId));
-        sel.value = String(accId);
+function inferMethodFromOption(option) {
+    if (option) {
+        var explicit = option.getAttribute('data-method');
+        if (explicit) return explicit;
     }
-    var posted = document.getElementById('postedAccountId');
-    if (posted) {
-        posted.value = String(accId);
-    }
-    document.getElementById('refundMethodInput').value = method;
-    document.querySelectorAll('.sr-acc-quick-btn').forEach(function (b) {
-        b.classList.toggle('active', b === btnEl);
-    });
-    document.querySelectorAll('.sr-radio-option[data-val]').forEach(function (el) {
-        el.classList.toggle('active', el.getAttribute('data-val') === method);
-    });
-    document.getElementById('accountGroup').style.display = 'block';
-    if (sel) sel.required = true;
-    document.getElementById('balanceNote').style.display = 'none';
-    updateDeductPreview();
+    return inferMethodFromLabel(option ? option.textContent : '');
 }
 
 function setRefundMethod(method) {
     document.getElementById('refundMethodInput').value = method;
-    document.querySelectorAll('.sr-radio-option[data-val]').forEach(function (el) {
-        el.classList.toggle('active', el.getAttribute('data-val') === method);
-    });
     var sel = document.getElementById('accountSelect');
     var posted = document.getElementById('postedAccountId');
     if (method === 'customer_balance') {
-        document.querySelectorAll('.sr-acc-quick-btn').forEach(function (b) { b.classList.remove('active'); });
         if (sel) {
             sel.setAttribute('data-ame-user', '1');
-            sel.setAttribute('data-ame-locked', '');
-            sel.value = '';
+            sel.setAttribute('data-ame-locked', registeredInvoice ? '' : 'customer_balance');
+            sel.value = registeredInvoice ? '' : (sel.querySelector('option[value="customer_balance"]') ? 'customer_balance' : '');
             sel.required = false;
         }
         if (posted) posted.value = '';
-        document.getElementById('balanceNote').style.display = 'block';
+        var note = document.getElementById('balanceNote');
+        if (note) note.style.display = 'block';
     } else {
-        if (sel) sel.required = true;
-        document.getElementById('balanceNote').style.display = 'none';
-        if (sel && !sel.value) {
-            var matchBtn = document.querySelector('.sr-acc-quick-btn[data-method="' + method + '"]') || document.querySelector('.sr-acc-quick-btn');
-            if (matchBtn) {
-                var aid = matchBtn.getAttribute('data-acc-id');
-                sel.setAttribute('data-ame-user', '1');
-                sel.setAttribute('data-ame-locked', String(aid));
-                sel.value = String(aid);
-                if (posted) posted.value = String(aid);
-                document.querySelectorAll('.sr-acc-quick-btn').forEach(function (b) {
-                    b.classList.toggle('active', b === matchBtn);
-                });
-            }
-        }
+        if (sel) sel.required = !registeredInvoice;
+        var note2 = document.getElementById('balanceNote');
+        if (note2) note2.style.display = 'none';
     }
     document.getElementById('accountGroup').style.display = 'block';
     updateDeductPreview();
@@ -973,19 +973,25 @@ document.getElementById('accountSelect').addEventListener('change', function () 
     var sel = this;
     var val = String(sel.value || '').trim();
     var posted = document.getElementById('postedAccountId');
+    if (val === 'customer_balance') {
+        if (posted) posted.value = '';
+        document.getElementById('refundMethodInput').value = 'customer_balance';
+        sel.required = false;
+        var noteEl = document.getElementById('balanceNote');
+        if (noteEl) noteEl.style.display = 'block';
+        updateDeductPreview();
+        return;
+    }
     if (posted) posted.value = val;
     if (val !== '') {
-        var btn = document.querySelector('.sr-acc-quick-btn[data-acc-id="' + val + '"]');
-        var method = btn ? btn.getAttribute('data-method') : inferMethodFromLabel(sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : '');
+        var opt = sel.options[sel.selectedIndex];
+        var method = inferMethodFromOption(opt);
         document.getElementById('refundMethodInput').value = method;
-        document.querySelectorAll('.sr-acc-quick-btn').forEach(function (b) {
-            b.classList.toggle('active', b.getAttribute('data-acc-id') === val);
-        });
-        document.querySelectorAll('.sr-radio-option[data-val]').forEach(function (el) {
-            el.classList.toggle('active', el.getAttribute('data-val') === method);
-        });
         sel.required = true;
-        document.getElementById('balanceNote').style.display = 'none';
+        var noteEl2 = document.getElementById('balanceNote');
+        if (noteEl2) noteEl2.style.display = 'none';
+    } else {
+        document.getElementById('refundMethodInput').value = 'cash_refund';
     }
     updateDeductPreview();
 });
@@ -1005,15 +1011,20 @@ document.getElementById('returnForm').addEventListener('submit', function (e) {
     var posted = document.getElementById('postedAccountId');
     var cid = document.getElementById('customerIdInput');
     var methodInput = document.getElementById('refundMethodInput');
-    var chosenAcc = (sel && sel.value) ? sel.value : (posted && posted.value ? posted.value : '');
+    var rawVal = sel ? String(sel.value || '').trim() : '';
+    var chosenAcc = (rawVal && rawVal !== 'customer_balance') ? rawVal : (posted && posted.value ? posted.value : '');
     if (registeredInvoice) {
         methodInput.value = 'customer_balance';
         if (sel) sel.value = '';
         if (posted) posted.value = '';
         chosenAcc = '';
+    } else if (rawVal === 'customer_balance' && cid && cid.value) {
+        methodInput.value = 'customer_balance';
+        if (posted) posted.value = '';
+        chosenAcc = '';
     } else if (chosenAcc && methodInput.value === 'customer_balance') {
-        var btn = document.querySelector('.sr-acc-quick-btn[data-acc-id="' + chosenAcc + '"]');
-        methodInput.value = btn ? btn.getAttribute('data-method') : 'cash_refund';
+        var opt = sel ? sel.options[sel.selectedIndex] : null;
+        methodInput.value = inferMethodFromOption(opt);
     }
     if ((!cid || !cid.value) && !chosenAcc) {
         e.preventDefault();

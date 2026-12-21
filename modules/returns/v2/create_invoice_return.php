@@ -102,7 +102,7 @@ if (!$return_workspace_embed) {
     .sr-memo-muted { color:#334155; font-size:13px; font-weight:600; }
 </style>
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-nopaintbug-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-tabsfix-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): $srAccAssetVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($srAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>">
@@ -723,8 +723,24 @@ function applyRegisteredReturnLock(on, due) {
     registeredDue = Number(due) || 0;
     var box = document.getElementById('registeredDueBox');
     var pay = document.getElementById('refundPayCard');
+    var sel = document.getElementById('accountSelect');
+    var methodInput = document.getElementById('refundMethodInput');
     if (registeredInvoice) {
         setRefundMethod('customer_balance');
+    } else if (sel) {
+        var cur = String(sel.value || '').trim();
+        var hasManualCust = !!(document.getElementById('customerIdInput') && document.getElementById('customerIdInput').value);
+        if (!cur || cur === 'customer_balance') {
+            if (!hasManualCust) {
+                sel.removeAttribute('data-ame-locked');
+                sel.removeAttribute('data-ame-user');
+                if (methodInput && methodInput.value === 'customer_balance') {
+                    methodInput.value = 'cash_refund';
+                }
+            }
+        }
+        sel.required = !hasManualCust;
+        sel.disabled = false;
     }
     if (box) box.style.display = registeredInvoice ? 'block' : 'none';
     if (pay) pay.style.display = registeredInvoice ? 'none' : 'block';
@@ -750,7 +766,7 @@ function searchInvoice() {
     if (!invoiceNo) { alert('ইনভয়েস নম্বর দিন।'); return; }
     document.getElementById('searchNote').textContent = 'খোঁজা হচ্ছে...';
 
-    fetch('actions/search_invoice.php?invoice_no=' + encodeURIComponent(invoiceNo))
+    fetch('actions/search_invoice.php?invoice_no=' + encodeURIComponent(invoiceNo), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
         .then(function (res) { return res.json(); })
         .then(function (data) {
             if (data.status !== 'success') {
@@ -777,7 +793,7 @@ function searchInvoice() {
 
             // সব পণ্য স্বয়ংক্রিয়ভাবে কার্টে যোগ (রেফারেন্স ডিজাইনের মতো, পরিমাণ ০ দিয়ে শুরু)
             currentItems.forEach(function (it) {
-                var remaining = it.sold_qty - it.already_returned;
+                var remaining = Math.round(((Number(it.sold_qty) || 0) - (Number(it.already_returned) || 0)) * 100) / 100;
                 if (remaining <= 0) return;
                 var line = {
                     product_id: it.product_id, name: it.product_name, sold_qty: it.sold_qty,
@@ -819,16 +835,16 @@ function renderCart() {
     body.innerHTML = '';
     cart.forEach(function (item, idx) {
         var reasonOptions = REASON_OPTIONS.map(function (r) {
-            return '<option value="' + r + '"' + (item.reason === r ? ' selected' : '') + '>' + r + '</option>';
+            return '<option value="' + srEsc(r) + '"' + (item.reason === r ? ' selected' : '') + '>' + srEsc(r) + '</option>';
         }).join('');
         var row = document.createElement('tr');
-        var qtyMax = item.is_manual ? '' : ('max="' + item.remaining + '"');
+        var qtyMax = item.is_manual ? '' : ('max="' + Number(item.remaining).toFixed(2) + '"');
         row.innerHTML =
             '<td>' + (idx + 1) + '</td>' +
-            '<td><b>' + item.name + '</b>' + (item.is_manual ? ' <small style="color:#D97706;">(ম্যানুয়াল)</small>' : '') + '</td>' +
+            '<td><b>' + srEsc(item.name) + '</b>' + (item.is_manual ? ' <small style="color:#D97706;">(ম্যানুয়াল)</small>' : '') + '</td>' +
             '<td>' + (item.is_manual ? '—' : item.sold_qty) + '</td>' +
             '<td>' + (item.is_manual ? '—' : item.already_returned) + '</td>' +
-            '<td><input type="number" min="0.01" ' + qtyMax + ' step="0.01" value="' + item.returned_qty + '" oninput="liveItem(' + idx + ',\'returned_qty\',this)" onchange="updateItem(' + idx + ',\'returned_qty\',this.value)"></td>' +
+            '<td><input type="number" min="0" ' + qtyMax + ' step="0.01" value="' + item.returned_qty + '" oninput="liveItem(' + idx + ',\'returned_qty\',this)" onchange="updateItem(' + idx + ',\'returned_qty\',this.value)"></td>' +
             '<td><select class="sr-price-type" onchange="updateItem(' + idx + ',\'price_type\',this.value)">' +
                 srPriceOptions(item) +
             '</select></td>' +
@@ -1006,6 +1022,7 @@ function updateCharCounter() {
 }
 
 document.getElementById('returnForm').addEventListener('submit', function (e) {
+    recalc();
     var itemsVal = document.getElementById('itemsJsonInput').value;
     if (!itemsVal || itemsVal === '[]') {
         e.preventDefault();
@@ -1013,6 +1030,7 @@ document.getElementById('returnForm').addEventListener('submit', function (e) {
         return;
     }
     var sel = document.getElementById('accountSelect');
+    if (sel && !registeredInvoice) sel.disabled = false;
     var posted = document.getElementById('postedAccountId');
     var cid = document.getElementById('customerIdInput');
     var methodInput = document.getElementById('refundMethodInput');

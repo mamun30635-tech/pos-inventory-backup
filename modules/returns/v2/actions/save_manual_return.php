@@ -32,8 +32,8 @@ if ($raw_account === '') {
     $raw_account = trim((string)($_POST['posted_account_id'] ?? ''));
 }
 $account_id = $raw_account !== '' ? ame_posted_shop_account_id($db, $raw_account) : null;
-if (!$account_id && !empty($_POST['account_id'])) {
-    $account_id = (int)$_POST['account_id'];
+if (!$account_id && $raw_account !== '' && ctype_digit($raw_account)) {
+    $account_id = (int)$raw_account;
 }
 if ($account_id <= 0) {
     $account_id = null;
@@ -73,9 +73,14 @@ if ($refund_method !== 'customer_balance' && !$selected_account) {
 
 // ================= পণ্য সত্যিই বিদ্যমান কিনা যাচাই =================
 $check = $db->prepare("SELECT id FROM products WHERE id = ?");
+if (!$check) {
+    ame_ret_v2_respond_error('ডাটাবেস ত্রুটি (পণ্য যাচাই)।', '../create_manual_return.php', 500);
+}
 $check->bind_param('i', $product_id);
 $check->execute();
-if ($check->get_result()->num_rows === 0) {
+$prodFound = $check->get_result()->num_rows > 0;
+$check->close();
+if (!$prodFound) {
     ame_ret_v2_respond_error('নির্বাচিত পণ্যকে খুঁজে পাওয়া যায়নি।', '../create_manual_return.php', 400);
 }
 
@@ -94,16 +99,27 @@ try {
         "INSERT INTO sale_returns_v2 (return_no, customer_id, customer_name, sales_type, return_type, return_amount, refund_method, account_id, payment_status, reason, return_date, status, created_by, approved_by, approved_at)
          VALUES (?, ?, ?, ?, 'manual', ?, ?, ?, ?, ?, CURDATE(), 'approved', ?, ?, NOW())"
     );
+    if (!$stmt) {
+        throw new RuntimeException('রিটার্ন সংরক্ষণের কোয়েরি তৈরি করা যায়নি।');
+    }
     $stmt->bind_param('sissdsissii', $return_no, $customer_id, $customer_name, $sales_type, $total, $refund_method, $account_id, $pay_status, $reason, $user_id, $user_id);
     $stmt->execute();
-    $return_id = $stmt->insert_id;
+    $return_id = (int)$stmt->insert_id;
+    $stmt->close();
+    if ($return_id <= 0) {
+        throw new RuntimeException('রিটার্ন আইডি তৈরি হয়নি।');
+    }
 
     $item_stmt = $db->prepare(
         "INSERT INTO sale_return_items (return_id, product_id, returned_qty, unit_price, line_total, is_replacement)
          VALUES (?, ?, ?, ?, ?, 0)"
     );
+    if (!$item_stmt) {
+        throw new RuntimeException('রিটার্ন পণ্যের কোয়েরি তৈরি করা যায়নি।');
+    }
     $item_stmt->bind_param('iiddd', $return_id, $product_id, $qty, $unit_price, $total);
     $item_stmt->execute();
+    $item_stmt->close();
 
     if (!function_exists('add_ledger_entry')) {
         $ledgerFile = __DIR__ . '/../../../../modules/customers/customer_ledger_functions.php';

@@ -128,7 +128,7 @@ $type_labels = [
 ?>
 <div class="rr-wrap rv2-design">
     <div class="rr-header">
-        <h2>📋 Return Register<?php if ($kpi_title !== ''): ?> <span style="font-size:14px;font-weight:700;color:#64748B;">— <?php echo htmlspecialchars($kpi_title, ENT_QUOTES, 'UTF-8'); ?></span><?php endif; ?></h2>
+        <h2>📋 Return Register<?php if ($kpi_title !== ''): ?> <span style="font-size:14px;font-weight:700;color:#e2e8f0;">— <?php echo htmlspecialchars($kpi_title, ENT_QUOTES, 'UTF-8'); ?></span><?php endif; ?></h2>
         <a href="dashboard.php" class="rr-link">← ড্যাশবোর্ডে ফিরে যান</a>
     </div>
     <?php if ($filter_kpi !== '' || $filter_date !== '' || $filter_sales_type !== ''): ?>

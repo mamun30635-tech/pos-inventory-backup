@@ -101,12 +101,14 @@ if (!$return_workspace_embed) {
     .sr-memo-btn.ex { background:#EDE9FE; color:#5B21B6; }
     .sr-memo-muted { color:#94A3B8; font-size:11px; }
 </style>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-design-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-design-20261221-fix', ENT_QUOTES, 'UTF-8'); ?>">
+<?php endif; ?>
 
 <div class="sr-wrap rv2-design">
     <div class="sr-topbar">
         <div>
-            <h2>🔄 বিক্রয় ফেরত <span style="font-weight:400; color:#94A3B8; font-size:14px;">Sales Return</span></h2>
+            <h2>🔄 বিক্রয় ফেরত <span style="font-weight:400; color:#e2e8f0; font-size:14px;">Sales Return</span></h2>
             <p>গ্রাহকের কাছ থেকে ফেরত আসা পণ্যের হিসাব তৈরি ও সংরক্ষণ করুন</p>
         </div>
         <a href="dashboard.php" class="sr-back-link">← ড্যাশবোর্ডে ফিরে যান</a>

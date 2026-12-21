@@ -69,15 +69,32 @@ $workspaceFramePaths = [
         var frameDocument = frame.contentDocument;
         if (!frameDocument || !frameDocument.documentElement) return;
         if (frame._workspaceResizeObserver) frame._workspaceResizeObserver.disconnect();
+        var lastHeight = 0;
+        var rafPending = false;
         var resize = function () {
-            var bodyHeight = frameDocument.body ? frameDocument.body.scrollHeight : 0;
-            frame.style.height = Math.max(frameDocument.documentElement.scrollHeight, bodyHeight, 480) + 'px';
+            rafPending = false;
+            var body = frameDocument.body;
+            var docEl = frameDocument.documentElement;
+            var nextHeight = Math.max(
+                body ? body.offsetHeight : 0,
+                body ? body.scrollHeight : 0,
+                docEl ? docEl.offsetHeight : 0,
+                480
+            );
+            if (Math.abs(nextHeight - lastHeight) >= 2) {
+                lastHeight = nextHeight;
+                frame.style.height = nextHeight + 'px';
+            }
+        };
+        var scheduleResize = function () {
+            if (rafPending) return;
+            rafPending = true;
+            window.requestAnimationFrame(resize);
         };
         resize();
-        if (typeof ResizeObserver === 'function') {
-            frame._workspaceResizeObserver = new ResizeObserver(resize);
-            frame._workspaceResizeObserver.observe(frameDocument.documentElement);
-            if (frameDocument.body) frame._workspaceResizeObserver.observe(frameDocument.body);
+        if (typeof ResizeObserver === 'function' && frameDocument.body) {
+            frame._workspaceResizeObserver = new ResizeObserver(scheduleResize);
+            frame._workspaceResizeObserver.observe(frameDocument.body);
         }
     }
 

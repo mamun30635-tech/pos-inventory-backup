@@ -23,7 +23,7 @@ if (!$return_workspace_embed) {
 }
 ?>
 <style>
-    .qr-wrap { max-width: 520px; margin: 0 auto; padding: 14px; }
+    .qr-wrap { width: 100%; max-width: 100%; margin: 0; padding: 14px; }
     .qr-hero { text-align: center; margin-bottom: 18px; }
     .qr-hero h2 { margin: 0; color: #991b1b; font-size: 1.25rem; }
     .qr-hero p { margin: 8px 0 0; color: #64748b; font-size: 0.85rem; line-height: 1.45; }
@@ -59,7 +59,7 @@ if (!$return_workspace_embed) {
     .qr-price-inp:focus { border-color: #1d4ed8; outline: none; }
 </style>
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-readability-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-fullwidth-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): $qrAccAssetVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($qrAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>">

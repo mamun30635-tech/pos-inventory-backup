@@ -201,7 +201,7 @@ $status_meta = [
 $meta = $status_meta[$ret['status']] ?? $status_meta['draft'];
 ?>
 <style>
-    .rv-wrap { padding: 12px; max-width: 480px; margin: 0 auto; }
+    .rv-wrap { padding: 12px; width: 100%; max-width: 100%; margin: 0; }
     .inv-action-bar { display:flex; justify-content:center; align-items:center; gap:8px; margin:0 auto 16px; flex-wrap:wrap; }
     .inv-btn { min-height:44px; padding:8px 14px; border:1px solid #D1D5DB; border-radius:10px; background:#fff; color:#003F8F; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; text-decoration:none; font-size:13px; font-weight:700; font-family:inherit; box-shadow:0 2px 6px rgba(0,0,0,.06); }
     .inv-btn-print { background:#003F8F; color:#fff; border-color:#003F8F; }
@@ -213,7 +213,7 @@ $meta = $status_meta[$ret['status']] ?? $status_meta['draft'];
     .inv-btn-back { background:#fff; color:#374151; border-color:#D1D5DB; }
     .inv-btn-home { background:#111827; color:#fff; border-color:#111827; }
     .inv-nav-crumb { display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .memo-wrapper { background:#fff; width:100%; max-width:min(100%,480px); margin:0 auto; padding:24px 16px; border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,.08); border:1.5px solid #059669; overflow:visible; box-sizing:border-box; }
+    .memo-wrapper { background:#fff; width:100%; max-width:min(100%,794px); margin:0 auto; padding:24px 16px; border-radius:14px; box-shadow:0 8px 24px rgba(0,0,0,.08); border:1.5px solid #059669; overflow:visible; box-sizing:border-box; }
     .memo-head { text-align:center; border-bottom:2px dashed #059669; padding-bottom:12px; margin-bottom:12px; }
     .memo-shop-name { font-size:20px; font-weight:800; color:#003F8F; margin:0 0 4px; line-height:1.25; }
     .memo-shop-desc, .memo-shop-phone { font-size:15px; color:#111827; margin:0; font-weight:800; line-height:1.45; text-shadow:none; }

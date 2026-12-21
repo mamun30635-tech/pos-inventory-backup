@@ -26,7 +26,7 @@ if (!$return_workspace_embed) {
 }
 ?>
 <style>
-    .sr-wrap { --sr-primary:#059669; --sr-primary-dark:#047857; --sr-bg:#F0FDF4; --sr-border:#D1FAE5; --sr-danger:#DC2626; padding: 14px; max-width: 960px; margin: 0 auto; }
+    .sr-wrap { --sr-primary:#059669; --sr-primary-dark:#047857; --sr-bg:#F0FDF4; --sr-border:#D1FAE5; --sr-danger:#DC2626; padding: 14px; width: 100%; max-width: 100%; margin: 0; }
 
     .sr-topbar { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
     .sr-topbar h2 { margin:0; color:#0F172A; font-size:19px; }
@@ -102,7 +102,7 @@ if (!$return_workspace_embed) {
     .sr-memo-muted { color:#334155; font-size:13px; font-weight:600; }
 </style>
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-readability-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-fullwidth-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): $srAccAssetVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($srAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>">

@@ -38,24 +38,31 @@
 .rv2-design .qr-wrap,
 .rv2-design .mr-wrap,
 .rv2-design .sr-wrap,
-.rv2-design .ex-page {
+.rv2-design .ex-page,
+.rv2-design.ex-page {
     width: 100%;
-    max-width: 980px;
-    margin: 0 auto;
+    max-width: 100%;
+    margin: 0;
     padding: 16px;
     background: var(--rv2-page);
     color: var(--rv2-ink);
 }
 
-.rv2-design .ex-page {
-    max-width: 1000px;
+.rv2-design .ex-page,
+.rv2-design.ex-page {
+    width: 100%;
+    max-width: 100%;
     background: transparent;
 }
 
 .rv2-design.rr-wrap,
 .rv2-design.rv-wrap,
 .rv2-workspace,
-.rv2-dashboard {
+.rv2-dashboard,
+.rv2-dashboard .rd-wrap,
+.sr-mod {
+    width: 100%;
+    max-width: 100%;
     background: var(--rv2-page);
     color: var(--rv2-ink);
 }
@@ -1348,34 +1355,134 @@ html body .sr-mod .sr-mod-tab.is-active span {
 }
 
 @media (min-width: 1024px) {
+    .rv2-design .qr-wrap,
+    .rv2-design .mr-wrap,
+    .rv2-design .sr-wrap,
     .rv2-design .ex-page,
-    .rv2-design.ex-page {
-        max-width: 1360px;
+    .rv2-design.ex-page,
+    .rv2-design.rr-wrap,
+    .rv2-design.rv-wrap,
+    .rv2-workspace,
+    .rv2-dashboard .rd-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding-inline: 20px !important;
+    }
+
+    .rv2-design .ex-page,
+    .rv2-design.ex-page,
+    .rv2-design .ex-panel,
+    .rv2-design .mr-card,
+    .rv2-design .sr-card,
+    .rv2-design .qr-step,
+    .rv2-design.rr-wrap .rr-table-wrap,
+    .rv2-dashboard .rd-recent {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .rv2-design .sr-items-table,
+    .rv2-design .sr-memo-table,
+    .rv2-design .rr-table,
+    .rv2-design .ex-table {
+        width: 100%;
+        max-width: 100%;
+        color: #0f172a;
     }
 
     .rv2-design .ex-split-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
+        gap: 20px;
         align-items: start;
+        width: 100%;
     }
 
     .rv2-design .ex-split-grid .ex-block {
-        padding: 16px;
+        padding: 18px;
+        width: 100%;
     }
 
     .rv2-design .ex-split-grid .ex-table {
         min-width: 0;
         width: 100%;
-        font-size: 0.94rem;
+        font-size: 0.96rem;
     }
 
     .rv2-design .ex-split-grid .ex-table th,
     .rv2-design .ex-split-grid .ex-table td {
-        padding: 10px 8px;
+        padding: 11px 9px;
+        color: #0f172a;
+    }
+
+    .rv2-design .ex-split-grid .ex-table th {
+        color: #ffffff;
     }
 
     .rv2-design .ex-split-grid .ex-table input[type="number"] {
-        width: 72px;
-        padding: 7px 8px;
+        width: 82px;
+        padding: 7px 9px;
+    }
+
+    .rv2-dashboard .rd-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        width: 100%;
+    }
+
+    .rv2-dashboard .rd-nav-grid {
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+        width: 100%;
+    }
+
+    .rv2-design .mr-row {
+        gap: 16px;
+    }
+}
+
+@media screen and (min-width: 1024px) {
+    html body #main-content:has(.rv2-design, .rv2-dashboard, .rv2-workspace, .sr-mod) {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-inline: 20px !important;
+    }
+
+    html body #main-content:has(.rv2-design, .rv2-dashboard, .rv2-workspace, .sr-mod) .sr-mod {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-inline: 0 !important;
+    }
+
+    .rv2-design.rv-wrap .rv-quick-nav,
+    .rv2-design.rv-wrap .inv-action-bar {
+        width: 100%;
+        max-width: 794px;
+        margin-inline: auto;
+    }
+
+    .rv2-design.rv-wrap .memo-wrapper {
+        width: 100%;
+        max-width: 794px;
+        margin: 0 auto;
+    }
+}
+
+@media print {
+    .rv2-design.rv-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+    }
+
+    .rv2-design.rv-wrap .memo-wrapper {
+        width: 100% !important;
+        max-width: 190mm !important;
+        margin: 0 auto !important;
+        padding: 10px 12px !important;
+        border: none !important;
+        box-shadow: none !important;
     }
 }

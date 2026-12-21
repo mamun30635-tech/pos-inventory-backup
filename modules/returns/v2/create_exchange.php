@@ -14,11 +14,9 @@ if (!$return_workspace_embed) {
     ame_sales_return_include_nav('exchange');
 }
 ?>
-<?php if ($return_workspace_embed): ?><style>html, body { margin:0; padding:0; background:transparent; }</style><?php endif; ?>
 <?php $exCssVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
-<link rel="stylesheet" href="/assets/css/sales-return-module.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
 <link rel="stylesheet" href="/assets/css/exchange-desk.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-design-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 
 <div class="ex-page rv2-design">
     <div class="ex-panel">
@@ -351,7 +349,7 @@ if (!$return_workspace_embed) {
                 '</td>' +
                 '<td><input type="number" min="0.01" step="0.01" value="' + line.qty + '" data-side="' + side + '" data-idx="' + idx + '" data-f="qty"></td>' +
                 '<td><input type="number" min="0" step="0.01" value="' + line.unit_price.toFixed(2) + '" data-side="' + side + '" data-idx="' + idx + '" data-f="unit_price"' + (priceReadonly ? ' readonly' : '') + '></td>' +
-                '<td style="font-weight:800;">৳' + exLineTotal(line).toFixed(2) + '</td>' +
+                '<td class="ex-line-total">৳' + exLineTotal(line).toFixed(2) + '</td>' +
                 '<td><button type="button" class="ex-del" data-side="' + side + '" data-idx="' + idx + '">✕</button></td>';
             body.appendChild(tr);
         });

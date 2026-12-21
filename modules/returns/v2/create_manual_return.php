@@ -22,7 +22,6 @@ if (!$return_workspace_embed) {
     ame_sales_return_include_nav('manual');
 }
 ?>
-<?php if ($return_workspace_embed): ?><style>html, body { margin:0; padding:0; background:transparent; }</style><?php endif; ?>
 <style>
     .mr-wrap { padding: 15px; max-width: 620px; margin: 0 auto; }
     .mr-card { background:#fff; border-radius:18px; box-shadow: 0 12px 40px rgba(11,30,77,0.12); overflow:visible; }
@@ -64,7 +63,7 @@ if (!$return_workspace_embed) {
 
     .mr-submit-btn { width:100%; padding:14px; border:none; border-radius:12px; background: linear-gradient(135deg,#0B1E4D,#0091EA); color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
 </style>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-design-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 
 <div class="mr-wrap rv2-design">
     <div class="mr-card">
@@ -177,17 +176,17 @@ var PRODUCTS = <?php echo json_encode($products, JSON_UNESCAPED_UNICODE); ?>;
 function setupSearch(inputId, resultsId, dataset, onSelect, formatFn) {
     var input = document.getElementById(inputId);
     var results = document.getElementById(resultsId);
-    var searchVersion = 0;
+    var requestCounter = 0;
 
     function closeResults() {
-        searchVersion++;
+        requestCounter++;
         results.classList.remove('open');
         results.style.display = 'none';
         results.innerHTML = '';
     }
 
     input.addEventListener('input', function () {
-        var version = ++searchVersion;
+        var requestId = ++requestCounter;
         var q = input.value.trim().toLowerCase();
         if (q === '') { closeResults(); return; }
 
@@ -197,14 +196,16 @@ function setupSearch(inputId, resultsId, dataset, onSelect, formatFn) {
                 String(item.id).indexOf(q) !== -1;
         }).slice(0, 8);
 
+        var resultHtml;
         if (matches.length === 0) {
-            results.innerHTML = '<div class="mr-result-item" style="color:#94A3B8;">কোনো ফলাফল নেই</div>';
+            resultHtml = '<div class="mr-result-item" style="color:#94A3B8;">কোনো ফলাফল নেই</div>';
         } else {
-            results.innerHTML = matches.map(function (item, i) {
+            resultHtml = matches.map(function (item) {
                 return '<button type="button" class="mr-result-item" data-i="' + dataset.indexOf(item) + '">' + formatFn(item) + '</button>';
             }).join('');
         }
-        if (version !== searchVersion) return;
+        if (requestId !== requestCounter || input.value.trim().toLowerCase() !== q) return;
+        results.innerHTML = resultHtml;
         results.style.display = 'block';
         results.classList.add('open');
     });
@@ -224,6 +225,8 @@ function setupSearch(inputId, resultsId, dataset, onSelect, formatFn) {
             closeResults();
         }
     });
+
+    return closeResults;
 }
 
 function mrEscape(value) {
@@ -245,7 +248,7 @@ document.getElementById('custSearch').addEventListener('input', function () {
 document.getElementById('prodSearch').addEventListener('input', function () {
     if (this.value.trim() !== '') clearProduct();
 });
-setupSearch('prodSearch', 'prodResults', PRODUCTS, function (p) {
+var closeProductResults = setupSearch('prodSearch', 'prodResults', PRODUCTS, function (p) {
     document.getElementById('productIdInput').value = p.id;
     document.getElementById('productNameInput').value = p.name;
     document.getElementById('prodChipText').textContent = p.name + ' (স্টক: ' + p.stock + ')';
@@ -260,6 +263,7 @@ function clearCustomer() {
     document.getElementById('custChip').classList.remove('show');
 }
 function clearProduct() {
+    if (closeProductResults) closeProductResults();
     document.getElementById('productIdInput').value = '';
     document.getElementById('productNameInput').value = '';
     document.getElementById('prodChip').classList.remove('show');

@@ -102,7 +102,7 @@ if (!$return_workspace_embed) {
     .sr-memo-muted { color:#334155; font-size:13px; font-weight:600; }
 </style>
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-simple-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-native-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): $srAccAssetVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($srAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>">
@@ -1071,10 +1071,7 @@ document.getElementById('returnForm').addEventListener('submit', function (e) {
             summary.textContent = 'রিটেল কাস্টমার';
         }
     }
-    if (typeof window.ameReturnSubmitAjax === 'function') {
-        window.ameReturnSubmitAjax(this, e);
-    }
+    // Valid: allow native POST (target="_top") -> 303 Redirect to view.php
 });
 </script>
-<?php include __DIR__ . '/partials/instant_submit_js.php'; ?>
 <?php if (!$return_workspace_embed) include __DIR__ . '/../../../partials/footer.php'; ?>

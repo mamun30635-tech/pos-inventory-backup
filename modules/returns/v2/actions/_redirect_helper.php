@@ -1,8 +1,8 @@
 <?php
 /**
- * Shared no-cache redirect & AJAX JSON response helpers for Sales Return v2 actions.
- * Keeps both direct PHP POST redirects (PRG 303 + no-cache + clean OB) and
- * fetch/AJAX instant top-window memo redirects consistent across all return forms.
+ * Shared no-cache native PRG 303 redirect helpers for Sales Return v2 actions.
+ * Always cleans output buffers, sends no-store/no-cache headers, and performs
+ * a direct HTTP 303 redirect to view.php (or back to the form on error).
  */
 declare(strict_types=1);
 
@@ -17,29 +17,11 @@ if (!function_exists('ame_ret_v2_no_cache_headers')) {
     }
 }
 
-if (!function_exists('ame_ret_v2_wants_json')) {
-    function ame_ret_v2_wants_json(): bool
-    {
-        $accept = strtolower((string)($_SERVER['HTTP_ACCEPT'] ?? ''));
-        $xhr = strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? ''));
-        if (str_contains($accept, 'application/json')) {
-            return true;
-        }
-        if ($xhr === 'fetch' || $xhr === 'xmlhttprequest') {
-            return true;
-        }
-        if ((string)($_POST['_ajax'] ?? '') === '1') {
-            return true;
-        }
-        return false;
-    }
-}
-
 if (!function_exists('ame_ret_v2_clean_buffers')) {
     function ame_ret_v2_clean_buffers(): void
     {
         while (ob_get_level() > 0) {
-            if (ob_get_length() === false || !@ob_end_clean()) {
+            if (!@ob_end_clean()) {
                 break;
             }
         }
@@ -69,19 +51,6 @@ if (!function_exists('ame_ret_v2_respond_success')) {
         ame_ret_v2_no_cache_headers();
 
         $viewUrl = ame_ret_v2_view_url($return_id);
-        if (ame_ret_v2_wants_json()) {
-            header('Content-Type: application/json; charset=UTF-8');
-            echo json_encode([
-                'ok' => true,
-                'success' => true,
-                'return_id' => $return_id,
-                'return_no' => $return_no,
-                'redirect' => $viewUrl,
-                'message' => $message,
-            ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-            exit;
-        }
-
         header('Location: ' . $viewUrl . '&_t=' . time(), true, 303);
         exit;
     }
@@ -90,30 +59,15 @@ if (!function_exists('ame_ret_v2_respond_success')) {
 if (!function_exists('ame_ret_v2_respond_error')) {
     function ame_ret_v2_respond_error(string $message, string $fallback_relative, int $http_code = 400): void
     {
-        if (ame_ret_v2_wants_json()) {
-            if (session_status() === PHP_SESSION_ACTIVE) {
-                session_write_close();
-            }
-            ame_ret_v2_clean_buffers();
-            ame_ret_v2_no_cache_headers();
-            http_response_code($http_code);
-            header('Content-Type: application/json; charset=UTF-8');
-            echo json_encode([
-                'ok' => false,
-                'success' => false,
-                'message' => $message,
-                'error' => $message,
-            ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-            exit;
-        }
-
         $_SESSION['error'] = $message;
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_write_close();
         }
         ame_ret_v2_clean_buffers();
         ame_ret_v2_no_cache_headers();
-        header('Location: ' . $fallback_relative, true, 303);
+
+        $sep = str_contains($fallback_relative, '?') ? '&' : '?';
+        header('Location: ' . $fallback_relative . $sep . '_t=' . time(), true, 303);
         exit;
     }
 }

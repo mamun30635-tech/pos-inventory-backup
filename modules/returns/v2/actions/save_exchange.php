@@ -1,11 +1,12 @@
 <?php
+require_once __DIR__ . '/_redirect_helper.php';
+ame_ret_v2_no_cache_headers();
 require_once __DIR__ . '/../../../../includes/config.php';
 require_once __DIR__ . '/../../../../includes/return_v2_functions.php';
 ensure_return_v2_schema($db);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../create_exchange.php');
-    exit;
+    ame_ret_v2_respond_error('শুধু POST রিকোয়েস্ট অনুমোদিত।', '../create_exchange.php', 405);
 }
 csrf_verify();
 
@@ -68,18 +69,14 @@ function exchange_clean_lines(array $raw, string $label): array
 }
 
 if ($reason === '') {
-    $_SESSION['error'] = 'এক্সচেঞ্জের কারণ লিখুন।';
-    header('Location: ../create_exchange.php');
-    exit;
+    ame_ret_v2_respond_error('এক্সচেঞ্জের কারণ লিখুন।', '../create_exchange.php', 400);
 }
 
 try {
     $return_lines = exchange_clean_lines($return_raw, 'ফেরত');
     $replace_lines = exchange_clean_lines($replace_raw, 'বদলি');
 } catch (InvalidArgumentException $e) {
-    $_SESSION['error'] = $e->getMessage();
-    header('Location: ../create_exchange.php');
-    exit;
+    ame_ret_v2_respond_error($e->getMessage(), '../create_exchange.php', 400);
 }
 
 $all_ids = [];
@@ -98,21 +95,15 @@ if ($id_list !== '') {
 }
 foreach ($return_lines as $ln) {
     if (!array_key_exists($ln['product_id'], $stock_map)) {
-        $_SESSION['error'] = 'ফেরত পণ্য #' . $ln['product_id'] . ' খুঁজে পাওয়া যায়নি।';
-        header('Location: ../create_exchange.php');
-        exit;
+        ame_ret_v2_respond_error('ফেরত পণ্য #' . $ln['product_id'] . ' খুঁজে পাওয়া যায়নি।', '../create_exchange.php', 400);
     }
 }
 foreach ($replace_lines as $ln) {
     if (!array_key_exists($ln['product_id'], $stock_map)) {
-        $_SESSION['error'] = 'বদলি পণ্য #' . $ln['product_id'] . ' খুঁজে পাওয়া যায়নি।';
-        header('Location: ../create_exchange.php');
-        exit;
+        ame_ret_v2_respond_error('বদলি পণ্য #' . $ln['product_id'] . ' খুঁজে পাওয়া যায়নি।', '../create_exchange.php', 400);
     }
     if ($stock_map[$ln['product_id']] + 0.001 < $ln['qty']) {
-        $_SESSION['error'] = 'বদলি পণ্য #' . $ln['product_id'] . '-এ স্টক যথেষ্ট নেই।';
-        header('Location: ../create_exchange.php');
-        exit;
+        ame_ret_v2_respond_error('বদলি পণ্য #' . $ln['product_id'] . '-এ স্টক যথেষ্ট নেই।', '../create_exchange.php', 400);
     }
 }
 
@@ -218,15 +209,11 @@ try {
             }
         }
     }
-    $_SESSION['success'] = $msg;
-    header('Location: ../view.php?id=' . $return_id);
-    exit;
+    ame_ret_v2_respond_success((int)$return_id, $msg, (string)$return_no);
 } catch (Throwable $e) {
     if ($transaction_started) {
         $db->rollback();
     }
     error_log('Exchange save failed: ' . $e->getMessage());
-    $_SESSION['error'] = 'সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
-    header('Location: ../create_exchange.php');
-    exit;
+    ame_ret_v2_respond_error('সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।', '../create_exchange.php', 400);
 }

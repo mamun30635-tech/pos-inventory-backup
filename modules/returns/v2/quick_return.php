@@ -458,8 +458,27 @@ if (!$return_workspace_embed) {
         document.getElementById('qrPriceInp').value = '0';
         prodIn.value = '';
     }
+    var qrForm = document.getElementById('quickReturnForm');
+    if (qrForm) {
+        qrForm.addEventListener('submit', function (e) {
+            if (!document.getElementById('qrProductId').value) {
+                e.preventDefault();
+                alert('একটি পণ্য নির্বাচন করুন।');
+                return;
+            }
+            if (!state.customerId && accountSelect && !String(accountSelect.value || '').trim()) {
+                e.preventDefault();
+                alert('Retail Customer ফেরতের জন্য পেমেন্ট অ্যাকাউন্ট নির্বাচন করুন।');
+                accountSelect.focus();
+                return;
+            }
+            if (typeof window.ameReturnSubmitAjax === 'function') {
+                window.ameReturnSubmitAjax(this, e);
+            }
+        });
+    }
     syncCustomerMode();
 })();
 </script>
-
+<?php include __DIR__ . '/partials/instant_submit_js.php'; ?>
 <?php if (!$return_workspace_embed) include __DIR__ . '/../../../partials/footer.php'; ?>

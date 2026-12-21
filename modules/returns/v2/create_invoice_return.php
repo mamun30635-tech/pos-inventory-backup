@@ -1050,7 +1050,12 @@ document.getElementById('returnForm').addEventListener('submit', function (e) {
     }
     if (!confirm('আপনি কি এই বিক্রয় ফেরতটি সংরক্ষণ করতে চান?')) {
         e.preventDefault();
+        return;
+    }
+    if (typeof window.ameReturnSubmitAjax === 'function') {
+        window.ameReturnSubmitAjax(this, e);
     }
 });
 </script>
+<?php include __DIR__ . '/partials/instant_submit_js.php'; ?>
 <?php if (!$return_workspace_embed) include __DIR__ . '/../../../partials/footer.php'; ?>

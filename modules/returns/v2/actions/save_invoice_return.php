@@ -1,12 +1,13 @@
 <?php
+require_once __DIR__ . '/_redirect_helper.php';
+ame_ret_v2_no_cache_headers();
 require_once __DIR__ . '/../../../../includes/config.php';
 require_once __DIR__ . '/../../../../includes/account_functions.php';
 require_once __DIR__ . '/../../../../includes/return_v2_functions.php';
 ensure_return_v2_schema($db);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../create_invoice_return.php');
-    exit;
+    ame_ret_v2_respond_error('শুধু POST রিকোয়েস্ট অনুমোদিত।', '../create_invoice_return.php', 405);
 }
 csrf_verify();
 
@@ -47,9 +48,7 @@ if ($account_id && !$registered_invoice) {
             $refund_method = $pm === 'bank' ? 'bank_transfer' : ($pm === 'mobile' ? 'mobile_banking' : 'cash_refund');
         }
     } catch (Throwable $e) {
-        $_SESSION['error'] = $e->getMessage();
-        header('Location: ../create_invoice_return.php');
-        exit;
+        ame_ret_v2_respond_error($e->getMessage(), '../create_invoice_return.php', 400);
     }
 }
 $notes = substr(trim($_POST['notes'] ?? ''), 0, 500);
@@ -57,28 +56,20 @@ $items_raw = json_decode($_POST['items_json'] ?? '[]', true);
 
 // ================= ভ্যালিডেশন =================
 if (!$is_manual && !$sale_id) {
-    $_SESSION['error'] = '⚠️ বিক্রয় ইনভয়েস নির্বাচন করুন।';
-    header('Location: ../create_invoice_return.php');
-    exit;
+    ame_ret_v2_respond_error('⚠️ বিক্রয় ইনভয়েস নির্বাচন করুন।', '../create_invoice_return.php', 400);
 }
 if (!$customer_id && !$account_id) {
-    $_SESSION['error'] = '⚠️ কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস হবে তা নির্বাচন করুন।';
-    header('Location: ../create_invoice_return.php');
-    exit;
+    ame_ret_v2_respond_error('⚠️ কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস হবে তা নির্বাচন করুন।', '../create_invoice_return.php', 400);
 }
 if ($refund_method !== 'customer_balance' && !$selected_account) {
     try {
         $selected_account = ame_require_active_account($db, (int)$account_id);
     } catch (Throwable $e) {
-        $_SESSION['error'] = $e->getMessage();
-        header('Location: ../create_invoice_return.php');
-        exit;
+        ame_ret_v2_respond_error($e->getMessage(), '../create_invoice_return.php', 400);
     }
 }
 if (!is_array($items_raw) || empty($items_raw)) {
-    $_SESSION['error'] = '⚠️ অনুগ্রহ করে অন্তত একটি পণ্য নির্বাচন করুন।';
-    header('Location: ../create_invoice_return.php');
-    exit;
+    ame_ret_v2_respond_error('⚠️ অনুগ্রহ করে অন্তত একটি পণ্য নির্বাচন করুন।', '../create_invoice_return.php', 400);
 }
 
 $transaction_started = false;
@@ -240,23 +231,20 @@ try {
             $prevShown = ame_return_customer_due($db, (int) $customer_id) + (float) $total_return_amount;
             $afterShown = ame_return_due_after($prevShown, (float) $total_return_amount);
         }
-        $_SESSION['success'] = 'বিক্রয় ফেরত সম্পন্ন হয়েছে (' . $return_no . ')। সাবেক বকেয়া ৳'
+        $successMsg = 'বিক্রয় ফেরত সম্পন্ন হয়েছে (' . $return_no . ')। সাবেক বকেয়া ৳'
             . number_format($prevShown, 2) . ' থেকে −৳' . number_format((float) $total_return_amount, 2)
             . ' মাইনাস। সর্বমোট ব্যালেন্স ৳' . number_format($afterShown, 2) . '। মেমোতে দেখা যাবে।';
     } elseif ($selected_account && $refund_method !== 'customer_balance') {
         $acc_name = trim((string)($selected_account['account_name'] ?? ''));
-        $_SESSION['success'] = 'বিক্রয় ফেরত সম্পন্ন হয়েছে (' . $return_no . ')। «' . $acc_name . '» একাউন্ট থেকে −৳' . number_format((float)$total_return_amount, 2) . ' মাইনাস হয়েছে।';
+        $successMsg = 'বিক্রয় ফেরত সম্পন্ন হয়েছে (' . $return_no . ')। «' . $acc_name . '» একাউন্ট থেকে −৳' . number_format((float)$total_return_amount, 2) . ' মাইনাস হয়েছে।';
     } else {
-        $_SESSION['success'] = 'বিক্রয় ফেরত সম্পন্ন হয়েছে (' . $return_no . ')। রিটার্ন ইনভয়েস তৈরি হয়েছে। গ্রাহক ব্যালেন্স সমন্বয় হলে স্টেটমেন্টে ক্রেডিট বসেছে।';
+        $successMsg = 'বিক্রয় ফেরত সম্পন্ন হয়েছে (' . $return_no . ')। রিটার্ন ইনভয়েস তৈরি হয়েছে। গ্রাহক ব্যালেন্স সমন্বয় হলে স্টেটমেন্টে ক্রেডিট বসেছে।';
     }
-    header('Location: ../view.php?id=' . $return_id);
-    exit;
+    ame_ret_v2_respond_success((int)$return_id, $successMsg, (string)$return_no);
 } catch (Throwable $e) {
     if ($transaction_started) {
         $db->rollback();
     }
     error_log('Invoice return save failed: ' . $e->getMessage());
-    $_SESSION['error'] = $e->getMessage() ?: '⚠️ রিটার্ন সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
-    header('Location: ../create_invoice_return.php');
-    exit;
+    ame_ret_v2_respond_error($e->getMessage() ?: '⚠️ রিটার্ন সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।', '../create_invoice_return.php', 400);
 }

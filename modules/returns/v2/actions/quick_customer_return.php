@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/_redirect_helper.php';
+ame_ret_v2_no_cache_headers();
 require_once __DIR__ . '/../../../../includes/config.php';
 require_once __DIR__ . '/../../../../includes/account_functions.php';
 require_once __DIR__ . '/../../../../includes/return_v2_functions.php';
@@ -6,8 +8,7 @@ require_once __DIR__ . '/../../../../includes/return_v2_functions.php';
 ensure_return_v2_schema($db);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../quick_return.php');
-    exit;
+    ame_ret_v2_respond_error('শুধু POST রিকোয়েস্ট অনুমোদিত।', '../quick_return.php', 405);
 }
 csrf_verify();
 
@@ -21,18 +22,14 @@ $sales_type = in_array($_POST['sales_type'] ?? '', ['retail', 'wholesale'], true
 $reason = substr(trim((string)($_POST['reason'] ?? 'গ্রাহক ফেরত')), 0, 100);
 
 if ($product_id <= 0 || $qty <= 0 || $unit_price < 0) {
-    $_SESSION['error'] = 'সঠিক পণ্য, পরিমাণ ও মূল্য নির্বাচন করুন।';
-    header('Location: ../quick_return.php');
-    exit;
+    ame_ret_v2_respond_error('সঠিক পণ্য, পরিমাণ ও মূল্য নির্বাচন করুন।', '../quick_return.php', 400);
 }
 
 $refund_method = 'customer_balance';
 $selected_account = null;
 if ($customer_id > 0) {
     if ($sale_id <= 0) {
-        $_SESSION['error'] = 'নিবন্ধিত ক্রেতার সম্পন্ন মেমো নির্বাচন করুন।';
-        header('Location: ../quick_return.php');
-        exit;
+        ame_ret_v2_respond_error('নিবন্ধিত ক্রেতার সম্পন্ন মেমো নির্বাচন করুন।', '../quick_return.php', 400);
     }
     $saleCheck = $db->prepare(
         "SELECT s.id, s.customer_id, c.name AS customer_name
@@ -42,34 +39,26 @@ if ($customer_id > 0) {
          LIMIT 1"
     );
     if (!$saleCheck) {
-        $_SESSION['error'] = 'ডাটাবেস ত্রুটি।';
-        header('Location: ../quick_return.php');
-        exit;
+        ame_ret_v2_respond_error('ডাটাবেস ত্রুটি।', '../quick_return.php', 500);
     }
     $saleCheck->bind_param('ii', $sale_id, $customer_id);
     $saleCheck->execute();
     $sale = $saleCheck->get_result()->fetch_assoc();
     $saleCheck->close();
     if (!$sale) {
-        $_SESSION['error'] = 'এই পণ্যটি ওই ক্রেতার মেমোতে নেই বা মেমো সম্পন্ন নয়।';
-        header('Location: ../quick_return.php');
-        exit;
+        ame_ret_v2_respond_error('এই পণ্যটি ওই ক্রেতার মেমোতে নেই বা মেমো সম্পন্ন নয়।', '../quick_return.php', 400);
     }
     $customer_name = trim((string)($sale['customer_name'] ?? '')) ?: 'Retail Customer';
 } else {
     $sale_id = 0;
     $customer_name = 'Retail Customer';
     if ($account_id <= 0) {
-        $_SESSION['error'] = 'Retail Customer ফেরতের জন্য পেমেন্ট অ্যাকাউন্ট নির্বাচন করুন।';
-        header('Location: ../quick_return.php');
-        exit;
+        ame_ret_v2_respond_error('Retail Customer ফেরতের জন্য পেমেন্ট অ্যাকাউন্ট নির্বাচন করুন।', '../quick_return.php', 400);
     }
     try {
         $selected_account = ame_require_active_account($db, $account_id);
     } catch (Throwable $e) {
-        $_SESSION['error'] = $e->getMessage();
-        header('Location: ../quick_return.php');
-        exit;
+        ame_ret_v2_respond_error($e->getMessage(), '../quick_return.php', 400);
     }
     $payment_method = ame_account_payment_method($selected_account);
     $refund_method = $payment_method === 'bank' ? 'bank_transfer' : ($payment_method === 'mobile' ? 'mobile_banking' : 'cash_refund');
@@ -106,20 +95,16 @@ try {
 
     $prev = $result['previous_due'];
     $after = $result['balance_after'];
-  $msg = 'ফেরত সম্পন্ন (' . $result['return_no'] . ')। স্টক যুক্ত হয়েছে।';
+    $msg = 'ফেরত সম্পন্ন (' . $result['return_no'] . ')। স্টক যুক্ত হয়েছে।';
     if ($prev !== null && $after !== null) {
         $msg .= ' সাবেক ৳' . number_format($prev, 2) . ' → সর্বমোট ৳' . number_format($after, 2);
     }
-    $_SESSION['success'] = $msg;
     log_activity('Quick Return', 'Returns', $result['return_no'] . ' — ৳' . $result['total']);
-    header('Location: ../view.php?id=' . (int)$result['return_id']);
-    exit;
+    ame_ret_v2_respond_success((int)$result['return_id'], $msg, (string)$result['return_no']);
 } catch (Throwable $e) {
     if ($transaction_started) {
         $db->rollback();
     }
     error_log('Quick customer return failed: ' . $e->getMessage());
-    $_SESSION['error'] = $e->getMessage() ?: 'ফেরত সংরক্ষণ ব্যর্থ।';
-    header('Location: ../quick_return.php');
-    exit;
+    ame_ret_v2_respond_error($e->getMessage() ?: 'ফেরত সংরক্ষণ ব্যর্থ।', '../quick_return.php', 400);
 }

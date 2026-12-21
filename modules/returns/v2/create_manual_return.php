@@ -23,7 +23,7 @@ if (!$return_workspace_embed) {
 }
 ?>
 <style>
-    .mr-wrap { padding: 15px; max-width: 620px; margin: 0 auto; }
+    .mr-wrap { padding: 15px; width: 100%; max-width: 100%; margin: 0; }
     .mr-card { background:#fff; border-radius:18px; box-shadow: 0 12px 40px rgba(11,30,77,0.12); overflow:visible; }
     .mr-header { background: linear-gradient(135deg, #0B1E4D, #0091EA); color:#fff; padding: 20px 24px; border-radius:18px 18px 0 0; }
     .mr-header h2 { margin:0; font-size:18px; }
@@ -64,7 +64,7 @@ if (!$return_workspace_embed) {
     .mr-submit-btn { width:100%; padding:14px; border:none; border-radius:12px; background: linear-gradient(135deg,#0B1E4D,#0091EA); color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
 </style>
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-readability-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-fullwidth-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): $mrAccAssetVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($mrAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>">

@@ -64,16 +64,46 @@ try {
             $where[] = 'id = ?';
             $types .= 'i';
             $vals[] = (int)$q;
+            $where[] = 'CAST(id AS CHAR) LIKE ?';
+            $types .= 's';
+            $vals[] = $like;
         }
         $cust = !empty($cols['is_customer']) ? ' AND is_customer = 1' : '';
         $picker = function_exists('ame_customer_picker_sql') ? (' AND ' . ame_customer_picker_sql($db)) : '';
-        $lim = min(80, max(15, (int)($_GET['limit'] ?? 40)));
-        $sql = 'SELECT ' . implode(', ', $sel) . ' FROM customers WHERE (' . implode(' OR ', $where) . ')' . $cust . $picker . ' ORDER BY name ASC LIMIT ' . $lim;
+        $lim = min(120, max(20, (int)($_GET['limit'] ?? 60)));
+
+        $rankParts = [];
+        $rankTypes = '';
+        $rankVals = [];
+        if (ctype_digit($q)) {
+            $rankParts[] = 'WHEN id = ? THEN 0';
+            $rankTypes .= 'i';
+            $rankVals[] = (int)$q;
+        }
+        if (!empty($cols['customer_code'])) {
+            $rankParts[] = 'WHEN customer_code = ? THEN 1';
+            $rankTypes .= 's';
+            $rankVals[] = $q;
+        }
+        if (!empty($cols['phone'])) {
+            $rankParts[] = 'WHEN phone = ? THEN 1';
+            $rankTypes .= 's';
+            $rankVals[] = $q;
+        }
+        $prefix = $q . '%';
+        $rankParts[] = 'WHEN name LIKE ? THEN 2';
+        $rankTypes .= 's';
+        $rankVals[] = $prefix;
+        $orderSql = 'CASE ' . implode(' ', $rankParts) . ' ELSE 3 END, name ASC';
+
+        $sql = 'SELECT ' . implode(', ', $sel) . ' FROM customers WHERE (' . implode(' OR ', $where) . ')' . $cust . $picker . ' ORDER BY ' . $orderSql . ' LIMIT ' . $lim;
         $stmt = $db->prepare($sql);
         if (!$stmt) {
             throw new RuntimeException('customer search');
         }
-        ame_ret_bind($stmt, $types, $vals);
+        $allTypes = $types . $rankTypes;
+        $allVals = array_merge($vals, $rankVals);
+        ame_ret_bind($stmt, $allTypes, $allVals);
         $stmt->execute();
         $res = $stmt->get_result();
         $rows = [];
@@ -96,7 +126,7 @@ try {
 
     $cols = ame_ret_cols($db, 'products');
     $sel = ['id', 'name'];
-    foreach (['sku', 'barcode', 'product_code', 'sale_price', 'wholesale_price', 'dealer_price', 'stock', 'unit'] as $col) {
+    foreach (['sku', 'barcode', 'product_code', 'oem_code', 'supplier_code', 'sale_price', 'wholesale_price', 'dealer_price', 'stock', 'unit'] as $col) {
         if (!empty($cols[$col])) {
             $sel[] = $col;
         }
@@ -104,7 +134,7 @@ try {
     $where = ['name LIKE ?'];
     $types = 's';
     $vals = [$like];
-    foreach (['sku', 'barcode', 'product_code', 'oem_code'] as $col) {
+    foreach (['sku', 'barcode', 'product_code', 'oem_code', 'supplier_code', 'qr_code', 'reference_no', 'model_name'] as $col) {
         if (!empty($cols[$col])) {
             $where[] = $col . ' LIKE ?';
             $types .= 's';
@@ -115,15 +145,57 @@ try {
         $where[] = 'id = ?';
         $types .= 'i';
         $vals[] = (int)$q;
+        $where[] = 'CAST(id AS CHAR) LIKE ?';
+        $types .= 's';
+        $vals[] = $like;
     }
-    $status = !empty($cols['status']) ? ' AND ' . ame_product_option_sql('status') : '';
-    $lim = min(80, max(15, (int)($_GET['limit'] ?? 40)));
-    $sql = 'SELECT ' . implode(', ', $sel) . ' FROM products WHERE (' . implode(' OR ', $where) . ')' . $status . ' ORDER BY name ASC LIMIT ' . $lim;
+    $status = '';
+    if (!empty($cols['status'])) {
+        $status = function_exists('ame_product_option_sql')
+            ? (' AND ' . ame_product_option_sql('status'))
+            : " AND (status IS NULL OR TRIM(CAST(status AS CHAR)) = '' OR LOWER(TRIM(CAST(status AS CHAR))) IN ('active','1','yes','on','enabled','সক্রিয়'))";
+    }
+    if (!empty($cols['is_active'])) {
+        $status .= " AND (is_active IS NULL OR TRIM(CAST(is_active AS CHAR)) = '' OR LOWER(TRIM(CAST(is_active AS CHAR))) IN ('1','yes','on','true','active'))";
+    }
+    $lim = min(150, max(20, (int)($_GET['limit'] ?? 60)));
+
+    $rankParts = [];
+    $rankTypes = '';
+    $rankVals = [];
+    if (ctype_digit($q)) {
+        $rankParts[] = 'WHEN id = ? THEN 0';
+        $rankTypes .= 'i';
+        $rankVals[] = (int)$q;
+    }
+    foreach (['sku', 'barcode', 'product_code', 'oem_code', 'supplier_code'] as $col) {
+        if (!empty($cols[$col])) {
+            $rankParts[] = 'WHEN ' . $col . ' = ? THEN 1';
+            $rankTypes .= 's';
+            $rankVals[] = $q;
+        }
+    }
+    $prefix = $q . '%';
+    $rankParts[] = 'WHEN name LIKE ? THEN 2';
+    $rankTypes .= 's';
+    $rankVals[] = $prefix;
+    foreach (['sku', 'barcode', 'product_code'] as $col) {
+        if (!empty($cols[$col])) {
+            $rankParts[] = 'WHEN ' . $col . ' LIKE ? THEN 2';
+            $rankTypes .= 's';
+            $rankVals[] = $prefix;
+        }
+    }
+    $orderSql = 'CASE ' . implode(' ', $rankParts) . ' ELSE 3 END, name ASC';
+
+    $sql = 'SELECT ' . implode(', ', $sel) . ' FROM products WHERE (' . implode(' OR ', $where) . ')' . $status . ' ORDER BY ' . $orderSql . ' LIMIT ' . $lim;
     $stmt = $db->prepare($sql);
     if (!$stmt) {
         throw new RuntimeException('product search');
     }
-    ame_ret_bind($stmt, $types, $vals);
+    $allTypes = $types . $rankTypes;
+    $allVals = array_merge($vals, $rankVals);
+    ame_ret_bind($stmt, $allTypes, $allVals);
     $stmt->execute();
     $res = $stmt->get_result();
     $rows = [];
@@ -135,11 +207,17 @@ try {
         if ($code === '' && !empty($row['product_code'])) {
             $code = (string)$row['product_code'];
         }
+        if ($code === '' && !empty($row['oem_code'])) {
+            $code = (string)$row['oem_code'];
+        }
         $rows[] = [
             'id' => (int)$row['id'],
             'name' => (string)($row['name'] ?? ''),
+            'sku' => (string)($row['sku'] ?? ''),
             'code' => $code,
             'barcode' => (string)($row['barcode'] ?? ''),
+            'oem_code' => (string)($row['oem_code'] ?? ''),
+            'supplier_code' => (string)($row['supplier_code'] ?? ''),
             'sale_price' => round((float)($row['sale_price'] ?? 0), 2),
             'wholesale_price' => round((float)($row['wholesale_price'] ?? 0), 2),
             'dealer_price' => round((float)($row['dealer_price'] ?? 0), 2),

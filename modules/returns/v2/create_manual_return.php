@@ -9,11 +9,6 @@ if (empty($_SESSION['csrf_token'])) {
 }
 
 $accounts = ame_active_accounts($db);
-$customers_res = $db->query("SELECT id, name, phone, customer_code FROM customers WHERE is_customer = 1 AND " . (function_exists('ame_customer_picker_sql') ? ame_customer_picker_sql($db) : '1=1') . " ORDER BY name ASC LIMIT 500");
-$customers = $customers_res ? $customers_res->fetch_all(MYSQLI_ASSOC) : [];
-
-$products_res = $db->query('SELECT id, name, sale_price, stock FROM products WHERE ' . ame_product_option_sql('status') . ' ORDER BY name ASC LIMIT 1000');
-$products = $products_res ? $products_res->fetch_all(MYSQLI_ASSOC) : [];
 
 require_once __DIR__ . '/../sales_return_module.php';
 $return_workspace_embed = ($_GET['workspace_embed'] ?? '') === '1';
@@ -64,7 +59,11 @@ if (!$return_workspace_embed) {
     .mr-submit-btn { width:100%; padding:14px; border:none; border-radius:12px; background: linear-gradient(135deg,#0B1E4D,#0091EA); color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
 </style>
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-design-20261221-fix', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-readability-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<?php endif; ?>
+<?php if ($return_workspace_embed): $mrAccAssetVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
+<link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($mrAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>">
+<script src="/assets/js/ame-account-select.js?v=<?php echo htmlspecialchars($mrAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 <?php endif; ?>
 
 <div class="mr-wrap rv2-design">
@@ -95,35 +94,35 @@ if (!$return_workspace_embed) {
                 </div>
 
                 <div class="mr-group">
-                    <label>📦 পণ্য *</label>
-                    <input type="text" id="prodSearch" autocomplete="off" placeholder="পণ্যের নাম দিয়ে খুঁজুন...">
+                    <label for="prodSearch">📦 পণ্য *</label>
+                    <input type="text" id="prodSearch" autocomplete="off" placeholder="পণ্যের নাম, আইডি, কোড বা বারকোড দিয়ে খুঁজুন...">
                     <div class="mr-results" id="prodResults"></div>
                     <div class="mr-selected-chip" id="prodChip">
                         <span id="prodChipText"></span>
-                        <button type="button" onclick="clearProduct()">✕</button>
+                        <button type="button" onclick="clearProduct()" aria-label="পণ্য সরান">✕</button>
                     </div>
                 </div>
 
                 <div class="mr-row">
                     <div class="mr-group">
-                        <label>পরিমাণ *</label>
+                        <label for="qtyInput">পরিমাণ *</label>
                         <input type="number" name="qty" id="qtyInput" step="0.01" min="0.01" required oninput="calcTotal()">
                     </div>
                     <div class="mr-group">
-                        <label>রিটার্ন মূল্য (প্রতি ইউনিট) *</label>
+                        <label for="priceInput">রিটার্ন মূল্য (প্রতি ইউনিট) *</label>
                         <input type="number" name="unit_price" id="priceInput" step="0.01" min="0" required oninput="calcTotal()">
                     </div>
                 </div>
 
                 <div class="mr-total-box">
-                    <div style="font-size:11px; opacity:.8;">মোট রিটার্ন পরিমাণ</div>
+                    <div class="mr-total-lbl" style="font-size:13px; font-weight:700; color:#1e293b;">মোট রিটার্ন পরিমাণ</div>
                     <div class="amt" id="totalDisplay">৳0.00</div>
                 </div>
 
                 <div class="mr-row">
                     <div class="mr-group">
-                        <label>বিক্রয়ের ধরন</label>
-                        <select name="sales_type">
+                        <label for="mrSalesType">বিক্রয়ের ধরন</label>
+                        <select name="sales_type" id="mrSalesType">
                             <option value="retail">Retail</option>
                             <option value="wholesale">Wholesale</option>
                         </select>
@@ -131,91 +130,116 @@ if (!$return_workspace_embed) {
                 </div>
 
                 <div class="mr-group">
-                    <label>💳 কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস (−) হবে *</label>
+                    <label for="mrAccountSelect">💳 কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস (−) হবে *</label>
                     <input type="hidden" name="refund_method" id="mrRefundMethod" value="cash_refund">
                     <input type="hidden" name="posted_account_id" id="mrPostedAccountId" value="">
-                    <select class="ame-account-select" data-ame-account-select="1" data-ame-direction="pay" name="account_id" id="mrAccountSelect">
-                        <?php echo ame_render_account_options($accounts, 0, 'যে অ্যাকাউন্ট থেকে ফেরত যাবে'); ?>
-                    </select>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+                    <select class="ame-account-select" data-ame-account-select="1" data-ame-direction="pay" name="account_id" id="mrAccountSelect" required>
+                        <option value="">যে অ্যাকাউন্ট থেকে ফেরত যাবে</option>
                         <?php foreach ($accounts as $acc):
                             $accId = (int)($acc['id'] ?? 0);
                             if ($accId < 1) continue;
-                            $accName = trim((string)($acc['account_name'] ?? ''));
                             $accType = ame_account_payment_method($acc);
                             $accMethod = $accType === 'bank' ? 'bank_transfer' : ($accType === 'mobile' ? 'mobile_banking' : 'cash_refund');
-                            $accIcon = $accType === 'bank' ? '🏦' : ($accType === 'mobile' ? '📱' : '💵');
+                            $accLabel = ame_account_option_label($acc);
                         ?>
-                        <button type="button" class="mr-acc-btn" data-acc-id="<?php echo $accId; ?>" data-method="<?php echo $accMethod; ?>" onclick="pickMrAccount(<?php echo $accId; ?>, '<?php echo $accMethod; ?>', this)" style="padding:7px 11px; border:1.5px solid #CFE3F7; border-radius:8px; background:#fff; color:#0B1E4D; font-weight:700; font-size:12px; cursor:pointer;">
-                            <?php echo $accIcon . ' ' . htmlspecialchars($accName, ENT_QUOTES, 'UTF-8'); ?>
-                        </button>
+                        <option value="<?php echo $accId; ?>" data-type="<?php echo htmlspecialchars((string)($acc['account_type'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" data-method="<?php echo htmlspecialchars($accMethod, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($accLabel, ENT_QUOTES, 'UTF-8'); ?></option>
                         <?php endforeach; ?>
-                        <button type="button" class="mr-acc-btn" id="mrCustBalanceBtn" data-method="customer_balance" onclick="pickMrCustomerBalance(this)" style="padding:7px 11px; border:1.5px solid #CFE3F7; border-radius:8px; background:#fff; color:#0B1E4D; font-weight:700; font-size:12px; cursor:pointer;">
-                            👤 গ্রাহক ব্যালেন্স সমন্বয়
-                        </button>
-                    </div>
+                    </select>
                 </div>
 
                 <div class="mr-group">
-                    <label>ফেরতের কারণ *</label>
-                    <textarea name="reason" rows="2" required maxlength="255" placeholder="যেমন: পণ্য ত্রুটিপূর্ণ"></textarea>
+                    <label for="mrReason">ফেরতের কারণ *</label>
+                    <textarea name="reason" id="mrReason" rows="2" required maxlength="255" placeholder="যেমন: পণ্য ত্রুটিপূর্ণ"></textarea>
                 </div>
 
                 <button type="submit" class="mr-submit-btn">✅ বিক্রয় ফেরত সংরক্ষণ করুন</button>
             </form>
 
             <div style="margin-top:16px; text-align:center;">
-                <a href="dashboard.php" style="color:#0091EA; text-decoration:none; font-size:13px;">← ড্যাশবোর্ডে ফিরে যান</a>
+                <a href="dashboard.php" class="mr-back-link" style="color:#1d4ed8; text-decoration:none; font-size:14.5px; font-weight:700;">← ড্যাশবোর্ডে ফিরে যান</a>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-var CUSTOMERS = <?php echo json_encode($customers, JSON_UNESCAPED_UNICODE); ?>;
-var PRODUCTS = <?php echo json_encode($products, JSON_UNESCAPED_UNICODE); ?>;
+function mrEscape(value) {
+    return String(value || '').replace(/[&<>"']/g, function (char) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+    });
+}
 
-function setupSearch(inputId, resultsId, dataset, onSelect, formatFn) {
+function setupRemoteSearch(inputId, resultsId, kind, onSelect, formatFn) {
     var input = document.getElementById(inputId);
     var results = document.getElementById(resultsId);
+    var timer = null;
     var requestCounter = 0;
+    var currentRows = [];
 
     function closeResults() {
+        clearTimeout(timer);
         requestCounter++;
         results.classList.remove('open');
         results.style.display = 'none';
         results.innerHTML = '';
+        currentRows = [];
+    }
+
+    function openResults(html) {
+        results.innerHTML = html;
+        results.style.display = 'block';
+        results.classList.add('open');
     }
 
     input.addEventListener('input', function () {
-        var requestId = ++requestCounter;
-        var q = input.value.trim().toLowerCase();
-        if (q === '') { closeResults(); return; }
-
-        var matches = dataset.filter(function (item) {
-            return (item.name || '').toLowerCase().indexOf(q) !== -1 ||
-                (item.phone || '').indexOf(q) !== -1 ||
-                String(item.id).indexOf(q) !== -1;
-        }).slice(0, 8);
-
-        var resultHtml;
-        if (matches.length === 0) {
-            resultHtml = '<div class="mr-result-item" style="color:#94A3B8;">কোনো ফলাফল নেই</div>';
-        } else {
-            resultHtml = matches.map(function (item) {
-                return '<button type="button" class="mr-result-item" data-i="' + dataset.indexOf(item) + '">' + formatFn(item) + '</button>';
-            }).join('');
+        clearTimeout(timer);
+        var q = input.value.trim();
+        if (q === '') {
+            closeResults();
+            return;
         }
-        if (requestId !== requestCounter || input.value.trim().toLowerCase() !== q) return;
-        results.innerHTML = resultHtml;
-        results.style.display = 'block';
-        results.classList.add('open');
+        var requestId = ++requestCounter;
+        timer = setTimeout(function () {
+            var url = 'actions/search_lookup.php?kind=' + encodeURIComponent(kind) + '&q=' + encodeURIComponent(q) + '&limit=80';
+            fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    if (requestId !== requestCounter || input.value.trim() !== q) return;
+                    if (!data || data.ok === false) {
+                        openResults('<div class="mr-result-item" style="color:#b91c1c;font-weight:700;">সার্চ লোড হয়নি। আবার চেষ্টা করুন।</div>');
+                        return;
+                    }
+                    var matches = Array.isArray(data.rows) ? data.rows : [];
+                    currentRows = matches;
+                    if (matches.length === 0) {
+                        openResults('<div class="mr-result-item" style="color:#334155;font-weight:600;cursor:default;">কোনো ফলাফল পাওয়া যায়নি</div>');
+                        return;
+                    }
+                    var html = matches.map(function (item, idx) {
+                        return '<button type="button" class="mr-result-item" data-i="' + idx + '">' + formatFn(item) + '</button>';
+                    }).join('');
+                    openResults(html);
+                })
+                .catch(function () {
+                    if (requestId !== requestCounter) return;
+                    openResults('<div class="mr-result-item" style="color:#b91c1c;font-weight:700;">সার্ভার সংযোগ সমস্যা। আবার লিখুন।</div>');
+                });
+        }, 160);
+    });
+
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeResults();
+        }
     });
 
     results.addEventListener('click', function (e) {
         var result = e.target.closest('.mr-result-item[data-i]');
         if (!result) return;
-        var item = dataset[parseInt(result.getAttribute('data-i'), 10)];
+        var item = currentRows[parseInt(result.getAttribute('data-i'), 10)];
         if (!item) return;
         closeResults();
         input.value = '';
@@ -231,18 +255,46 @@ function setupSearch(inputId, resultsId, dataset, onSelect, formatFn) {
     return closeResults;
 }
 
-function mrEscape(value) {
-    return String(value || '').replace(/[&<>"']/g, function (char) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
-    });
+function syncMrCustomerBalanceOption(hasCustomer) {
+    var sel = document.getElementById('mrAccountSelect');
+    if (!sel) return;
+    var existing = sel.querySelector('option[value="customer_balance"]');
+    if (hasCustomer) {
+        if (!existing) {
+            var opt = document.createElement('option');
+            opt.value = 'customer_balance';
+            opt.setAttribute('data-type', 'due');
+            opt.setAttribute('data-method', 'customer_balance');
+            opt.textContent = 'গ্রাহক ব্যালেন্স সমন্বয় (বকেয়া থেকে বাদ)';
+            sel.appendChild(opt);
+        }
+        sel.required = false;
+    } else {
+        if (existing) {
+            if (sel.value === 'customer_balance') {
+                sel.value = '';
+                document.getElementById('mrPostedAccountId').value = '';
+                document.getElementById('mrRefundMethod').value = 'cash_refund';
+            }
+            existing.remove();
+        }
+        sel.required = true;
+    }
 }
 
-setupSearch('custSearch', 'custResults', CUSTOMERS, function (c) {
+setupRemoteSearch('custSearch', 'custResults', 'customer', function (c) {
     document.getElementById('customerIdInput').value = c.id;
     document.getElementById('customerNameInput').value = c.name;
     document.getElementById('custChipText').textContent = c.name + ' (' + (c.phone || 'N/A') + ')';
     document.getElementById('custChip').classList.add('show');
-}, function (c) { return mrEscape(c.name) + '<small>' + mrEscape(c.phone || '') + ' • ' + mrEscape(c.customer_code || '') + '</small>'; });
+    syncMrCustomerBalanceOption(true);
+}, function (c) {
+    var meta = [];
+    if (c.phone) meta.push(c.phone);
+    if (c.code) meta.push(c.code);
+    meta.push('ID: ' + Number(c.id));
+    return mrEscape(c.name) + '<small>' + mrEscape(meta.join(' • ')) + '</small>';
+});
 
 document.getElementById('custSearch').addEventListener('input', function () {
     if (this.value.trim() !== '') clearCustomer();
@@ -250,19 +302,29 @@ document.getElementById('custSearch').addEventListener('input', function () {
 document.getElementById('prodSearch').addEventListener('input', function () {
     if (this.value.trim() !== '') clearProduct();
 });
-var closeProductResults = setupSearch('prodSearch', 'prodResults', PRODUCTS, function (p) {
+
+var closeProductResults = setupRemoteSearch('prodSearch', 'prodResults', 'product', function (p) {
     document.getElementById('productIdInput').value = p.id;
     document.getElementById('productNameInput').value = p.name;
-    document.getElementById('prodChipText').textContent = p.name + ' (স্টক: ' + p.stock + ')';
+    var chipMeta = 'ID: ' + Number(p.id) + (p.code ? ' • কোড: ' + p.code : '') + ' • স্টক: ' + Number(p.stock);
+    document.getElementById('prodChipText').textContent = p.name + ' (' + chipMeta + ')';
     document.getElementById('prodChip').classList.add('show');
-    document.getElementById('priceInput').value = p.sale_price;
+    document.getElementById('priceInput').value = Number(p.sale_price || 0);
     calcTotal();
-}, function (p) { return mrEscape(p.name) + '<small>ID: ' + Number(p.id) + ' • মূল্য: ৳' + Number(p.sale_price) + ' • স্টক: ' + Number(p.stock) + '</small>'; });
+}, function (p) {
+    var meta = ['ID: ' + Number(p.id)];
+    if (p.code) meta.push('কোড: ' + p.code);
+    if (p.barcode && p.barcode !== p.code) meta.push('বারকোড: ' + p.barcode);
+    meta.push('মূল্য: ৳' + Number(p.sale_price || 0).toFixed(2));
+    meta.push('স্টক: ' + Number(p.stock || 0));
+    return mrEscape(p.name) + '<small>' + mrEscape(meta.join(' • ')) + '</small>';
+});
 
 function clearCustomer() {
     document.getElementById('customerIdInput').value = '';
     document.getElementById('customerNameInput').value = 'রিটেল কাস্টমার';
     document.getElementById('custChip').classList.remove('show');
+    syncMrCustomerBalanceOption(false);
 }
 function clearProduct() {
     if (closeProductResults) closeProductResults();
@@ -277,72 +339,65 @@ function calcTotal() {
     document.getElementById('totalDisplay').textContent = '৳' + (qty * price).toFixed(2);
 }
 
-function pickMrAccount(accId, method, btn) {
-    var sel = document.getElementById('mrAccountSelect');
-    if (sel) {
-        sel.setAttribute('data-ame-user', '1');
-        sel.setAttribute('data-ame-locked', String(accId));
-        sel.value = String(accId);
+function mrInferMethod(option) {
+    if (!option) return 'cash_refund';
+    var explicit = option.getAttribute('data-method');
+    if (explicit) return explicit;
+    var txt = String(option.textContent || '').toLowerCase();
+    if (txt.indexOf('bank') !== -1 || txt.indexOf('ব্যাংক') !== -1 || txt.indexOf('ডাচ') !== -1 || txt.indexOf('dutch') !== -1) {
+        return 'bank_transfer';
     }
-    document.getElementById('mrPostedAccountId').value = String(accId);
-    document.getElementById('mrRefundMethod').value = method;
-    document.querySelectorAll('.mr-acc-btn').forEach(function (b) {
-        var on = (b === btn);
-        b.style.borderColor = on ? '#0091EA' : '#CFE3F7';
-        b.style.background = on ? '#EAF4FF' : '#fff';
-    });
-}
-
-function pickMrCustomerBalance(btn) {
-    var sel = document.getElementById('mrAccountSelect');
-    if (sel) {
-        sel.setAttribute('data-ame-user', '1');
-        sel.setAttribute('data-ame-locked', '');
-        sel.value = '';
+    if (txt.indexOf('mobile') !== -1 || txt.indexOf('bkash') !== -1 || txt.indexOf('nagad') !== -1 || txt.indexOf('rocket') !== -1 || txt.indexOf('বিকাশ') !== -1 || txt.indexOf('রকেট') !== -1 || txt.indexOf('মোবাইল') !== -1) {
+        return 'mobile_banking';
     }
-    document.getElementById('mrPostedAccountId').value = '';
-    document.getElementById('mrRefundMethod').value = 'customer_balance';
-    document.querySelectorAll('.mr-acc-btn').forEach(function (b) {
-        var on = (b === btn);
-        b.style.borderColor = on ? '#0091EA' : '#CFE3F7';
-        b.style.background = on ? '#EAF4FF' : '#fff';
-    });
+    return 'cash_refund';
 }
 
 document.getElementById('mrAccountSelect').addEventListener('change', function () {
     var val = String(this.value || '').trim();
+    if (val === 'customer_balance') {
+        document.getElementById('mrPostedAccountId').value = '';
+        document.getElementById('mrRefundMethod').value = 'customer_balance';
+        return;
+    }
     document.getElementById('mrPostedAccountId').value = val;
     if (val !== '') {
-        var btn = document.querySelector('.mr-acc-btn[data-acc-id="' + val + '"]');
-        document.getElementById('mrRefundMethod').value = btn ? btn.getAttribute('data-method') : 'cash_refund';
-        document.querySelectorAll('.mr-acc-btn').forEach(function (b) {
-            var on = (b === btn);
-            b.style.borderColor = on ? '#0091EA' : '#CFE3F7';
-            b.style.background = on ? '#EAF4FF' : '#fff';
-        });
+        var opt = this.options[this.selectedIndex];
+        document.getElementById('mrRefundMethod').value = mrInferMethod(opt);
+    } else {
+        document.getElementById('mrRefundMethod').value = 'cash_refund';
     }
 });
 
 document.getElementById('manualForm').addEventListener('submit', function (e) {
     if (!document.getElementById('productIdInput').value) {
         e.preventDefault();
-        alert('একটা পণ্য নির্বাচন করুন।');
+        alert('একটি পণ্য নির্বাচন করুন।');
+        document.getElementById('prodSearch').focus();
         return;
     }
     var sel = document.getElementById('mrAccountSelect');
     var posted = document.getElementById('mrPostedAccountId');
     var cid = document.getElementById('customerIdInput');
     var method = document.getElementById('mrRefundMethod');
-    var chosenAcc = (sel && sel.value) ? sel.value : (posted && posted.value ? posted.value : '');
-    if ((!cid || !cid.value) && !chosenAcc) {
-        e.preventDefault();
-        alert('⚠️ কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস হবে তা নির্বাচন করুন।');
-        return;
-    }
-    if (method && method.value !== 'customer_balance' && !chosenAcc) {
-        e.preventDefault();
-        alert('⚠️ কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস হবে তা নির্বাচন করুন।');
-        return;
+    var rawVal = sel ? String(sel.value || '').trim() : '';
+    if (rawVal === 'customer_balance' && cid && cid.value) {
+        if (method) method.value = 'customer_balance';
+        if (posted) posted.value = '';
+    } else {
+        var chosenAcc = (rawVal && rawVal !== 'customer_balance') ? rawVal : (posted && posted.value ? posted.value : '');
+        if ((!cid || !cid.value) && !chosenAcc) {
+            e.preventDefault();
+            alert('⚠️ কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস হবে তা নির্বাচন করুন।');
+            if (sel) sel.focus();
+            return;
+        }
+        if (method && method.value !== 'customer_balance' && !chosenAcc) {
+            e.preventDefault();
+            alert('⚠️ কোন একাউন্ট থেকে ফেরতের টাকা মাইনাস হবে তা নির্বাচন করুন।');
+            if (sel) sel.focus();
+            return;
+        }
     }
     var name = document.getElementById('customerNameInput');
     if (name && name.value.trim() === '') {

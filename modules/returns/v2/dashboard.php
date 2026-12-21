@@ -47,22 +47,22 @@ $recent_result = $db->query(
 $recent = $recent_result ? $recent_result->fetch_all(MYSQLI_ASSOC) : [];
 
 $status_meta = [
-    'draft' => ['label' => 'খসড়া', 'bg' => '#F1F5F9', 'color' => '#64748B'],
-    'pending_approval' => ['label' => 'অনুমোদনের অপেক্ষায়', 'bg' => '#FFF3E0', 'color' => '#E65100'],
-    'approved' => ['label' => 'অনুমোদিত', 'bg' => '#E1F5FE', 'color' => '#0091EA'],
-    'completed' => ['label' => 'সম্পন্ন', 'bg' => '#E8F5E9', 'color' => '#0B8043'],
-    'cancelled' => ['label' => 'বাতিল', 'bg' => '#FFEBEE', 'color' => '#C62828'],
+    'draft' => ['label' => 'খসড়া', 'bg' => '#E2E8F0', 'color' => '#1E293B'],
+    'pending_approval' => ['label' => 'অনুমোদনের অপেক্ষায়', 'bg' => '#FFEDD5', 'color' => '#9A3412'],
+    'approved' => ['label' => 'অনুমোদিত', 'bg' => '#DBEAFE', 'color' => '#1E40AF'],
+    'completed' => ['label' => 'সম্পন্ন', 'bg' => '#DCFCE7', 'color' => '#166534'],
+    'cancelled' => ['label' => 'বাতিল', 'bg' => '#FEE2E2', 'color' => '#991B1B'],
 ];
 ?>
 <div id="rd-dashboard" class="rv2-dashboard" <?php echo $showWorkspace ? 'hidden' : ''; ?>>
 <div class="rd-wrap">
-    <div class="rd-header">
-        <div>
+    <a href="/modules/returns/v2/workspace.php?tab=quick" data-workspace-tab-link="quick" class="rd-header rd-header-link" role="button" aria-label="বিক্রয় ফেরত ওয়ার্কস্পেস চালু করুন">
+        <div class="rd-header-text">
             <h2><?php echo htmlspecialchars(function_exists('te') ? te('nav_sale_return') : 'বিক্রয় ফেরত', ENT_QUOTES, 'UTF-8'); ?> — <?php echo htmlspecialchars(function_exists('te') ? te('nav_return_dash') : 'ড্যাশবোর্ড', ENT_QUOTES, 'UTF-8'); ?></h2>
-            <p>আজকের কার্যক্রম ও সাম্প্রতিক ফেরতের সারসংক্ষেপ</p>
+            <p>আজকের কার্যক্রম ও সাম্প্রতিক ফেরতের সারসংক্ষেপ (যেকোনো জায়গায় ক্লিক করে ফেরত শুরু করুন)</p>
         </div>
-        <a href="/modules/returns/v2/workspace.php?tab=quick" data-workspace-tab-link="quick" class="rd-add-btn">দ্রুত ফেরত</a>
-    </div>
+        <span class="rd-add-btn">দ্রুত ফেরত →</span>
+    </a>
 
     <?php if ($pending_approvals > 0): ?>
         <div class="rd-alert"><strong><?php echo (int)$pending_approvals; ?> টি</strong> রিটার্ন অনুমোদনের অপেক্ষায় আছে। <a href="register.php?status=pending_approval">এখনই দেখুন</a></div>

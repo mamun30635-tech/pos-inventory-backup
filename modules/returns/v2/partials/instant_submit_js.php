@@ -4,8 +4,66 @@
         return;
     }
 
-    var activeModal = null;
     var activeSubmit = null;
+
+    function getModalHost() {
+        try {
+            if (window.top && window.top !== window && window.top.document && window.top.document.body) {
+                // Probe same-origin access explicitly.
+                void window.top.document.body.tagName;
+                return { win: window.top, doc: window.top.document, isTop: true };
+            }
+        } catch (e) {
+            // Cross-origin top frame: fall back to current document.
+        }
+        return { win: window, doc: document, isTop: false };
+    }
+
+    function ensureHostStyles(hostDoc) {
+        if (!hostDoc || !hostDoc.head || hostDoc === document) {
+            return;
+        }
+        var localLink = document.querySelector('link[href*="return-design.css"]');
+        if (!localLink) {
+            return;
+        }
+        var localHref = '';
+        try {
+            localHref = new URL(localLink.getAttribute('href') || localLink.href, window.location.href).href;
+        } catch (e) {
+            localHref = localLink.href || localLink.getAttribute('href') || '';
+        }
+        if (!localHref) {
+            return;
+        }
+        var existing = hostDoc.querySelectorAll('link[href*="return-design.css"]');
+        for (var i = 0; i < existing.length; i++) {
+            try {
+                var exHref = new URL(existing[i].getAttribute('href') || existing[i].href, hostDoc.location.href).href;
+                if (exHref === localHref) {
+                    return;
+                }
+            } catch (e) {}
+        }
+        var link = hostDoc.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = localHref;
+        link.setAttribute('data-rv2-modal-css', '1');
+        hostDoc.head.appendChild(link);
+    }
+
+    function setHostScrollLock(host, locked) {
+        if (!host || !host.doc) return;
+        var html = host.doc.documentElement;
+        var body = host.doc.body;
+        if (locked) {
+            if (html) html.classList.add('rv2-modal-lock');
+            if (body) body.classList.add('rv2-modal-lock');
+        } else {
+            if (html) html.classList.remove('rv2-modal-lock');
+            if (body) body.classList.remove('rv2-modal-lock');
+        }
+    }
 
     function appendCacheBust(url) {
         var base = String(url || '');
@@ -105,11 +163,17 @@
         }
     }
 
-    function ensureModal() {
-        if (activeModal && document.body.contains(activeModal.backdrop)) {
-            return activeModal;
+    function getOrCreateModal(host) {
+        ensureHostStyles(host.doc);
+        if (host.win.__rv2ConfirmModal && host.doc.body.contains(host.win.__rv2ConfirmModal.backdrop)) {
+            return host.win.__rv2ConfirmModal;
         }
-        var backdrop = document.createElement('div');
+        var stale = host.doc.getElementById('rv2ConfirmModal');
+        if (stale && stale.parentNode) {
+            stale.parentNode.removeChild(stale);
+        }
+
+        var backdrop = host.doc.createElement('div');
         backdrop.className = 'rv2-confirm-backdrop';
         backdrop.id = 'rv2ConfirmModal';
         backdrop.setAttribute('role', 'dialog');
@@ -150,9 +214,10 @@
                     '<button type="button" class="rv2-confirm-btn rv2-confirm-ok" id="rv2ConfirmOk">হ্যাঁ, সংরক্ষণ ও মেমো দেখুন ✓</button>' +
                 '</div>' +
             '</div>';
-        document.body.appendChild(backdrop);
+        host.doc.body.appendChild(backdrop);
 
         var modal = {
+            host: host,
             backdrop: backdrop,
             card: backdrop.querySelector('.rv2-confirm-card'),
             head: backdrop.querySelector('#rv2ConfirmHead'),
@@ -171,42 +236,40 @@
             cancelBtn: backdrop.querySelector('#rv2ConfirmCancel'),
             okBtn: backdrop.querySelector('#rv2ConfirmOk'),
             busy: false,
-            openerBtn: null
+            openerBtn: null,
+            onCancel: null,
+            onConfirm: null
         };
 
         modal.cancelBtn.addEventListener('click', function () {
-            if (!modal.busy) {
-                closeModal(true);
+            if (!modal.busy && typeof modal.onCancel === 'function') {
+                modal.onCancel(true);
             }
         });
 
         backdrop.addEventListener('click', function (ev) {
-            if (ev.target === backdrop && !modal.busy) {
-                closeModal(true);
-            }
-        });
-
-        document.addEventListener('keydown', function (ev) {
-            if (ev.key === 'Escape' && backdrop.classList.contains('is-open') && !modal.busy) {
-                closeModal(true);
+            if (ev.target === backdrop && !modal.busy && typeof modal.onCancel === 'function') {
+                modal.onCancel(true);
             }
         });
 
         modal.okBtn.addEventListener('click', function () {
-            if (modal.busy || !activeSubmit) {
-                return;
+            if (!modal.busy && typeof modal.onConfirm === 'function') {
+                modal.onConfirm();
             }
-            modal.busy = true;
-            modal.error.textContent = '';
-            modal.error.classList.remove('is-show');
-            modal.cancelBtn.disabled = true;
-            modal.okBtn.disabled = true;
-            modal.okBtn.setAttribute('aria-busy', 'true');
-            modal.okBtn.innerHTML = '<span class="rv2-spin" aria-hidden="true"></span><span>সংরক্ষণ হচ্ছে...</span>';
-            executeAjaxSubmit(activeSubmit.form, modal);
         });
 
-        activeModal = modal;
+        if (!host.win.__rv2ModalKeyBound) {
+            host.win.__rv2ModalKeyBound = true;
+            host.doc.addEventListener('keydown', function (ev) {
+                var current = host.win.__rv2ConfirmModal;
+                if (ev.key === 'Escape' && current && current.backdrop.classList.contains('is-open') && !current.busy && typeof current.onCancel === 'function') {
+                    current.onCancel(true);
+                }
+            });
+        }
+
+        host.win.__rv2ConfirmModal = modal;
         return modal;
     }
 
@@ -220,13 +283,22 @@
     }
 
     function closeModal(restoreFocus) {
-        if (!activeModal) return;
-        var opener = activeModal.openerBtn;
+        var host = getModalHost();
+        var modal = host.win.__rv2ConfirmModal;
+        if (!modal) {
+            setHostScrollLock(host, false);
+            return;
+        }
+        var opener = modal.openerBtn;
         var form = activeSubmit ? activeSubmit.form : null;
-        activeModal.backdrop.classList.remove('is-open');
-        activeModal.error.textContent = '';
-        activeModal.error.classList.remove('is-show');
-        setModalIdle(activeModal);
+        modal.backdrop.classList.remove('is-open');
+        modal.error.textContent = '';
+        modal.error.classList.remove('is-show');
+        modal.onCancel = null;
+        modal.onConfirm = null;
+        modal.openerBtn = null;
+        setModalIdle(modal);
+        setHostScrollLock(host, false);
         activeSubmit = null;
         if (form && !form.__ameRetSubmitting) {
             resetFormState(form);
@@ -236,42 +308,12 @@
         }
     }
 
-    function positionModalCard(modal) {
-        if (!modal || !modal.card) return;
-        var isEmbedded = false;
-        try {
-            isEmbedded = !!(window.frameElement && window.top && window.top !== window);
-        } catch (e) {
-            isEmbedded = false;
-        }
-        if (isEmbedded) {
-            modal.backdrop.classList.add('is-embedded');
-            try {
-                var rect = window.frameElement.getBoundingClientRect();
-                var topH = window.top.innerHeight || window.innerHeight || 720;
-                var visibleTop = Math.max(0, -rect.top);
-                var offset = Math.max(16, visibleTop + Math.max(24, (topH - 420) / 2));
-                var maxOffset = Math.max(16, (document.documentElement.scrollHeight || 600) - 420);
-                modal.card.style.marginTop = Math.min(offset, maxOffset) + 'px';
-            } catch (e) {
-                modal.card.style.marginTop = '24px';
-            }
-            try {
-                modal.card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            } catch (e) {}
-        } else {
-            modal.backdrop.classList.remove('is-embedded');
-            modal.card.style.marginTop = '';
-        }
-    }
-
     function parseJsonSafe(rawText) {
         var clean = String(rawText || '').replace(/^\uFEFF/, '').trim();
         if (!clean) return null;
         try {
             return JSON.parse(clean);
         } catch (e) {
-            // Fallback: extract trailing JSON object if stray PHP warning preceded it.
             var start = clean.lastIndexOf('{"ok":');
             if (start === -1) {
                 start = clean.lastIndexOf('{"success":');
@@ -373,6 +415,7 @@
     }
 
     window.ameReturnShowError = setFormError;
+    window.ameReturnCloseConfirmModal = function () { closeModal(false); };
 
     window.ameReturnConfirmAndSubmit = function (form, event, summary) {
         if (event && typeof event.preventDefault === 'function') {
@@ -384,15 +427,15 @@
         if (!form || form.__ameRetSubmitting) {
             return;
         }
-        // Clear any leftover guard flags from global scripts before modal opens.
         form.removeAttribute('data-ame-submitted');
         if (window.AmeSubmitWait && typeof window.AmeSubmitWait.hideVeil === 'function') {
             window.AmeSubmitWait.hideVeil();
         }
         clearFormError(form);
 
+        var host = getModalHost();
         var info = summary || {};
-        var modal = ensureModal();
+        var modal = getOrCreateModal(host);
         setModalIdle(modal);
         modal.error.textContent = '';
         modal.error.classList.remove('is-show');
@@ -413,9 +456,42 @@
         modal.account.textContent = info.account || '—';
 
         activeSubmit = { form: form };
+        modal.onCancel = function (restoreFocus) {
+            closeModal(restoreFocus);
+        };
+        modal.onConfirm = function () {
+            if (modal.busy || !activeSubmit) {
+                return;
+            }
+            modal.busy = true;
+            modal.error.textContent = '';
+            modal.error.classList.remove('is-show');
+            modal.cancelBtn.disabled = true;
+            modal.okBtn.disabled = true;
+            modal.okBtn.setAttribute('aria-busy', 'true');
+            modal.okBtn.innerHTML = '<span class="rv2-spin" aria-hidden="true"></span><span>সংরক্ষণ হচ্ছে...</span>';
+            executeAjaxSubmit(activeSubmit.form, modal);
+        };
+
+        // Ensure no stale inline offsets ever push the card away from center.
+        modal.card.style.marginTop = '';
+        modal.card.style.top = '';
+        modal.backdrop.style.top = '';
         modal.backdrop.classList.add('is-open');
-        positionModalCard(modal);
-        try { modal.okBtn.focus(); } catch (e) {}
+        setHostScrollLock(host, true);
+
+        if (!host.isTop && window.self !== window.top) {
+            try {
+                modal.card.scrollIntoView({ block: 'center', behavior: 'instant' });
+            } catch (e) {
+                try { modal.card.scrollIntoView(true); } catch (e2) {}
+            }
+        }
+        try {
+            modal.okBtn.focus({ preventScroll: true });
+        } catch (e) {
+            try { modal.okBtn.focus(); } catch (e2) {}
+        }
     };
 
     window.ameReturnSubmitAjax = function (form, event) {
@@ -430,8 +506,11 @@
     };
 
     window.addEventListener('pageshow', function (ev) {
-        if (activeModal && activeModal.backdrop.classList.contains('is-open')) {
+        var host = getModalHost();
+        if (host.win.__rv2ConfirmModal && host.win.__rv2ConfirmModal.backdrop.classList.contains('is-open')) {
             closeModal(false);
+        } else {
+            setHostScrollLock(host, false);
         }
         document.querySelectorAll('form[id]').forEach(function (form) {
             if (form.__ameRetSubmitting || (ev && ev.persisted)) {

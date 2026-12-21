@@ -64,7 +64,7 @@ if (!$return_workspace_embed) {
     .mr-submit-btn { width:100%; padding:14px; border:none; border-radius:12px; background: linear-gradient(135deg,#0B1E4D,#0091EA); color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
 </style>
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-modal-center-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-nopaintbug-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): $mrAccAssetVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($mrAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>">

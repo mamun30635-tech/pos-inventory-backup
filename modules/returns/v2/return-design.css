@@ -1492,8 +1492,31 @@ html body .sr-mod .sr-mod-tab.is-active span {
 }
 
 html.rv2-modal-lock,
-body.rv2-modal-lock {
+body.rv2-modal-lock:not(.ame-sale-return-memo) {
     overflow: hidden !important;
+}
+
+html:has(body.ame-sale-return-memo),
+body.ame-sale-return-memo {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+@media screen {
+    html:has(body.ame-sale-return-memo),
+    body.ame-sale-return-memo {
+        overflow: auto !important;
+    }
+}
+
+body.ame-sale-return-memo #rv2ConfirmModal,
+body.ame-sale-return-memo .rv2-confirm-backdrop,
+body.ame-sale-return-memo #ameProcessVeil,
+body.ame-sale-return-memo .ame-process-veil {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
 
 /* Custom Digital Confirmation Modal (replaces native browser confirm()) */

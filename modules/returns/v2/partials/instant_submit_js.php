@@ -1,8 +1,11 @@
 <script>
 (function () {
-    if (window.ameReturnSubmitAjax) {
+    if (window.ameReturnConfirmAndSubmit) {
         return;
     }
+
+    var activeModal = null;
+    var activeSubmit = null;
 
     function appendCacheBust(url) {
         var base = String(url || '');
@@ -18,18 +21,22 @@
             target = new URL(target, window.location.href).href;
         } catch (e) {}
         try {
-            if (window.top) {
-                window.top.location.href = target;
+            if (window.top && window.top.location) {
+                window.top.location.replace(target);
                 return;
             }
         } catch (err) {
-            // Fall through to current window if top is blocked.
+            // Fall through to current window if top navigation is blocked.
         }
-        window.location.assign(target);
+        window.location.href = target;
     }
 
     function setFormError(form, message) {
         var text = String(message || 'সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+        if (!form) {
+            alert(text);
+            return;
+        }
         var box = form.parentNode ? form.parentNode.querySelector('.rv2-inline-error') : null;
         if (!box && form.parentNode) {
             box = document.createElement('div');
@@ -57,6 +64,7 @@
     }
 
     function setButtonsBusy(form, busy) {
+        if (!form) return;
         var buttons = form.querySelectorAll('button[type="submit"], input[type="submit"]');
         buttons.forEach(function (btn) {
             if (busy) {
@@ -64,7 +72,7 @@
                     if (!btn.dataset.ameOrigHtml) {
                         btn.dataset.ameOrigHtml = btn.innerHTML;
                     }
-                    btn.textContent = '⏳ সংরক্ষণ হচ্ছে...';
+                    btn.innerHTML = '<span class="rv2-spin" aria-hidden="true"></span><span>সংরক্ষণ হচ্ছে...</span>';
                 } else {
                     if (!btn.dataset.ameOrigVal) {
                         btn.dataset.ameOrigVal = btn.value;
@@ -89,6 +97,7 @@
     function resetFormState(form) {
         if (!form) return;
         form.__ameRetSubmitting = false;
+        form.__ameConfirmed = false;
         form.removeAttribute('data-ame-submitted');
         setButtonsBusy(form, false);
         if (window.AmeSubmitWait && typeof window.AmeSubmitWait.hideVeil === 'function') {
@@ -96,25 +105,199 @@
         }
     }
 
-    window.ameReturnSubmitAjax = function (form, event) {
+    function ensureModal() {
+        if (activeModal && document.body.contains(activeModal.backdrop)) {
+            return activeModal;
+        }
+        var backdrop = document.createElement('div');
+        backdrop.className = 'rv2-confirm-backdrop';
+        backdrop.id = 'rv2ConfirmModal';
+        backdrop.setAttribute('role', 'dialog');
+        backdrop.setAttribute('aria-modal', 'true');
+        backdrop.setAttribute('aria-labelledby', 'rv2ConfirmTitle');
+        backdrop.innerHTML =
+            '<div class="rv2-confirm-card" role="document">' +
+                '<div class="rv2-confirm-head" id="rv2ConfirmHead">' +
+                    '<div class="rv2-confirm-icon" id="rv2ConfirmIcon" aria-hidden="true">🧾</div>' +
+                    '<div class="rv2-confirm-titles">' +
+                        '<h2 class="rv2-confirm-title" id="rv2ConfirmTitle">বিক্রয় ফেরত নিশ্চিতকরণ</h2>' +
+                        '<p class="rv2-confirm-sub" id="rv2ConfirmSub">সংরক্ষণের আগে মূল তথ্যগুলো এক নজরে যাচাই করুন।</p>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="rv2-confirm-body">' +
+                    '<div class="rv2-confirm-grid">' +
+                        '<div class="rv2-confirm-row">' +
+                            '<span class="k">গ্রাহক</span>' +
+                            '<span class="v" id="rv2ConfirmCustomer">—</span>' +
+                        '</div>' +
+                        '<div class="rv2-confirm-row">' +
+                            '<span class="k" id="rv2ConfirmItemsLabel">মোট আইটেম / পরিমাণ</span>' +
+                            '<span class="v" id="rv2ConfirmItems">—</span>' +
+                        '</div>' +
+                        '<div class="rv2-confirm-row is-amount" id="rv2ConfirmAmountRow">' +
+                            '<span class="k" id="rv2ConfirmAmountLabel">মোট ফেরত টাকা</span>' +
+                            '<span class="v" id="rv2ConfirmAmount">৳0.00</span>' +
+                        '</div>' +
+                        '<div class="rv2-confirm-row is-account">' +
+                            '<span class="k" id="rv2ConfirmAccountLabel">অ্যাকাউন্ট / সমন্বয়</span>' +
+                            '<span class="v" id="rv2ConfirmAccount">—</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="rv2-confirm-error" id="rv2ConfirmError" role="alert"></div>' +
+                '</div>' +
+                '<div class="rv2-confirm-actions">' +
+                    '<button type="button" class="rv2-confirm-btn rv2-confirm-cancel" id="rv2ConfirmCancel">বাতিল করুন</button>' +
+                    '<button type="button" class="rv2-confirm-btn rv2-confirm-ok" id="rv2ConfirmOk">হ্যাঁ, সংরক্ষণ ও মেমো দেখুন ✓</button>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(backdrop);
+
+        var modal = {
+            backdrop: backdrop,
+            card: backdrop.querySelector('.rv2-confirm-card'),
+            head: backdrop.querySelector('#rv2ConfirmHead'),
+            icon: backdrop.querySelector('#rv2ConfirmIcon'),
+            title: backdrop.querySelector('#rv2ConfirmTitle'),
+            sub: backdrop.querySelector('#rv2ConfirmSub'),
+            customer: backdrop.querySelector('#rv2ConfirmCustomer'),
+            itemsLabel: backdrop.querySelector('#rv2ConfirmItemsLabel'),
+            items: backdrop.querySelector('#rv2ConfirmItems'),
+            amountRow: backdrop.querySelector('#rv2ConfirmAmountRow'),
+            amountLabel: backdrop.querySelector('#rv2ConfirmAmountLabel'),
+            amount: backdrop.querySelector('#rv2ConfirmAmount'),
+            accountLabel: backdrop.querySelector('#rv2ConfirmAccountLabel'),
+            account: backdrop.querySelector('#rv2ConfirmAccount'),
+            error: backdrop.querySelector('#rv2ConfirmError'),
+            cancelBtn: backdrop.querySelector('#rv2ConfirmCancel'),
+            okBtn: backdrop.querySelector('#rv2ConfirmOk'),
+            busy: false,
+            openerBtn: null
+        };
+
+        modal.cancelBtn.addEventListener('click', function () {
+            if (!modal.busy) {
+                closeModal(true);
+            }
+        });
+
+        backdrop.addEventListener('click', function (ev) {
+            if (ev.target === backdrop && !modal.busy) {
+                closeModal(true);
+            }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && backdrop.classList.contains('is-open') && !modal.busy) {
+                closeModal(true);
+            }
+        });
+
+        modal.okBtn.addEventListener('click', function () {
+            if (modal.busy || !activeSubmit) {
+                return;
+            }
+            modal.busy = true;
+            modal.error.textContent = '';
+            modal.error.classList.remove('is-show');
+            modal.cancelBtn.disabled = true;
+            modal.okBtn.disabled = true;
+            modal.okBtn.setAttribute('aria-busy', 'true');
+            modal.okBtn.innerHTML = '<span class="rv2-spin" aria-hidden="true"></span><span>সংরক্ষণ হচ্ছে...</span>';
+            executeAjaxSubmit(activeSubmit.form, modal);
+        });
+
+        activeModal = modal;
+        return modal;
+    }
+
+    function setModalIdle(modal) {
+        if (!modal) return;
+        modal.busy = false;
+        modal.cancelBtn.disabled = false;
+        modal.okBtn.disabled = false;
+        modal.okBtn.removeAttribute('aria-busy');
+        modal.okBtn.textContent = 'হ্যাঁ, সংরক্ষণ ও মেমো দেখুন ✓';
+    }
+
+    function closeModal(restoreFocus) {
+        if (!activeModal) return;
+        var opener = activeModal.openerBtn;
+        var form = activeSubmit ? activeSubmit.form : null;
+        activeModal.backdrop.classList.remove('is-open');
+        activeModal.error.textContent = '';
+        activeModal.error.classList.remove('is-show');
+        setModalIdle(activeModal);
+        activeSubmit = null;
+        if (form && !form.__ameRetSubmitting) {
+            resetFormState(form);
+        }
+        if (restoreFocus && opener && typeof opener.focus === 'function') {
+            try { opener.focus(); } catch (e) {}
+        }
+    }
+
+    function positionModalCard(modal) {
+        if (!modal || !modal.card) return;
+        var isEmbedded = false;
+        try {
+            isEmbedded = !!(window.frameElement && window.top && window.top !== window);
+        } catch (e) {
+            isEmbedded = false;
+        }
+        if (isEmbedded) {
+            modal.backdrop.classList.add('is-embedded');
+            try {
+                var rect = window.frameElement.getBoundingClientRect();
+                var topH = window.top.innerHeight || window.innerHeight || 720;
+                var visibleTop = Math.max(0, -rect.top);
+                var offset = Math.max(16, visibleTop + Math.max(24, (topH - 420) / 2));
+                var maxOffset = Math.max(16, (document.documentElement.scrollHeight || 600) - 420);
+                modal.card.style.marginTop = Math.min(offset, maxOffset) + 'px';
+            } catch (e) {
+                modal.card.style.marginTop = '24px';
+            }
+            try {
+                modal.card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } catch (e) {}
+        } else {
+            modal.backdrop.classList.remove('is-embedded');
+            modal.card.style.marginTop = '';
+        }
+    }
+
+    function parseJsonSafe(rawText) {
+        var clean = String(rawText || '').replace(/^\uFEFF/, '').trim();
+        if (!clean) return null;
+        try {
+            return JSON.parse(clean);
+        } catch (e) {
+            // Fallback: extract trailing JSON object if stray PHP warning preceded it.
+            var start = clean.lastIndexOf('{"ok":');
+            if (start === -1) {
+                start = clean.lastIndexOf('{"success":');
+            }
+            if (start !== -1) {
+                var end = clean.lastIndexOf('}');
+                if (end > start) {
+                    try {
+                        return JSON.parse(clean.slice(start, end + 1));
+                    } catch (e2) {}
+                }
+            }
+            return null;
+        }
+    }
+
+    function executeAjaxSubmit(form, modal) {
         if (!form) return;
-        if (event && typeof event.preventDefault === 'function') {
-            event.preventDefault();
-        }
-        if (event && typeof event.stopPropagation === 'function') {
-            // Keep double-submit-guard bubble listener from resetting state early.
-            event.stopPropagation();
-        }
         if (form.__ameRetSubmitting) {
             return;
         }
         form.__ameRetSubmitting = true;
+        form.__ameConfirmed = true;
         form.setAttribute('data-ame-submitted', '1');
         clearFormError(form);
         setButtonsBusy(form, true);
-        if (window.AmeSubmitWait && typeof window.AmeSubmitWait.veil === 'function') {
-            window.AmeSubmitWait.veil('সংরক্ষণ হচ্ছে, মেমো খোলা হচ্ছে…');
-        }
 
         var actionUrl = '';
         var formData = null;
@@ -124,8 +307,15 @@
             formData = new FormData(form);
             formData.set('_ajax', '1');
         } catch (prepErr) {
+            var prepMsg = 'ফর্ম পাঠাতে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
             resetFormState(form);
-            setFormError(form, 'ফর্ম পাঠাতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+            if (modal) {
+                setModalIdle(modal);
+                modal.error.textContent = prepMsg;
+                modal.error.classList.add('is-show');
+            } else {
+                setFormError(form, prepMsg);
+            }
             return;
         }
 
@@ -145,14 +335,7 @@
                     return null;
                 }
                 return res.text().then(function (text) {
-                    var clean = String(text || '').replace(/^\uFEFF/, '').trim();
-                    var data = null;
-                    try {
-                        data = clean ? JSON.parse(clean) : null;
-                    } catch (e) {
-                        data = null;
-                    }
-                    return { res: res, data: data, raw: clean };
+                    return { res: res, data: parseJsonSafe(text) };
                 });
             })
             .then(function (payload) {
@@ -161,20 +344,95 @@
                 var data = payload.data;
                 if (res.ok && data && (data.success === true || data.ok === true) && data.return_id) {
                     var dest = data.redirect || ('/modules/returns/v2/view.php?id=' + encodeURIComponent(String(data.return_id)));
+                    if (modal) {
+                        modal.okBtn.textContent = '✓ সংরক্ষণ হয়েছে, মেমো খোলা হচ্ছে...';
+                    }
                     navigateTop(dest);
                     return;
                 }
-                var errMsg = (data && (data.message || data.error)) || 'সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
+                var errMsg = (data && (data.message || data.error)) ||
+                    (res.status === 403 ? 'নিরাপত্তা যাচাই ব্যর্থ হয়েছে (CSRF)। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।' : 'সংরক্ষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
                 resetFormState(form);
+                if (modal) {
+                    setModalIdle(modal);
+                    modal.error.textContent = errMsg;
+                    modal.error.classList.add('is-show');
+                }
                 setFormError(form, errMsg);
             })
             .catch(function () {
+                var netMsg = 'সার্ভারের সাথে সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।';
                 resetFormState(form);
-                setFormError(form, 'সার্ভারের সাথে সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+                if (modal) {
+                    setModalIdle(modal);
+                    modal.error.textContent = netMsg;
+                    modal.error.classList.add('is-show');
+                }
+                setFormError(form, netMsg);
             });
+    }
+
+    window.ameReturnShowError = setFormError;
+
+    window.ameReturnConfirmAndSubmit = function (form, event, summary) {
+        if (event && typeof event.preventDefault === 'function') {
+            event.preventDefault();
+        }
+        if (event && typeof event.stopPropagation === 'function') {
+            event.stopPropagation();
+        }
+        if (!form || form.__ameRetSubmitting) {
+            return;
+        }
+        // Clear any leftover guard flags from global scripts before modal opens.
+        form.removeAttribute('data-ame-submitted');
+        if (window.AmeSubmitWait && typeof window.AmeSubmitWait.hideVeil === 'function') {
+            window.AmeSubmitWait.hideVeil();
+        }
+        clearFormError(form);
+
+        var info = summary || {};
+        var modal = ensureModal();
+        setModalIdle(modal);
+        modal.error.textContent = '';
+        modal.error.classList.remove('is-show');
+        modal.openerBtn = (event && event.submitter) ? event.submitter : form.querySelector('button[type="submit"], input[type="submit"]');
+
+        var isExchange = info.tone === 'exchange-in' || info.tone === 'exchange-out' || info.tone === 'exchange-even';
+        modal.head.classList.toggle('is-exchange', isExchange);
+        modal.icon.textContent = info.icon || (isExchange ? '🔄' : '🧾');
+        modal.title.textContent = info.title || 'বিক্রয় ফেরত নিশ্চিতকরণ';
+        modal.sub.textContent = info.subtitle || 'সংরক্ষণের আগে নিচের তথ্যগুলো যাচাই করুন। নিশ্চিত হলেই মেমো ওপেন হবে।';
+        modal.customer.textContent = info.customer || 'রিটেল কাস্টমার (Retail)';
+        modal.itemsLabel.textContent = info.itemsLabel || 'মোট আইটেম / পরিমাণ';
+        modal.items.textContent = info.items || '—';
+        modal.amountLabel.textContent = info.amountLabel || 'মোট ফেরত টাকা';
+        modal.amount.textContent = info.amount || '৳0.00';
+        modal.amountRow.classList.toggle('is-out', info.tone === 'exchange-out');
+        modal.accountLabel.textContent = info.accountLabel || 'নির্বাচিত অ্যাকাউন্ট';
+        modal.account.textContent = info.account || '—';
+
+        activeSubmit = { form: form };
+        modal.backdrop.classList.add('is-open');
+        positionModalCard(modal);
+        try { modal.okBtn.focus(); } catch (e) {}
+    };
+
+    window.ameReturnSubmitAjax = function (form, event) {
+        if (!form) return;
+        if (event && typeof event.preventDefault === 'function') {
+            event.preventDefault();
+        }
+        if (event && typeof event.stopPropagation === 'function') {
+            event.stopPropagation();
+        }
+        executeAjaxSubmit(form, null);
     };
 
     window.addEventListener('pageshow', function (ev) {
+        if (activeModal && activeModal.backdrop.classList.contains('is-open')) {
+            closeModal(false);
+        }
         document.querySelectorAll('form[id]').forEach(function (form) {
             if (form.__ameRetSubmitting || (ev && ev.persisted)) {
                 resetFormState(form);

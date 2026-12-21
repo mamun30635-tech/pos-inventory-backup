@@ -9,7 +9,7 @@ $active = (string)($GLOBALS['ame_sales_return_nav_active'] ?? 'dashboard');
 $isEn = function_exists('current_lang') && current_lang() === 'en';
 $moduleTitle = function_exists('te') ? te('nav_sale_return') : 'বিক্রয় ফেরত';
 $rev = AME_SALES_RETURN_MODULE_REV;
-$designCssVersion = $rev . '-returns-v2-design-20261221';
+$designCssVersion = $rev . '-returns-v2-performance-20261221';
 $navItems = [
     ['id' => 'dashboard', 'href' => '/modules/returns/v2/dashboard.php', 'label_key' => 'nav_return_dash', 'label' => 'ড্যাশবোর্ড'],
     ['id' => 'register', 'href' => '/modules/returns/v2/register.php', 'label_key' => 'nav_return_register', 'label' => 'রেজিস্টার'],
@@ -161,17 +161,25 @@ $navItems = [
     }
 
     function observeSalesReturnDesign() {
-        applySalesReturnDesign();
         var pane = document.getElementById('ameReturnPane');
         if (!pane || typeof MutationObserver !== 'function') return;
         if (window.__ameSalesReturnDesignObserver) {
             window.__ameSalesReturnDesignObserver.disconnect();
         }
-        window.__ameSalesReturnDesignObserver = new MutationObserver(applySalesReturnDesign);
-        window.__ameSalesReturnDesignObserver.observe(pane, {
+        var designObserver = new MutationObserver(function () {
+            designObserver.disconnect();
+            applySalesReturnDesign();
+            designObserver.observe(pane, {
+                attributes: true,
+                attributeFilter: ['style'],
+                subtree: true
+            });
+        });
+        window.__ameSalesReturnDesignObserver = designObserver;
+        applySalesReturnDesign();
+        designObserver.observe(pane, {
             attributes: true,
             attributeFilter: ['style'],
-            childList: true,
             subtree: true
         });
     }

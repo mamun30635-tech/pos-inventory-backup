@@ -196,6 +196,113 @@
     }
 }
 
+.sr-mod .sr-mod-title,
+.sr-mod .sr-mod-title *,
+.rv2-dashboard .rd-header h1,
+.rv2-dashboard .rd-header h2,
+.rv2-dashboard .rd-header h3,
+.rv2-dashboard .rd-header span,
+.rv2-dashboard .rd-header strong,
+.rv2-dashboard .rd-header a,
+.rv2-workspace .rvw-heading h1,
+.rv2-workspace .rvw-heading h2,
+.rv2-workspace .rvw-heading h3,
+.rv2-workspace .rvw-heading span,
+.rv2-design .qr-hero h1,
+.rv2-design .qr-hero h2,
+.rv2-design .qr-hero h3,
+.rv2-design .qr-hero span,
+.rv2-design .mr-header h1,
+.rv2-design .mr-header h2,
+.rv2-design .mr-header h3,
+.rv2-design .mr-header span,
+.rv2-design .ex-panel-head h1,
+.rv2-design .ex-panel-head h2,
+.rv2-design .ex-panel-head h3,
+.rv2-design .ex-panel-head span,
+.rv2-design .sr-topbar h1,
+.rv2-design .sr-topbar h2,
+.rv2-design .sr-topbar h3,
+.rv2-design .sr-topbar span,
+.rv2-design.rr-wrap .rr-header h1,
+.rv2-design.rr-wrap .rr-header h2,
+.rv2-design.rr-wrap .rr-header h3,
+.rv2-design.rr-wrap .rr-header span {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+.sr-mod .sr-mod-sub,
+.rv2-dashboard .rd-header p,
+.rv2-workspace .rvw-heading p,
+.rv2-design .qr-hero p,
+.rv2-design .mr-header p,
+.rv2-design .ex-panel-head p,
+.rv2-design .sr-topbar p {
+    color: #e2e8f0 !important;
+    -webkit-text-fill-color: #e2e8f0 !important;
+}
+
+.rv2-design.rv-wrap .memo-head,
+.rv2-design.rv-wrap .memo-head h1,
+.rv2-design.rv-wrap .memo-head p,
+.rv2-design.rv-wrap .memo-head span {
+    color: #0f2942 !important;
+    -webkit-text-fill-color: #0f2942 !important;
+}
+
+.rv2-design.rv-wrap .memo-head .memo-badge {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+html body #main-content#main-content .sr-mod .sr-mod-title,
+html body #main-content#main-content .sr-mod .sr-mod-title *,
+html body #main-content#main-content .rv2-dashboard .rd-header h1,
+html body #main-content#main-content .rv2-dashboard .rd-header h2,
+html body #main-content#main-content .rv2-dashboard .rd-header h3,
+html body #main-content#main-content .rv2-dashboard .rd-header span,
+html body #main-content#main-content .rv2-dashboard .rd-header strong,
+html body #main-content#main-content .rv2-dashboard .rd-header a,
+html body #main-content#main-content .rv2-workspace .rvw-heading h1,
+html body #main-content#main-content .rv2-workspace .rvw-heading h2,
+html body #main-content#main-content .rv2-workspace .rvw-heading h3,
+html body #main-content#main-content .rv2-workspace .rvw-heading span,
+html body #main-content#main-content .rv2-design .qr-hero h1,
+html body #main-content#main-content .rv2-design .qr-hero h2,
+html body #main-content#main-content .rv2-design .qr-hero h3,
+html body #main-content#main-content .rv2-design .qr-hero span,
+html body #main-content#main-content .rv2-design .mr-header h1,
+html body #main-content#main-content .rv2-design .mr-header h2,
+html body #main-content#main-content .rv2-design .mr-header h3,
+html body #main-content#main-content .rv2-design .mr-header span,
+html body #main-content#main-content .rv2-design .ex-panel-head h1,
+html body #main-content#main-content .rv2-design .ex-panel-head h2,
+html body #main-content#main-content .rv2-design .ex-panel-head h3,
+html body #main-content#main-content .rv2-design .ex-panel-head span,
+html body #main-content#main-content .rv2-design .sr-topbar h1,
+html body #main-content#main-content .rv2-design .sr-topbar h2,
+html body #main-content#main-content .rv2-design .sr-topbar h3,
+html body #main-content#main-content .rv2-design .sr-topbar span,
+html body #main-content#main-content .rv2-design.rr-wrap .rr-header h1,
+html body #main-content#main-content .rv2-design.rr-wrap .rr-header h2,
+html body #main-content#main-content .rv2-design.rr-wrap .rr-header h3,
+html body #main-content#main-content .rv2-design.rr-wrap .rr-header span {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+html body #main-content#main-content .sr-mod .sr-mod-sub,
+html body #main-content#main-content .rv2-dashboard .rd-header p,
+html body #main-content#main-content .rv2-workspace .rvw-heading p,
+html body #main-content#main-content .rv2-design .qr-hero p,
+html body #main-content#main-content .rv2-design .mr-header p,
+html body #main-content#main-content .rv2-design .ex-panel-head p,
+html body #main-content#main-content .rv2-design .sr-topbar p {
+    color: #e2e8f0 !important;
+    -webkit-text-fill-color: #e2e8f0 !important;
+}
+
 .rv2-design {
     --rv2-ink: #172b45;
     --rv2-muted: #64748b;

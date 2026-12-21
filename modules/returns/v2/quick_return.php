@@ -59,7 +59,7 @@ if (!$return_workspace_embed) {
     .qr-price-inp:focus { border-color: #1d4ed8; outline: none; }
 </style>
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-tabsfix-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-simple-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): $qrAccAssetVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($qrAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>">
@@ -477,36 +477,7 @@ if (!$return_workspace_embed) {
                 accountSelect.focus();
                 return;
             }
-            e.preventDefault();
-            e.stopPropagation();
-            var prodLabel = (document.getElementById('qrProdName') && document.getElementById('qrProdName').textContent.trim()) || 'নির্বাচিত পণ্য';
-            var qtyVal = parseFloat(document.getElementById('qrQty') ? document.getElementById('qrQty').value : '0') || 0;
-            var priceVal = parseFloat(document.getElementById('qrUnitPrice') ? document.getElementById('qrUnitPrice').value : '0') || 0;
-            if (!priceVal) {
-                priceVal = parseFloat(document.getElementById('qrPriceInp') ? document.getElementById('qrPriceInp').value : '0') || 0;
-            }
-            var totalAmt = qtyVal * priceVal;
-            var custName = state.customerId ? (state.customerName || 'নিবন্ধিত কাস্টমার') : 'রিটেল কাস্টমার (Retail)';
-            var accText = 'গ্রাহক ব্যালেন্স সমন্বয়';
-            if (!state.customerId && accountSelect && accountSelect.selectedIndex >= 0 && accountSelect.options[accountSelect.selectedIndex]) {
-                accText = String(accountSelect.options[accountSelect.selectedIndex].textContent || '').trim() || 'নির্বাচিত অ্যাকাউন্ট';
-            }
-            var summary = {
-                title: 'দ্রুত ফেরত নিশ্চিতকরণ',
-                subtitle: 'ফেরতের তথ্য যাচাই করুন। নিশ্চিত করলে সাথে সাথেই মেমো ওপেন হবে।',
-                icon: '⚡',
-                tone: 'return',
-                customer: custName,
-                itemsLabel: 'পণ্য ও পরিমাণ',
-                items: prodLabel + ' · পরিমাণ: ' + Number(qtyVal.toFixed(2)),
-                amountLabel: 'মোট ফেরত টাকা',
-                amount: '৳' + totalAmt.toFixed(2),
-                accountLabel: 'অ্যাকাউন্ট / সমন্বয়',
-                account: accText
-            };
-            if (typeof window.ameReturnConfirmAndSubmit === 'function') {
-                window.ameReturnConfirmAndSubmit(this, e, summary);
-            } else if (typeof window.ameReturnSubmitAjax === 'function') {
+            if (typeof window.ameReturnSubmitAjax === 'function') {
                 window.ameReturnSubmitAjax(this, e);
             }
         });

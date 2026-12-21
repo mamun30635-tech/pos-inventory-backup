@@ -205,8 +205,7 @@ $meta = $status_meta[$ret['status']] ?? $status_meta['draft'];
     @media screen {
         html, body { overflow: auto !important; }
     }
-    html.rv2-modal-lock, body.rv2-modal-lock { overflow: auto !important; }
-    #rv2ConfirmModal, .rv2-confirm-backdrop, #ameProcessVeil, .ame-process-veil { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+    #ameProcessVeil, .ame-process-veil { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
     .rv-wrap { padding: 12px; width: 100%; max-width: 100%; margin: 0; visibility: visible !important; opacity: 1 !important; }
     .inv-action-bar { display:flex; justify-content:center; align-items:center; gap:8px; margin:0 auto 16px; flex-wrap:wrap; }
     .inv-btn { min-height:44px; padding:8px 14px; border:1px solid #D1D5DB; border-radius:10px; background:#fff; color:#003F8F; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; text-decoration:none; font-size:13px; font-weight:700; font-family:inherit; box-shadow:0 2px 6px rgba(0,0,0,.06); }
@@ -259,26 +258,21 @@ $meta = $status_meta[$ret['status']] ?? $status_meta['draft'];
             var html = document.documentElement;
             var body = document.body;
             if (html) {
-                html.classList.remove('rv2-modal-lock');
                 if (html.style.overflow === 'hidden') html.style.overflow = '';
                 html.style.visibility = 'visible';
                 html.style.opacity = '1';
             }
             if (body) {
-                body.classList.remove('rv2-modal-lock');
                 if (body.style.overflow === 'hidden') body.style.overflow = '';
                 body.style.visibility = 'visible';
                 body.style.opacity = '1';
             }
-            document.querySelectorAll('#rv2ConfirmModal, .rv2-confirm-backdrop, #ameProcessVeil, .ame-process-veil').forEach(function (el) {
-                el.classList.remove('is-open', 'is-on');
+            document.querySelectorAll('#ameProcessVeil, .ame-process-veil').forEach(function (el) {
+                el.classList.remove('is-on');
                 el.style.display = 'none';
             });
             if (window.AmeSubmitWait && typeof window.AmeSubmitWait.hideVeil === 'function') {
                 window.AmeSubmitWait.hideVeil();
-            }
-            if (body) {
-                void body.offsetHeight;
             }
         } catch (e) {}
     }

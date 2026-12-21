@@ -52,7 +52,7 @@ if (!$return_workspace_embed) {
     .qr-price-inp { width: 100px; text-align: right; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #e2e8f0; font-weight: 700; }
     .qr-price-inp:focus { border-color: #dc2626; outline: none; }
 </style>
-<link rel="stylesheet" href="return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2', ENT_QUOTES, 'UTF-8'); ?>">
 
 <div class="qr-wrap rv2-design">
     <div class="qr-hero">

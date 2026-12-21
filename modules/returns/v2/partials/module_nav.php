@@ -11,8 +11,12 @@ $isEn = function_exists('current_lang') && current_lang() === 'en';
 $moduleTitle = function_exists('te') ? te('nav_sale_return') : 'বিক্রয় ফেরত';
 $rev = AME_SALES_RETURN_MODULE_REV;
 $visibleNavTabs = ['dashboard', 'register', 'report', 'legacy'];
+$sectionsById = [];
+foreach ($sections as $section) {
+    $sectionsById[(string)($section['id'] ?? '')] = $section;
+}
 ?>
-<link rel="stylesheet" href="/assets/css/sales-return-module.css?v=<?php echo htmlspecialchars($rev, ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars($rev, ENT_QUOTES, 'UTF-8'); ?>">
 <nav class="sr-mod" aria-label="<?php echo htmlspecialchars($moduleTitle, ENT_QUOTES, 'UTF-8'); ?>">
     <h2 class="sr-mod-title">
         <span class="sr-mod-badge">v<?php echo htmlspecialchars($rev, ENT_QUOTES, 'UTF-8'); ?></span>
@@ -22,12 +26,12 @@ $visibleNavTabs = ['dashboard', 'register', 'report', 'legacy'];
         ? 'Sales return, exchange, register, and reports — one module.'
         : 'ফেরত, বদল, রেজিস্টার ও রিপোর্ট — এক মডিউলের ভিতরে।'; ?></p>
     <ul class="sr-mod-tabs">
-        <?php foreach ($sections as $sec): ?>
+        <?php foreach ($visibleNavTabs as $id): ?>
             <?php
-            $id = (string)($sec['id'] ?? '');
-            if (!in_array($id, $visibleNavTabs, true)) {
+            if (!isset($sectionsById[$id])) {
                 continue;
             }
+            $sec = $sectionsById[$id];
             $on = $id === $active;
             $label = ame_sales_return_label($sec);
             ?>

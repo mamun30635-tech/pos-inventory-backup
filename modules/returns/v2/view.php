@@ -38,8 +38,16 @@ if (!$ret) {
 
 $deducted_account_name = trim((string)($ret['account_name'] ?? ''));
 $deducted_amount = 0.0;
+$account_txn_type = '';
 if ((int)($ret['account_id'] ?? 0) > 0 && ($ret['refund_method'] ?? '') !== 'customer_balance') {
-    $deducted_amount = round(abs((float)($ret['customer_adjustment'] ?? 0) < 0 ? (float)$ret['customer_adjustment'] : (float)($ret['return_amount'] ?? 0)), 2);
+    $adjVal = (float)($ret['customer_adjustment'] ?? 0);
+    if (($ret['return_type'] ?? '') === 'exchange' && abs($adjVal) >= 0.005) {
+        $deducted_amount = round(abs($adjVal), 2);
+        $account_txn_type = $adjVal > 0 ? 'credit' : 'debit';
+    } else {
+        $deducted_amount = round(abs($adjVal < 0 ? $adjVal : (float)($ret['return_amount'] ?? 0)), 2);
+        $account_txn_type = 'debit';
+    }
 }
 $al_stmt = $db->prepare(
     "SELECT al.amount, al.type, a.account_name as acc_name
@@ -57,7 +65,11 @@ if ($al_stmt) {
         if (!empty($al_row['acc_name'])) {
             $deducted_account_name = trim((string)$al_row['acc_name']);
         }
-        if (($al_row['type'] ?? '') === 'debit') {
+        if (($al_row['type'] ?? '') === 'credit') {
+            $account_txn_type = 'credit';
+            $deducted_amount = round((float)$al_row['amount'], 2);
+        } elseif (($al_row['type'] ?? '') === 'debit') {
+            $account_txn_type = 'debit';
             $deducted_amount = round((float)$al_row['amount'], 2);
         }
     }
@@ -391,10 +403,17 @@ $ame_file_base = 'return-' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $ret[
             </div>
             <?php endif; ?>
             <?php if ($deducted_account_name !== '' && ($ret['refund_method'] ?? '') !== 'customer_balance'): ?>
-            <div class="memo-sum-row" style="background:#FFF8E1; border:1px solid #FDE68A; border-radius:8px; padding:7px 9px; margin-top:6px; color:#B45309;">
-                <span>🏦 <?php echo ame_ui('মাইনাসকৃত একাউন্ট', 'Deducted account'); ?>: <b><?php echo htmlspecialchars($deducted_account_name, ENT_QUOTES, 'UTF-8'); ?></b></span>
-                <span style="color:#C62828; font-weight:900;">−৳<?php echo number_format($deducted_amount > 0 ? $deducted_amount : (float)$ret['return_amount'], 2); ?></span>
+            <?php if ($account_txn_type === 'credit'): ?>
+            <div class="memo-sum-row" style="background:#ECFDF5; border:1px solid #6EE7B7; border-radius:8px; padding:7px 9px; margin-top:6px; color:#065F46;">
+                <span>🏦 <?php echo ame_ui('জমা অ্যাকাউন্ট', 'Deposit account'); ?>: <b><?php echo htmlspecialchars($deducted_account_name, ENT_QUOTES, 'UTF-8'); ?></b></span>
+                <span style="color:#047857; font-weight:900;">+৳<?php echo number_format($deducted_amount > 0 ? $deducted_amount : abs((float)($ret['customer_adjustment'] ?? 0)), 2); ?></span>
             </div>
+            <?php else: ?>
+            <div class="memo-sum-row" style="background:#FFF8E1; border:1px solid #FDE68A; border-radius:8px; padding:7px 9px; margin-top:6px; color:#92400E;">
+                <span>🏦 <?php echo ame_ui('মাইনাসকৃত একাউন্ট', 'Deducted account'); ?>: <b><?php echo htmlspecialchars($deducted_account_name, ENT_QUOTES, 'UTF-8'); ?></b></span>
+                <span style="color:#B91C1C; font-weight:900;">−৳<?php echo number_format($deducted_amount > 0 ? $deducted_amount : (float)$ret['return_amount'], 2); ?></span>
+            </div>
+            <?php endif; ?>
             <?php elseif (($ret['refund_method'] ?? '') === 'customer_balance'): ?>
             <div class="memo-sum-row" style="background:#ECFDF5; border:1px solid #6EE7B7; border-radius:8px; padding:7px 9px; margin-top:6px; color:#047857;">
                 <span>👤 <?php echo ame_ui('সমন্বয় পদ্ধতি', 'Adjustment method'); ?></span>
@@ -445,10 +464,16 @@ $ame_file_base = 'return-' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $ret[
         </div>
         <div class="memo-foot">
             <?php
-            $rm_labels = ['customer_balance' => ame_ui('গ্রাহক ব্যালেন্স সমন্বয়', 'Customer balance adjustment'), 'cash_refund' => ame_ui('নগদ ফেরত', 'Cash refund'), 'bank_transfer' => ame_ui('ব্যাংক ট্রান্সফার', 'Bank transfer'), 'mobile_banking' => ame_ui('মোবাইল ব্যাংকিং', 'Mobile banking')];
+            $rm_labels = [
+                'customer_balance' => ame_ui('গ্রাহক ব্যালেন্স সমন্বয়', 'Customer balance adjustment'),
+                'cash_refund' => $account_txn_type === 'credit' ? ame_ui('নগদ জমা', 'Cash received') : ame_ui('নগদ ফেরত', 'Cash refund'),
+                'bank_transfer' => ame_ui('ব্যাংক ট্রান্সফার', 'Bank transfer'),
+                'mobile_banking' => ame_ui('মোবাইল ব্যাংকিং', 'Mobile banking'),
+            ];
             $rm = $rm_labels[$ret['refund_method'] ?? 'customer_balance'] ?? (string)($ret['refund_method'] ?? '');
+            $rm_heading = $account_txn_type === 'credit' ? ame_ui('জমা পদ্ধতি', 'Payment method') : ame_ui('ফেরত পদ্ধতি', 'Return method');
             ?>
-            <p style="margin:0 0 3px;"><?php echo ame_ui('ফেরত পদ্ধতি', 'Return method'); ?>: <b><?php echo htmlspecialchars($rm, ENT_QUOTES, 'UTF-8'); ?></b><?php if ($deducted_account_name !== '' && ($ret['refund_method'] ?? '') !== 'customer_balance'): ?> · <?php echo ame_ui('একাউন্ট', 'Account'); ?>: <b><?php echo htmlspecialchars($deducted_account_name, ENT_QUOTES, 'UTF-8'); ?></b><?php endif; ?></p>
+            <p style="margin:0 0 3px;"><?php echo $rm_heading; ?>: <b><?php echo htmlspecialchars($rm, ENT_QUOTES, 'UTF-8'); ?></b><?php if ($deducted_account_name !== '' && ($ret['refund_method'] ?? '') !== 'customer_balance'): ?> · <?php echo ame_ui('অ্যাকাউন্ট', 'Account'); ?>: <b><?php echo htmlspecialchars($deducted_account_name, ENT_QUOTES, 'UTF-8'); ?></b><?php endif; ?></p>
             <?php if (!empty($ret['notes'])): ?>
             <p style="margin:0 0 3px;"><?php echo nl2br(htmlspecialchars((string)$ret['notes'], ENT_QUOTES, 'UTF-8')); ?></p>
             <?php endif; ?>

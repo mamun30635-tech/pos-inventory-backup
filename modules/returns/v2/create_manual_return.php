@@ -64,7 +64,7 @@ if (!$return_workspace_embed) {
 
     .mr-submit-btn { width:100%; padding:14px; border:none; border-radius:12px; background: linear-gradient(135deg,#0B1E4D,#0091EA); color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
 </style>
-<link rel="stylesheet" href="return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2', ENT_QUOTES, 'UTF-8'); ?>">
 
 <div class="mr-wrap rv2-design">
     <div class="mr-card">

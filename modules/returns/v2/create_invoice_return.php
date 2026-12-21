@@ -102,7 +102,7 @@ if (!$return_workspace_embed) {
     .sr-memo-btn.ex { background:#EDE9FE; color:#5B21B6; }
     .sr-memo-muted { color:#94A3B8; font-size:11px; }
 </style>
-<link rel="stylesheet" href="return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV, ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2', ENT_QUOTES, 'UTF-8'); ?>">
 
 <div class="sr-wrap rv2-design">
     <div class="sr-topbar">

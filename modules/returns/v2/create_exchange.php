@@ -25,7 +25,7 @@ if (!$return_workspace_embed) {
 <?php $exCssVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/exchange-desk.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-fullwidth-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-modal-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($exCssVer, ENT_QUOTES, 'UTF-8'); ?>">
@@ -43,7 +43,7 @@ if (!$return_workspace_embed) {
                 <div class="ex-alert err"><?php echo htmlspecialchars((string) $_SESSION['error']); unset($_SESSION['error']); ?></div>
             <?php endif; ?>
 
-            <form action="actions/save_exchange.php" method="post" id="exchangeForm" target="_top">
+            <form action="actions/save_exchange.php" method="post" id="exchangeForm" target="_top" data-confirm="custom" data-ame-allow-resubmit="1">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="customer_id" id="customerIdInput" value="">
                 <input type="hidden" name="customer_name" id="customerNameInput" value="Retail Customer">
@@ -630,7 +630,50 @@ if (!$return_workspace_embed) {
         if (!document.getElementById('customerNameInput').value.trim()) {
             document.getElementById('customerNameInput').value = 'Retail Customer';
         }
-        if (typeof window.ameReturnSubmitAjax === 'function') {
+        e.preventDefault();
+        e.stopPropagation();
+        var custName = document.getElementById('customerNameInput').value.trim() || 'রিটেল কাস্টমার (Retail)';
+        var retQty = exReturnLines.reduce(function (s, l) { return s + (Number(l.qty) || 0); }, 0);
+        var giveQty = exGiveLines.reduce(function (s, l) { return s + (Number(l.qty) || 0); }, 0);
+        var amtLabel = 'পার্থক্য / সমন্বয়';
+        var amtText = '৳0.00 (সমান মূল্য)';
+        var accLabel = 'অ্যাকাউন্ট / সমন্বয়';
+        var accText = 'সমান মূল্য — কোনো সমন্বয় নেই';
+        var tone = 'exchange-even';
+        if (Math.abs(diff) > 0.005) {
+            if (diff > 0.005) {
+                amtLabel = 'বাড়তি টাকা জমা (+)';
+                amtText = '+৳' + diff.toFixed(2);
+                accLabel = 'জমার অ্যাকাউন্ট';
+                tone = 'exchange-in';
+            } else {
+                amtLabel = 'কাস্টমার ক্রেডিট / ফেরত (−)';
+                amtText = '−৳' + Math.abs(diff).toFixed(2);
+                accLabel = 'ফেরতের অ্যাকাউন্ট';
+                tone = 'exchange-out';
+            }
+            if (accSel && accSel.value === 'customer_balance') {
+                accText = 'গ্রাহক ব্যালেন্স সমন্বয়';
+            } else if (accSel && accSel.selectedIndex >= 0 && accSel.options[accSel.selectedIndex]) {
+                accText = String(accSel.options[accSel.selectedIndex].textContent || '').trim() || 'নির্বাচিত অ্যাকাউন্ট';
+            }
+        }
+        var summary = {
+            title: 'পণ্য এক্সচেঞ্জ নিশ্চিতকরণ',
+            subtitle: 'বদল ও ফেরতের তথ্য যাচাই করুন। নিশ্চিত করলে সাথে সাথেই মেমো ওপেন হবে।',
+            icon: '🔄',
+            tone: tone,
+            customer: custName,
+            itemsLabel: 'ফেরত / বদলি আইটেম',
+            items: 'ফেরত ' + exReturnLines.length + 'টি (' + Number(retQty.toFixed(2)) + ') · বদলি ' + exGiveLines.length + 'টি (' + Number(giveQty.toFixed(2)) + ')',
+            amountLabel: amtLabel,
+            amount: amtText,
+            accountLabel: accLabel,
+            account: accText
+        };
+        if (typeof window.ameReturnConfirmAndSubmit === 'function') {
+            window.ameReturnConfirmAndSubmit(this, e, summary);
+        } else if (typeof window.ameReturnSubmitAjax === 'function') {
             window.ameReturnSubmitAjax(this, e);
         }
     });

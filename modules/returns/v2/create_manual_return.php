@@ -64,7 +64,7 @@ if (!$return_workspace_embed) {
     .mr-submit-btn { width:100%; padding:14px; border:none; border-radius:12px; background: linear-gradient(135deg,#0B1E4D,#0091EA); color:#fff; font-weight:800; font-size:15px; cursor:pointer; }
 </style>
 <?php if (empty($GLOBALS['ame_return_design_css_loaded'])): $GLOBALS['ame_return_design_css_loaded'] = true; ?>
-<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-fullwidth-20261221', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/return-design.css?v=<?php echo htmlspecialchars(AME_SALES_RETURN_MODULE_REV . '-returns-v2-modal-20261221', ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if ($return_workspace_embed): $mrAccAssetVer = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV; ?>
 <link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($mrAccAssetVer, ENT_QUOTES, 'UTF-8'); ?>">
@@ -81,7 +81,7 @@ if (!$return_workspace_embed) {
                 </div>
             <?php endif; ?>
 
-            <form action="actions/save_manual_return.php" method="POST" id="manualForm" target="_top">
+            <form action="actions/save_manual_return.php" method="POST" id="manualForm" target="_top" data-confirm="custom" data-ame-allow-resubmit="1">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                 <input type="hidden" name="customer_id" id="customerIdInput">
                 <input type="hidden" name="customer_name" id="customerNameInput" value="রিটেল কাস্টমার">
@@ -408,7 +408,35 @@ document.getElementById('manualForm').addEventListener('submit', function (e) {
     if (name && name.value.trim() === '') {
         name.value = 'রিটেল কাস্টমার';
     }
-    if (typeof window.ameReturnSubmitAjax === 'function') {
+    e.preventDefault();
+    e.stopPropagation();
+    var prodName = (document.getElementById('productNameInput') && document.getElementById('productNameInput').value.trim()) || 'নির্বাচিত পণ্য';
+    var qtyVal = parseFloat(document.getElementById('qtyInput') ? document.getElementById('qtyInput').value : '0') || 0;
+    var priceVal = parseFloat(document.getElementById('priceInput') ? document.getElementById('priceInput').value : '0') || 0;
+    var totalAmt = qtyVal * priceVal;
+    var custName = (name && name.value.trim()) ? name.value.trim() : 'রিটেল কাস্টমার (Retail)';
+    var accText = 'গ্রাহক ব্যালেন্স সমন্বয়';
+    if (sel && sel.value === 'customer_balance') {
+        accText = 'গ্রাহক ব্যালেন্স সমন্বয়';
+    } else if (sel && sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
+        accText = String(sel.options[sel.selectedIndex].textContent || '').trim() || 'নির্বাচিত অ্যাকাউন্ট';
+    }
+    var summary = {
+        title: 'বিক্রয় ফেরত নিশ্চিতকরণ',
+        subtitle: 'হাতে লেখা ফেরতের তথ্য যাচাই করুন। নিশ্চিত করলে সাথে সাথেই মেমো ওপেন হবে।',
+        icon: '✍️',
+        tone: 'return',
+        customer: custName,
+        itemsLabel: 'পণ্য ও পরিমাণ',
+        items: prodName + ' · পরিমাণ: ' + Number(qtyVal.toFixed(2)),
+        amountLabel: 'মোট ফেরত টাকা',
+        amount: '৳' + totalAmt.toFixed(2),
+        accountLabel: 'অ্যাকাউন্ট / সমন্বয়',
+        account: accText
+    };
+    if (typeof window.ameReturnConfirmAndSubmit === 'function') {
+        window.ameReturnConfirmAndSubmit(this, e, summary);
+    } else if (typeof window.ameReturnSubmitAjax === 'function') {
         window.ameReturnSubmitAjax(this, e);
     }
 });

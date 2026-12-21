@@ -1485,4 +1485,295 @@ html body .sr-mod .sr-mod-tab.is-active span {
         border: none !important;
         box-shadow: none !important;
     }
+
+    .rv2-confirm-backdrop {
+        display: none !important;
+    }
+}
+
+/* Custom Digital Confirmation Modal (replaces native browser confirm()) */
+.rv2-confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.62);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.rv2-confirm-backdrop.is-open {
+    display: flex;
+}
+
+.rv2-confirm-backdrop.is-embedded {
+    align-items: flex-start;
+    padding-top: 24px;
+}
+
+.rv2-confirm-card {
+    width: 100%;
+    max-width: 500px;
+    background: rgba(255, 255, 255, 0.98);
+    border: 1.5px solid #cbd5e1;
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+    overflow: hidden;
+    color: #0f172a;
+    font-family: inherit;
+    animation: rv2ModalPop 0.18s ease-out;
+}
+
+@keyframes rv2ModalPop {
+    from {
+        transform: translateY(10px) scale(0.97);
+    }
+    to {
+        transform: translateY(0) scale(1);
+    }
+}
+
+.rv2-confirm-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px 14px;
+    background: linear-gradient(135deg, #0b1e4d 0%, #1d4ed8 100%);
+    color: #ffffff;
+}
+
+.rv2-confirm-head.is-exchange {
+    background: linear-gradient(135deg, #0f3b4c 0%, #0284c7 100%);
+}
+
+.rv2-confirm-icon {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+}
+
+.rv2-confirm-titles {
+    min-width: 0;
+    flex: 1;
+}
+
+.rv2-confirm-title {
+    margin: 0;
+    font-size: 1.22rem;
+    font-weight: 800;
+    line-height: 1.28;
+    color: #ffffff;
+}
+
+.rv2-confirm-sub {
+    margin: 3px 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.38;
+    color: #e0f2fe;
+}
+
+.rv2-confirm-body {
+    padding: 18px 20px 16px;
+}
+
+.rv2-confirm-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.rv2-confirm-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+}
+
+.rv2-confirm-row .k {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #334155;
+    flex: 0 0 auto;
+}
+
+.rv2-confirm-row .v {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #0f172a;
+    text-align: right;
+    word-break: break-word;
+    min-width: 0;
+}
+
+.rv2-confirm-row.is-amount {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+}
+
+.rv2-confirm-row.is-amount .k {
+    color: #065f46;
+}
+
+.rv2-confirm-row.is-amount .v {
+    font-size: 1.32rem;
+    font-weight: 900;
+    color: #064e3b;
+    font-variant-numeric: tabular-nums;
+}
+
+.rv2-confirm-row.is-amount.is-out {
+    background: #fff7ed;
+    border-color: #fdba74;
+}
+
+.rv2-confirm-row.is-amount.is-out .k {
+    color: #9a3412;
+}
+
+.rv2-confirm-row.is-amount.is-out .v {
+    color: #7c2d12;
+}
+
+.rv2-confirm-row.is-account {
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.rv2-confirm-row.is-account .k {
+    color: #1e40af;
+}
+
+.rv2-confirm-row.is-account .v {
+    color: #0f172a;
+}
+
+.rv2-confirm-error {
+    display: none;
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: #fee2e2;
+    border: 1.5px solid #fca5a5;
+    color: #991b1b;
+    font-size: 0.94rem;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.rv2-confirm-error.is-show {
+    display: block;
+}
+
+.rv2-confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+    padding: 14px 20px 18px;
+    background: #f1f5f9;
+    border-top: 1px solid #cbd5e1;
+}
+
+.rv2-confirm-btn {
+    min-height: 48px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
+    border: 1.5px solid transparent;
+}
+
+.rv2-confirm-btn:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+}
+
+.rv2-confirm-btn:disabled {
+    cursor: not-allowed;
+    transform: none;
+}
+
+.rv2-confirm-cancel {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #94a3b8;
+}
+
+.rv2-confirm-cancel:hover:not(:disabled) {
+    background: #e2e8f0;
+    border-color: #64748b;
+}
+
+.rv2-confirm-ok {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #ffffff;
+    border-color: #047857;
+    box-shadow: 0 6px 18px rgba(5, 150, 105, 0.32);
+}
+
+.rv2-confirm-ok:hover:not(:disabled) {
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+}
+
+.rv2-confirm-ok:disabled {
+    background: #0f766e;
+    border-color: #0f766e;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.rv2-spin {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    display: inline-block;
+    animation: rv2Spin 0.7s linear infinite;
+    flex: 0 0 18px;
+}
+
+@keyframes rv2Spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 520px) {
+    .rv2-confirm-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .rv2-confirm-row {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .rv2-confirm-row .v {
+        text-align: left;
+    }
 }

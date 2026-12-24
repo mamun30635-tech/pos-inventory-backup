@@ -3,6 +3,8 @@ require_once __DIR__ . '/../../../includes/config.php';
 require_once __DIR__ . '/../../../includes/return_v2_functions.php';
 require_once __DIR__ . '/../sales_return_module.php';
 ensure_return_v2_schema($db);
+require __DIR__ . '/unified_dashboard.php';
+exit;
 $workspaceTabs = ['quick', 'invoice', 'manual', 'exchange'];
 $requestedTab = $_GET['tab'] ?? '';
 $requestedWorkspaceTab = is_string($requestedTab) ? $requestedTab : '';

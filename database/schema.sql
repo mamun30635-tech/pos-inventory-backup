@@ -3085,6 +3085,7 @@ CREATE TABLE IF NOT EXISTS `sale_return_items` (
   `line_reason` varchar(100) DEFAULT NULL,
   `line_total` decimal(14,2) NOT NULL,
   `is_replacement` tinyint(1) NOT NULL DEFAULT 0,
+  `return_to_stock` tinyint(1) NOT NULL DEFAULT 1,
   `unit_id` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_return` (`return_id`),

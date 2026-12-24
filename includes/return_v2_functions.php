@@ -100,6 +100,7 @@ function ensure_return_v2_schema($db) {
         line_reason VARCHAR(100) NULL,
         line_total DECIMAL(14,2) NOT NULL,
         is_replacement TINYINT(1) NOT NULL DEFAULT 0,
+        return_to_stock TINYINT(1) NOT NULL DEFAULT 1,
         INDEX idx_return (return_id),
         INDEX idx_product (product_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
@@ -117,6 +118,11 @@ function ensure_return_v2_schema($db) {
     }
     if (!in_array('unit_id', $sri_cols, true)) {
         @$db->query("ALTER TABLE sale_return_items ADD COLUMN unit_id INT NULL AFTER is_replacement");
+    }
+    if (!in_array('return_to_stock', $sri_cols, true)) {
+        if (!@$db->query("ALTER TABLE sale_return_items ADD COLUMN return_to_stock TINYINT(1) NOT NULL DEFAULT 1 AFTER is_replacement")) {
+            throw new RuntimeException('Return-to-stock schema update failed: ' . $db->error);
+        }
     }
 }
 
@@ -811,6 +817,9 @@ function complete_return_transaction($db, $return_id, $performed_by, $is_english
 
     $stock_net = [];
     foreach ($items as $item) {
+            if (isset($item['return_to_stock']) && !(int)$item['return_to_stock']) {
+                continue;
+            }
             $qty = (float)$item['returned_qty'];
             $unit_id = (int)($item['unit_id'] ?? 0);
             if ($unit_id <= 0 && !empty($ret['sale_id']) && is_file(__DIR__ . '/unit_engine.php')) {
@@ -865,6 +874,9 @@ function complete_return_transaction($db, $return_id, $performed_by, $is_english
     }
 
     foreach ($items as $item) {
+            if (isset($item['return_to_stock']) && !(int)$item['return_to_stock']) {
+                continue;
+            }
             $qty = (float)$item['returned_qty'];
             $unit_id = (int)($item['unit_id'] ?? 0);
             if ($unit_id <= 0 && !empty($ret['sale_id']) && is_file(__DIR__ . '/unit_engine.php')) {

@@ -937,6 +937,12 @@ html body.ame-sales-pro.ame-sale-pro.ame-pos-terminal-page #main-content .ame-sa
   overflow: visible !important;
 }
 
+/* উপরের সারি: ক্যাশ বামে, সাম্প্রতিক বিক্রয় ডানে। কমপ্লিট ও ✅ মাঝেই থাকবে। */
+html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > #amePosCashPaid { order: 0 !important; }
+html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > .ame-pos-top-complete { order: 1 !important; }
+html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > #amePosDraftComplete { order: 2 !important; }
+html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > .ame-pos-top-recent-sales { order: 3 !important; }
+
         </style>
         <?php if ($ame_pos_title_line !== ''): ?>
         <div

@@ -27,6 +27,7 @@ function ame_sale_prepare_items(
     $combined = [];
     $custom_items = [];
     $force_mode = 'retail';
+    $force_catalog_price = false;
     $cid = (int)$customer_id;
     if ($cid <= 0) {
         $cid = (int)($GLOBALS['ame_sale_customer_id'] ?? 0);
@@ -35,6 +36,11 @@ function ame_sale_prepare_items(
         require_once __DIR__ . '/../customer_wholesale_col.php';
         if (function_exists('ame_customer_forced_price_mode')) {
             $force_mode = ame_customer_forced_price_mode($db, $cid);
+        }
+        if (function_exists('ame_customer_forces_catalog_price')) {
+            $force_catalog_price = ame_customer_forces_catalog_price($db, $cid);
+        } else {
+            $force_catalog_price = ($force_mode !== 'retail');
         }
     }
 
@@ -206,7 +212,7 @@ function ame_sale_prepare_items(
             $requested['requested_price']
         );
 
-        if ($force_mode !== 'retail' && function_exists('ame_product_unit_price_for_mode')) {
+        if ($force_catalog_price && function_exists('ame_product_unit_price_for_mode')) {
             $requested_price = ame_product_unit_price_for_mode($product, $force_mode);
         } elseif ($requested_price < 0) {
             $requested_price =

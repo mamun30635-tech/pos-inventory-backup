@@ -1364,6 +1364,9 @@ function ameClosePosLayer(kind) {
                 if (window.ameCustomerForceWholesale && priceMode !== 'wholesale') {
                     return;
                 }
+                if (window.ameCustomerForceRetail && priceMode !== 'retail') {
+                    return;
+                }
                 var priceRadio = document.querySelector('input[name="price_mode"][value="' + priceMode + '"]');
                 if (priceRadio && !priceRadio.disabled) {
                     priceRadio.checked = true;

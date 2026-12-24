@@ -1,5 +1,18 @@
+<?php
+$ame_pos_twelve_discount = false;
+if (isset($db) && $db instanceof mysqli) {
+    $ame_wholesale_col_file = __DIR__ . '/../../includes/customer_wholesale_col.php';
+    if (is_file($ame_wholesale_col_file)) {
+        require_once $ame_wholesale_col_file;
+        if (function_exists('ame_pos_twelve_discount_on')) {
+            $ame_pos_twelve_discount = ame_pos_twelve_discount_on($db);
+        }
+    }
+}
+?>
 <script>
 (function () {
+    var ameTwelveDiscountOn = <?php echo $ame_pos_twelve_discount ? 'true' : 'false'; ?>;
     var summary = document.getElementById('posCustomerSummary');
     var select = document.getElementById('customer_id');
     var retailRadio = document.getElementById('posRetailCustomerMode');
@@ -678,13 +691,17 @@
     }
 
     function applyAlwaysWholesalePriceMode() {
-        var force = customerAlwaysWholesaleActive();
-        window.ameCustomerForceWholesale = force;
+        var wholesaleCustomer = customerAlwaysWholesaleActive();
+        var forceWholesale = wholesaleCustomer && !ameTwelveDiscountOn;
+        var forceRetail = wholesaleCustomer && ameTwelveDiscountOn;
+        var lockMode = forceWholesale ? 'wholesale' : (forceRetail ? 'retail' : '');
+        window.ameCustomerForceWholesale = forceWholesale;
+        window.ameCustomerForceRetail = forceRetail;
         var radios = document.querySelectorAll('input[name="price_mode"]');
         radios.forEach(function (radio) {
             var label = radio.closest('label');
-            if (force) {
-                if (radio.value !== 'wholesale') {
+            if (lockMode) {
+                if (radio.value !== lockMode) {
                     radio.disabled = true;
                     if (label) {
                         label.classList.add('ame-price-mode-locked');
@@ -703,10 +720,10 @@
                 }
             }
         });
-        if (force) {
-            var wholesaleRadio = document.querySelector('input[name="price_mode"][value="wholesale"]');
-            if (wholesaleRadio) {
-                wholesaleRadio.checked = true;
+        if (lockMode) {
+            var lockedRadio = document.querySelector('input[name="price_mode"][value="' + lockMode + '"]');
+            if (lockedRadio) {
+                lockedRadio.checked = true;
             }
             if (typeof window.ameGetCart === 'function' && typeof window.ameSetCart === 'function') {
                 var cart = window.ameGetCart();
@@ -716,6 +733,9 @@
                     }
                 });
                 window.ameSetCart(cart);
+            }
+            if (typeof window.applyPriceModeToCart === 'function') {
+                window.applyPriceModeToCart();
             }
         }
         if (typeof window.renderCart === 'function') {

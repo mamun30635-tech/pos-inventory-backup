@@ -6,6 +6,9 @@
   var sales = /\/modules\/returns\//.test(location.pathname);
   var purchase = /\/modules\/purchase\/returns\//.test(location.pathname);
   if (!sales && !purchase) return;
+  // Sales Return is a native all-in-one page. This legacy desk remains only
+  // for Purchase Return and must not inject tabs or override unified controls.
+  if (sales) return;
 
   var nativeFetch = window.fetch.bind(window);
   function requestUrl(input) {
@@ -240,16 +243,6 @@
     box.classList.remove("open");
   }, true);
 
-  var salesTabs = [
-    ["ড্যাশবোর্ড", "/modules/returns/v2/dashboard.php"],
-    ["দ্রুত ফেরত", "/modules/returns/v2/quick_return.php"],
-    ["রেজিস্টার", "/modules/returns/v2/register.php"],
-    ["ইনভয়েস", "/modules/returns/v2/create_invoice_return.php"],
-    ["হাতে লেখা", "/modules/returns/v2/create_manual_return.php"],
-    ["পণ্য বদল", "/modules/returns/v2/create_exchange.php"],
-    ["রিপোর্ট", "/modules/returns/return_report.php"],
-    ["পুরনো ইতিহাস", "/modules/returns/history.php"]
-  ];
   var purchaseTabs = [
     ["ড্যাশবোর্ড", "/modules/purchase/returns/dashboard.php"],
     ["দ্রুত ফেরত", "/modules/purchase/returns/create.php?desk=quick"],
@@ -260,7 +253,7 @@
     ["রিপোর্ট", "/modules/purchase/returns/analytics.php"],
     ["ইতিহাস", "/modules/purchase/returns/register.php?desk=history"]
   ];
-  var tabs = sales ? salesTabs : purchaseTabs;
+  var tabs = purchaseTabs;
   var dropSelector = ".mr-results, .pc-results, .qr-results, .sr-results, .ex-drop";
 
   var style = document.createElement("style");

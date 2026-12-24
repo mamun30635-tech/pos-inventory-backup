@@ -85,9 +85,11 @@ $typeLabels = [
 ];
 
 include __DIR__ . '/../../../partials/header.php';
-$assetVersion = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV;
+$assetVersion = AME_SALES_RETURN_MODULE_REV . (defined('AME_ASSET_VERSION') ? '-' . AME_ASSET_VERSION : '');
 ?>
+<link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($assetVersion, ENT_QUOTES, 'UTF-8'); ?>">
 <link rel="stylesheet" href="/modules/returns/v2/unified-return.css?v=<?php echo htmlspecialchars($assetVersion, ENT_QUOTES, 'UTF-8'); ?>">
+<script src="/assets/js/ame-account-select.js?v=<?php echo htmlspecialchars($assetVersion, ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 
 <main class="ur-page" id="sales-return-all-in-one">
     <header class="ur-hero">
@@ -188,19 +190,29 @@ $assetVersion = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RET
 
             <div class="ur-settlement-grid">
                 <div class="ur-fields-card">
-                    <div class="ur-field">
-                        <label for="urAccount">টাকা/বকেয়া সমন্বয়</label>
-                        <select name="account_id" id="urAccount">
+                    <div class="ur-field ur-pay-box" id="urPayBox">
+                        <label for="urAccount" id="urAccountLabel">পেমেন্ট অ্যাকাউন্ট</label>
+                        <select class="ame-account-select" data-ame-account-select="1" data-ame-direction="receive" name="account_id" id="urAccount">
                             <option value="">অ্যাকাউন্ট নির্বাচন করুন</option>
-                            <option value="customer_balance" id="urCustomerBalanceOption" hidden disabled>বিদ্যমান বকেয়া/Receivable সমন্বয়</option>
                             <?php foreach ($accounts as $account):
                                 $accountId = (int)($account['id'] ?? 0);
                                 if ($accountId < 1) continue;
+                                $accType = ame_account_payment_method($account);
+                                $accMethod = $accType === 'bank' ? 'bank_transfer' : ($accType === 'mobile' ? 'mobile_banking' : 'cash_refund');
                             ?>
-                                <option value="<?php echo $accountId; ?>"><?php echo htmlspecialchars(ame_account_option_label($account), ENT_QUOTES, 'UTF-8'); ?></option>
+                                <option value="<?php echo $accountId; ?>"
+                                        data-type="<?php echo htmlspecialchars((string)($account['account_type'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-method="<?php echo htmlspecialchars($accMethod, ENT_QUOTES, 'UTF-8'); ?>">
+                                    <?php echo htmlspecialchars(ame_account_option_label($account), ENT_QUOTES, 'UTF-8'); ?>
+                                </option>
                             <?php endforeach; ?>
                         </select>
-                        <small id="urAccountHelp">রিটেইল কাস্টমারের টাকা লেনদেন হলে অ্যাকাউন্ট নির্বাচন করুন।</small>
+                        <small id="urAccountHelp">বদলি বেশি হলে এই অ্যাকাউন্টে জমা হবে; ফেরত বেশি হলে এখান থেকে রিফান্ড যাবে। বাকি টাকা বকেয়ায় সমন্বয় হবে।</small>
+                    </div>
+                    <div class="ur-field">
+                        <label for="urPaidAmount" id="urPaidLabel">পেমেন্ট/রিফান্ড পরিমাণ</label>
+                        <input id="urPaidAmount" name="paid_amount" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+                        <small id="urPaidHelp">০ রাখলে পুরো পার্থক্য বকেয়া/Receivable-এ সমন্বয় হবে।</small>
                     </div>
                     <div class="ur-field">
                         <label for="urReason">কারণ</label>
@@ -217,8 +229,9 @@ $assetVersion = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RET
                     <div><span>মোট ফেরত</span><strong id="urReturnTotal">৳0.00</strong></div>
                     <div><span>মোট বদলি</span><strong id="urExchangeTotal">৳0.00</strong></div>
                     <div><span>পূর্বের বকেয়া</span><strong id="urPreviousDue">৳0.00</strong></div>
-                    <div class="ur-net"><span id="urNetLabel">নিট ব্যালেন্স</span><strong id="urNetTotal">৳0.00</strong></div>
-                    <p id="urNetNote">ফেরত − বদলি = নিট ব্যালেন্স</p>
+                    <div><span id="urCashLineLabel">নগদ জমা/রিফান্ড</span><strong id="urCashLine">৳0.00</strong></div>
+                    <div class="ur-net"><span id="urNetLabel">লেনদেনের পর বকেয়া</span><strong id="urNetTotal">৳0.00</strong></div>
+                    <p id="urNetNote">মোট ফেরত − মোট বদলি − নগদ সমন্বয় = বকেয়া</p>
                     <button type="submit" class="ur-submit">লেনদেন সম্পন্ন করুন</button>
                 </aside>
             </div>

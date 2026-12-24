@@ -90,34 +90,28 @@
         });
     }
 
+    function paidAmount() {
+        return Math.round(Math.max(0, Number(byId('urPaidAmount').value) || 0) * 100) / 100;
+    }
+
+    function setAccountDirection(direction) {
+        var account = byId('urAccount');
+        if (!account) return;
+        account.setAttribute('data-ame-direction', direction === 'pay' ? 'pay' : 'receive');
+    }
+
     function setCustomer(customer) {
         state.customer = customer || null;
-        var option = byId('urCustomerBalanceOption');
-        var account = byId('urAccount');
-        Array.prototype.forEach.call(account.options, function (accountOption) {
-            if (accountOption.value !== 'customer_balance') {
-                accountOption.disabled = !!state.customer;
-            }
-        });
         if (state.customer) {
             byId('urCustomerId').value = state.customer.id;
             byId('urCustomerName').value = state.customer.name;
             byId('urCustomerSelectedText').textContent = state.customer.name + ' · ' + (state.customer.phone || 'ফোন নেই') + ' · বকেয়া ' + money(state.customer.balance);
             byId('urCustomerSelected').classList.add('is-visible');
-            option.hidden = false;
-            option.disabled = false;
-            account.value = 'customer_balance';
-            byId('urAccountHelp').textContent = 'বিদ্যমান বকেয়া সমন্বয়ে প্রজেক্টের বর্তমান customer ledger ব্যবহার হবে।';
         } else {
             byId('urCustomerId').value = '';
             byId('urCustomerName').value = 'রিটেইল কাস্টমার';
             byId('urCustomerSelected').classList.remove('is-visible');
-            option.hidden = true;
-            option.disabled = true;
-            if (account.value === 'customer_balance') account.value = '';
-            byId('urAccountHelp').textContent = 'রিটেইল কাস্টমারের টাকা লেনদেন হলে অ্যাকাউন্ট নির্বাচন করুন।';
         }
-        account.dispatchEvent(new Event('change', { bubbles: true }));
         calculate();
     }
 
@@ -168,17 +162,65 @@
     function calculate() {
         var returnTotal = sum(state.returns);
         var exchangeTotal = sum(state.exchanges);
-        var useDue = state.customer && byId('urAccount').value === 'customer_balance';
-        var due = useDue ? Number(state.customer.balance || 0) : 0;
-        var net = Math.round((returnTotal - exchangeTotal - due) * 100) / 100;
+        var goodsDiff = Math.round((exchangeTotal - returnTotal) * 100) / 100;
+        var due = state.customer ? Number(state.customer.balance || 0) : 0;
+        var paidInput = byId('urPaidAmount');
+        var paid = paidAmount();
+        var maxCash = Math.abs(goodsDiff);
+        if (paid > maxCash) {
+            paid = maxCash;
+            paidInput.value = paid.toFixed(2);
+        }
+        var remainingDue;
+        var cashSigned = 0;
+        if (goodsDiff > 0.005) {
+            setAccountDirection('receive');
+            cashSigned = paid;
+            remainingDue = Math.round((due + goodsDiff - paid) * 100) / 100;
+            byId('urAccountLabel').textContent = 'জমা অ্যাকাউন্ট';
+            byId('urPaidLabel').textContent = 'জমা পরিমাণ';
+            byId('urCashLineLabel').textContent = 'নগদ জমা';
+            byId('urAccountHelp').textContent = 'বদলি বেশি — টাকা এই অ্যাকাউন্টে জমা হবে। বাকিটা বকেয়ায় যাবে।';
+            byId('urPaidHelp').textContent = state.customer
+                ? '০ রাখলে বাড়তি টাকা বকেয়া/Receivable-এ যোগ হবে।'
+                : 'রিটেইল কাস্টমারের বাড়তি টাকা পুরোপুরি এই অ্যাকাউন্টে জমা দিন।';
+            byId('urNetNote').textContent = state.customer
+                ? 'পূর্বের বকেয়া + বাড়তি বদলি − নগদ জমা = নতুন বকেয়া'
+                : 'বাড়তি বদলির পুরো টাকা অ্যাকাউন্টে জমা দিন';
+        } else if (goodsDiff < -0.005) {
+            setAccountDirection('pay');
+            cashSigned = -paid;
+            remainingDue = Math.round((due + goodsDiff + paid) * 100) / 100;
+            byId('urAccountLabel').textContent = 'রিফান্ড অ্যাকাউন্ট';
+            byId('urPaidLabel').textContent = 'রিফান্ড পরিমাণ';
+            byId('urCashLineLabel').textContent = 'নগদ রিফান্ড';
+            byId('urAccountHelp').textContent = 'ফেরত বেশি — রিফান্ড এই অ্যাকাউন্ট থেকে যাবে। না দিলে বকেয়া কমবে।';
+            byId('urPaidHelp').textContent = state.customer
+                ? '০ রাখলে পুরো ফেরত বকেয়া/Receivable থেকে সমন্বয় হবে।'
+                : 'রিটেইল কাস্টমারের রিফান্ড পুরোপুরি এই অ্যাকাউন্ট থেকে দিন।';
+            byId('urNetNote').textContent = state.customer
+                ? 'পূর্বের বকেয়া − ফেরত উদ্বৃত্ত + নগদ রিফান্ড = নতুন বকেয়া'
+                : 'ফেরত উদ্বৃত্ত পুরোপুরি অ্যাকাউন্ট থেকে রিফান্ড করুন';
+        } else {
+            setAccountDirection('receive');
+            remainingDue = due;
+            if (paid > 0) {
+                paid = 0;
+                paidInput.value = '0';
+            }
+            byId('urAccountLabel').textContent = 'পেমেন্ট অ্যাকাউন্ট';
+            byId('urPaidLabel').textContent = 'পেমেন্ট/রিফান্ড পরিমাণ';
+            byId('urCashLineLabel').textContent = 'নগদ জমা/রিফান্ড';
+            byId('urAccountHelp').textContent = 'ফেরত ও বদলি সমান হলে নগদ লাগে না।';
+            byId('urPaidHelp').textContent = 'পণ্যের পার্থক্য শূন্য — নগদ সমন্বয় লাগবে না।';
+            byId('urNetNote').textContent = 'মোট ফেরত − মোট বদলি = ০';
+        }
         byId('urReturnTotal').textContent = money(returnTotal);
         byId('urExchangeTotal').textContent = money(exchangeTotal);
         byId('urPreviousDue').textContent = money(due);
-        byId('urNetTotal').textContent = money(Math.abs(net));
-        byId('urNetLabel').textContent = net >= 0 ? 'নিট ফেরতযোগ্য' : 'নিট প্রদেয়/বকেয়া';
-        byId('urNetNote').textContent = useDue
-            ? 'মোট ফেরত − মোট বদলি − পূর্বের বকেয়া = নিট ব্যালেন্স'
-            : 'মোট ফেরত − মোট বদলি = নিট ব্যালেন্স';
+        byId('urCashLine').textContent = money(Math.abs(cashSigned));
+        byId('urNetTotal').textContent = money(remainingDue);
+        byId('urNetLabel').textContent = 'লেনদেনের পর বকেয়া';
         byId('urReturnJson').value = JSON.stringify(state.returns.map(payloadLine));
         byId('urExchangeJson').value = JSON.stringify(state.exchanges.map(payloadLine));
     }
@@ -261,6 +303,7 @@
     });
     byId('urCustomerClear').addEventListener('click', function () { setCustomer(null); });
     byId('urAccount').addEventListener('change', calculate);
+    byId('urPaidAmount').addEventListener('input', calculate);
     byId('urSalesType').addEventListener('change', function () {
         state.returns.concat(state.exchanges).forEach(function (line) {
             line.unit_price = preferredPrice(line.product);
@@ -306,6 +349,25 @@
             return;
         }
         var difference = sum(state.exchanges) - sum(state.returns);
+        var paid = paidAmount();
+        if (paid > Math.abs(difference) + .001) {
+            event.preventDefault();
+            alert('নগদ পরিমাণ পণ্যের পার্থক্যের চেয়ে বেশি হতে পারে না।');
+            byId('urPaidAmount').focus();
+            return;
+        }
+        if (paid >= .005 && !byId('urAccount').value) {
+            event.preventDefault();
+            alert(difference > 0 ? 'জমার অ্যাকাউন্ট নির্বাচন করুন।' : 'রিফান্ডের অ্যাকাউন্ট নির্বাচন করুন।');
+            byId('urAccount').focus();
+            return;
+        }
+        if (Math.abs(difference) >= .005 && !state.customer && paid + .001 < Math.abs(difference)) {
+            event.preventDefault();
+            alert(difference > 0 ? 'রিটেইল কাস্টমারের বাড়তি টাকা পুরোপুরি জমা দিন।' : 'রিটেইল কাস্টমারের রিফান্ড পুরোপুরি দিন।');
+            byId('urPaidAmount').focus();
+            return;
+        }
         if (Math.abs(difference) >= .005 && !state.customer && !byId('urAccount').value) {
             event.preventDefault();
             alert(difference > 0 ? 'বাড়তি টাকা জমার অ্যাকাউন্ট নির্বাচন করুন।' : 'রিফান্ড দেওয়ার অ্যাকাউন্ট নির্বাচন করুন।');

@@ -69,6 +69,7 @@ $returnTotal = round(array_sum(array_column($returnLines, 'line_total')), 2);
 $exchangeTotal = round(array_sum(array_column($exchangeLines, 'line_total')), 2);
 $adjustment = round($exchangeTotal - $returnTotal, 2);
 
+$paidAmount = round(max(0, (float)($_POST['paid_amount'] ?? 0)), 2);
 $refundMethod = 'customer_balance';
 $accountId = null;
 $selectedAccount = null;
@@ -89,10 +90,12 @@ if ($rawAccount !== '' && $rawAccount !== 'customer_balance') {
         }
     }
 }
-if ($customerId && $rawAccount === 'customer_balance') {
-    $refundMethod = 'customer_balance';
-    $accountId = null;
-    $selectedAccount = null;
+$maxCash = abs($adjustment);
+if ($paidAmount > $maxCash + 0.001) {
+    ame_ret_v2_respond_error('নগদ পরিমাণ পণ্যের পার্থক্যের চেয়ে বেশি হতে পারে না।', '../dashboard.php?focus=return-form', 400);
+}
+if ($paidAmount >= 0.005 && !$accountId) {
+    ame_ret_v2_respond_error('নগদ জমা/রিফান্ডের জন্য একটি পেমেন্ট অ্যাকাউন্ট নির্বাচন করুন।', '../dashboard.php?focus=return-form', 400);
 }
 
 $saleId = null;
@@ -123,11 +126,12 @@ if ($customerId) {
         ame_ret_v2_respond_error('নির্বাচিত কাস্টমার খুঁজে পাওয়া যায়নি।', '../dashboard.php?focus=return-form', 400);
     }
     $customerName = trim((string)$customer['name']) ?: 'রিটেইল কাস্টমার';
-    // Registered customers always reuse the existing customer-ledger due
-    // adjustment path. Cash/bank settlement is only for walk-in retail.
-    $refundMethod = 'customer_balance';
-    $accountId = null;
-    $selectedAccount = null;
+}
+if (abs($adjustment) >= 0.005 && !$customerId && $paidAmount + 0.001 < abs($adjustment)) {
+    $message = $adjustment > 0
+        ? 'রিটেইল কাস্টমারের বাড়তি টাকা পুরোপুরি এই অ্যাকাউন্টে জমা দিন।'
+        : 'রিটেইল কাস্টমারের রিফান্ড পুরোপুরি এই অ্যাকাউন্ট থেকে দিন।';
+    ame_ret_v2_respond_error($message, '../dashboard.php?focus=return-form', 400);
 }
 if (abs($adjustment) >= 0.005 && !$customerId && !$accountId) {
     $message = $adjustment > 0
@@ -184,9 +188,14 @@ try {
 
     $returnNo = generate_return_no($db);
     $userId = (int)($_SESSION['user_id'] ?? 0);
-    $settleViaAccount = $accountId && abs($adjustment) >= 0.005;
-    $insertCustomerId = ($returnType === 'exchange' && $settleViaAccount) ? null : $customerId;
-    $paymentStatus = $settleViaAccount ? 'paid' : ($customerId ? 'adjusted' : 'paid');
+    // Stock and goods due always go through complete_return_transaction.
+    // Cash receive/refund is posted afterwards so partial amounts can remain on Due.
+    $completeRefundMethod = 'customer_balance';
+    $completeAccountId = null;
+    $remainder = round(abs($adjustment) - $paidAmount, 2);
+    $paymentStatus = ($paidAmount >= 0.005 && $remainder < 0.005)
+        ? 'paid'
+        : ($customerId ? 'adjusted' : 'paid');
 
     $stmt = $db->prepare(
         "INSERT INTO sale_returns_v2
@@ -199,15 +208,15 @@ try {
         'siisssdddsisssii',
         $returnNo,
         $saleId,
-        $insertCustomerId,
+        $customerId,
         $customerName,
         $salesType,
         $returnType,
         $returnTotal,
         $exchangeTotal,
         $adjustment,
-        $refundMethod,
-        $accountId,
+        $completeRefundMethod,
+        $completeAccountId,
         $paymentStatus,
         $reason,
         $notes,
@@ -238,18 +247,54 @@ try {
     ame_return_v2_ensure_customer_ledger();
     complete_return_transaction($db, $returnId, $userId, false);
 
-    if ($returnType === 'exchange' && $settleViaAccount) {
+    if ($paidAmount >= 0.005 && $accountId) {
+        $accName = trim((string)($selectedAccount['account_name'] ?? ''));
         if ($adjustment > 0.005) {
-            account_credit($accountId, $adjustment, 'sale_exchange_v2', $returnId, 'পণ্য বদল — বাড়তি টাকা জমা (' . $returnNo . ')');
-        } elseif ($adjustment < -0.005) {
-            account_debit($accountId, abs($adjustment), 'sale_exchange_v2', $returnId, 'পণ্য বদল — রিফান্ড (' . $returnNo . ')', true);
+            account_credit($accountId, $paidAmount, 'sale_return_receive', $returnId, 'বিক্রয় ফেরত/বদল — জমা (' . $returnNo . ')');
+            if ($customerId) {
+                add_ledger_entry(
+                    $db,
+                    $customerId,
+                    'PAYMENT',
+                    $returnNo . '-PAY',
+                    'বিক্রয় ফেরত/বদল — নগদ জমা' . ($accName !== '' ? ' · ' . $accName : ''),
+                    0,
+                    $paidAmount
+                );
+            }
+        } else {
+            account_debit($accountId, $paidAmount, 'sale_return_refund', $returnId, 'বিক্রয় ফেরত — নগদ রিফান্ড (' . $returnNo . ')', true);
+            if ($customerId) {
+                add_ledger_entry(
+                    $db,
+                    $customerId,
+                    'উত্তোলন',
+                    $returnNo . '-REF',
+                    'বিক্রয় ফেরত — নগদ রিফান্ড' . ($accName !== '' ? ' · ' . $accName : ''),
+                    $paidAmount,
+                    0
+                );
+            }
         }
-    }
-    if ($insertCustomerId === null && $customerId) {
-        $restore = $db->prepare('UPDATE sale_returns_v2 SET customer_id = ? WHERE id = ?');
-        $restore->bind_param('ii', $customerId, $returnId);
-        $restore->execute();
-        $restore->close();
+        $updCash = $db->prepare('UPDATE sale_returns_v2 SET account_id = ?, refund_method = ?, payment_status = ? WHERE id = ?');
+        $updCash->bind_param('issi', $accountId, $refundMethod, $paymentStatus, $returnId);
+        $updCash->execute();
+        $updCash->close();
+        if ($customerId) {
+            $prevSnap = null;
+            $snap = $db->prepare('SELECT previous_due FROM sale_returns_v2 WHERE id = ? LIMIT 1');
+            if ($snap) {
+                $snap->bind_param('i', $returnId);
+                $snap->execute();
+                $snapRow = $snap->get_result()->fetch_assoc();
+                $snap->close();
+                if ($snapRow && $snapRow['previous_due'] !== null) {
+                    $prevSnap = (float)$snapRow['previous_due'];
+                }
+            }
+            $afterDue = ame_return_customer_due($db, $customerId);
+            ame_return_store_due_snapshot($db, $returnId, $prevSnap ?? $afterDue, $afterDue);
+        }
     }
 
     log_activity('Unified Sales Return', 'Returns', $returnNo);

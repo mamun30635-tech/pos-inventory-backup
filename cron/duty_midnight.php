@@ -25,6 +25,13 @@ try {
 } catch (Throwable $e) {
     $backup['message'] = $e->getMessage();
 }
+$retention = ['ok' => false, 'kept' => 0, 'deleted' => 0, 'error' => ''];
+try {
+    $retention = ame_duty_gfs_backup_retention();
+} catch (Throwable $e) {
+    $retention['error'] = $e->getMessage();
+    error_log('duty midnight backup retention: ' . $e->getMessage());
+}
 $hire = ['ok' => false, 'posted' => 0, 'error' => ''];
 try {
     require_once dirname(__DIR__) . '/includes/hire_functions.php';
@@ -50,4 +57,89 @@ echo json_encode([
     'hire_ok' => !empty($hire['ok']),
     'hire_posted' => (int) ($hire['posted'] ?? 0),
     'hire_error' => (string) ($hire['error'] ?? ''),
+    'retention_ok' => !empty($retention['ok']),
+    'retention_kept' => (int) ($retention['kept'] ?? 0),
+    'retention_deleted' => (int) ($retention['deleted'] ?? 0),
+    'retention_error' => (string) ($retention['error'] ?? ''),
 ], JSON_UNESCAPED_UNICODE) . PHP_EOL;
+
+/**
+ * Keep every backup_*.sql.gz from the last 7 calendar days (Asia/Dhaka),
+ * plus one copy from the 1st of each month for up to 90 days.
+ * Delete every other older backup_*.sql.gz in the private backup folder.
+ */
+function ame_duty_gfs_backup_retention()
+{
+    $out = ['ok' => false, 'kept' => 0, 'deleted' => 0, 'error' => ''];
+    if (!function_exists('ame_daily_backup_dir')) {
+        $out['error'] = 'backup dir unavailable';
+        return $out;
+    }
+
+    $dir = ame_daily_backup_dir();
+    if (!is_string($dir) || $dir === '' || !is_dir($dir)) {
+        $out['error'] = 'backup dir missing';
+        return $out;
+    }
+
+    $tz = new DateTimeZone('Asia/Dhaka');
+    $today = new DateTimeImmutable('today', $tz);
+    $recentFrom = $today->modify('-6 days')->format('Y-m-d');
+    $monthFrom = $today->modify('-90 days')->format('Y-m-d');
+
+    $paths = glob(rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . 'backup_*.sql.gz');
+    if ($paths === false) {
+        $out['error'] = 'backup list failed';
+        return $out;
+    }
+
+    $monthly = [];
+    $keep = [];
+    foreach ($paths as $path) {
+        $name = basename((string) $path);
+        if (!preg_match('/^backup_(\d{4}-\d{2}-\d{2})_(\d{2}-\d{2}-\d{2})\.sql\.gz$/', $name, $m)) {
+            continue;
+        }
+        $day = $m[1];
+        $stamp = $m[1] . ' ' . str_replace('-', ':', $m[2]);
+        if ($day >= $recentFrom) {
+            $keep[$name] = true;
+            continue;
+        }
+        if (substr($day, 8, 2) === '01' && $day >= $monthFrom) {
+            $monthKey = substr($day, 0, 7);
+            if (!isset($monthly[$monthKey]) || $stamp < $monthly[$monthKey]['stamp']) {
+                $monthly[$monthKey] = ['name' => $name, 'stamp' => $stamp];
+            }
+        }
+    }
+    foreach ($monthly as $row) {
+        $keep[$row['name']] = true;
+    }
+
+    $kept = 0;
+    $deleted = 0;
+    foreach ($paths as $path) {
+        $name = basename((string) $path);
+        if (!preg_match('/^backup_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.sql\.gz$/', $name)) {
+            continue;
+        }
+        if (isset($keep[$name])) {
+            $kept++;
+            continue;
+        }
+        $realDir = realpath($dir);
+        $realFile = realpath($path);
+        if ($realDir === false || $realFile === false || strpos($realFile, $realDir . DIRECTORY_SEPARATOR) !== 0) {
+            continue;
+        }
+        if (@unlink($realFile)) {
+            $deleted++;
+        }
+    }
+
+    $out['ok'] = true;
+    $out['kept'] = $kept;
+    $out['deleted'] = $deleted;
+    return $out;
+}

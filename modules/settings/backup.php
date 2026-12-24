@@ -61,7 +61,7 @@ include '../../partials/header.php';
   <h1><?php echo $en ? 'Backup — download a full ledger copy' : 'ব্যাকআপ — পুরো হিসাব নামান'; ?></h1>
   <p class="ame-bak-lead"><?php echo $en
     ? 'Create a fresh SQL snapshot now and save it on this phone or computer. Nightly backup still runs and keeps 30 days. Photos stay in uploads. This page does not restore the database and does not change customer or supplier amounts.'
-    : 'এখনই নতুন SQL কপি তৈরি করে ফোন বা কম্পিউটারে নামান। রাতের অটো ব্যাকআপ আগের মতো চলবে এবং ৩০ দিন রাখা হবে। ছবি uploads ফোল্ডারেই থাকে। এই পাতা থেকে ডাটাবেস ফিরিয়ে বসানো হয় না। কাস্টমার ও সাপ্লায়ারের অ্যামাউন্ট বদলায় না।'; ?></p>
+    : 'এখনই নতুন SQL কপি তৈরি করে ফোন বা কম্পিউটারে নামান। রাতের অটো ব্যাকআপ আগের মতো চলবে এবং সর্বশেষ ৭ দিনের ব্যাকআপ এবং প্রতি মাসের ১ তারিখের কপি ৯০ দিন রাখা হবে; বাকিগুলো অটোমেটিক ডিলিট হবে। ছবি uploads ফোল্ডারেই থাকে। এই পাতা থেকে ডাটাবেস ফিরিয়ে বসানো হয় না। কাস্টমার ও সাপ্লায়ারের অ্যামাউন্ট বদলায় না।'; ?></p>
 
   <?php if ($flashOk !== ''): ?><div class="ame-bak-flash is-ok"><?php echo htmlspecialchars($flashOk, ENT_QUOTES, 'UTF-8'); ?></div><?php endif; ?>
   <?php if ($flashErr !== ''): ?><div class="ame-bak-flash is-err"><?php echo htmlspecialchars($flashErr, ENT_QUOTES, 'UTF-8'); ?></div><?php endif; ?>

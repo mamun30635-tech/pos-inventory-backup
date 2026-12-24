@@ -85,11 +85,16 @@ $typeLabels = [
 ];
 
 include __DIR__ . '/../../../partials/header.php';
-$assetVersion = AME_SALES_RETURN_MODULE_REV . (defined('AME_ASSET_VERSION') ? '-' . AME_ASSET_VERSION : '');
+$cssVersion = (string)(@filemtime(__DIR__ . '/unified-return.css') ?: time());
+$jsVersion = (string)(@filemtime(__DIR__ . '/unified-return.js') ?: time());
+$accountAssetVersion = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : AME_SALES_RETURN_MODULE_REV;
 ?>
-<link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars($assetVersion, ENT_QUOTES, 'UTF-8'); ?>">
-<link rel="stylesheet" href="/modules/returns/v2/unified-return.css?v=<?php echo htmlspecialchars($assetVersion, ENT_QUOTES, 'UTF-8'); ?>">
-<script src="/assets/js/ame-account-select.js?v=<?php echo htmlspecialchars($assetVersion, ENT_QUOTES, 'UTF-8'); ?>" defer></script>
+<style id="ur-hide-legacy-tabs">
+html body #ame-ret-bar, html body .ame-ret-bar, html body .sr-mod, html body .sr-mod-tabs { display:none !important; visibility:hidden !important; height:0 !important; overflow:hidden !important; }
+</style>
+<link rel="stylesheet" href="/assets/css/ame-account-select.css?v=<?php echo htmlspecialchars((string)$accountAssetVersion, ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/modules/returns/v2/unified-return.css?v=<?php echo htmlspecialchars($cssVersion, ENT_QUOTES, 'UTF-8'); ?>">
+<script src="/assets/js/ame-account-select.js?v=<?php echo htmlspecialchars((string)$accountAssetVersion, ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 
 <main class="ur-page" id="sales-return-all-in-one">
     <header class="ur-hero">
@@ -121,8 +126,10 @@ $assetVersion = AME_SALES_RETURN_MODULE_REV . (defined('AME_ASSET_VERSION') ? '-
             <div class="ur-context-grid">
                 <div class="ur-field ur-search-field">
                     <label for="urCustomerSearch">কাস্টমার <span>ঐচ্ছিক</span></label>
-                    <input id="urCustomerSearch" type="search" autocomplete="off" placeholder="নাম, ফোন বা কাস্টমার কোড">
-                    <div class="ur-results" id="urCustomerResults"></div>
+                    <div class="ur-search-box">
+                        <input id="urCustomerSearch" type="search" autocomplete="off" placeholder="নাম, ফোন বা কাস্টমার কোড">
+                        <div class="ur-results" id="urCustomerResults"></div>
+                    </div>
                     <div class="ur-selected" id="urCustomerSelected">
                         <span id="urCustomerSelectedText"></span>
                         <button type="button" id="urCustomerClear">সরান</button>
@@ -144,8 +151,9 @@ $assetVersion = AME_SALES_RETURN_MODULE_REV . (defined('AME_ASSET_VERSION') ? '-
                 <div class="ur-field">
                     <label for="urSalesType">মূল্যের ধরন</label>
                     <select id="urSalesType" name="sales_type">
-                        <option value="retail">Retail</option>
-                        <option value="wholesale">Wholesale</option>
+                        <option value="retail">Retail (খুচরা)</option>
+                        <option value="wholesale">Wholesale (পাইকারি)</option>
+                        <option value="dealer">Dealer (ডিলার)</option>
                     </select>
                 </div>
             </div>
@@ -158,8 +166,10 @@ $assetVersion = AME_SALES_RETURN_MODULE_REV . (defined('AME_ASSET_VERSION') ? '-
                     </div>
                     <div class="ur-field ur-search-field">
                         <label for="urReturnSearch">ফেরত পণ্য সার্চ</label>
-                        <input id="urReturnSearch" type="search" autocomplete="off" placeholder="নাম, বারকোড, SKU বা ID">
-                        <div class="ur-results" id="urReturnResults"></div>
+                        <div class="ur-search-box">
+                            <input id="urReturnSearch" type="search" autocomplete="off" placeholder="নাম, বারকোড, SKU বা ID">
+                            <div class="ur-results" id="urReturnResults"></div>
+                        </div>
                     </div>
                     <div class="ur-table-wrap">
                         <table class="ur-items-table">
@@ -176,8 +186,10 @@ $assetVersion = AME_SALES_RETURN_MODULE_REV . (defined('AME_ASSET_VERSION') ? '-
                     </div>
                     <div class="ur-field ur-search-field">
                         <label for="urExchangeSearch">বদলি পণ্য সার্চ</label>
-                        <input id="urExchangeSearch" type="search" autocomplete="off" placeholder="নাম, বারকোড, SKU বা ID">
-                        <div class="ur-results" id="urExchangeResults"></div>
+                        <div class="ur-search-box">
+                            <input id="urExchangeSearch" type="search" autocomplete="off" placeholder="নাম, বারকোড, SKU বা ID">
+                            <div class="ur-results" id="urExchangeResults"></div>
+                        </div>
                     </div>
                     <div class="ur-table-wrap">
                         <table class="ur-items-table">
@@ -316,5 +328,6 @@ $assetVersion = AME_SALES_RETURN_MODULE_REV . (defined('AME_ASSET_VERSION') ? '-
         </div>
     </section>
 </main>
-<script src="/modules/returns/v2/unified-return.js?v=<?php echo htmlspecialchars($assetVersion, ENT_QUOTES, 'UTF-8'); ?>"></script>
+<script src="/modules/returns/v2/unified-return.js?v=<?php echo htmlspecialchars($jsVersion, ENT_QUOTES, 'UTF-8'); ?>"></script>
 <?php include __DIR__ . '/../../../partials/footer.php'; ?>
+<link rel="stylesheet" href="/modules/returns/v2/unified-return.css?v=<?php echo htmlspecialchars($cssVersion, ENT_QUOTES, 'UTF-8'); ?>">

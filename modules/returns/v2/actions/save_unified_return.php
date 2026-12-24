@@ -52,12 +52,9 @@ $customerId = (int)($_POST['customer_id'] ?? 0);
 $customerId = $customerId > 0 ? $customerId : null;
 $customerName = trim((string)($_POST['customer_name'] ?? ''));
 $customerName = $customerId ? $customerName : 'রিটেইল কাস্টমার';
-$salesType = in_array($_POST['sales_type'] ?? '', ['retail', 'wholesale'], true)
+$salesType = in_array($_POST['sales_type'] ?? '', ['retail', 'wholesale', 'dealer'], true)
     ? (string)$_POST['sales_type']
     : 'retail';
-if (!$customerId) {
-    $salesType = 'retail';
-}
 $reason = trim((string)($_POST['reason'] ?? ''));
 $clip = static function (string $value, int $length): string {
     return function_exists('mb_substr') ? mb_substr($value, 0, $length) : substr($value, 0, $length);
@@ -110,7 +107,12 @@ if ($invoiceReference !== '') {
     if (!$customerId && !empty($sale['customer_id'])) {
         $customerId = (int)$sale['customer_id'];
         $customerName = trim((string)($sale['customer_name'] ?? '')) ?: 'রিটেইল কাস্টমার';
-        $salesType = strtolower((string)($sale['customer_type'] ?? '')) === 'wholesale' ? 'wholesale' : 'retail';
+        $invoiceType = strtolower((string)($sale['customer_type'] ?? $sale['sales_type'] ?? ''));
+        if (in_array($invoiceType, ['wholesale', 'dealer'], true)) {
+            $salesType = $invoiceType;
+        } elseif ($salesType === 'retail') {
+            $salesType = 'retail';
+        }
     }
 }
 if ($sale && $customerId && !empty($sale['customer_id']) && (int)$sale['customer_id'] !== $customerId) {

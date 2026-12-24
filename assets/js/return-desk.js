@@ -6,9 +6,13 @@
   var sales = /\/modules\/returns\//.test(location.pathname);
   var purchase = /\/modules\/purchase\/returns\//.test(location.pathname);
   if (!sales && !purchase) return;
-  // Sales Return is a native all-in-one page. This legacy desk remains only
-  // for Purchase Return and must not inject tabs or override unified controls.
-  if (sales) return;
+  // Unified Sales Return is a native all-in-one page. Never inject the old
+  // 8-tab bar, wrap the workspace, or intercept its search requests.
+  if (sales || document.getElementById("sales-return-all-in-one")) {
+    var leftover = document.getElementById("ame-ret-bar");
+    if (leftover) leftover.remove();
+    return;
+  }
 
   var nativeFetch = window.fetch.bind(window);
   function requestUrl(input) {

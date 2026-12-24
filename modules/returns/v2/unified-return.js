@@ -10,6 +10,82 @@
 
     function byId(id) { return document.getElementById(id); }
     function money(value) { return '৳' + (Number(value) || 0).toFixed(2); }
+    function hideLegacyTabs() {
+        document.querySelectorAll('#ame-ret-bar, .ame-ret-bar, .sr-mod, .sr-mod-tabs').forEach(function (node) {
+            node.remove();
+        });
+    }
+    hideLegacyTabs();
+    document.addEventListener('DOMContentLoaded', hideLegacyTabs);
+    window.addEventListener('load', hideLegacyTabs);
+    [0, 250, 800, 1600].forEach(function (wait) { setTimeout(hideLegacyTabs, wait); });
+    if (typeof MutationObserver === 'function' && document.documentElement) {
+        var tabWatch = new MutationObserver(hideLegacyTabs);
+        tabWatch.observe(document.documentElement, { childList: true, subtree: true });
+        setTimeout(function () { tabWatch.disconnect(); }, 4000);
+    }
+    function lookupUrl(kind, query) {
+        return '/modules/returns/v2/actions/search_lookup.php?kind=' + encodeURIComponent(kind)
+            + '&q=' + encodeURIComponent(query) + '&limit=80';
+    }
+    function parseJsonSafe(response) {
+        return response.text().then(function (text) {
+            try { return JSON.parse(text); } catch (err) { throw new Error('invalid-json'); }
+        });
+    }
+    function rowsFromPayload(payload) {
+        if (Array.isArray(payload)) return payload;
+        if (payload && Array.isArray(payload.rows)) return payload.rows;
+        if (payload && Array.isArray(payload.lines)) return payload.lines;
+        if (payload && Array.isArray(payload.customers)) return payload.customers;
+        if (payload && Array.isArray(payload.products)) return payload.products;
+        return [];
+    }
+    function normalizeCustomer(row) {
+        return {
+            id: Number(row.id) || 0,
+            name: String(row.name || row.customer_name || ''),
+            code: String(row.code || row.customer_code || ''),
+            phone: String(row.phone || row.mobile || ''),
+            balance: Number(row.balance != null ? row.balance : (row.receivable_balance || row.due || 0)) || 0
+        };
+    }
+    function normalizeProduct(row) {
+        var sale = Number(row.sale_price != null ? row.sale_price : (row.retail_price || row.unit_price || 0)) || 0;
+        return {
+            id: Number(row.id || row.product_id) || 0,
+            name: String(row.name || row.product_name || ''),
+            code: String(row.code || row.sku || row.barcode || ''),
+            sku: String(row.sku || ''),
+            barcode: String(row.barcode || ''),
+            sale_price: sale,
+            retail_price: sale,
+            wholesale_price: Number(row.wholesale_price) || 0,
+            dealer_price: Number(row.dealer_price) || 0,
+            stock: row.stock !== undefined && row.stock !== null ? Number(row.stock) : null,
+            unit: String(row.unit || '')
+        };
+    }
+    function fetchJson(url) {
+        return fetch(url, {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' }
+        }).then(function (response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return parseJsonSafe(response);
+        }).then(rowsFromPayload);
+    }
+    function fetchLookup(kind, query) {
+        var fallback = kind === 'product'
+            ? '/modules/sales/search_product.php?q=' + encodeURIComponent(query)
+            : '/modules/customers/actions/customer_search.php?q=' + encodeURIComponent(query);
+        return fetchJson(lookupUrl(kind, query)).catch(function () {
+            return [];
+        }).then(function (rows) {
+            if (rows.length) return rows;
+            return fetchJson(fallback).catch(function () { return []; });
+        });
+    }
     function escapeHtml(value) {
         return String(value || '').replace(/[&<>"']/g, function (char) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
@@ -22,14 +98,20 @@
         return Math.round(lines.reduce(function (total, line) { return total + lineTotal(line); }, 0) * 100) / 100;
     }
     function preferredPrice(product) {
-        var type = byId('urSalesType').value;
-        if (type === 'wholesale' && Number(product.wholesale_price) > 0) return Number(product.wholesale_price);
-        return Number(product.sale_price) || 0;
+        var typeEl = byId('urSalesType');
+        var type = typeEl ? typeEl.value : 'retail';
+        var retail = Number(product.sale_price || product.retail_price || product.unit_price) || 0;
+        var wholesale = Number(product.wholesale_price) || 0;
+        var dealer = Number(product.dealer_price) || 0;
+        if (type === 'dealer' && dealer > 0) return dealer;
+        if (type === 'wholesale' && wholesale > 0) return wholesale;
+        return retail;
     }
 
     function setupSearch(inputId, resultsId, kind, onSelect) {
         var input = byId(inputId);
         var results = byId(resultsId);
+        if (!input || !results) return;
         var timer = null;
         var requestId = 0;
         var current = [];
@@ -41,43 +123,42 @@
             results.innerHTML = '';
             results.classList.remove('is-open');
         }
+        function paint(rows) {
+            current = rows;
+            if (!current.length) {
+                results.innerHTML = '<button type="button" disabled>কোনো ফল পাওয়া যায়নি</button>';
+            } else {
+                results.innerHTML = current.map(function (row, index) {
+                    var meta = kind === 'customer'
+                        ? [row.phone || '', row.code || '', 'বকেয়া ' + money(row.balance)].filter(Boolean).join(' · ')
+                        : [(row.code || ('ID ' + row.id)), 'স্টক ' + Number(row.stock || 0).toFixed(2), money(preferredPrice(row))].join(' · ');
+                    return '<button type="button" data-result-index="' + index + '"><strong>' + escapeHtml(row.name) + '</strong><small>' + escapeHtml(meta) + '</small></button>';
+                }).join('');
+            }
+            results.classList.add('is-open');
+        }
         input.addEventListener('input', function () {
             clearTimeout(timer);
             var query = input.value.trim();
             if (!query) { close(); return; }
             var ownRequest = ++requestId;
             timer = setTimeout(function () {
-                fetch('actions/search_lookup.php?kind=' + encodeURIComponent(kind) + '&q=' + encodeURIComponent(query) + '&limit=80', {
-                    credentials: 'same-origin',
-                    headers: { Accept: 'application/json' }
-                }).then(function (response) {
-                    if (!response.ok) throw new Error('HTTP ' + response.status);
-                    return response.json();
-                }).then(function (payload) {
+                fetchLookup(kind, query).then(function (rows) {
                     if (ownRequest !== requestId) return;
-                    current = payload && Array.isArray(payload.rows) ? payload.rows : [];
-                    if (!current.length) {
-                        results.innerHTML = '<button type="button" disabled>কোনো ফল পাওয়া যায়নি</button>';
-                    } else {
-                        results.innerHTML = current.map(function (row, index) {
-                            var meta = kind === 'customer'
-                                ? [row.phone || '', row.code || '', 'বকেয়া ' + money(row.balance)].filter(Boolean).join(' · ')
-                                : [(row.code || ('ID ' + row.id)), 'স্টক ' + Number(row.stock || 0).toFixed(2), money(row.sale_price)].join(' · ');
-                            return '<button type="button" data-result-index="' + index + '"><strong>' + escapeHtml(row.name) + '</strong><small>' + escapeHtml(meta) + '</small></button>';
-                        }).join('');
-                    }
-                    results.classList.add('is-open');
+                    paint((rows || []).map(kind === 'customer' ? normalizeCustomer : normalizeProduct).filter(function (row) {
+                        return row.id > 0 && row.name;
+                    }));
                 }).catch(function () {
                     if (ownRequest !== requestId) return;
                     results.innerHTML = '<button type="button" disabled>সার্চ লোড করা যায়নি</button>';
                     results.classList.add('is-open');
                 });
-            }, 170);
+            }, 120);
         });
         results.addEventListener('click', function (event) {
-            var button = event.target.closest('[data-result-index]');
-            if (!button) return;
-            var row = current[Number(button.getAttribute('data-result-index'))];
+            var target = event.target && event.target.closest ? event.target.closest('[data-result-index]') : null;
+            if (!target) return;
+            var row = current[Number(target.getAttribute('data-result-index'))];
             close();
             input.value = '';
             if (row) onSelect(row);
@@ -86,7 +167,9 @@
             if (event.key === 'Escape') close();
         });
         document.addEventListener('click', function (event) {
-            if (!event.target.closest('#' + inputId) && !event.target.closest('#' + resultsId)) close();
+            var target = event.target;
+            if (!target || !target.closest) return;
+            if (!target.closest('#' + inputId) && !target.closest('#' + resultsId)) close();
         });
     }
 
@@ -148,12 +231,12 @@
         }
         body.innerHTML = lines.map(function (line, index) {
             return '<tr>' +
-                '<td class="ur-line-product"><strong>' + escapeHtml(line.name) + '</strong><small>' + escapeHtml(line.code || ('ID ' + line.product_id)) + (line.stock_known ? ' · স্টক ' + line.stock.toFixed(2) : '') + '</small></td>' +
-                '<td><input type="number" min="0.01" step="0.01" value="' + line.qty + '" data-side="' + side + '" data-index="' + index + '" data-field="qty" aria-label="পরিমাণ"></td>' +
-                '<td><input type="number" min="0" step="0.01" value="' + Number(line.unit_price).toFixed(2) + '" data-side="' + side + '" data-index="' + index + '" data-field="unit_price" aria-label="দর"></td>' +
-                '<td><input type="checkbox" ' + (line.return_to_stock ? 'checked' : '') + ' data-side="' + side + '" data-index="' + index + '" data-field="return_to_stock" aria-label="স্টক সমন্বয়"></td>' +
-                '<td data-line-total="' + side + '-' + index + '">' + money(lineTotal(line)) + '</td>' +
-                '<td><button type="button" class="ur-remove" data-remove-side="' + side + '" data-remove-index="' + index + '" aria-label="লাইন সরান">×</button></td>' +
+                '<td class="ur-line-product" data-label="পণ্য"><strong>' + escapeHtml(line.name) + '</strong><small>' + escapeHtml(line.code || ('ID ' + line.product_id)) + (line.stock_known ? ' · স্টক ' + line.stock.toFixed(2) : '') + '</small></td>' +
+                '<td data-label="পরিমাণ"><input type="number" min="0.01" step="0.01" value="' + line.qty + '" data-side="' + side + '" data-index="' + index + '" data-field="qty" aria-label="পরিমাণ"></td>' +
+                '<td data-label="দর"><input type="number" min="0" step="0.01" value="' + Number(line.unit_price).toFixed(2) + '" data-side="' + side + '" data-index="' + index + '" data-field="unit_price" aria-label="দর"></td>' +
+                '<td data-label="স্টক"><input type="checkbox" ' + (line.return_to_stock ? 'checked' : '') + ' data-side="' + side + '" data-index="' + index + '" data-field="return_to_stock" aria-label="স্টক সমন্বয়"></td>' +
+                '<td data-label="মোট" data-line-total="' + side + '-' + index + '">' + money(lineTotal(line)) + '</td>' +
+                '<td data-label="সরান"><button type="button" class="ur-remove" data-remove-side="' + side + '" data-remove-index="' + index + '" aria-label="লাইন সরান">×</button></td>' +
                 '</tr>';
         }).join('');
         calculate();
@@ -258,7 +341,8 @@
                 throw new Error((payload && payload.message) || 'মেমো পাওয়া যায়নি।');
             }
             byId('urInvoice').value = payload.sale.invoice_number || reference;
-            byId('urSalesType').value = payload.sale.sales_type || 'retail';
+            var invoiceType = String(payload.sale.sales_type || 'retail');
+            byId('urSalesType').value = ['retail', 'wholesale', 'dealer'].indexOf(invoiceType) >= 0 ? invoiceType : 'retail';
             if (payload.sale.customer_id) {
                 setCustomer({
                     id: payload.sale.customer_id,
@@ -296,8 +380,11 @@
         addProduct('return', {
             id: item.product_id,
             name: item.product_name,
-            sale_price: item.unit_price,
+            sale_price: item.retail_price || item.unit_price,
+            retail_price: item.retail_price || item.unit_price,
             wholesale_price: item.wholesale_price,
+            dealer_price: item.dealer_price,
+            unit_price: item.unit_price,
             stock: null
         });
     });
@@ -418,6 +505,7 @@
     byId('urRegisterDate').addEventListener('change', function () { applyRegisterFilter(state.registerFilter); });
     byId('urPrint').addEventListener('click', function () { window.print(); });
 
+    hideLegacyTabs();
     setCustomer(null);
     applyRegisterFilter('all');
     if (new URLSearchParams(window.location.search).get('focus') === 'return-form') {

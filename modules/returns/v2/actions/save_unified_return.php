@@ -1,17 +1,39 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/_redirect_helper.php';
-ame_ret_v2_no_cache_headers();
 require_once __DIR__ . '/../../../../includes/config.php';
 require_once __DIR__ . '/../../../../includes/account_functions.php';
 require_once __DIR__ . '/../../../../includes/return_v2_functions.php';
 
+function ame_unified_return_redirect(string $location): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+    while (ob_get_level() > 0) {
+        if (!@ob_end_clean()) {
+            break;
+        }
+    }
+    if (!headers_sent()) {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+        header('Location: ' . $location, true, 303);
+    }
+    exit;
+}
+
+function ame_unified_return_fail(string $message): void
+{
+    $_SESSION['error'] = $message;
+    ame_unified_return_redirect('/modules/returns/v2/dashboard.php?focus=return-form&_t=' . time());
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    ame_ret_v2_respond_error('শুধু POST রিকোয়েস্ট অনুমোদিত।', '../dashboard.php?focus=return-form', 405);
+    ame_unified_return_fail('শুধু POST রিকোয়েস্ট অনুমোদিত।');
 }
 csrf_verify();
-ensure_return_v2_schema($db);
 
 function ame_unified_return_lines(string $json, bool $replacement): array
 {
@@ -45,7 +67,7 @@ function ame_unified_return_lines(string $json, bool $replacement): array
 $returnLines = ame_unified_return_lines((string)($_POST['return_items_json'] ?? '[]'), false);
 $exchangeLines = ame_unified_return_lines((string)($_POST['exchange_items_json'] ?? '[]'), true);
 if ($returnLines === [] && $exchangeLines === []) {
-    ame_ret_v2_respond_error('অন্তত একটি ফেরত বা বদলি পণ্য যোগ করুন।', '../dashboard.php?focus=return-form', 400);
+    ame_unified_return_fail('অন্তত একটি ফেরত বা বদলি পণ্য যোগ করুন।');
 }
 
 $customerId = (int)($_POST['customer_id'] ?? 0);
@@ -83,16 +105,16 @@ if ($rawAccount !== '' && $rawAccount !== 'customer_balance') {
             $method = ame_account_payment_method($selectedAccount);
             $refundMethod = $method === 'bank' ? 'bank_transfer' : ($method === 'mobile' ? 'mobile_banking' : 'cash_refund');
         } catch (Throwable $e) {
-            ame_ret_v2_respond_error($e->getMessage(), '../dashboard.php?focus=return-form', 400);
+            ame_unified_return_fail($e->getMessage());
         }
     }
 }
 $maxCash = abs($adjustment);
 if ($paidAmount > $maxCash + 0.001) {
-    ame_ret_v2_respond_error('নগদ পরিমাণ পণ্যের পার্থক্যের চেয়ে বেশি হতে পারে না।', '../dashboard.php?focus=return-form', 400);
+    ame_unified_return_fail('নগদ পরিমাণ পণ্যের পার্থক্যের চেয়ে বেশি হতে পারে না।');
 }
 if ($paidAmount >= 0.005 && !$accountId) {
-    ame_ret_v2_respond_error('নগদ জমা/রিফান্ডের জন্য একটি পেমেন্ট অ্যাকাউন্ট নির্বাচন করুন।', '../dashboard.php?focus=return-form', 400);
+    ame_unified_return_fail('নগদ জমা/রিফান্ডের জন্য একটি পেমেন্ট অ্যাকাউন্ট নির্বাচন করুন।');
 }
 
 $saleId = null;
@@ -101,7 +123,7 @@ $invoiceReference = trim((string)($_POST['invoice_reference'] ?? ''));
 if ($invoiceReference !== '') {
     $sale = ame_return_v2_resolve_sale_by_reference($db, $invoiceReference);
     if (!$sale) {
-        ame_ret_v2_respond_error('ইনভয়েস/মেমো খুঁজে পাওয়া যায়নি।', '../dashboard.php?focus=return-form', 400);
+        ame_unified_return_fail('ইনভয়েস/মেমো খুঁজে পাওয়া যায়নি।');
     }
     $saleId = (int)$sale['id'];
     if (!$customerId && !empty($sale['customer_id'])) {
@@ -116,7 +138,7 @@ if ($invoiceReference !== '') {
     }
 }
 if ($sale && $customerId && !empty($sale['customer_id']) && (int)$sale['customer_id'] !== $customerId) {
-    ame_ret_v2_respond_error('নির্বাচিত কাস্টমার এই ইনভয়েসের কাস্টমার নন।', '../dashboard.php?focus=return-form', 400);
+    ame_unified_return_fail('নির্বাচিত কাস্টমার এই ইনভয়েসের কাস্টমার নন।');
 }
 if ($customerId) {
     $customerStmt = $db->prepare('SELECT id, name FROM customers WHERE id = ? AND is_customer = 1 LIMIT 1');
@@ -125,7 +147,7 @@ if ($customerId) {
     $customer = $customerStmt->get_result()->fetch_assoc();
     $customerStmt->close();
     if (!$customer) {
-        ame_ret_v2_respond_error('নির্বাচিত কাস্টমার খুঁজে পাওয়া যায়নি।', '../dashboard.php?focus=return-form', 400);
+        ame_unified_return_fail('নির্বাচিত কাস্টমার খুঁজে পাওয়া যায়নি।');
     }
     $customerName = trim((string)$customer['name']) ?: 'রিটেইল কাস্টমার';
 }
@@ -133,18 +155,19 @@ if (abs($adjustment) >= 0.005 && !$customerId && $paidAmount + 0.001 < abs($adju
     $message = $adjustment > 0
         ? 'রিটেইল কাস্টমারের বাড়তি টাকা পুরোপুরি এই অ্যাকাউন্টে জমা দিন।'
         : 'রিটেইল কাস্টমারের রিফান্ড পুরোপুরি এই অ্যাকাউন্ট থেকে দিন।';
-    ame_ret_v2_respond_error($message, '../dashboard.php?focus=return-form', 400);
+    ame_unified_return_fail($message);
 }
 if (abs($adjustment) >= 0.005 && !$customerId && !$accountId) {
     $message = $adjustment > 0
         ? 'কাস্টমারের কাছ থেকে বাড়তি টাকা যে অ্যাকাউন্টে জমা হবে সেটি নির্বাচন করুন।'
         : 'রিফান্ড যে অ্যাকাউন্ট থেকে যাবে সেটি নির্বাচন করুন।';
-    ame_ret_v2_respond_error($message, '../dashboard.php?focus=return-form', 400);
+    ame_unified_return_fail($message);
 }
 
 $returnType = $exchangeLines !== [] ? 'exchange' : ($saleId ? 'invoice_based' : 'manual');
 $transactionStarted = false;
 try {
+    ensure_return_v2_schema($db);
     $db->begin_transaction();
     $transactionStarted = true;
 
@@ -302,16 +325,13 @@ try {
     log_activity('Unified Sales Return', 'Returns', $returnNo);
     $db->commit();
     $transactionStarted = false;
-    ame_ret_v2_respond_success(
-        $returnId,
-        'লেনদেন সম্পন্ন (' . $returnNo . ') — ফেরত ৳' . number_format($returnTotal, 2)
-            . ', বদলি ৳' . number_format($exchangeTotal, 2) . '।',
-        $returnNo
-    );
+    $_SESSION['success'] = 'লেনদেন সম্পন্ন (' . $returnNo . ') — ফেরত ৳' . number_format($returnTotal, 2)
+        . ', বদলি ৳' . number_format($exchangeTotal, 2) . '।';
+    ame_unified_return_redirect('/modules/returns/v2/view.php?id=' . $returnId . '&_t=' . time());
 } catch (Throwable $e) {
     if ($transactionStarted) {
         $db->rollback();
     }
     error_log('Unified return failed: ' . $e->getMessage());
-    ame_ret_v2_respond_error($e->getMessage() ?: 'লেনদেন সংরক্ষণ করা যায়নি।', '../dashboard.php?focus=return-form', 400);
+    ame_unified_return_fail($e->getMessage() ?: 'লেনদেন সংরক্ষণ করা যায়নি।');
 }

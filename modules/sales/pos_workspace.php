@@ -551,18 +551,14 @@ if (isset($db) && $db instanceof mysqli) {
             </div>
         <!-- v10.98.1137: চিহ্নিত ৪টি অপশন K/P/D ও ক্রেতা-টাইপ সারির ঠিক নিচে, যিকির লেখার উপরে (ame-pos-top-strip-এর ভিতরে)। আইডি অপরিবর্তিত। -->
         <div class="ame-pos-top-tools" id="amePosTopTools">
-            <div class="ame-pos-top-recent-sales ame-pos-top-item-wrap">
-                        <button
-                            type="button"
-                            id="amePosTermHist"
-                            class="ame-pos-term-hist ame-pos-top-item"
-                            title="<?php echo $escape($words['all_sales']); ?>"
-                            aria-haspopup="dialog"
-                            aria-controls="draftDrawer"
-                        >
-                            ⚖️ <?php echo $escape($words['all_sales']); ?>
-                        </button>
-            </div>
+                    <button
+                        type="button"
+                        id="amePosCashPaid"
+                        class="ame-pos-cash-paid ame-pos-row-item ame-pos-top-item"
+                        title="<?php echo $escape($ame_pos_english
+                            ? 'Pay the full amount in cash, complete the memo, and open share'
+                            : 'পুরো টাকা ক্যাশে নিয়ে মেমো সম্পন্ন করুন ও শেয়ার খুলুন'); ?>"
+                    ><?php echo $escape($words['pay_cash']); ?></button>
             <div class="ame-pos-top-complete ame-pos-top-item-wrap">
                     <button
                         type="button"
@@ -591,14 +587,18 @@ if (isset($db) && $db instanceof mysqli) {
                             title="<?php echo $escape($words['draft_complete']); ?>"
                             aria-label="<?php echo $escape($words['draft_complete']); ?>"
                         >✅</button>
-                    <button
-                        type="button"
-                        id="amePosCashPaid"
-                        class="ame-pos-cash-paid ame-pos-row-item ame-pos-top-item"
-                        title="<?php echo $escape($ame_pos_english
-                            ? 'Pay the full amount in cash, complete the memo, and open share'
-                            : 'পুরো টাকা ক্যাশে নিয়ে মেমো সম্পন্ন করুন ও শেয়ার খুলুন'); ?>"
-                    ><?php echo $escape($words['pay_cash']); ?></button>
+            <div class="ame-pos-top-recent-sales ame-pos-top-item-wrap">
+                        <button
+                            type="button"
+                            id="amePosTermHist"
+                            class="ame-pos-term-hist ame-pos-top-item"
+                            title="<?php echo $escape($words['all_sales']); ?>"
+                            aria-haspopup="dialog"
+                            aria-controls="draftDrawer"
+                        >
+                            ⚖️ <?php echo $escape($words['all_sales']); ?>
+                        </button>
+            </div>
         </div>
         </div>
         <style id="amePosTopTools1119">
@@ -936,6 +936,12 @@ html body.ame-sales-pro.ame-sale-pro.ame-pos-terminal-page #main-content .ame-sa
 html body.ame-sales-pro.ame-sale-pro.ame-pos-terminal-page #main-content .ame-sale-desk .ame-pos-term-cart:has(#search-res:not(:empty)) {
   overflow: visible !important;
 }
+
+/* উপরের সারি: ক্যাশ বামে, সাম্প্রতিক বিক্রয় ডানে। কমপ্লিট ও ✅ মাঝেই থাকবে। */
+html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > #amePosCashPaid { order: 0 !important; }
+html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > .ame-pos-top-complete { order: 1 !important; }
+html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > #amePosDraftComplete { order: 2 !important; }
+html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > .ame-pos-top-recent-sales { order: 3 !important; }
 
         </style>
         <?php if ($ame_pos_title_line !== ''): ?>

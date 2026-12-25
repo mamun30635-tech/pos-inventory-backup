@@ -36,6 +36,13 @@ function ame_customer_payment_reverse_schema_boot($db): void
     if (!in_array('reversal_reason', $pay_cols, true)) {
         @$db->query('ALTER TABLE customer_payments ADD COLUMN reversal_reason VARCHAR(255) NULL DEFAULT NULL');
     }
+    if (!in_array('partner_cost_discount', $pay_cols, true)) {
+        if (in_array('discount', $pay_cols, true)) {
+            @$db->query('ALTER TABLE customer_payments ADD COLUMN partner_cost_discount DECIMAL(12,2) NOT NULL DEFAULT 0 AFTER discount');
+        } else {
+            @$db->query('ALTER TABLE customer_payments ADD COLUMN partner_cost_discount DECIMAL(12,2) NOT NULL DEFAULT 0');
+        }
+    }
 }
 
 function ensure_customer_tables($db) {
@@ -165,6 +172,9 @@ function ensure_customer_tables($db) {
         }
         if (!in_array('discount', $pay_cols, true)) {
             @$db->query("ALTER TABLE customer_payments ADD COLUMN discount DECIMAL(12,2) NOT NULL DEFAULT 0 AFTER amount");
+        }
+        if (!in_array('partner_cost_discount', $pay_cols, true)) {
+            @$db->query("ALTER TABLE customer_payments ADD COLUMN partner_cost_discount DECIMAL(12,2) NOT NULL DEFAULT 0 AFTER discount");
         }
         if (!in_array('reversed_at', $pay_cols, true)) {
             @$db->query("ALTER TABLE customer_payments ADD COLUMN reversed_at DATETIME NULL DEFAULT NULL");

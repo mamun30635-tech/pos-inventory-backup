@@ -45,9 +45,6 @@ $allowed = ['CASH', 'BKASH', 'NAGAD', 'BANK', 'CHEQUE'];
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $payment_date)) {
     $fail('তারিখ সঠিক নয়।');
 }
-if ($relief <= 0) {
-    $fail('পরিশোধ বা ডিসকাউন্ট শূন্য রাখা যায় না।');
-}
 if ($amount > 0 && $account_id <= 0) {
     $fail('টাকা যে অ্যাকাউন্টে জমা হবে সেটি বাছাই করুন।');
 }
@@ -74,7 +71,12 @@ if (!$old) {
 
 $old_amount = round((float)$old['amount'], 2);
 $old_discount = round((float)($old['discount'] ?? 0), 2);
-$old_relief = round($old_amount + $old_discount, 2);
+$old_partner = round((float)($old['partner_cost_discount'] ?? 0), 2);
+$old_relief = round($old_amount + $old_discount + $old_partner, 2);
+$relief = round($amount + $discount + $old_partner, 2);
+if ($relief <= 0) {
+    $fail('পরিশোধ বা ডিসকাউন্ট শূন্য রাখা যায় না।');
+}
 $old_account = (int)($old['account_id'] ?? 0);
 $customer_id = (int)$old['customer_id'];
 $ref = 'PAY-' . str_pad((string)$id, 6, '0', STR_PAD_LEFT);
@@ -102,7 +104,9 @@ try {
     }
     $old_amount = round((float)$old['amount'], 2);
     $old_discount = round((float)($old['discount'] ?? 0), 2);
-    $old_relief = round($old_amount + $old_discount, 2);
+    $old_partner = round((float)($old['partner_cost_discount'] ?? 0), 2);
+    $old_relief = round($old_amount + $old_discount + $old_partner, 2);
+    $relief = round($amount + $discount + $old_partner, 2);
     $old_account = (int)($old['account_id'] ?? 0);
     $customer_id = (int)$old['customer_id'];
     $method = (string)($old['method'] ?? 'CASH');

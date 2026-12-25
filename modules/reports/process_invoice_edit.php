@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/../../includes/config.php';
 require_once __DIR__ . '/../../includes/lang_helper.php';
+require_once __DIR__ . '/../../includes/account_functions.php';
+require_once __DIR__ . '/../../modules/customers/customer_ledger_functions.php';
 require_once __DIR__ . '/../../includes/sales/sale_common.php';
 require_once __DIR__ . '/../../includes/sales/sale_admin_edit.php';
 require_once __DIR__ . '/../../includes/sales/sale_draft.php';
@@ -19,6 +21,9 @@ require_permission($db, 'm-sales-report');
 require_post();
 csrf_verify();
 ensure_sales_schema($db);
+if (function_exists('ame_party_balance_allow_write')) {
+    ame_party_balance_allow_write($db);
+}
 
 $is_english = function_exists('current_lang') && current_lang() === 'en';
 $sale_id = (int)($_POST['sale_id'] ?? 0);

@@ -722,11 +722,148 @@ function ame_sale_admin_restore_item_stock(mysqli $db, array $item, float $resto
     ame_sale_stock_in_product($db, $product_id, $restore_qty, $is_english);
 }
 
+/**
+ * Invoice edit / reopen runs without the POS complete includes.
+ * Load cash and customer-ledger engines before any reverse posting.
+ */
+function ame_sale_admin_load_money_engines(bool $is_english): void
+{
+    $acct = dirname(__DIR__) . '/account_functions.php';
+    if (!function_exists('account_debit') && is_file($acct)) {
+        require_once $acct;
+    }
+    $ledger = dirname(__DIR__, 2) . '/modules/customers/customer_ledger_functions.php';
+    if (!function_exists('add_ledger_entry') && is_file($ledger)) {
+        require_once $ledger;
+    }
+    if (!function_exists('account_debit') || !function_exists('account_credit')) {
+        throw new RuntimeException(
+            $is_english
+                ? 'Account reverse could not start. Cash/bank was not changed.'
+                : 'অ্যাকাউন্ট রিভার্স চালু হয়নি। ক্যাশ/ব্যাংক বদলানো হয়নি।'
+        );
+    }
+    if (!function_exists('add_ledger_entry')) {
+        throw new RuntimeException(
+            $is_english
+                ? 'Customer ledger reverse could not start. Ledger was not changed.'
+                : 'কাস্টমার লেজার রিভার্স চালু হয়নি। লেজার বদলানো হয়নি।'
+        );
+    }
+}
+
+function ame_sale_admin_ledger_row_is_reverse(string $module_type): bool
+{
+    $module = trim($module_type);
+    return $module === 'বিক্রয় সংশোধন' || strcasecmp($module, 'Sale edit reverse') === 0;
+}
+
+/**
+ * Reverse cash still sitting on this invoice after sale_payments unwind.
+ * Covers a missing payment row so a later complete cannot add 100 + 120.
+ */
+function ame_sale_admin_reverse_leftover_sale_cash(mysqli $db, int $sale_id, bool $is_english): void
+{
+    $sale_id = (int)$sale_id;
+    if ($sale_id <= 0) {
+        return;
+    }
+    $chk = @$db->query("SHOW TABLES LIKE 'account_ledger'");
+    $has = $chk && $chk->num_rows > 0;
+    if ($chk) {
+        $chk->close();
+    }
+    if (!$has) {
+        return;
+    }
+    $st = @$db->prepare(
+        "SELECT account_id,
+                COALESCE(SUM(CASE WHEN type = 'credit' THEN amount ELSE -amount END), 0) AS net
+         FROM account_ledger
+         WHERE ref_id = ?
+           AND ref_type IN ('sale', 'sale_reversal')
+         GROUP BY account_id"
+    );
+    if (!$st) {
+        return;
+    }
+    $st->bind_param('i', $sale_id);
+    $st->execute();
+    $rows = $st->get_result()->fetch_all(MYSQLI_ASSOC) ?: [];
+    $st->close();
+    $note = ($is_english ? 'Invoice edit reversal #' : 'ইনভয়েস সংশোধন রিভার্স #') . $sale_id;
+    foreach ($rows as $row) {
+        $acc = (int)($row['account_id'] ?? 0);
+        $net = round((float)($row['net'] ?? 0), 2);
+        if ($acc <= 0 || $net <= 0.009) {
+            continue;
+        }
+        account_debit($acc, $net, 'sale_reversal', $sale_id, $note, true);
+    }
+}
+
+/**
+ * Reverse every unreversed debit/credit of this invoice, including a fully
+ * paid sale whose net is zero. Net-only reverse left the original 100 on
+ * the statement, then complete posted 120 again.
+ */
+function ame_sale_admin_reverse_customer_ledger(mysqli $db, int $customer_id, int $sale_id, bool $is_english): void
+{
+    $customer_id = (int)$customer_id;
+    $sale_id = (int)$sale_id;
+    if ($customer_id <= 0 || $sale_id <= 0) {
+        return;
+    }
+    $note = ($is_english ? 'Invoice edit reversal #' : 'ইনভয়েস সংশোধন রিভার্স #') . $sale_id;
+    $module = $is_english ? 'Sale edit reverse' : 'বিক্রয় সংশোধন';
+    foreach (ame_sale_admin_ledger_refs($sale_id) as $ref) {
+        $st = @$db->prepare(
+            'SELECT module_type, debit, credit
+             FROM customer_ledger
+             WHERE customer_id = ? AND ref_no = ?'
+        );
+        if (!$st) {
+            continue;
+        }
+        $st->bind_param('is', $customer_id, $ref);
+        $st->execute();
+        $rows = $st->get_result()->fetch_all(MYSQLI_ASSOC) ?: [];
+        $st->close();
+        $orig_d = 0.0;
+        $orig_c = 0.0;
+        $rev_d = 0.0;
+        $rev_c = 0.0;
+        foreach ($rows as $row) {
+            $debit = round((float)($row['debit'] ?? 0), 2);
+            $credit = round((float)($row['credit'] ?? 0), 2);
+            if (ame_sale_admin_ledger_row_is_reverse((string)($row['module_type'] ?? ''))) {
+                $rev_d += $debit;
+                $rev_c += $credit;
+            } else {
+                $orig_d += $debit;
+                $orig_c += $credit;
+            }
+        }
+        $need_credit = round($orig_d - $rev_c, 2);
+        $need_debit = round($orig_c - $rev_d, 2);
+        if ($need_credit > 0.009) {
+            add_ledger_entry($db, $customer_id, $module, $ref, $note, 0, $need_credit);
+        }
+        if ($need_debit > 0.009) {
+            add_ledger_entry($db, $customer_id, $module, $ref, $note, $need_debit, 0);
+        }
+    }
+}
+
 function ame_sale_admin_unwind(mysqli $db, array $sale, bool $is_english): void
 {
     $sale_id = (int)($sale['id'] ?? 0);
     if ($sale_id <= 0) {
         throw new RuntimeException($is_english ? 'Invoice not found.' : 'ইনভয়েস পাওয়া যায়নি।');
+    }
+    ame_sale_admin_load_money_engines($is_english);
+    if (function_exists('ame_party_balance_allow_write')) {
+        ame_party_balance_allow_write($db);
     }
     $old_customer = (int)($sale['customer_id'] ?? 0);
     $returned = ame_sale_admin_returned_qty_map($db, $sale_id);
@@ -844,7 +981,7 @@ function ame_sale_admin_unwind(mysqli $db, array $sale, bool $is_english): void
             foreach ($pays as $pay) {
                 $amt = round((float)($pay['amount'] ?? 0), 2);
                 $acc = (int)($pay['account_id'] ?? 0);
-                if ($amt > 0.009 && $acc > 0 && function_exists('account_debit')) {
+                if ($amt > 0.009 && $acc > 0) {
                     account_debit(
                         $acc,
                         $amt,
@@ -863,32 +1000,10 @@ function ame_sale_admin_unwind(mysqli $db, array $sale, bool $is_english): void
             $delp->close();
         }
     }
+    ame_sale_admin_reverse_leftover_sale_cash($db, $sale_id, $is_english);
 
-    if ($old_customer > 0 && function_exists('add_ledger_entry')) {
-        $refs = ['SALE-' . $sale_id, 'DUE-PAY-' . $sale_id, 'ADV-SALE-' . $sale_id];
-        foreach ($refs as $ref) {
-            $sum = @$db->prepare(
-                'SELECT COALESCE(SUM(debit),0) AS d, COALESCE(SUM(credit),0) AS c
-                 FROM customer_ledger WHERE customer_id = ? AND ref_no = ?'
-            );
-            if (!$sum) {
-                continue;
-            }
-            $sum->bind_param('is', $old_customer, $ref);
-            $sum->execute();
-            $row = $sum->get_result()->fetch_assoc() ?: [];
-            $sum->close();
-            $net = round((float)($row['d'] ?? 0) - (float)($row['c'] ?? 0), 2);
-            if (abs($net) < 0.01) {
-                continue;
-            }
-            $note = ($is_english ? 'Invoice edit reversal #' : 'ইনভয়েস সংশোধন রিভার্স #') . $sale_id;
-            if ($net > 0) {
-                add_ledger_entry($db, $old_customer, $is_english ? 'Sale edit reverse' : 'বিক্রয় সংশোধন', $ref, $note, 0, $net);
-            } else {
-                add_ledger_entry($db, $old_customer, $is_english ? 'Sale edit reverse' : 'বিক্রয় সংশোধন', $ref, $note, abs($net), 0);
-            }
-        }
+    if ($old_customer > 0) {
+        ame_sale_admin_reverse_customer_ledger($db, $old_customer, $sale_id, $is_english);
     }
 
     $sc = @$db->query("SHOW TABLES LIKE 'service_commissions'");

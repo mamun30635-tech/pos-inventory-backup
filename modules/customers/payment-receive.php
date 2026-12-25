@@ -332,6 +332,7 @@ const resultsBox = document.getElementById('customerResults');
 const hiddenId = document.getElementById('customerSelect');
 const amountInput = document.getElementById('amountInput');
 const discountInput = document.getElementById('discountInput');
+const partnerCostInput = document.getElementById('partnerCostDiscountPay');
 let picked = null;
 window.cpayGetPicked = function () { return picked; };
 let searchTimer = 0;
@@ -424,7 +425,8 @@ function setSteps() {
     const hasC = !!hiddenId.value;
     const cash = parseFloat(amountInput.value || '0') || 0;
     const disc = parseFloat((discountInput && discountInput.value) || '0') || 0;
-    const hasAmt = (cash + disc) > 0;
+    const partner = Math.max(0, parseFloat((partnerCostInput && partnerCostInput.value) || '0') || 0);
+    const hasAmt = (cash + disc + partner) > 0;
     document.querySelectorAll('#cpaySteps .cpay-step').forEach(function (el) {
         const s = Number(el.getAttribute('data-step'));
         el.classList.remove('is-active', 'is-done');
@@ -460,7 +462,8 @@ function updateSummary() {
     const total = paid + due;
     const now = parseFloat(amountInput.value || '0') || 0;
     const disc = Math.max(0, parseFloat((discountInput && discountInput.value) || '0') || 0);
-    const relief = now + disc;
+    const partner = Math.max(0, parseFloat((partnerCostInput && partnerCostInput.value) || '0') || 0);
+    const relief = now + disc + partner;
 
     const newBalance = balance - relief;
     const newDue = Math.max(0, newBalance);
@@ -709,6 +712,7 @@ document.addEventListener('click', function (e) {
 
 amountInput.addEventListener('input', updateSummary);
 if (discountInput) discountInput.addEventListener('input', updateSummary);
+if (partnerCostInput) partnerCostInput.addEventListener('input', updateSummary);
 const accountSelect = document.getElementById('accountSelect');
 if (accountSelect) accountSelect.addEventListener('change', updateSummary);
 
@@ -772,7 +776,8 @@ function validateCustomerPicked() {
     }
     const cash = parseFloat(amountInput.value || '0') || 0;
     const disc = Math.max(0, parseFloat((discountInput && discountInput.value) || '0') || 0);
-    if (cash < 0 || disc < 0 || (cash + disc) <= 0) {
+    const partner = Math.max(0, parseFloat((partnerCostInput && partnerCostInput.value) || '0') || 0);
+    if (cash < 0 || disc < 0 || partner < 0 || (cash + disc + partner) <= 0) {
         cpaySay('পেমেন্ট বা ডিসকাউন্টের সঠিক পরিমাণ লিখুন।');
         amountInput.focus();
         return false;

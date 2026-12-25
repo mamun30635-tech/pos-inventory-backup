@@ -1406,7 +1406,8 @@ function ame_customer_statement($db, int $customer_id, string $from = '', string
 /**
  * Record one customer payment inside the caller's transaction.
  * Cash is deposited once into the selected account. The same amount
- * (plus any existing discount) is credited on the customer ledger.
+ * (plus any existing discount and partner cost discount) is credited
+ * on the customer ledger. Partner cost discount is not posted to cash.
  * Throws on failure so the caller can roll the whole payment back.
  */
 function ame_customer_apply_payment(
@@ -1421,11 +1422,13 @@ function ame_customer_apply_payment(
     string $note,
     ?string $token = null,
     bool $claim = true,
-    bool $post_account = true
+    bool $post_account = true,
+    float $partner_cost_discount = 0.0
 ): int {
     $amount = round($amount, 2);
     $discount = round(max(0, $discount), 2);
-    $relief = round($amount + $discount, 2);
+    $partner_cost_discount = round(max(0, $partner_cost_discount), 2);
+    $relief = round($amount + $discount + $partner_cost_discount, 2);
     if ($customer_id <= 0 || $relief <= 0) {
         throw new RuntimeException('কাস্টমার ও সঠিক পরিমাণ আবশ্যক।');
     }
@@ -1447,19 +1450,24 @@ function ame_customer_apply_payment(
     }
     $account_bind = $account_id > 0 ? $account_id : null;
     $token_or_null = $token !== '' ? $token : null;
-    $stmt = $db->prepare('INSERT INTO customer_payments (customer_id, amount, discount, payment_date, method, account_id, reference_no, note, idempotency_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    $stmt = $db->prepare('INSERT INTO customer_payments (customer_id, amount, discount, partner_cost_discount, payment_date, method, account_id, reference_no, note, idempotency_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     if ($stmt) {
-        $stmt->bind_param('iddssisss', $customer_id, $amount, $discount, $payment_date, $method, $account_bind, $reference_no, $note, $token_or_null);
+        $stmt->bind_param('idddssisss', $customer_id, $amount, $discount, $partner_cost_discount, $payment_date, $method, $account_bind, $reference_no, $note, $token_or_null);
     } else {
-        $stmt = $db->prepare('INSERT INTO customer_payments (customer_id, amount, payment_date, method, account_id, reference_no, note, idempotency_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+        $stmt = $db->prepare('INSERT INTO customer_payments (customer_id, amount, discount, payment_date, method, account_id, reference_no, note, idempotency_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
         if ($stmt) {
-            $stmt->bind_param('idssisss', $customer_id, $amount, $payment_date, $method, $account_bind, $reference_no, $note, $token_or_null);
+            $stmt->bind_param('iddssisss', $customer_id, $amount, $discount, $payment_date, $method, $account_bind, $reference_no, $note, $token_or_null);
         } else {
-            $stmt = $db->prepare('INSERT INTO customer_payments (customer_id, amount, payment_date, method, reference_no, note) VALUES (?, ?, ?, ?, ?, ?)');
-            if (!$stmt) {
-                throw new RuntimeException('পেমেন্ট সংরক্ষণে সমস্যা।');
+            $stmt = $db->prepare('INSERT INTO customer_payments (customer_id, amount, payment_date, method, account_id, reference_no, note, idempotency_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+            if ($stmt) {
+                $stmt->bind_param('idssisss', $customer_id, $amount, $payment_date, $method, $account_bind, $reference_no, $note, $token_or_null);
+            } else {
+                $stmt = $db->prepare('INSERT INTO customer_payments (customer_id, amount, payment_date, method, reference_no, note) VALUES (?, ?, ?, ?, ?, ?)');
+                if (!$stmt) {
+                    throw new RuntimeException('পেমেন্ট সংরক্ষণে সমস্যা।');
+                }
+                $stmt->bind_param('idssss', $customer_id, $amount, $payment_date, $method, $reference_no, $note);
             }
-            $stmt->bind_param('idssss', $customer_id, $amount, $payment_date, $method, $reference_no, $note);
         }
     }
     if (!$stmt->execute()) {
@@ -1484,6 +1492,9 @@ function ame_customer_apply_payment(
     $desc = 'পেমেন্ট গৃহীত' . ($account_label !== '' ? ' · ' . $account_label : '');
     if ($discount > 0) {
         $desc .= ' · ডিসকাউন্ট ৳' . number_format($discount, 2);
+    }
+    if ($partner_cost_discount > 0) {
+        $desc .= ' · পার্টনার ডিসকাউন্ট ৳' . number_format($partner_cost_discount, 2);
     }
     if ($note !== '') {
         $desc .= ' - ' . $note;
@@ -1522,13 +1533,17 @@ function ame_customer_take_payment($db, array $in): array
     $customer_id = (int)($in['customer_id'] ?? 0);
     $amount = round((float)($in['amount'] ?? 0), 2);
     $discount = round((float)($in['discount'] ?? 0), 2);
+    $partner_cost_discount = round((float)($in['partner_cost_discount'] ?? 0), 2);
     if ($amount < 0) {
         $amount = 0.0;
     }
     if ($discount < 0) {
         $discount = 0.0;
     }
-    $relief = round($amount + $discount, 2);
+    if ($partner_cost_discount < 0) {
+        $partner_cost_discount = 0.0;
+    }
+    $relief = round($amount + $discount + $partner_cost_discount, 2);
     $payment_date = trim((string)($in['payment_date'] ?? date('Y-m-d')));
     $method = trim((string)($in['method'] ?? 'CASH'));
     $reference_no = trim((string)($in['reference_no'] ?? ''));
@@ -1565,11 +1580,23 @@ function ame_customer_take_payment($db, array $in): array
         "SELECT id, idempotency_token FROM customer_payments
          WHERE customer_id = ? AND ABS(amount - ?) < 0.009
            AND ABS(IFNULL(discount, 0) - ?) < 0.009
+           AND ABS(IFNULL(partner_cost_discount, 0) - ?) < 0.009
            AND created_at >= (NOW() - INTERVAL 120 SECOND)
            {$revSql}
          ORDER BY id DESC LIMIT 1"
     );
-    $recent_bind = 'idd';
+    $recent_bind = 'iddd';
+    if (!$recent) {
+        $recent = $db->prepare(
+            "SELECT id, idempotency_token FROM customer_payments
+             WHERE customer_id = ? AND ABS(amount - ?) < 0.009
+               AND ABS(IFNULL(discount, 0) - ?) < 0.009
+               AND created_at >= (NOW() - INTERVAL 120 SECOND)
+               {$revSql}
+             ORDER BY id DESC LIMIT 1"
+        );
+        $recent_bind = 'idd';
+    }
     if (!$recent) {
         $recent = $db->prepare(
             "SELECT id, idempotency_token FROM customer_payments
@@ -1581,7 +1608,9 @@ function ame_customer_take_payment($db, array $in): array
         $recent_bind = 'id';
     }
     if ($recent) {
-        if ($recent_bind === 'idd') {
+        if ($recent_bind === 'iddd') {
+            $recent->bind_param('iddd', $customer_id, $amount, $discount, $partner_cost_discount);
+        } elseif ($recent_bind === 'idd') {
             $recent->bind_param('idd', $customer_id, $amount, $discount);
         } else {
             $recent->bind_param('id', $customer_id, $amount);
@@ -1610,7 +1639,8 @@ function ame_customer_take_payment($db, array $in): array
         $note,
         $token !== '' ? $token : null,
         false,
-        !array_key_exists('post_account', $in) || !empty($in['post_account'])
+        !array_key_exists('post_account', $in) || !empty($in['post_account']),
+        $partner_cost_discount
     );
     if ($token !== '' && function_exists('finish_idempotency_token')) {
         finish_idempotency_token($db, 'customer_payment', $token, $payment_id);
@@ -1685,7 +1715,8 @@ function ame_customer_reverse_payment($db, int $id, string $reason): void
     $cid = (int) ($pay['customer_id'] ?? 0);
     $amount = round((float) ($pay['amount'] ?? 0), 2);
     $discount = round((float) ($pay['discount'] ?? 0), 2);
-    $relief = round($amount + $discount, 2);
+    $partner_cost_discount = round((float) ($pay['partner_cost_discount'] ?? 0), 2);
+    $relief = round($amount + $discount + $partner_cost_discount, 2);
     $acc = (int) ($pay['account_id'] ?? 0);
     if ($cid <= 0 || $relief <= 0.009) {
         throw new RuntimeException('এই রসিদ বাতিল করা যায় না।');

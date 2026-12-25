@@ -98,7 +98,8 @@ if ($amount < 0) {
 if ($discount < 0) {
     $discount = 0.0;
 }
-$relief = round($amount + $discount, 2);
+$partner_cost_discount = max(0, round((float)($_POST['partner_cost_discount'] ?? 0), 2));
+$relief = round($amount + $discount + $partner_cost_discount, 2);
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $payment_date)) {
     $payment_date = date('Y-m-d');
@@ -115,7 +116,6 @@ $next_due_amount      = ($next_due_amount_raw !== '' && is_numeric($next_due_amo
 $due_note_raw       = trim($_POST['due_note'] ?? '');
 $due_note           = $due_note_raw !== '' ? $due_note_raw : null;
 $notify_off         = !empty($_POST['notify_off']) && (string)$_POST['notify_off'] !== '0';
-$partner_cost_discount = max(0, round((float)($_POST['partner_cost_discount'] ?? 0), 2));
 $partner_cost_note = trim((string)($_POST['partner_cost_note'] ?? ''));
 if (function_exists('mb_substr')) {
     $partner_cost_note = mb_substr($partner_cost_note, 0, 255, 'UTF-8');
@@ -177,6 +177,7 @@ try {
         'customer_id' => $customer_id,
         'amount' => $amount,
         'discount' => $discount,
+        'partner_cost_discount' => $partner_cost_discount,
         'payment_date' => $payment_date,
         'method' => $method,
         'account_id' => $account_id,
@@ -227,7 +228,8 @@ try {
             'Customer Payment',
             'Customers',
             ($party_name !== '' ? $party_name . ' ' : '') . $ref . ' ৳' . number_format($amount, 2)
-                . ($discount > 0 ? (' · ডিসকাউন্ট ৳' . number_format($discount, 2)) : ''),
+                . ($discount > 0 ? (' · ডিসকাউন্ট ৳' . number_format($discount, 2)) : '')
+                . ($partner_cost_discount > 0 ? (' · পার্টনার ডিসকাউন্ট ৳' . number_format($partner_cost_discount, 2)) : ''),
             [
                 'action_type' => 'payment',
                 'entity_type' => 'payment',
@@ -238,6 +240,7 @@ try {
                 'party_name' => $party_name,
                 'amount_paid' => (float)$amount,
                 'discount' => (float)$discount,
+                'partner_cost_discount' => (float)$partner_cost_discount,
             ]
         );
     }

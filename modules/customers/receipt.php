@@ -57,7 +57,8 @@ $ref = 'PAY-' . str_pad((string)$payment_id, 6, '0', STR_PAD_LEFT);
 
 $pay_amount = (float)($payment['amount'] ?? 0);
 $pay_discount = (float)($payment['discount'] ?? 0);
-$pay_relief = $pay_amount + $pay_discount;
+$pay_partner = (float)($payment['partner_cost_discount'] ?? 0);
+$pay_relief = $pay_amount + $pay_discount + $pay_partner;
 
 $current_balance = (float)$customer['receivable_balance'];
 $previous_balance = $current_balance + $pay_relief;
@@ -123,6 +124,9 @@ $wa_text = $shop_name . "\n"
     . "তারিখ: " . $formatted_when . "\n"
     . "ক্রেতা: " . $c_name . "\n"
     . $pay_ledger['prev_label'] . ": " . ame_memo_paper_money((float)$pay_ledger['previous'], true) . "\n"
+    . "জমা: " . ame_memo_paper_money($pay_amount, true) . "\n"
+    . ($pay_discount > 0.009 ? ("ডিসকাউন্ট: " . ame_memo_paper_money($pay_discount, true) . "\n") : '')
+    . ($pay_partner > 0.009 ? ("ছাড় / পার্টনার ডিসকাউন্ট: " . ame_memo_paper_money($pay_partner, true) . "\n") : '')
     . $after_label . ": " . ame_memo_paper_money($after) . "\n"
     . "ধন্যবাদ!";
 $wa_url = 'https://wa.me/' . ($wa_phone !== '' ? $wa_phone : '') . '?text=' . rawurlencode($wa_text);
@@ -236,11 +240,24 @@ if (function_exists('ame_global_responsive_tier_script_echo')) {
                 </span></td>
                 <td class="tr" data-k="টাকা"><span class="cpay-val" style="font-weight:700;"><?php echo number_format($pay_amount, 2); ?></span></td>
             </tr>
-            <?php if ($pay_discount > 0.009): ?>
+            <?php
+            $pay_row_no = 1;
+            if ($pay_discount > 0.009):
+                $pay_row_no++;
+            ?>
             <tr>
-                <td class="tc" data-k="নং"><span class="cpay-val">2</span></td>
+                <td class="tc" data-k="নং"><span class="cpay-val"><?php echo (int)$pay_row_no; ?></span></td>
                 <td data-k="বিবরণ"><span class="cpay-val"><span style="font-weight:600;">ডিসকাউন্ট</span></span></td>
                 <td class="tr" data-k="টাকা"><span class="cpay-val" style="font-weight:700;"><?php echo number_format($pay_discount, 2); ?></span></td>
+            </tr>
+            <?php endif; ?>
+            <?php if ($pay_partner > 0.009):
+                $pay_row_no++;
+            ?>
+            <tr>
+                <td class="tc" data-k="নং"><span class="cpay-val"><?php echo (int)$pay_row_no; ?></span></td>
+                <td data-k="বিবরণ"><span class="cpay-val"><span style="font-weight:600;">ছাড় / পার্টনার ডিসকাউন্ট</span></span></td>
+                <td class="tr" data-k="টাকা"><span class="cpay-val" style="font-weight:700;"><?php echo number_format($pay_partner, 2); ?></span></td>
             </tr>
             <?php endif; ?>
         </tbody>
@@ -253,21 +270,35 @@ if (function_exists('ame_global_responsive_tier_script_echo')) {
             <span>−৳<?php echo number_format($pay_discount, 2); ?></span>
         </div>
         <?php endif; ?>
+        <?php if ($pay_partner > 0.009): ?>
+        <div class="memo-sum-row" style="color:#DC2626;">
+            <span>ছাড় / পার্টনার ডিসকাউন্ট:</span>
+            <span>৳<?php echo number_format($pay_partner, 2); ?></span>
+        </div>
+        <?php endif; ?>
 
         <div class="memo-sum-row sabek-box">
             <div class="sabek-line" style="<?php echo (float)$pay_ledger['previous'] < -0.009 ? 'color:#15803D;font-weight:700;' : ''; ?>">
                 <span><?php echo htmlspecialchars((string)$pay_ledger['prev_label'], ENT_QUOTES, 'UTF-8'); ?></span>
                 <span><?php echo htmlspecialchars(ame_memo_paper_money((float)$pay_ledger['previous'], true), ENT_QUOTES, 'UTF-8'); ?></span>
             </div>
-            <?php if ($pay_discount > 0.009): ?>
+            <?php if ($pay_discount > 0.009 || $pay_partner > 0.009): ?>
             <div class="sabek-line">
                 <span>নগদ জমা (−)</span>
                 <span><?php echo htmlspecialchars(ame_memo_paper_money(-$pay_amount, true), ENT_QUOTES, 'UTF-8'); ?></span>
             </div>
+            <?php if ($pay_discount > 0.009): ?>
             <div class="sabek-line">
                 <span>ডিসকাউন্ট (−)</span>
                 <span><?php echo htmlspecialchars(ame_memo_paper_money(-$pay_discount, true), ENT_QUOTES, 'UTF-8'); ?></span>
             </div>
+            <?php endif; ?>
+            <?php if ($pay_partner > 0.009): ?>
+            <div class="sabek-line">
+                <span>ছাড় / পার্টনার ডিসকাউন্ট (−)</span>
+                <span><?php echo htmlspecialchars(ame_memo_paper_money(-$pay_partner, true), ENT_QUOTES, 'UTF-8'); ?></span>
+            </div>
+            <?php endif; ?>
             <?php else: ?>
             <div class="sabek-line">
                 <span>পেমেন্ট (−)</span>

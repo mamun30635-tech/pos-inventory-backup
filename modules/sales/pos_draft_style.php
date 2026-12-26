@@ -187,6 +187,63 @@
     white-space: nowrap;
 }
 
+#draftDrawer .ame-memo-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 120px;
+    padding: 28px 12px;
+    box-sizing: border-box;
+}
+
+#draftDrawer .ame-memo-spinner {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    border: 2.5px solid var(--pos-c-d8e1ec);
+    border-top-color: var(--brand-navy);
+    border-radius: 50%;
+    animation: ameMemoSpin 0.55s linear infinite;
+}
+
+#draftDrawer .ame-memo-sentinel {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 8px;
+}
+
+#draftDrawer .ame-memo-sentinel.is-loading {
+    min-height: 32px;
+    position: relative;
+}
+
+#draftDrawer .ame-memo-sentinel.is-loading::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    border: 2px solid var(--pos-c-d8e1ec);
+    border-top-color: var(--brand-navy);
+    border-radius: 50%;
+    animation: ameMemoSpin 0.55s linear infinite;
+}
+
+#draftDrawer .ame-memo-meta {
+    color: var(--pos-c-64748b);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+@keyframes ameMemoSpin {
+    to { transform: rotate(360deg); }
+}
+
 @media (min-width: 540px) {
     #draftDrawer .ame-memo-acts .ame-memo-edit {
         flex: 0 0 auto;
@@ -769,7 +826,9 @@ html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-acts .ame-me
     .ame-draft-toast,
     .ame-draft-ticket,
     .ame-draft-stamp,
-    .ame-draft-stamp .ame-draft-check {
+    .ame-draft-stamp .ame-draft-check,
+    #draftDrawer .ame-memo-spinner,
+    #draftDrawer .ame-memo-sentinel.is-loading::after {
         animation: none;
     }
 }

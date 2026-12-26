@@ -85,6 +85,7 @@
             copiedBtn: 'Copied',
             ticketLabel: 'Draft no.',
             loading: 'Loading drafts...',
+            loadingMore: 'Loading more...',
             empty: 'No active drafts were found.',
             failed: 'The draft operation failed.',
             load: 'Edit Draft',
@@ -115,6 +116,7 @@
             copiedBtn: 'কপি হয়েছে',
             ticketLabel: 'ড্রাফট নং',
             loading: 'ড্রাফট তালিকা লোড হচ্ছে...',
+            loadingMore: 'আরও লোড হচ্ছে...',
             empty: 'কোনো সক্রিয় ড্রাফট পাওয়া যায়নি।',
             failed: 'ড্রাফট কার্যক্রম সম্পন্ন করা যায়নি।',
             load: 'ড্রাফট সম্পাদনা',
@@ -137,13 +139,18 @@
         };
 
     let draftCache = [];
+    let draftCacheValid = false;
     const DRAFT_BATCH_SIZE = 16;
+    const DRAFT_PAGE_SIZE = 20;
     let draftRenderCount = 0;
+    let draftHasMore = false;
+    let draftNextOffset = 0;
     let draftSentinel = null;
     let draftObserver = null;
     let draftListBound = false;
     let draftBusy = false;
     let draftListLoading = false;
+    let draftPageLoading = false;
     let draftAppending = false;
 
     function draftListNode() {
@@ -594,6 +601,7 @@
                 window.ameClearPosSale();
             }
 
+            invalidateDraftListCache();
             await showDraftNotice({
                 title: words.savedTitle,
                 hint: words.savedHint,
@@ -621,8 +629,15 @@
         drawer.setAttribute('aria-hidden', 'false');
         bindDraftListEvents();
         const box = draftListNode();
-        if (box && draftCache.length > 0 && box.querySelector('.ame-memo-card')) {
-            loadDraftList(true);
+        if (draftCacheValid) {
+            if (
+                box
+                && !box.querySelector('.ame-memo-card')
+                && !box.querySelector('.ame-memo-empty')
+                && !box.querySelector('.ame-memo-loading')
+            ) {
+                paintDraftPage();
+            }
             return;
         }
         loadDraftList(false);
@@ -704,6 +719,29 @@
         teardownDraftSentinel();
         box.replaceChildren();
         box.appendChild(node);
+    }
+
+    function loadingNode(text) {
+        const wrap = document.createElement('div');
+        wrap.className = 'ame-memo-loading';
+        wrap.setAttribute('role', 'status');
+        wrap.setAttribute('aria-live', 'polite');
+        const spin = document.createElement('span');
+        spin.className = 'ame-memo-spinner';
+        spin.setAttribute('aria-hidden', 'true');
+        const p = document.createElement('p');
+        p.className = 'ame-memo-empty';
+        p.textContent = text || words.loading;
+        wrap.append(spin, p);
+        return wrap;
+    }
+
+    function invalidateDraftListCache() {
+        draftCacheValid = false;
+        draftCache = [];
+        draftHasMore = false;
+        draftNextOffset = 0;
+        draftRenderCount = 0;
     }
 
     function memoActs(kind, item) {
@@ -796,11 +834,18 @@
 
     function onDraftListScroll() {
         const box = draftListNode();
-        if (!box || draftRenderCount >= draftCache.length) {
+        if (!box) {
             return;
         }
-        if (box.scrollTop + box.clientHeight + 96 >= box.scrollHeight) {
+        if (box.scrollTop + box.clientHeight + 96 < box.scrollHeight) {
+            return;
+        }
+        if (draftRenderCount < draftCache.length) {
             appendDraftBatch();
+            return;
+        }
+        if (draftHasMore) {
+            loadDraftNextPage();
         }
     }
 
@@ -819,7 +864,7 @@
     }
 
     function ensureDraftSentinel(box) {
-        if (!box || draftRenderCount >= draftCache.length) {
+        if (!box || (draftRenderCount >= draftCache.length && !draftHasMore)) {
             teardownDraftSentinel();
             return;
         }
@@ -836,8 +881,15 @@
         }
         if (!draftObserver) {
             draftObserver = new IntersectionObserver(function (entries) {
-                if (entries.some(function (entry) { return entry.isIntersecting; })) {
+                if (!entries.some(function (entry) { return entry.isIntersecting; })) {
+                    return;
+                }
+                if (draftRenderCount < draftCache.length) {
                     appendDraftBatch();
+                    return;
+                }
+                if (draftHasMore) {
+                    loadDraftNextPage();
                 }
             }, { root: box, rootMargin: '120px' });
         }
@@ -865,13 +917,16 @@
         const whoLine = document.createElement('div');
         whoLine.className = 'ame-memo-who';
         whoLine.textContent = who;
+        const when = formatSaleTime(draft.updated_at || draft.sale_date || '');
+        if (when) {
+            const timeLine = document.createElement('div');
+            timeLine.className = 'ame-memo-meta';
+            timeLine.textContent = when;
+            card.append(idLine, whoLine, timeLine, memoActs('draft', draft));
+            return card;
+        }
         card.append(idLine, whoLine, memoActs('draft', draft));
         return card;
-    }
-
-    function renderDraftList(drafts) {
-        draftCache = Array.isArray(drafts) ? drafts : [];
-        paintDraftPage();
     }
 
     function paintDraftPage() {
@@ -895,8 +950,10 @@
     function appendDraftBatch() {
         const box = draftListNode();
         if (draftAppending || !box || draftRenderCount >= draftCache.length) {
-            if (draftRenderCount >= draftCache.length) {
+            if (draftRenderCount >= draftCache.length && !draftHasMore) {
                 teardownDraftSentinel();
+            } else if (box && draftHasMore) {
+                ensureDraftSentinel(box);
             }
             return;
         }
@@ -920,8 +977,64 @@
             if (box.scrollHeight <= box.clientHeight + 48) {
                 window.requestAnimationFrame(appendDraftBatch);
             }
+        } else if (draftHasMore) {
+            ensureDraftSentinel(box);
+            if (box.scrollHeight <= box.clientHeight + 48) {
+                loadDraftNextPage();
+            }
         } else {
             teardownDraftSentinel();
+        }
+    }
+
+    function applyDraftPage(result, replace) {
+        const drafts = Array.isArray(result && result.drafts) ? result.drafts : [];
+        draftHasMore = Boolean(result && result.has_more);
+        if (replace) {
+            draftCache = drafts;
+            draftNextOffset = drafts.length;
+            draftCacheValid = true;
+            paintDraftPage();
+            return;
+        }
+        if (drafts.length === 0) {
+            draftHasMore = false;
+            teardownDraftSentinel();
+            return;
+        }
+        draftCache = draftCache.concat(drafts);
+        draftNextOffset = draftCache.length;
+        appendDraftBatch();
+    }
+
+    async function loadDraftNextPage() {
+        if (!draftHasMore || draftListLoading || draftPageLoading) {
+            return;
+        }
+        draftPageLoading = true;
+        if (draftSentinel) {
+            draftSentinel.classList.add('is-loading');
+            draftSentinel.setAttribute('aria-label', words.loadingMore);
+            draftSentinel.removeAttribute('aria-hidden');
+        }
+        try {
+            const result = await jsonRequest(
+                'draft_query.php?action=list&limit='
+                + DRAFT_PAGE_SIZE
+                + '&offset='
+                + encodeURIComponent(String(draftNextOffset))
+            );
+            applyDraftPage(result, false);
+        } catch (error) {
+            draftHasMore = false;
+            teardownDraftSentinel();
+        } finally {
+            draftPageLoading = false;
+            if (draftSentinel) {
+                draftSentinel.classList.remove('is-loading');
+                draftSentinel.removeAttribute('aria-label');
+                draftSentinel.setAttribute('aria-hidden', 'true');
+            }
         }
     }
 
@@ -930,23 +1043,29 @@
         if (!box || draftListLoading) {
             return;
         }
+        if (draftCacheValid && silent) {
+            return;
+        }
         bindDraftListEvents();
         draftListLoading = true;
         if (!silent) {
             draftCache = [];
             draftRenderCount = 0;
-            fillBoard(box, boardMessage(words.loading));
+            draftHasMore = false;
+            draftNextOffset = 0;
+            fillBoard(box, loadingNode(words.loading));
         }
 
         try {
             const result = await jsonRequest(
-                'draft_query.php?action=list'
+                'draft_query.php?action=list&limit='
+                + DRAFT_PAGE_SIZE
+                + '&offset=0'
             );
 
-            renderDraftList(result.drafts);
+            applyDraftPage(result, true);
         } catch (error) {
-            draftCache = [];
-            draftRenderCount = 0;
+            invalidateDraftListCache();
             fillBoard(box, boardMessage(error.message || words.failed));
         } finally {
             draftListLoading = false;
@@ -1185,6 +1304,7 @@
                 throw new Error(words.failed);
             }
 
+            invalidateDraftListCache();
             applyDraft(result.draft);
         } catch (error) {
             alert(error.message || words.failed);
@@ -1230,6 +1350,7 @@
                 }
             }
 
+            invalidateDraftListCache();
             loadDraftList();
         } catch (error) {
             alert(error.message || words.failed);

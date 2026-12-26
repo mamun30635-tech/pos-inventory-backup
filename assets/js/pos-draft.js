@@ -689,6 +689,16 @@
     function memoActs(kind, item) {
         const bar = document.createElement('div');
         bar.className = 'ame-memo-acts';
+        if (kind === 'draft') {
+            bar.classList.add('is-edit-only');
+            const loadButton = document.createElement('button');
+            loadButton.type = 'button';
+            loadButton.className = 'ame-memo-edit';
+            loadButton.dataset.draftId = String(item.id);
+            loadButton.textContent = words.load;
+            bar.appendChild(loadButton);
+            return bar;
+        }
         const printLink = document.createElement('a');
         printLink.href = 'invoice.php?id=' + encodeURIComponent(item.id);
         printLink.target = '_blank';
@@ -700,14 +710,6 @@
         shareLink.rel = 'noopener';
         shareLink.textContent = words.share;
         bar.append(printLink, shareLink);
-        if (kind === 'draft') {
-            const loadButton = document.createElement('button');
-            loadButton.type = 'button';
-            loadButton.className = 'ame-memo-edit';
-            loadButton.dataset.draftId = String(item.id);
-            loadButton.textContent = words.load;
-            bar.appendChild(loadButton);
-        }
         return bar;
     }
 

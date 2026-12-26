@@ -161,6 +161,64 @@
     box-sizing: border-box;
 }
 
+#draftDrawer .ame-memo-acts {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    width: 100%;
+    margin-top: 6px;
+}
+
+#draftDrawer .ame-memo-acts a {
+    display: none;
+}
+
+#draftDrawer .ame-memo-acts .ame-memo-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+@media (min-width: 540px) {
+    #draftDrawer .ame-memo-acts .ame-memo-edit {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 168px;
+    }
+}
+
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-acts a {
+    display: none !important;
+}
+
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-acts .ame-memo-edit {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+}
+
+@media (min-width: 540px) {
+    html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-acts .ame-memo-edit {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 168px !important;
+    }
+}
+
 .pos-recent-modal-header h3 {
     margin: 0;
     padding: 10px 12px;
@@ -716,4 +774,4 @@
     }
 }
 </style>
-<link rel="stylesheet" href="/assets/css/ame-pos-memo-center.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? (string)AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8'); ?>-v3">
+<link rel="stylesheet" href="/assets/css/ame-pos-memo-center.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? (string)AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8'); ?>-v4">

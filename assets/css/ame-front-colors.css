@@ -225,12 +225,25 @@ body:not(.ame-sales-pro) #main-content a[class*="btn"]:not(.hdr-icon-btn):not(.g
   cursor: pointer;
 }
 
-body:not(.ame-sales-pro) #main-content button:not(.hdr-icon-btn):not(.cus-suggest-item):not(.cus-photo-thumb) *,
-body:not(.ame-sales-pro) #main-content .btn *,
+body:not(.ame-sales-pro) #main-content button:not(.hdr-icon-btn):not(.cus-suggest-item):not(.cus-photo-thumb):not(.ghost):not(.btn-outline):not(.btn-secondary) *,
+body:not(.ame-sales-pro) #main-content .btn:not(.ghost):not(.btn-outline):not(.btn-secondary) *,
 body:not(.ame-sales-pro) #main-content .sup-add-btn *,
-body:not(.ame-sales-pro) #main-content a[class*="btn"]:not(.hdr-icon-btn) * {
+body:not(.ame-sales-pro) #main-content a[class*="btn"]:not(.hdr-icon-btn):not(.ghost):not(.btn-outline):not(.btn-secondary) * {
   color: var(--desk-white) !important;
   -webkit-text-fill-color: var(--desk-white) !important;
+}
+
+/* 10.98.1432 — navy/purple filled action links (a.ty-btn and other
+   a[class*="btn"] that are not .btn/.ghost): inner .ame-pair stays #fff.
+   Generic <button> / a.btn stay on box-icon-white (white box + colour). */
+html body:not(.ame-sales-pro) #main-content a[class*="btn"]:not(.btn):not(.hdr-icon-btn):not(.ghost):not(.btn-outline):not(.btn-secondary):not(.btn-danger) .ame-pair,
+html body:not(.ame-sales-pro) #main-content a[class*="btn"]:not(.btn):not(.hdr-icon-btn):not(.ghost):not(.btn-outline):not(.btn-secondary):not(.btn-danger) .ame-pair strong,
+html body:not(.ame-sales-pro) #main-content a[class*="btn"]:not(.btn):not(.hdr-icon-btn):not(.ghost):not(.btn-outline):not(.btn-secondary):not(.btn-danger) .ame-pair em,
+html body:not(.ame-sales-pro) #main-content a[class*="btn"]:not(.btn):not(.hdr-icon-btn):not(.ghost):not(.btn-outline):not(.btn-secondary):not(.btn-danger) :is(strong, em, span, b, small, i),
+html body:not(.ame-sales-pro) #main-content :is(.card-header, .panel-heading, .box-header, .cpay-card-head, .ame-box-head, .ame-phase, .stock-heading, .rstk-head, .ame-stock-now-head) :is(h1, h2, h3, h4, p, span, strong, small, b, em, i, .ame-pair, .ame-pair strong, .ame-pair em) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
 }
 
 body:not(.ame-sales-pro) #main-content .btn-secondary,

@@ -396,24 +396,43 @@ html body:not(.ame-sales-pro) #main-content .ty-wrap .ty-mast-total b {
   color: #15803d !important;
   -webkit-text-fill-color: #15803d !important;
 }
-html body:not(.ame-sales-pro) #main-content .ty-wrap .ty-btn,
-html body:not(.ame-sales-pro) #main-content .ty-wrap a.ty-btn {
-  background: #ffffff !important;
-  color: #1d4ed8 !important;
-  -webkit-text-fill-color: #1d4ed8 !important;
-  border: 2px solid #1d4ed8 !important;
+/* 10.98.1432 — toolbar CTAs keep navy/purple fill; type is #fff so
+   ame-pair strong/em is readable (global desk-navy fill was winning
+   the background, while this file had been painting dark pair text). */
+html body:not(.ame-sales-pro) #main-content .ty-wrap .ty-btn:not(.ghost),
+html body:not(.ame-sales-pro) #main-content .ty-wrap a.ty-btn:not(.ghost):not(.btn-outline) {
+  background: #003F8F !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 0 !important;
 }
-html body:not(.ame-sales-pro) #main-content .ty-wrap .ty-btn *,
-html body:not(.ame-sales-pro) #main-content .ty-wrap a.ty-btn * {
-  color: #1d4ed8 !important;
-  -webkit-text-fill-color: #1d4ed8 !important;
+html body:not(.ame-sales-pro) #main-content .ty-wrap .ty-btn:not(.ghost) :is(.ame-pair, strong, em, span, b, small, i),
+html body:not(.ame-sales-pro) #main-content .ty-wrap a.ty-btn:not(.ghost):not(.btn-outline) :is(.ame-pair, strong, em, span, b, small, i) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   background: transparent !important;
 }
-html body:not(.ame-sales-pro) #main-content .ty-wrap .ty-toolbar a.ty-btn:last-of-type,
-html body:not(.ame-sales-pro) #main-content .ty-wrap .ty-toolbar a.ty-btn:last-of-type * {
-  color: #7c3aed !important;
-  -webkit-text-fill-color: #7c3aed !important;
-  border-color: #7c3aed !important;
+html body:not(.ame-sales-pro) #main-content .ty-wrap .ty-toolbar a.ty-btn:last-of-type {
+  background: #6D28D9 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html body:not(.ame-sales-pro) #main-content .ty-wrap .ty-toolbar a.ty-btn:last-of-type :is(.ame-pair, strong, em, span, b, small, i) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+}
+html body:not(.ame-sales-pro) #main-content .ty-wrap a.ty-btn.ghost {
+  background: #ffffff !important;
+  color: #003F8F !important;
+  -webkit-text-fill-color: #003F8F !important;
+  border: 2px solid #003F8F !important;
+}
+html body:not(.ame-sales-pro) #main-content .ty-wrap a.ty-btn.ghost :is(.ame-pair, strong, em, span, b, small, i) {
+  background: transparent !important;
+  color: #003F8F !important;
+  -webkit-text-fill-color: #003F8F !important;
+  border: 0 !important;
 }
 html body:not(.ame-sales-pro) #main-content .ty-wrap button.ty-star,
 html body:not(.ame-sales-pro) #main-content .ty-wrap .ty-star {

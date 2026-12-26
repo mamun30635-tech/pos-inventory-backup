@@ -944,6 +944,16 @@ html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > #amePosD
 html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > .ame-pos-top-recent-sales { order: 3 !important; }
 
 /* সাম্প্রতিক বিক্রয় · ড্রাফট মেমো — উল্লম্ব তালিকা, স্টিকি হেডার, ফুল-উইডথ কার্ড */
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .pos-recent-modal,
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .pos-draft-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  height: auto !important;
+  max-height: min(86dvh, 720px) !important;
+  overflow: hidden !important;
+}
 html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .pos-recent-modal-header {
   position: sticky !important;
   top: 0 !important;
@@ -960,18 +970,29 @@ html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .pos-recent-modal-head
 html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-board {
   display: flex !important;
   flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  flex: 1 1 auto !important;
   width: 100% !important;
   max-width: 100% !important;
-  max-height: 70vh !important;
+  min-height: 140px !important;
+  max-height: min(70vh, 560px) !important;
+  height: auto !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
+  padding: 8px 12px 12px !important;
+  -webkit-overflow-scrolling: touch !important;
 }
 html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-card {
   display: flex !important;
   flex-direction: column !important;
+  flex: 0 0 auto !important;
   width: 100% !important;
   max-width: 100% !important;
+  min-height: 72px !important;
   box-sizing: border-box !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-acts {
   display: flex !important;

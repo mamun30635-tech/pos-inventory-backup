@@ -25,7 +25,7 @@
         'draftDrawer'
     );
 
-    const listBox = document.getElementById(
+    let listBox = document.getElementById(
         'draftList'
     );
 
@@ -137,8 +137,21 @@
         };
 
     let draftCache = [];
-
+    const DRAFT_BATCH_SIZE = 16;
+    let draftRenderCount = 0;
+    let draftSentinel = null;
+    let draftObserver = null;
+    let draftListBound = false;
     let draftBusy = false;
+    let draftListLoading = false;
+    let draftAppending = false;
+
+    function draftListNode() {
+        if (!listBox || !listBox.isConnected) {
+            listBox = document.getElementById('draftList');
+        }
+        return listBox;
+    }
 
     function element(id) {
         return document.getElementById(id);
@@ -586,7 +599,13 @@
     function showDrawer() {
         drawer.classList.add('open');
         drawer.setAttribute('aria-hidden', 'false');
-        loadDraftList();
+        bindDraftListEvents();
+        const box = draftListNode();
+        if (box && draftCache.length > 0 && box.querySelector('.ame-memo-card')) {
+            loadDraftList(true);
+            return;
+        }
+        loadDraftList(false);
     }
 
     function hideDrawer() {
@@ -662,6 +681,7 @@
         if (!box) {
             return;
         }
+        teardownDraftSentinel();
         box.replaceChildren();
         box.appendChild(node);
     }
@@ -684,12 +704,8 @@
             const loadButton = document.createElement('button');
             loadButton.type = 'button';
             loadButton.className = 'ame-memo-edit';
+            loadButton.dataset.draftId = String(item.id);
             loadButton.textContent = words.load;
-            loadButton.addEventListener('click', function (event) {
-                event.preventDefault();
-                event.stopPropagation();
-                openDraftMemo(item.id);
-            });
             bar.appendChild(loadButton);
         }
         return bar;
@@ -717,60 +733,188 @@
 
     var highlightDraftId = '';
 
+    function bindDraftListEvents() {
+        const box = draftListNode();
+        if (!box || draftListBound) {
+            return;
+        }
+        draftListBound = true;
+        box.addEventListener('click', onDraftListClick);
+        box.addEventListener('keydown', onDraftListKey);
+        box.addEventListener('scroll', onDraftListScroll, { passive: true });
+    }
+
+    function onDraftListClick(event) {
+        const edit = event.target.closest('.ame-memo-edit');
+        if (edit && draftListNode() && draftListNode().contains(edit)) {
+            event.preventDefault();
+            event.stopPropagation();
+            openDraftMemo(edit.dataset.draftId);
+            return;
+        }
+        const card = event.target.closest('.ame-memo-card');
+        if (!card || event.target.closest('a, button')) {
+            return;
+        }
+        event.preventDefault();
+        openDraftMemo(card.dataset.draftId);
+    }
+
+    function onDraftListKey(event) {
+        if (event.key !== 'Enter' && event.key !== ' ') {
+            return;
+        }
+        const card = event.target.closest('.ame-memo-card');
+        if (!card || event.target.closest('a, button')) {
+            return;
+        }
+        event.preventDefault();
+        openDraftMemo(card.dataset.draftId);
+    }
+
+    function onDraftListScroll() {
+        const box = draftListNode();
+        if (!box || draftRenderCount >= draftCache.length) {
+            return;
+        }
+        if (box.scrollTop + box.clientHeight + 96 >= box.scrollHeight) {
+            appendDraftBatch();
+        }
+    }
+
+    function teardownDraftSentinel() {
+        if (draftObserver && draftSentinel) {
+            try {
+                draftObserver.unobserve(draftSentinel);
+            } catch (error) {
+                /* ignore */
+            }
+        }
+        if (draftSentinel && draftSentinel.parentNode) {
+            draftSentinel.parentNode.removeChild(draftSentinel);
+        }
+        draftSentinel = null;
+    }
+
+    function ensureDraftSentinel(box) {
+        if (!box || draftRenderCount >= draftCache.length) {
+            teardownDraftSentinel();
+            return;
+        }
+        if (!draftSentinel) {
+            draftSentinel = document.createElement('div');
+            draftSentinel.className = 'ame-memo-sentinel';
+            draftSentinel.setAttribute('aria-hidden', 'true');
+        }
+        if (draftSentinel.parentNode !== box) {
+            box.appendChild(draftSentinel);
+        }
+        if (!('IntersectionObserver' in window)) {
+            return;
+        }
+        if (!draftObserver) {
+            draftObserver = new IntersectionObserver(function (entries) {
+                if (entries.some(function (entry) { return entry.isIntersecting; })) {
+                    appendDraftBatch();
+                }
+            }, { root: box, rootMargin: '120px' });
+        }
+        draftObserver.observe(draftSentinel);
+    }
+
+    function buildDraftCard(draft) {
+        const card = document.createElement('article');
+        card.className = 'ame-memo-card';
+        card.dataset.draftId = String(draft.id);
+        if (
+            highlightDraftId
+            && String(draft.id) === String(highlightDraftId)
+        ) {
+            card.classList.add('is-reopened-highlight');
+        }
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        const inv = String(draft.invoice_number || '').trim();
+        const who = draftWho(draft);
+        card.setAttribute('aria-label', words.edit + ' · ' + (inv || who));
+        const idLine = document.createElement('div');
+        idLine.className = 'ame-memo-id';
+        idLine.textContent = inv || ('#' + draft.id);
+        const whoLine = document.createElement('div');
+        whoLine.className = 'ame-memo-who';
+        whoLine.textContent = who;
+        card.append(idLine, whoLine, memoActs('draft', draft));
+        return card;
+    }
+
     function renderDraftList(drafts) {
         draftCache = Array.isArray(drafts) ? drafts : [];
         paintDraftPage();
     }
 
     function paintDraftPage() {
-        listBox.replaceChildren();
+        const box = draftListNode();
+        if (!box) {
+            return;
+        }
+        bindDraftListEvents();
+        teardownDraftSentinel();
+        box.replaceChildren();
+        draftRenderCount = 0;
 
         if (draftCache.length === 0) {
-            fillBoard(listBox, boardMessage(words.empty));
+            fillBoard(box, boardMessage(words.empty));
             return;
         }
 
-        draftCache.forEach(function (draft) {
-            const card = document.createElement('article');
-            card.className = 'ame-memo-card';
-            if (
-                highlightDraftId
-                && String(draft.id) === String(highlightDraftId)
-            ) {
-                card.classList.add('is-reopened-highlight');
-            }
-            card.tabIndex = 0;
-            card.setAttribute('role', 'button');
-            const inv = String(draft.invoice_number || '').trim();
-            const who = draftWho(draft);
-            card.setAttribute('aria-label', words.edit + ' · ' + (inv || who));
-            card.addEventListener('click', function (event) {
-                if (event.target.closest('a, button')) {
-                    return;
-                }
-                event.preventDefault();
-                openDraftMemo(draft.id);
-            });
-            card.addEventListener('keydown', function (event) {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    openDraftMemo(draft.id);
-                }
-            });
-            const idLine = document.createElement('div');
-            idLine.className = 'ame-memo-id';
-            idLine.textContent = inv || ('#' + draft.id);
-            const whoLine = document.createElement('div');
-            whoLine.className = 'ame-memo-who';
-            whoLine.textContent = who;
-            card.append(idLine, whoLine, memoActs('draft', draft));
-            listBox.appendChild(card);
-        });
+        appendDraftBatch();
     }
 
-    async function loadDraftList() {
-        draftCache = [];
-        fillBoard(listBox, boardMessage(words.loading));
+    function appendDraftBatch() {
+        const box = draftListNode();
+        if (draftAppending || !box || draftRenderCount >= draftCache.length) {
+            if (draftRenderCount >= draftCache.length) {
+                teardownDraftSentinel();
+            }
+            return;
+        }
+
+        draftAppending = true;
+        const frag = document.createDocumentFragment();
+        const end = Math.min(draftCache.length, draftRenderCount + DRAFT_BATCH_SIZE);
+        for (let i = draftRenderCount; i < end; i++) {
+            frag.appendChild(buildDraftCard(draftCache[i]));
+        }
+        if (draftSentinel && draftSentinel.parentNode === box) {
+            box.insertBefore(frag, draftSentinel);
+        } else {
+            box.appendChild(frag);
+        }
+        draftRenderCount = end;
+        draftAppending = false;
+
+        if (draftRenderCount < draftCache.length) {
+            ensureDraftSentinel(box);
+            if (box.scrollHeight <= box.clientHeight + 48) {
+                window.requestAnimationFrame(appendDraftBatch);
+            }
+        } else {
+            teardownDraftSentinel();
+        }
+    }
+
+    async function loadDraftList(silent) {
+        const box = draftListNode();
+        if (!box || draftListLoading) {
+            return;
+        }
+        bindDraftListEvents();
+        draftListLoading = true;
+        if (!silent) {
+            draftCache = [];
+            draftRenderCount = 0;
+            fillBoard(box, boardMessage(words.loading));
+        }
 
         try {
             const result = await jsonRequest(
@@ -780,7 +924,10 @@
             renderDraftList(result.drafts);
         } catch (error) {
             draftCache = [];
-            fillBoard(listBox, boardMessage(error.message || words.failed));
+            draftRenderCount = 0;
+            fillBoard(box, boardMessage(error.message || words.failed));
+        } finally {
+            draftListLoading = false;
         }
     }
 
@@ -1063,7 +1210,7 @@
         saveDraft
     );
 
-    openButton.addEventListener(
+    openButton?.addEventListener(
         'click',
         function () {
             hideFlyout();

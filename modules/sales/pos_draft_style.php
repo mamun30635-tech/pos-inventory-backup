@@ -137,15 +137,27 @@
 }
 
 #draftDrawer .ame-memo-board {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
     overflow-x: hidden;
     overflow-y: auto;
-    max-height: 70vh;
+    min-height: 140px;
+    max-height: min(70vh, 560px);
     width: 100%;
+    padding: 8px 12px 12px;
+    box-sizing: border-box;
+    -webkit-overflow-scrolling: touch;
 }
 
 #draftDrawer .ame-memo-card {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
     width: 100%;
     max-width: 100%;
+    min-height: 72px;
     box-sizing: border-box;
 }
 
@@ -704,4 +716,4 @@
     }
 }
 </style>
-<link rel="stylesheet" href="/assets/css/ame-pos-memo-center.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? (string)AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8'); ?>-v2">
+<link rel="stylesheet" href="/assets/css/ame-pos-memo-center.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? (string)AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8'); ?>-v3">

@@ -743,6 +743,8 @@ if (isset($db) && $db instanceof mysqli) {
         }
     }
 
+    window.ameApplyAlwaysWholesalePriceMode = applyAlwaysWholesalePriceMode;
+
     function ensurePartyOption(rec) {
         if (!select || !rec || !rec.id) {
             return null;

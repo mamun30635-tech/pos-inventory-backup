@@ -355,8 +355,15 @@ try {
         $customer_code = '';
         $customer_due = 0.0;
         $customer_credit = 0.0;
+        $customer_always_wholesale = false;
         if (!empty($draft['customer_id'])) {
             $cid = (int)$draft['customer_id'];
+            if (is_file(__DIR__ . '/../../includes/customer_wholesale_col.php')) {
+                require_once __DIR__ . '/../../includes/customer_wholesale_col.php';
+            }
+            $wholesale_col = function_exists('ame_customer_wholesale_col_ready')
+                && ame_customer_wholesale_col_ready($db);
+            $wholesale_sel = $wholesale_col ? ', always_wholesale' : '';
             $customer_stmt = $db->prepare(
                 "SELECT
                     name,
@@ -365,10 +372,26 @@ try {
                     customer_code,
                     receivable_balance,
                     credit_limit
+                    {$wholesale_sel}
                  FROM customers
                  WHERE id = ?
                  LIMIT 1"
             );
+            if (!$customer_stmt && $wholesale_col) {
+                $wholesale_col = false;
+                $customer_stmt = $db->prepare(
+                    "SELECT
+                        name,
+                        phone,
+                        alt_phone,
+                        customer_code,
+                        receivable_balance,
+                        credit_limit
+                     FROM customers
+                     WHERE id = ?
+                     LIMIT 1"
+                );
+            }
             if ($customer_stmt) {
                 $customer_stmt->bind_param('i', $cid);
                 $customer_stmt->execute();
@@ -384,6 +407,8 @@ try {
                     );
                     $customer_due = (float)($customer_row['receivable_balance'] ?? 0);
                     $customer_credit = (float)($customer_row['credit_limit'] ?? 0);
+                    $customer_always_wholesale = $wholesale_col
+                        && !empty($customer_row['always_wholesale']);
                 }
             }
         }
@@ -410,6 +435,8 @@ try {
                     'customer_code' => $customer_code,
                     'customer_due' => $customer_due,
                     'customer_credit' => $customer_credit,
+                    'customer_always_wholesale' => $customer_always_wholesale,
+                    'always_wholesale' => $customer_always_wholesale,
                     'guest_customer_name' =>
                         (string)(
                             $draft['guest_customer_name']

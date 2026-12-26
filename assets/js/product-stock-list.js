@@ -22,54 +22,82 @@
         input.value = String(n);
     }
 
-    document.querySelectorAll('.psl-edit').forEach(function (form) {
-        var input = form.querySelector('.psl-qty');
-        var minus = form.querySelector('.psl-minus');
-        var plus = form.querySelector('.psl-plus');
-        if (minus) {
-            minus.addEventListener('click', function () {
-                setQty(input, qtyValue(input) - 1);
-            });
+    function inputFor(button) {
+        var step = button.closest('.psl-step');
+        if (!step) return null;
+        return step.querySelector('.psl-qty, .psl-alert');
+    }
+
+    document.querySelectorAll('.psl-minus, .psl-plus').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var input = inputFor(button);
+            var delta = button.classList.contains('psl-plus') ? 1 : -1;
+            setQty(input, qtyValue(input) + delta);
+        });
+    });
+
+    function applyResult(row, result, mode) {
+        if (!result.ok) {
+            showFlash((result.data && result.data.message) || cfg.fail || 'আপডেট হয়নি।', true);
+            return;
         }
-        if (plus) {
-            plus.addEventListener('click', function () {
-                setQty(input, qtyValue(input) + 1);
-            });
+        if (row) {
+            row.classList.add('is-saved');
+            if (result.data.stock != null) {
+                var stock = String(result.data.stock);
+                row.setAttribute('data-stock', stock);
+                var now = row.querySelector('.psl-now');
+                if (now) now.textContent = stock;
+                setQty(row.querySelector('.psl-qty'), stock);
+            }
+            if (result.data.min_stock != null) {
+                var alert = String(result.data.min_stock);
+                row.setAttribute('data-alert', alert);
+                var alertNow = row.querySelector('.psl-alert-now');
+                if (alertNow) alertNow.textContent = alert;
+                setQty(row.querySelector('.psl-alert'), alert);
+            }
         }
+        var okText = mode === 'alert'
+            ? (cfg.alertOk || result.data.message)
+            : (result.data.message || cfg.ok);
+        showFlash(okText || 'সেভ হয়েছে।', false);
+    }
+
+    function postForm(form, mode, button) {
+        if (!form) return;
+        if (button) button.disabled = true;
+        var body = new FormData(form);
+        body.set('save', mode);
+        fetch(form.action, {
+            method: 'POST',
+            body: body,
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(function (res) {
+            return res.json().then(function (data) {
+                return { ok: res.ok && data && data.ok, data: data || {} };
+            });
+        }).then(function (result) {
+            applyResult(form.closest('.psl-row'), result, mode);
+        }).catch(function () {
+            showFlash(cfg.fail || 'আপডেট হয়নি।', true);
+        }).finally(function () {
+            if (button) button.disabled = false;
+        });
+    }
+
+    document.querySelectorAll('.psl-edit[id]').forEach(function (form) {
         form.addEventListener('submit', function (ev) {
             ev.preventDefault();
-            var row = form.closest('.psl-row');
-            var save = form.querySelector('.psl-save');
-            if (save) save.disabled = true;
-            var body = new FormData(form);
-            fetch(form.action, {
-                method: 'POST',
-                body: body,
-                credentials: 'same-origin',
-                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-            }).then(function (res) {
-                return res.json().then(function (data) {
-                    return { ok: res.ok && data && data.ok, data: data || {} };
-                });
-            }).then(function (result) {
-                if (!result.ok) {
-                    showFlash((result.data && result.data.message) || cfg.fail || 'স্টক আপডেট হয়নি।', true);
-                    return;
-                }
-                var stock = result.data.stock != null ? String(result.data.stock) : String(qtyValue(input));
-                if (row) {
-                    row.setAttribute('data-stock', stock);
-                    row.classList.add('is-saved');
-                    var now = row.querySelector('.psl-now');
-                    if (now) now.textContent = stock;
-                }
-                setQty(input, stock);
-                showFlash(result.data.message || cfg.ok || 'স্টক আপডেট হয়েছে।', false);
-            }).catch(function () {
-                showFlash(cfg.fail || 'স্টক আপডেট হয়নি।', true);
-            }).finally(function () {
-                if (save) save.disabled = false;
-            });
+            postForm(form, 'both', form.querySelector('.psl-save'));
+        });
+    });
+
+    document.querySelectorAll('.psl-alert-save').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var form = document.getElementById(button.getAttribute('data-form') || '');
+            postForm(form, 'alert', button);
         });
     });
 })();

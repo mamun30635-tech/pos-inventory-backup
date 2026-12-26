@@ -20,6 +20,11 @@ $reply = static function (bool $ok, string $message, array $extra = []) use ($wa
     exit;
 };
 
+$fmt = static function (float $n): string {
+    $shown = rtrim(rtrim(number_format($n, 3, '.', ''), '0'), '.');
+    return $shown === '' ? '0' : $shown;
+};
+
 if (!ame_stock_alert_can_view($db)) {
     http_response_code(403);
     $reply(false, 'এই অংশ ব্যবহারের অনুমতি নেই।');
@@ -35,17 +40,37 @@ require_post();
 csrf_verify();
 
 $product_id = (int)($_POST['product_id'] ?? 0);
-$raw_qty = trim((string)($_POST['qty'] ?? ''));
-if ($product_id <= 0 || $raw_qty === '' || !is_numeric($raw_qty)) {
-    $reply(false, 'পণ্য বা স্টকের সংখ্যা ঠিক নেই।');
+$save = trim((string)($_POST['save'] ?? 'both'));
+if (!in_array($save, ['both', 'stock', 'alert'], true)) {
+    $save = 'both';
 }
 
-$qty = round((float)$raw_qty, 3);
-if ($qty < 0) {
+$want_stock = $save === 'both' || $save === 'stock';
+$want_alert = $save === 'both' || $save === 'alert';
+
+$raw_qty = trim((string)($_POST['qty'] ?? ''));
+$raw_alert = trim((string)($_POST['min_stock'] ?? ''));
+
+if ($product_id <= 0) {
+    $reply(false, 'পণ্য ঠিক নেই।');
+}
+if ($want_stock && ($raw_qty === '' || !is_numeric($raw_qty))) {
+    $reply(false, 'স্টকের সংখ্যা ঠিক নেই।');
+}
+if ($want_alert && ($raw_alert === '' || !is_numeric($raw_alert))) {
+    $reply(false, 'স্টক অ্যালার্টের সংখ্যা ঠিক নেই।');
+}
+
+$qty = $want_stock ? round((float)$raw_qty, 3) : null;
+$alert = $want_alert ? round((float)$raw_alert, 3) : null;
+if ($qty !== null && $qty < 0) {
     $reply(false, 'স্টক শূন্যের নিচে নামানো যায় না।');
 }
+if ($alert !== null && $alert < 0) {
+    $reply(false, 'স্টক অ্যালার্ট শূন্যের নিচে নামানো যায় না।');
+}
 
-$check = $db->prepare('SELECT id FROM products WHERE id = ? LIMIT 1');
+$check = $db->prepare('SELECT id, COALESCE(min_stock, 0) AS min_stock FROM products WHERE id = ? LIMIT 1');
 if (!$check) {
     $reply(false, 'পণ্য যাচাই হয়নি।');
 }
@@ -62,31 +87,50 @@ if ($store_id <= 0 && function_exists('ame_default_store_id')) {
     $store_id = (int)ame_default_store_id($db);
 }
 
-$saved = false;
-if ($store_id > 0 && function_exists('ame_store_stock_set')) {
-    $saved = (bool)ame_store_stock_set($db, $store_id, $product_id, $qty);
-} else {
-    $upd = $db->prepare('UPDATE products SET stock = ? WHERE id = ?');
-    if ($upd) {
-        $upd->bind_param('di', $qty, $product_id);
-        $saved = $upd->execute();
-        $upd->close();
+if ($want_stock && $qty !== null) {
+    $saved = false;
+    if ($store_id > 0 && function_exists('ame_store_stock_set')) {
+        $saved = (bool)ame_store_stock_set($db, $store_id, $product_id, $qty);
+    } else {
+        $upd = $db->prepare('UPDATE products SET stock = ? WHERE id = ?');
+        if ($upd) {
+            $upd->bind_param('di', $qty, $product_id);
+            $saved = $upd->execute();
+            $upd->close();
+        }
+    }
+    if (!$saved) {
+        $reply(false, 'স্টক আপডেট হয়নি।');
     }
 }
 
-if (!$saved) {
-    $reply(false, 'স্টক আপডেট হয়নি।');
+if ($want_alert && $alert !== null) {
+    $upd = $db->prepare('UPDATE products SET min_stock = ? WHERE id = ?');
+    if (!$upd) {
+        $reply(false, 'স্টক অ্যালার্ট আপডেট হয়নি।');
+    }
+    $upd->bind_param('di', $alert, $product_id);
+    $alert_saved = $upd->execute();
+    $upd->close();
+    if (!$alert_saved) {
+        $reply(false, 'স্টক অ্যালার্ট আপডেট হয়নি।');
+    }
 }
 
 if (session_status() === PHP_SESSION_ACTIVE) {
     unset($_SESSION['ame_stock_badge']);
 }
 
-$shown = rtrim(rtrim(number_format($qty, 3, '.', ''), '0'), '.');
-if ($shown === '') {
-    $shown = '0';
+$extra = ['product_id' => $product_id];
+if ($qty !== null) {
+    $extra['stock'] = $fmt($qty);
 }
-$reply(true, 'স্টক আপডেট হয়েছে।', [
-    'product_id' => $product_id,
-    'stock' => $shown,
-]);
+$extra['min_stock'] = $fmt($alert !== null ? $alert : (float)($found['min_stock'] ?? 0));
+
+$message = 'স্টক ও স্টক অ্যালার্ট আপডেট হয়েছে।';
+if ($save === 'stock') {
+    $message = 'স্টক আপডেট হয়েছে।';
+} elseif ($save === 'alert') {
+    $message = 'স্টক অ্যালার্ট আপডেট হয়েছে।';
+}
+$reply(true, $message, $extra);

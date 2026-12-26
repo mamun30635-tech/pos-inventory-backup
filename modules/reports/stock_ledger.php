@@ -26,7 +26,8 @@ if (($_GET['export'] ?? '') === 'csv' && $product_id > 0) {
     $running = 0;
     while ($row = $stmt->get_result()->fetch_assoc()) {
         $running += $row['sign'] * (float)$row['qty'];
-        $csv_rows[] = [$row['d'], $row['label'], $row['qty'], $running];
+        $move_label = ((int)$row['sign'] < 0) ? ame_l('বিক্রয়', 'Sale') : ame_l('ক্রয়', 'Purchase');
+        $csv_rows[] = [$row['d'], $move_label, $row['qty'], $running];
     }
     report_export_csv('stock_ledger', ['তারিখ', 'বিবরণ', 'পরিমাণ', 'ব্যালেন্স'], $csv_rows);
 }
@@ -55,7 +56,8 @@ if ($product_id > 0) {
     $running = 0;
     while ($row = $stmt->get_result()->fetch_assoc()) {
         $running += $row['sign'] * (float)$row['qty'];
-        $ledger_rows[] = ['date' => $row['d'], 'label' => $row['label'], 'qty' => $row['qty'], 'sign' => $row['sign'], 'balance' => $running];
+        $move_label = ((int)$row['sign'] < 0) ? ame_l('বিক্রয়', 'Sale') : ame_l('ক্রয়', 'Purchase');
+        $ledger_rows[] = ['date' => $row['d'], 'label' => $move_label, 'qty' => $row['qty'], 'sign' => $row['sign'], 'balance' => $running];
     }
 }
 
@@ -85,7 +87,7 @@ $ame_slip = [
 ];
 ?>
 <div style="padding: 15px;">
-    <?php report_header('স্টক লেজার (Stock Ledger)', '📒', $csv_url); ?>
+    <?php report_header(ame_l('স্টক লেজার', 'Stock Ledger'), '📒', $csv_url); ?>
     <?php report_date_filter($start_date, $end_date, $product_select_html); ?>
 
     <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>

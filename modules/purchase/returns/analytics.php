@@ -116,7 +116,7 @@ $ame_slip = [
 ];
 ?>
 <div style="padding: 15px;">
-    <?php report_header('Purchase Return Analytics', '📊', $csv_url); ?>
+    <?php report_header(ame_l('ক্রয় ফেরত বিশ্লেষণ', 'Purchase Return Analytics'), '📊', $csv_url); ?>
     <?php report_date_filter($start_date, $end_date); ?>
     <?php include __DIR__ . '/../../../partials/customer_slip_share.php'; ?>
     <div id="ame-slip">

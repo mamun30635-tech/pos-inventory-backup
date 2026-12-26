@@ -37,7 +37,7 @@ if (($_GET['export'] ?? '') === 'csv') {
     $csv_rows = [];
     if ($stmt) {
         while ($row = $stmt->fetch_assoc()) {
-            $csv_rows[] = [$row['account_name'], $row['account_type'], ame_cb_num((float)$row['balance'])];
+            $csv_rows[] = [$row['account_name'], ame_account_type_label((string)$row['account_type']), ame_cb_num((float)$row['balance'])];
         }
     }
     report_export_csv('cash_bank_summary', ['অ্যাকাউন্ট', 'ধরন', 'ব্যালেন্স'], $csv_rows);
@@ -126,7 +126,7 @@ $ame_slip = [
       <?php if ($ame_cb_is_admin): ?>
       <a class="ty-btn ghost" href="?export=csv&amp;start_date=<?php echo htmlspecialchars($start_date, ENT_QUOTES, 'UTF-8'); ?>&amp;end_date=<?php echo htmlspecialchars($end_date, ENT_QUOTES, 'UTF-8'); ?>">CSV এক্সপোর্ট</a>
       <?php endif; ?>
-      <button class="ty-btn ghost" type="button" onclick="window.print()">প্রিন্ট / Print</button>
+      <button class="ty-btn ghost" type="button" onclick="window.print()"><?php echo htmlspecialchars(ame_l('প্রিন্ট', 'Print'), ENT_QUOTES, 'UTF-8'); ?></button>
     </div>
   </div>
 
@@ -175,7 +175,7 @@ $ame_slip = [
         $color = $type_colors[$type] ?? '#57534e';
     ?>
       <article style="--ty-chip: <?php echo htmlspecialchars($color, ENT_QUOTES, 'UTF-8'); ?>;">
-        <span><?php echo $icon . ' ' . htmlspecialchars((string)$type, ENT_QUOTES, 'UTF-8'); ?></span>
+        <span><?php echo $icon . ' ' . htmlspecialchars(ame_account_type_label((string)$type), ENT_QUOTES, 'UTF-8'); ?></span>
         <b><?php echo ame_cb_bal((float)$amt); ?></b>
       </article>
     <?php endforeach; ?>
@@ -215,7 +215,7 @@ $ame_slip = [
               </form>
             </td>
             <td class="name"><?php echo htmlspecialchars((string)$a['account_name'], ENT_QUOTES, 'UTF-8'); ?></td>
-            <td><em class="ty-chip" style="--ty-chip: <?php echo htmlspecialchars($color, ENT_QUOTES, 'UTF-8'); ?>;"><?php echo htmlspecialchars((string)$type, ENT_QUOTES, 'UTF-8'); ?></em></td>
+            <td><em class="ty-chip" style="--ty-chip: <?php echo htmlspecialchars($color, ENT_QUOTES, 'UTF-8'); ?>;"><?php echo htmlspecialchars(ame_account_type_label((string)$type), ENT_QUOTES, 'UTF-8'); ?></em></td>
             <td class="num<?php echo ($ame_cb_is_admin && (float)$a['balance'] < 0) ? ' neg' : ''; ?>"><?php echo ame_cb_bal((float)$a['balance']); ?></td>
           </tr>
           <?php endforeach; ?>

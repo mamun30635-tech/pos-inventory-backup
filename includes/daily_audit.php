@@ -312,32 +312,11 @@ function da_sale_open_sql(): string
 
 function da_ref_label(string $ref): string
 {
-    $map = [
-        'transfer' => 'অ্যাকাউন্ট ট্রান্সফার',
-        'account_transfer' => 'অ্যাকাউন্ট ট্রান্সফার',
-        'opening_balance' => 'প্রারম্ভিক ব্যালেন্স',
-        'reversal' => 'রিভার্সাল',
-        'balance_correction' => 'ব্যালেন্স সংশোধন',
-        'manual_income' => 'হাতে জমা / আয়',
-        'manual_expense' => 'হাতে খরচ',
-        'purchase' => 'পণ্য ক্রয়',
-        'supplier_payment' => 'সাপ্লায়ার পেমেন্ট',
-        'customer_advance' => 'কাস্টমার অ্যাডভান্স',
-        'sale' => 'বিক্রয়',
-        'sale_payment' => 'বিক্রয় আদায়',
-        'sale_return' => 'বিক্রয় ফেরত',
-        'salary_payment' => 'বেতন',
-        'shared_bill' => 'ভাগের বিল',
-        'loan_disbursement' => 'লোন গ্রহণ',
-        'loan_installment' => 'লোন কিস্তি',
-        'loan_charge' => 'লোন চার্জ',
-        'customer_refund' => 'কাস্টমার রিফান্ড',
-        'refund' => 'রিফান্ড',
-        'hire' => 'ভাড়া',
-        'rental' => 'ভাড়া',
-    ];
+    if (function_exists('ame_txn_label')) {
+        return ame_txn_label($ref);
+    }
     $key = strtolower(trim($ref));
-    return $map[$key] ?? ($ref !== '' ? $ref : 'অশ্রেণীবদ্ধ');
+    return $key !== '' ? $key : 'অশ্রেণীবদ্ধ';
 }
 
 function da_status_label(string $status): string

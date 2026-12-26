@@ -80,7 +80,7 @@ $ame_slip = [
     </div>
     <div class="csh-actions">
       <a class="csh-btn ghost" href="?export=csv">CSV</a>
-      <button class="csh-btn ghost" type="button" onclick="window.print()">প্রিন্ট / Print</button>
+      <button class="csh-btn ghost" type="button" onclick="window.print()"><?php echo htmlspecialchars(ame_l('প্রিন্ট', 'Print'), ENT_QUOTES, 'UTF-8'); ?></button>
     </div>
   </header>
 

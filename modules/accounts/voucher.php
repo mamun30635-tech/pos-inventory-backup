@@ -17,7 +17,7 @@ if (!$entry) {
     die('❌ এন্ট্রি খুঁজে পাওয়া যায়নি। <a href="list.php">ফিরে যান</a>');
 }
 
-$type_label = $entry['type'] === 'credit' ? 'জমা (Credit)' : 'খরচ (Debit)';
+$type_label = $entry['type'] === 'credit' ? ame_l('জমা', 'Credit') : ame_l('খরচ', 'Debit');
 $voucher_no = 'ACV-' . str_pad($ledger_id, 6, '0', STR_PAD_LEFT);
 ?>
 <!DOCTYPE html>
@@ -71,7 +71,7 @@ $voucher_no = 'ACV-' . str_pad($ledger_id, 6, '0', STR_PAD_LEFT);
         <div class="row"><span>সময়</span><span><?php echo date('h:i A', strtotime($entry['created_at'])); ?></span></div>
         <div class="row"><span>অ্যাকাউন্ট</span><span><?php echo htmlspecialchars($entry['account_name']); ?></span></div>
         <div class="row"><span>ধরন</span><span><?php echo $type_label; ?></span></div>
-        <div class="row"><span>রেফারেন্স</span><span><?php echo htmlspecialchars(strtoupper($entry['ref_type'])); ?></span></div>
+        <div class="row"><span>রেফারেন্স</span><span><?php echo htmlspecialchars(ame_txn_label((string)$entry['ref_type']), ENT_QUOTES, 'UTF-8'); ?></span></div>
         <div class="row"><span>বিবরণ</span><span><?php echo htmlspecialchars($entry['note']); ?></span></div>
     </div>
 

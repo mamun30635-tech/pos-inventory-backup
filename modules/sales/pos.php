@@ -315,7 +315,7 @@ if (typeof window.submitFinalSale !== 'function') {
     };
 }
 </script>
-<script src="/assets/js/pos-draft.js?v=<?php echo htmlspecialchars($ame_pos_asset, ENT_QUOTES, 'UTF-8'); ?>-ex81"></script>
+<script src="/assets/js/pos-draft.js?v=<?php echo htmlspecialchars($ame_pos_asset, ENT_QUOTES, 'UTF-8'); ?>-ex82"></script>
 <script src="/assets/js/ame-sale-desk.js?v=<?php echo htmlspecialchars($ame_pos_asset, ENT_QUOTES, 'UTF-8'); ?>"></script>
 <script src="/assets/js/pos-discount-zero.js?v=<?php echo htmlspecialchars($ame_pos_asset, ENT_QUOTES, 'UTF-8'); ?>"></script>
 <script src="/assets/js/pos-title-live.js?v=<?php echo htmlspecialchars($ame_pos_asset, ENT_QUOTES, 'UTF-8'); ?>"></script>

@@ -119,11 +119,16 @@
     background: #fff;
     border: 1px solid #D7DEE8;
     border-radius: 14px;
+    contain: content;
 }
 
 .psl-table {
     width: 100%;
     border-collapse: collapse;
+}
+
+.psl-row {
+    contain: layout style;
 }
 
 .psl-table th {
@@ -224,6 +229,48 @@
     white-space: nowrap;
 }
 
+.psl-col-act {
+    text-align: right;
+    width: 1%;
+    white-space: nowrap;
+}
+
+.psl-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 16px 0 0;
+    font-weight: 800;
+    color: #0B1E4D;
+}
+
+.psl-pager a,
+.psl-pager span,
+.psl-pager b {
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.psl-pager a {
+    background: #003F8F;
+    color: #fff;
+    text-decoration: none;
+}
+
+.psl-pager span.is-off {
+    background: #E8EEF5;
+    color: #64748B;
+}
+
+.psl-pager b {
+    min-width: 72px;
+}
+
 /* Global button styles stretch these controls. Keep minus, number, plus in one row. */
 html body.psl-body #main-content .psl-edit {
     display: flex !important;
@@ -274,10 +321,13 @@ html body.psl-body #main-content .psl-save {
     flex: 0 0 auto !important;
     width: auto !important;
     min-width: 104px !important;
-    width: 104px !important;
     max-width: 104px !important;
     height: 44px !important;
-    margin: 0 !important;
+    margin: 0 0 0 auto !important;
+}
+
+html body.psl-body #main-content .psl-col-act .psl-save {
+    margin-left: auto !important;
 }
 
 @media (max-width: 760px) {
@@ -305,6 +355,8 @@ html body.psl-body #main-content .psl-save {
         border-left: 5px solid #003F8F;
         border-radius: 14px;
         background: #fff;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 220px;
     }
 
     .psl-table td {
@@ -322,6 +374,11 @@ html body.psl-body #main-content .psl-save {
 
     .psl-table td:last-child {
         border-bottom: 0;
+        justify-content: flex-end;
+    }
+
+    html body.psl-body #main-content .psl-col-act .psl-save {
+        margin: 0 !important;
     }
 
     .psl-table td::before {
@@ -354,6 +411,10 @@ html body.psl-body #main-content .psl-save {
         flex: 1 0 100% !important;
         justify-content: flex-end !important;
         margin-top: 6px;
+    }
+
+    .psl-table td.psl-col-act::before {
+        margin-right: auto;
     }
 }
 

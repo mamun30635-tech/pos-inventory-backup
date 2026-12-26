@@ -103,9 +103,7 @@
             soldAt: 'Date',
             edit: 'Edit',
             finish: 'Complete',
-            walkin: 'Walk-in',
-            prev: 'Previous',
-            next: 'Next'
+            walkin: 'Walk-in'
         }
         : {
             saving: 'ড্রাফট সংরক্ষণ হচ্ছে...',
@@ -135,14 +133,10 @@
             soldAt: 'তারিখ',
             edit: 'এডিট',
             finish: 'কমপ্লিট',
-            walkin: 'খুচরা ক্রেতা',
-            prev: 'আগে',
-            next: 'পরে'
+            walkin: 'খুচরা ক্রেতা'
         };
 
-    const DRAFT_PAGE_SIZE = 8;
     let draftCache = [];
-    let draftPage = 0;
 
     let draftBusy = false;
 
@@ -721,100 +715,22 @@
         loadDraft(draftId);
     }
 
-    function draftPagerNode() {
-        let pager = document.getElementById('draftListPager');
-        if (pager) {
-            return pager;
-        }
-        const footer = drawer.querySelector('.pos-recent-modal-footer');
-        if (!footer) {
-            return null;
-        }
-        pager = document.createElement('div');
-        pager.id = 'draftListPager';
-        pager.className = 'pos-recent-pager';
-        const prev = document.createElement('button');
-        prev.type = 'button';
-        prev.className = 'pos-recent-page-btn';
-        prev.dataset.dir = '-1';
-        prev.textContent = words.prev;
-        const label = document.createElement('span');
-        label.className = 'pos-recent-page-label';
-        const next = document.createElement('button');
-        next.type = 'button';
-        next.className = 'pos-recent-page-btn';
-        next.dataset.dir = '1';
-        next.textContent = words.next;
-        pager.append(prev, label, next);
-        pager.addEventListener('click', function (event) {
-            const button = event.target.closest('button');
-            if (!button || button.disabled) {
-                return;
-            }
-            event.preventDefault();
-            event.stopPropagation();
-            const pages = Math.max(1, Math.ceil(draftCache.length / DRAFT_PAGE_SIZE));
-            const dir = Number(button.dataset.dir || 0);
-            draftPage = Math.min(pages - 1, Math.max(0, draftPage + dir));
-            paintDraftPage();
-        });
-        footer.insertBefore(pager, footer.firstChild);
-        return pager;
-    }
-
-    function paintDraftPager() {
-        const pager = draftPagerNode();
-        if (!pager) {
-            return;
-        }
-        const pages = Math.max(1, Math.ceil(draftCache.length / DRAFT_PAGE_SIZE));
-        const show = draftCache.length > DRAFT_PAGE_SIZE;
-        pager.hidden = !show;
-        if (!show) {
-            return;
-        }
-        const label = pager.querySelector('.pos-recent-page-label');
-        if (label) {
-            label.textContent = (draftPage + 1) + ' / ' + pages;
-        }
-        const prev = pager.querySelector('[data-dir="-1"]');
-        const next = pager.querySelector('[data-dir="1"]');
-        if (prev) {
-            prev.disabled = draftPage <= 0;
-        }
-        if (next) {
-            next.disabled = draftPage >= pages - 1;
-        }
-    }
-
     var highlightDraftId = '';
 
     function renderDraftList(drafts) {
         draftCache = Array.isArray(drafts) ? drafts : [];
-        if (highlightDraftId) {
-            const focusIdx = draftCache.findIndex(function (draft) {
-                return String(draft.id) === String(highlightDraftId);
-            });
-            draftPage = focusIdx >= 0
-                ? Math.floor(focusIdx / DRAFT_PAGE_SIZE)
-                : 0;
-        } else {
-            draftPage = 0;
-        }
         paintDraftPage();
     }
 
     function paintDraftPage() {
         listBox.replaceChildren();
-        paintDraftPager();
 
         if (draftCache.length === 0) {
             fillBoard(listBox, boardMessage(words.empty));
             return;
         }
 
-        const start = draftPage * DRAFT_PAGE_SIZE;
-        draftCache.slice(start, start + DRAFT_PAGE_SIZE).forEach(function (draft) {
+        draftCache.forEach(function (draft) {
             const card = document.createElement('article');
             card.className = 'ame-memo-card';
             if (
@@ -854,8 +770,6 @@
 
     async function loadDraftList() {
         draftCache = [];
-        draftPage = 0;
-        paintDraftPager();
         fillBoard(listBox, boardMessage(words.loading));
 
         try {
@@ -866,8 +780,6 @@
             renderDraftList(result.drafts);
         } catch (error) {
             draftCache = [];
-            draftPage = 0;
-            paintDraftPager();
             fillBoard(listBox, boardMessage(error.message || words.failed));
         }
     }

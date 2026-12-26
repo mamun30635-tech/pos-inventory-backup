@@ -100,18 +100,20 @@ html body.ame-pos-terminal-page #draftDrawer.open .pos-draft-panel {
   background: #ffffff !important;
 }
 
-html body.ame-pos-terminal-page #draftDrawer .pos-recent-table-wrap {
+html body.ame-pos-terminal-page #draftDrawer .pos-recent-table-wrap,
+html body.ame-pos-terminal-page #draftDrawer .ame-memo-board {
   flex: 1 1 auto !important;
   min-height: 0 !important;
-  overflow-x: auto !important;
+  overflow-x: hidden !important;
   overflow-y: auto !important;
+  max-height: 70vh !important;
   width: 100% !important;
   max-width: 100% !important;
 }
 
 html body.ame-pos-terminal-page #draftDrawer .pos-recent-table {
   width: 100% !important;
-  min-width: 640px !important;
+  min-width: 0 !important;
   table-layout: auto !important;
 }
 

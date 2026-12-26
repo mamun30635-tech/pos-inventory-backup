@@ -418,11 +418,6 @@ if (function_exists('get_invoice_settings') && isset($db) && $db instanceof mysq
             <h3 id="draftDrawerTitle">
                 <?php echo $escape($draft_words['drawer_title']); ?>
             </h3>
-        </header>
-
-        <div class="ame-memo-board" id="draftList"></div>
-
-        <footer class="pos-recent-modal-footer">
             <button
                 type="button"
                 id="closeDraftsButton"
@@ -430,7 +425,9 @@ if (function_exists('get_invoice_settings') && isset($db) && $db instanceof mysq
             >
                 <?php echo $escape($draft_words['close']); ?>
             </button>
-        </footer>
+        </header>
+
+        <div class="ame-memo-board" id="draftList"></div>
     </section>
 </div>
 

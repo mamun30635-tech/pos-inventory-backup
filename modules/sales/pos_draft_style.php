@@ -117,9 +117,36 @@
 }
 
 .pos-recent-modal-header {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     padding: 14px 16px 10px;
     background: var(--brand-white);
     border-bottom: 1px solid var(--pos-c-d8e1ec);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+#draftDrawer .pos-recent-modal-header h3 {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#draftDrawer .ame-memo-board {
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: 70vh;
+    width: 100%;
+}
+
+#draftDrawer .ame-memo-card {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .pos-recent-modal-header h3 {
@@ -677,4 +704,4 @@
     }
 }
 </style>
-<link rel="stylesheet" href="/assets/css/ame-pos-memo-center.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? (string)AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/assets/css/ame-pos-memo-center.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? (string)AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8'); ?>-v2">

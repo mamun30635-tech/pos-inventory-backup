@@ -500,11 +500,14 @@ html body .master-header-fixed .hdr-icon-btn .hdr-badge.hdr-badge-stock{backgrou
         <?php if ($ame_stock_alert_can_view || !empty($_SESSION['user_id'])): ?>
         <span class="hdr-stock-wrap">
         <?php if ($ame_stock_alert_can_view): ?>
-        <a href="/modules/inventory/restock_invoice.php" class="hdr-icon-btn hdr-i-stock<?php echo ((int)$ame_stock_alert_count > 0) ? ' has-alert' : ''; ?>" title="<?php echo te('stock_alert'); ?>">
+        <a href="/modules/inventory/restock_invoice.php" class="hdr-icon-btn hdr-i-stock<?php echo ((int)$ame_stock_alert_count > 0) ? ' has-alert' : ''; ?>" title="<?php echo current_lang() === 'en' ? 'Product Short List' : 'প্রোডাক্ট শর্ট লিস্ট'; ?>">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.2 8.4 12 4.2l7.8 4.2M4.2 8.4v7.2L12 19.8l7.8-4.2V8.4M4.2 8.4 12 12.6l7.8-4.2M12 12.6v7.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <?php if ((int)$ame_stock_alert_count > 0): ?>
             <span class="hdr-badge hdr-badge-stock"><?php echo ((int)$ame_stock_alert_count > 99) ? '99+' : (int)$ame_stock_alert_count; ?></span>
             <?php endif; ?>
+        </a>
+        <a href="/modules/inventory/product_stock_list.php" class="hdr-icon-btn hdr-i-stocklist" title="<?php echo current_lang() === 'en' ? 'Product Stock List' : 'প্রোডাক্ট স্টক লিস্ট'; ?>">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17.2 15.2v4.2M15.1 17.3h4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </a>
         <?php endif; ?>
         <?php if (!empty($_SESSION['user_id'])): ?>

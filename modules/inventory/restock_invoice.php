@@ -11,8 +11,8 @@ if (!ame_stock_alert_can_view($db)) {
 $is_english = current_lang() === 'en';
 $words = $is_english
     ? [
-        'title' => 'Front order',
-        'lead' => 'This is the phone front. Change pieces, add a name, then share that front. Names and pieces only.',
+        'title' => 'Product Short List',
+        'lead' => 'Low-stock products. Change pieces, add a name, then share the list. Names and pieces only.',
         'add' => 'Add a product',
         'add_ph' => 'Type the product name',
         'add_go' => 'Add',
@@ -40,8 +40,8 @@ $words = $is_english
         'cancel' => 'Delete',
     ]
     : [
-        'title' => 'ফ্রন্ট অর্ডার',
-        'lead' => 'এই ফোনের সামনেই অর্ডার। পিস বদলান, নাম যোগ করুন, তারপর ফ্রন্ট শেয়ার। শুধু নাম ও পিস।',
+        'title' => 'প্রোডাক্ট শর্ট লিস্ট',
+        'lead' => 'কম স্টকের পণ্য। পিস বদলান, নাম যোগ করুন, তারপর তালিকা শেয়ার করুন। শুধু নাম ও পিস।',
         'add' => 'পণ্য যোগ করুন',
         'add_ph' => 'পণ্যের নাম লিখুন',
         'add_go' => 'যোগ',
@@ -92,7 +92,11 @@ $ver = htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '5.74
 $ame_body_class = 'rstk-body';
 include '../../partials/header.php';
 ?>
-<link rel="stylesheet" href="/assets/css/restock-invoice.css?v=<?php echo $ver; ?>-s74">
+<link rel="stylesheet" href="/assets/css/restock-invoice.css?v=<?php echo $ver; ?>-wide1">
+<?php
+$ame_stock_tab = 'short';
+include __DIR__ . '/stock_list_tabs.php';
+?>
 
 <div class="rstk-page">
   <div class="rstk-phone" data-front="390">

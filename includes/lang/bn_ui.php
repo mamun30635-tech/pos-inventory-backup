@@ -71,6 +71,8 @@ return [
     'nav_inventory' => 'পার্টস স্টক',
     'nav_stock_list' => 'স্টক তালিকা',
     'nav_restock_invoice' => 'স্টক অ্যালার্ট ইনভয়েস',
+    'nav_product_short_list' => 'প্রোডাক্ট শর্ট লিস্ট',
+    'nav_product_stock_list' => 'প্রোডাক্ট স্টক লিস্ট',
     'nav_old_battery' => 'পুরাতন ব্যাটারি স্টক',
     'nav_new_product' => 'নতুন পার্টস',
     'nav_category' => 'ক্যাটাগরি',

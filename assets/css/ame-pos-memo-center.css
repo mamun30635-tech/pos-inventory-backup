@@ -56,24 +56,39 @@ html body.ame-pos-terminal-page .pos-recent-modal-header h3 {
 .ame-memo-board {
   display: flex !important;
   flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
   gap: 8px !important;
-  padding: 4px 12px 12px !important;
+  padding: 8px 12px 12px !important;
+  overflow-x: hidden !important;
   overflow-y: auto !important;
-  min-height: 120px !important;
+  min-height: 140px !important;
+  -webkit-overflow-scrolling: touch !important;
 }
 
 .ame-memo-card {
-  display: grid !important;
-  grid-template-columns: 1fr auto !important;
-  gap: 6px 10px !important;
-  align-items: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 72px !important;
+  box-sizing: border-box !important;
   padding: 10px 12px !important;
   border: 1px solid #dbe4f0 !important;
   border-left: 5px solid #0f766e !important;
   border-radius: 12px !important;
   background: linear-gradient(180deg, #f8fffe, #ffffff) !important;
   box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04) !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
   cursor: pointer !important;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 88px;
 }
 
 .ame-memo-card.is-complete {
@@ -91,26 +106,40 @@ html body.ame-pos-terminal-page .pos-recent-modal-header h3 {
 }
 
 .ame-memo-who {
-  grid-column: 1 / 2 !important;
+  grid-column: auto !important;
+  width: 100% !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   color: #134e4a !important;
+  -webkit-text-fill-color: #134e4a !important;
   line-height: 1.35 !important;
 }
 
 .ame-memo-meta {
-  grid-column: 1 / 2 !important;
+  grid-column: auto !important;
+  width: 100% !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   color: #64748b !important;
 }
 
 .ame-memo-acts {
-  grid-column: 2 / 3 !important;
-  grid-row: 1 / span 3 !important;
   display: flex !important;
-  flex-direction: column !important;
-  gap: 4px !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  width: 100% !important;
+  margin-top: 4px !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+
+.ame-memo-sentinel {
+  flex: 0 0 1px !important;
+  height: 1px !important;
+  width: 100% !important;
+  pointer-events: none !important;
 }
 
 .ame-memo-acts a,
@@ -134,9 +163,15 @@ html body.ame-pos-terminal-page .pos-recent-modal-header h3 {
 }
 
 .ame-memo-empty {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  min-height: 80px !important;
   margin: 18px 8px !important;
   text-align: center !important;
   color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
   font-weight: 700 !important;
 }
 
@@ -221,9 +256,14 @@ html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-moda
 html body.ame-pos-terminal-page #draftDrawer.open .pos-draft-panel {
   width: min(560px, calc(100vw - 24px)) !important;
   max-width: calc(100vw - 24px) !important;
+  height: auto !important;
+  max-height: min(86dvh, 720px) !important;
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  align-self: center !important;
 }
 
 html body.ame-pos-terminal-page #draftDrawer.open .pos-recent-modal-header,
@@ -263,33 +303,45 @@ html body.ame-pos-terminal-page #main-content #draftDrawer.open .ame-memo-board 
   display: flex !important;
   flex-direction: column !important;
   flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  flex: 1 1 auto !important;
   gap: 8px !important;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
-  max-height: 70vh !important;
+  min-height: 140px !important;
+  max-height: min(70vh, 560px) !important;
+  height: auto !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
   box-sizing: border-box !important;
+  padding: 8px 12px 12px !important;
+  background: #ffffff !important;
 }
 
 html body.ame-pos-terminal-page #draftDrawer.open .ame-memo-card,
 html body.ame-pos-terminal-page #main-content #draftDrawer.open .ame-memo-card {
   display: flex !important;
   flex-direction: column !important;
+  flex: 0 0 auto !important;
   flex-wrap: nowrap !important;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
+  min-height: 72px !important;
   box-sizing: border-box !important;
   grid-template-columns: none !important;
+  background: linear-gradient(180deg, #f8fffe, #ffffff) !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
 }
 
 html body.ame-pos-terminal-page #draftDrawer.open .ame-memo-id,
 html body.ame-pos-terminal-page #draftDrawer.open .ame-memo-who {
   grid-column: auto !important;
   width: 100% !important;
+  display: block !important;
 }
 
 html body.ame-pos-terminal-page #draftDrawer.open .ame-memo-acts,

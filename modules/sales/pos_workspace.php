@@ -1011,6 +1011,31 @@ html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .pos-recent-pager,
 html body.ame-pos-terminal-page:not(#_) #draftDrawer.open #draftListPager {
   display: none !important;
 }
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-loading {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 120px !important;
+  padding: 28px 12px !important;
+  box-sizing: border-box !important;
+}
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-spinner {
+  width: 22px !important;
+  height: 22px !important;
+  flex: 0 0 auto !important;
+  border: 2.5px solid var(--pos-c-d8e1ec, #d8e1ec) !important;
+  border-top-color: var(--brand-navy, #0d47a1) !important;
+  border-radius: 50% !important;
+  animation: ameMemoSpin 0.55s linear infinite !important;
+}
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-sentinel {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 8px !important;
+}
 
         </style>
         <?php if ($ame_pos_title_line !== ''): ?>

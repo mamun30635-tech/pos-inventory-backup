@@ -6,7 +6,12 @@
 require_once '../../includes/config.php';
 require_once '../../includes/lang_helper.php';
 require_once '../../includes/sales/sale_common.php';
-ensure_sales_schema($db);
+
+$action = (string)($_GET['action'] ?? 'list');
+if ($action !== 'list') {
+    ensure_sales_schema($db);
+}
+
 require_once '../../includes/sales/sale_draft.php';
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -77,6 +82,20 @@ try {
      * Draft তালিকা
      */
     if ($action === 'list') {
+        $limit = (int)($_GET['limit'] ?? 20);
+        if ($limit < 1) {
+            $limit = 20;
+        }
+        if ($limit > 30) {
+            $limit = 30;
+        }
+        $offset = (int)($_GET['offset'] ?? 0);
+        if ($offset < 0) {
+            $offset = 0;
+        }
+        $fetch = $limit + 1;
+
+        /* লিস্টে শুধু হালকা হেডার — আইটেম/নোট/ক্যালকুলেশন আনা হয় না */
         $sql = "
             SELECT
                 s.id,
@@ -87,15 +106,15 @@ try {
                     NULLIF(c.name, ''),
                     NULLIF(s.guest_customer_name, ''),
                     'Retail Customer'
-                ) AS customer_name
+                ) AS customer_name,
+                COALESCE(s.updated_at, s.created_at, s.sale_date) AS updated_at
             FROM sales s
             LEFT JOIN customers c
                 ON c.id = s.customer_id
             WHERE s.status = 'draft'
+            ORDER BY COALESCE(s.updated_at, s.created_at, s.sale_date) DESC, s.id DESC
+            LIMIT {$fetch} OFFSET {$offset}
         ";
-
-        /* POS ড্রাফট ডেস্ক শেয়ার্ড — স্টোর আলাদা করলে রি-ওপেন মেমো লুকিয়ে যাবে না */
-        $sql .= ' ORDER BY COALESCE(s.updated_at, s.created_at, s.sale_date) DESC, s.id DESC LIMIT 60';
 
         $stmt = $db->prepare($sql);
         $stmt->execute();
@@ -114,18 +133,30 @@ try {
                 'invoice_number' => $inv,
                 'customer_name' => $who,
                 'customer_code' =>
-                    (string)($draft['customer_code'] ?? '')
+                    (string)($draft['customer_code'] ?? ''),
+                'updated_at' =>
+                    (string)($draft['updated_at'] ?? '')
             ];
         }
 
         $stmt->close();
+
+        $has_more = count($drafts) > $limit;
+        if ($has_more) {
+            array_pop($drafts);
+        }
 
         $respond(
             'success',
             $is_english
                 ? 'Draft list loaded.'
                 : 'Draft তালিকা লোড হয়েছে।',
-            ['drafts' => $drafts]
+            [
+                'drafts' => $drafts,
+                'has_more' => $has_more,
+                'limit' => $limit,
+                'offset' => $offset
+            ]
         );
     }
 

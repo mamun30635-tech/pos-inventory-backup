@@ -14,7 +14,7 @@ $can_update = (isset($_SESSION['role']) && strtolower((string)$_SESSION['role'])
 $words = $is_english
     ? [
         'title' => 'Product Stock List',
-        'lead' => 'Every product, with current stock and stock alert. Update saves both on that line.',
+        'lead' => 'Products still at or below the stock alert. Update saves both. If stock goes above the alert, that line leaves the list.',
         'search' => 'Search by name, code, or ID',
         'product' => 'Product',
         'stock' => 'Current stock',
@@ -30,7 +30,7 @@ $words = $is_english
     ]
     : [
         'title' => 'প্রোডাক্ট স্টক লিস্ট',
-        'lead' => 'সব পণ্য, বর্তমান স্টক ও স্টক অ্যালার্ট। আপডেট সেই লাইনের দুটোই সেভ করে।',
+        'lead' => 'যে পণ্যগুলোর স্টক অ্যালার্টের সমান বা কম। আপডেট দুটোই সেভ করে। স্টক অ্যালার্টের উপরে গেলে লাইনটি তালিকা থেকে সরে যায়।',
         'search' => 'নাম, কোড বা আইডি দিয়ে খুঁজুন',
         'product' => 'পণ্য',
         'stock' => 'বর্তমান স্টক',
@@ -65,7 +65,9 @@ $q = mb_substr($q, 0, 80, 'UTF-8');
 $page_size = 50;
 $page = max(1, (int)($_GET['page'] ?? 1));
 
-$where = ' WHERE ' . ame_product_option_sql('p.status');
+$stock_expr = $store_id > 0 ? 'COALESCE(ss.qty, p.stock)' : 'p.stock';
+$where = ' WHERE ' . ame_product_option_sql('p.status')
+    . ' AND ' . $stock_expr . ' <= COALESCE(p.min_stock, 0)';
 $types = '';
 $params = [];
 if ($q !== '') {
@@ -136,6 +138,9 @@ if ($stmt) {
     }
     $matched = [];
     while ($fallback && ($row = $fallback->fetch_assoc())) {
+        if ((float)($row['store_qty'] ?? 0) > (float)($row['min_stock'] ?? 0)) {
+            continue;
+        }
         if ($q !== '') {
             $hay = $row['name'] . ' ' . $row['sku'] . ' ' . $row['id'];
             if (mb_stripos($hay, $q, 0, 'UTF-8') === false) {
@@ -163,6 +168,14 @@ $ame_body_class = 'psl-body';
 include '../../partials/header.php';
 ?>
 <link rel="stylesheet" href="/assets/css/product-stock-list.css?v=<?php echo $ver; ?>-6">
+<style>
+.psl-row.is-leaving {
+    opacity: 0;
+    transform: translateX(18px);
+    pointer-events: none;
+    transition: opacity .28s ease, transform .28s ease;
+}
+</style>
 <?php
 $ame_stock_tab = 'stock';
 include __DIR__ . '/stock_list_tabs.php';
@@ -172,8 +185,8 @@ include __DIR__ . '/stock_list_tabs.php';
     <header class="psl-head">
         <h1><?php echo $h($words['title']); ?></h1>
         <p><?php echo $h($words['lead']); ?></p>
-        <p class="psl-meta">
-            <?php echo $h($words['count']); ?>: <?php echo $total; ?>
+        <p class="psl-meta" id="pslMeta">
+            <?php echo $h($words['count']); ?>: <span id="pslCount"><?php echo $total; ?></span>
             <?php if (function_exists('current_store_name') && current_store_name()): ?>
                 · <?php echo $h($words['store']); ?>: <?php echo $h(current_store_name()); ?>
             <?php endif; ?>
@@ -195,9 +208,8 @@ include __DIR__ . '/stock_list_tabs.php';
     <?php endif; ?>
     <p class="psl-flash" id="pslFlash" hidden></p>
 
-    <?php if (!$rows): ?>
-        <p class="psl-empty"><?php echo $h($words['empty']); ?></p>
-    <?php else: ?>
+    <p class="psl-empty" id="pslEmpty"<?php echo $rows ? ' hidden' : ''; ?>><?php echo $h($words['empty']); ?></p>
+    <?php if ($rows): ?>
         <div class="psl-table-wrap">
             <table class="psl-table">
                 <thead>
@@ -290,8 +302,9 @@ include __DIR__ . '/stock_list_tabs.php';
 <script>
 window.AME_PSL = <?php echo json_encode([
     'ok' => $is_english ? 'Stock and stock alert updated.' : 'স্টক ও স্টক অ্যালার্ট আপডেট হয়েছে।',
+    'left' => $is_english ? 'Updated. This product left the list.' : 'আপডেট হয়েছে। পণ্যটি তালিকা থেকে সরে গেছে।',
     'fail' => $is_english ? 'Update failed.' : 'আপডেট হয়নি।',
 ], JSON_UNESCAPED_UNICODE); ?>;
 </script>
-<script src="/assets/js/product-stock-list.js?v=<?php echo $ver; ?>-3"></script>
+<script src="/assets/js/product-stock-list.js?v=<?php echo $ver; ?>-4"></script>
 <?php include '../../partials/footer.php'; ?>

@@ -162,6 +162,7 @@ if ($qty !== null) {
 }
 $extra['min_stock'] = $fmt($final_alert);
 $extra['on_short'] = $final_stock <= $final_alert;
+$extra['leave'] = true;
 
 $message = 'স্টক ও স্টক অ্যালার্ট আপডেট হয়েছে।';
 if ($save === 'stock') {

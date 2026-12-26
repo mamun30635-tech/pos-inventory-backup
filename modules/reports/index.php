@@ -3,7 +3,7 @@ require_once '../../includes/config.php';
 include '../../partials/header.php'; 
 ?>
 <div style="padding: 15px; background: #f8f9fa; min-height: 90vh;">
-    <h3 style="color: var(--dark-blue); margin-bottom: 20px;">📊 রিপোর্ট সেন্টার (Business Intelligence)</h3>
+    <h3 style="color: var(--dark-blue); margin-bottom: 20px;">📊 <?php echo htmlspecialchars(ame_l('রিপোর্ট সেন্টার', 'Report Center'), ENT_QUOTES, 'UTF-8'); ?></h3>
     
     <div style="display: grid; grid-template-columns: 1fr; gap: 12px;">
         <div class="card" style="border-radius:15px; background:white;">
@@ -21,7 +21,7 @@ include '../../partials/header.php';
             <a href="profit_loss.php" style="display:block; padding:10px 0; text-decoration:none; color:#333;">📈 নিট লাভ-ক্ষতি রিপোর্ট</a>
             <a href="../accounts/cash_book.php" style="display:block; padding:10px 0; text-decoration:none; color:#333;">📖 ক্যাশ বুক (জমা-খরচ)</a>
             <?php if (has_permission($db, 'm-sales-report')): ?>
-            <a href="daily_summary.php" style="display:block; padding:10px 0; text-decoration:none; color:#333;">📒 দৈনিক হিসাব (Daily Summary)</a>
+            <a href="daily_summary.php" style="display:block; padding:10px 0; text-decoration:none; color:#333;">📒 <?php echo htmlspecialchars(ame_l('দৈনিক হিসাব', 'Daily Summary'), ENT_QUOTES, 'UTF-8'); ?></a>
             <a href="day_closing.php" style="display:block; padding:10px 0; text-decoration:none; color:#333;">📅 দৈনিক ক্লোজিং সামারি</a>
             <?php endif; ?>
         </div>

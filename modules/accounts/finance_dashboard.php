@@ -82,14 +82,6 @@ $member_spend_stmt->execute();
 $member_spend = $member_spend_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $member_total = array_sum(array_column($member_spend, 'total')) ?: 1;
 
-$ref_type_labels = [
-    'loan_disbursement' => '🏦 লোন গ্রহণ', 'loan_installment' => '🏦 লোনের কিস্তি', 'loan_charge' => '🏦 লোনের চার্জ',
-    'purchase' => '📦 পণ্য ক্রয়', 'supplier_payment' => '🚚 সাপ্লায়ার পেমেন্ট',
-    'manual_income' => '💰 জমা', 'manual_expense' => '💸 খরচ', 'transfer' => '↔️ ট্রান্সফার',
-    'customer_advance' => '👤 কাস্টমার অ্যাডভান্স', 'sale_return' => '🔄 বিক্রয় ফেরত',
-    'salary_payment' => '👷 বেতন পরিশোধ', 'shared_bill' => '🤝 ভাগের বিল', 'opening_balance' => '🏁 প্রারম্ভিক ব্যালেন্স',
-    'reversal' => '↩️ রিভার্সাল',
-];
 
 include '../../partials/header.php';
 ?>
@@ -118,7 +110,7 @@ include '../../partials/header.php';
         </div>
     <?php endif; ?>
     <div class="fd-header">
-        <h2>👋 MyFinance ড্যাশবোর্ড</h2>
+        <h2>👋 <?php echo htmlspecialchars(ame_l('আমার হিসাব ড্যাশবোর্ড', 'My accounts dashboard'), ENT_QUOTES, 'UTF-8'); ?></h2>
         <p><?php echo date('d F Y'); ?> — সম্পূর্ণ আর্থিক ওভারভিউ (ব্যবসা + ব্যক্তিগত একসাথে, একই অ্যাকাউন্টে)</p>
         <a href="add_transaction.php" class="fd-add-btn acc-print-hide">➕ নতুন লেনদেন</a>
         <a href="transfer.php" class="fd-add-btn acc-print-hide">🔄 ট্রান্সফার</a>
@@ -170,10 +162,10 @@ include '../../partials/header.php';
             <p style="text-align:center; color:#94A3B8; font-size:12.5px; padding:16px 0;">এখনো কোনো লেনদেন নেই।</p>
         <?php else: foreach ($recent as $t):
             $is_credit = $t['type'] === 'credit';
-            $label = $t['category_name'] ? ('🏷️ ' . $t['category_name']) : ($ref_type_labels[$t['ref_type']] ?? ucfirst($t['ref_type']));
+            $label = $t['category_name'] ? ('🏷️ ' . ame_txn_label((string)$t['category_name'])) : ame_txn_label((string)$t['ref_type']);
         ?>
         <div class="fd-row">
-            <span><?php echo $label; ?><br><small style="color:#94A3B8;"><?php echo date('d M', strtotime($t['created_at'])); ?> • <?php echo htmlspecialchars($t['account_name'] ?? ''); ?><?php if ($t['merchant_name']): ?> • <?php echo htmlspecialchars($t['merchant_name']); ?><?php endif; ?></small></span>
+            <span><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?><br><small style="color:#94A3B8;"><?php echo date('d M', strtotime($t['created_at'])); ?> • <?php echo htmlspecialchars($t['account_name'] ?? ''); ?><?php if ($t['merchant_name']): ?> • <?php echo htmlspecialchars($t['merchant_name']); ?><?php endif; ?></small></span>
             <strong style="color:<?php echo $is_credit ? 'var(--dark-green,#0B8043)' : 'var(--red-alert,#C62828)'; ?>;"><?php echo $is_credit ? '+' : '-'; ?>৳<?php echo number_format((float)$t['amount'], 0); ?></strong>
         </div>
         <?php endforeach; endif; ?>

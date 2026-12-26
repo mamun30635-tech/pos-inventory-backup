@@ -17,7 +17,11 @@ if (($_GET['export'] ?? '') === 'csv') {
     $stmt->execute();
     $csv_rows = [];
     while ($row = $stmt->get_result()->fetch_assoc()) {
-        $csv_rows[] = [$row['type'] === 'credit' ? 'আয়' : 'ব্যয়', $row['category'], $row['total']];
+        $csv_rows[] = [
+            $row['type'] === 'credit' ? ame_l('আয়', 'Income') : ame_l('ব্যয়', 'Expense'),
+            ame_txn_label((string)$row['category']),
+            $row['total'],
+        ];
     }
     report_export_csv('finance_summary', ['ধরন', 'ক্যাটাগরি', 'পরিমাণ'], $csv_rows);
 }
@@ -44,6 +48,7 @@ $total_expense = array_sum(array_column($expense_rows, 'total'));
 $net = $total_income - $total_expense;
 
 $csv_url = '?export=csv';
+$fin_title = ame_l('আয়-ব্যয় বিশ্লেষণ', 'Finance Summary');
 
 $shop = function_exists('shop_name') ? shop_name() : 'Shop Management';
 $shop_addr = function_exists('shop_address') ? shop_address() : '';
@@ -51,10 +56,10 @@ $shop_ph = function_exists('shop_phone') ? shop_phone() : '';
 $ame_slip = [
     'target' => '#ame-slip',
     'file' => 'finance-summary-' . $start_date . '-to-' . $end_date,
-    'title' => $shop . ' · ' . ame_l('আয়-ব্যয় সারাংশ', 'Finance Summary'),
+    'title' => $shop . ' · ' . $fin_title,
     'text' => implode("\n", array_filter([
         $shop,
-        ame_l('আয়-ব্যয় সারাংশ', 'Finance Summary'),
+        $fin_title,
         $start_date . ' — ' . $end_date,
         ame_l('নিট', 'Net') . ': ৳' . number_format($net, 2),
     ])),
@@ -62,7 +67,7 @@ $ame_slip = [
 ];
 ?>
 <div style="padding: 15px;">
-    <?php report_header('Finance Summary (আয়-ব্যয় বিশ্লেষণ)', '💰', $csv_url); ?>
+    <?php report_header($fin_title, '💰', $csv_url); ?>
     <?php report_date_filter($start_date, $end_date); ?>
 
     <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>
@@ -75,35 +80,35 @@ $ame_slip = [
 
     <div style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
         <div style="flex:1; min-width:140px; background:linear-gradient(135deg,#0B8043,#2ECC71); color:#fff; border-radius:14px; padding:14px;">
-            <div style="font-size:11px; opacity:.85;">মোট আয়</div>
+            <div style="font-size:11px; opacity:.85;"><?php echo htmlspecialchars(ame_l('মোট আয়', 'Total income'), ENT_QUOTES, 'UTF-8'); ?></div>
             <div style="font-size:18px; font-weight:800;">৳<?php echo number_format($total_income, 2); ?></div>
         </div>
         <div style="flex:1; min-width:140px; background:linear-gradient(135deg,#C62828,#E53935); color:#fff; border-radius:14px; padding:14px;">
-            <div style="font-size:11px; opacity:.85;">মোট ব্যয়</div>
+            <div style="font-size:11px; opacity:.85;"><?php echo htmlspecialchars(ame_l('মোট ব্যয়', 'Total expense'), ENT_QUOTES, 'UTF-8'); ?></div>
             <div style="font-size:18px; font-weight:800;">৳<?php echo number_format($total_expense, 2); ?></div>
         </div>
         <div style="flex:1; min-width:140px; background:linear-gradient(135deg,#0B1E4D,#0091EA); color:#fff; border-radius:14px; padding:14px;">
-            <div style="font-size:11px; opacity:.85;">নিট (আয় − ব্যয়)</div>
+            <div style="font-size:11px; opacity:.85;"><?php echo htmlspecialchars(ame_l('নিট (আয় − ব্যয়)', 'Net (income − expense)'), ENT_QUOTES, 'UTF-8'); ?></div>
             <div style="font-size:18px; font-weight:800;">৳<?php echo number_format($net, 2); ?></div>
         </div>
     </div>
 
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap:14px;">
         <div class="card">
-            <h4 style="margin-top:0; color:#0B8043; font-size:14px;">↗️ আয়ের উৎস</h4>
+            <h4 style="margin-top:0; color:#0B8043; font-size:14px;">↗️ <?php echo htmlspecialchars(ame_l('আয়ের উৎস', 'Income sources'), ENT_QUOTES, 'UTF-8'); ?></h4>
             <?php if (empty($income_rows)): report_empty_state(); else: foreach ($income_rows as $r): ?>
                 <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #F1F5F9; font-size:13px;">
-                    <span><?php echo htmlspecialchars($r['category']); ?></span>
+                    <span><?php echo htmlspecialchars(ame_txn_label((string)$r['category']), ENT_QUOTES, 'UTF-8'); ?></span>
                     <strong style="color:#0B8043;">৳<?php echo number_format((float)$r['total'], 2); ?></strong>
                 </div>
             <?php endforeach; endif; ?>
         </div>
 
         <div class="card">
-            <h4 style="margin-top:0; color:#C62828; font-size:14px;">↙️ ব্যয়ের খাত</h4>
+            <h4 style="margin-top:0; color:#C62828; font-size:14px;">↙️ <?php echo htmlspecialchars(ame_l('ব্যয়ের খাত', 'Expense categories'), ENT_QUOTES, 'UTF-8'); ?></h4>
             <?php if (empty($expense_rows)): report_empty_state(); else: foreach ($expense_rows as $r): ?>
                 <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #F1F5F9; font-size:13px;">
-                    <span><?php echo htmlspecialchars($r['category']); ?></span>
+                    <span><?php echo htmlspecialchars(ame_txn_label((string)$r['category']), ENT_QUOTES, 'UTF-8'); ?></span>
                     <strong style="color:#C62828;">৳<?php echo number_format((float)$r['total'], 2); ?></strong>
                 </div>
             <?php endforeach; endif; ?>

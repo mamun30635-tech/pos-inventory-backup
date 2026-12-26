@@ -8,30 +8,15 @@ $data = ame_daily_summary_load($db, $date);
 $shop = function_exists('shop_name') ? shop_name() : 'Shop Management';
 $ver = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1279';
 
-$refLabels = [
-    'purchase' => 'পণ্য ক্রয়',
-    'supplier_payment' => 'সাপ্লায়ার পেমেন্ট',
-    'salary_payment' => 'বেতন',
-    'manual_expense' => 'খরচ',
-    'manual_income' => 'আয়',
-    'personal_expense' => 'ব্যক্তিগত খরচ',
-    'personal_income' => 'ব্যক্তিগত আয়',
-    'sale_return' => 'বিক্রয় ফেরত',
-    'loan_installment' => 'লোন কিস্তি',
-    'loan_disbursement' => 'লোন গ্রহণ',
-    'shared_bill' => 'ভাগের বিল',
-    'customer_advance' => 'কাস্টমার অ্যাডভান্স',
-];
-
 function ame_ds_h($v): string
 {
     return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 }
 
-function ame_ds_ref_label(string $ref, array $labels): string
+function ame_ds_ref_label(string $ref, array $labels = []): string
 {
-    $key = strtolower(trim($ref));
-    return $labels[$key] ?? ($ref !== '' ? $ref : 'অন্যান্য');
+    unset($labels);
+    return ame_txn_label($ref);
 }
 
 $accIn = 0.0;
@@ -408,7 +393,7 @@ include '../../partials/header.php';
         <tbody>
           <?php foreach ($data['other_income']['rows'] as $row): ?>
           <tr>
-            <td><?php echo ame_ds_h(ame_ds_ref_label((string) $row['ref_type'], $refLabels)); ?></td>
+            <td><?php echo ame_ds_h(ame_ds_ref_label((string) $row['ref_type'])); ?></td>
             <td><?php echo ame_ds_h($row['account_name'] ?: '—'); ?></td>
             <td><?php echo ame_ds_h($row['note'] ?: '—'); ?></td>
             <td class="num ds-in"><?php echo ame_ds_money((float) $row['amount']); ?></td>
@@ -450,7 +435,7 @@ include '../../partials/header.php';
         <tbody>
           <?php foreach ($data['daily_expense']['rows'] as $row): ?>
           <tr>
-            <td><?php echo ame_ds_h(ame_ds_ref_label((string) $row['ref_type'], $refLabels)); ?></td>
+            <td><?php echo ame_ds_h(ame_ds_ref_label((string) $row['ref_type'])); ?></td>
             <td><?php echo ame_ds_h($row['account_name'] ?: '—'); ?></td>
             <td><?php echo ame_ds_h($row['note'] ?: '—'); ?></td>
             <td class="num ds-out"><?php echo ame_ds_money((float) $row['amount']); ?></td>

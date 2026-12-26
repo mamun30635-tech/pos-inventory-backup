@@ -92,17 +92,6 @@ $member_total = array_sum(array_column($member_spend, 'total')) ?: 1;
 
 $account_icons = ['cash' => '💵', 'bank' => '🏦', 'mobile_banking' => '📱', 'card' => '💳', 'savings' => '🐷', 'other' => '📦'];
 
-// ================= ref_type → বন্ধুত্বপূর্ণ বাংলা লেবেল =================
-$ref_type_labels = [
-    'loan_disbursement' => '🏦 লোন গ্রহণ', 'loan_installment' => '🏦 লোনের কিস্তি', 'loan_charge' => '🏦 লোনের চার্জ',
-    'purchase' => '📦 পণ্য ক্রয়', 'supplier_payment' => '🚚 সাপ্লায়ার পেমেন্ট',
-    'personal_income' => '💰 ব্যক্তিগত আয়', 'personal_expense' => '💸 ব্যক্তিগত খরচ',
-    'personal_transfer' => '↔️ ট্রান্সফার', 'personal_refund' => '↩️ রিফান্ড',
-    'transfer' => '↔️ ট্রান্সফার', 'salary_payment' => '👷 বেতন পরিশোধ',
-    'manual_income' => '💰 আয়', 'manual_expense' => '💸 খরচ', 'customer_advance' => '👤 কাস্টমার অ্যাডভান্স',
-    'sale_return' => '🔄 বিক্রয় ফেরত', 'shared_bill' => '🤝 ভাগের বিল', 'opening_balance' => '🏁 প্রারম্ভিক ব্যালেন্স',
-];
-
 include __DIR__ . '/../../partials/header.php';
 ?>
 <style>
@@ -136,7 +125,7 @@ include __DIR__ . '/../../partials/header.php';
         </div>
     <?php endif; ?>
     <div class="pf-header">
-        <h2>👋 MyFinance ড্যাশবোর্ড</h2>
+        <h2>👋 <?php echo htmlspecialchars(ame_l('আমার হিসাব ড্যাশবোর্ড', 'My accounts dashboard'), ENT_QUOTES, 'UTF-8'); ?></h2>
         <p><?php echo date('d F Y'); ?> — আপনার সম্পূর্ণ আর্থিক ওভারভিউ (ব্যবসা + ব্যক্তিগত একসাথে)</p>
         <a href="add_transaction.php" class="pf-add-btn">➕ নতুন লেনদেন</a>
         <a href="accounts.php" class="pf-add-btn" style="background:#EEF2FF; color:var(--pf-navy);">🏦 অ্যাকাউন্ট পরিচালনা</a>
@@ -188,8 +177,8 @@ include __DIR__ . '/../../partials/header.php';
         <?php else: foreach ($recent as $t):
             $is_credit = $t['type'] === 'credit';
             $label = $t['category_name']
-                ? trim((string)($t['category_icon'] ?? '') . ' ' . (string)$t['category_name'])
-                : ($ref_type_labels[$t['ref_type']] ?? ucfirst((string)$t['ref_type']));
+                ? trim((string)($t['category_icon'] ?? '') . ' ' . ame_txn_label((string)$t['category_name']))
+                : ame_txn_label((string)$t['ref_type']);
         ?>
         <div class="pf-txn-row">
             <span><?php echo esc_html($label); ?><br><small style="color:#94A3B8;"><?php echo date('d M', strtotime($t['created_at'])); ?> • <?php echo htmlspecialchars($t['account_name'] ?? ''); ?><?php if ($t['merchant_name']): ?> • <?php echo htmlspecialchars($t['merchant_name']); ?><?php endif; ?></small></span>

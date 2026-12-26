@@ -319,6 +319,43 @@ if (!function_exists('ame_l')) {
     }
 }
 
+if (!function_exists('ame_txn_label')) {
+    /**
+     * লেজার/রিপোর্টের ইংরেজি কী (manual_expense, sale, …) চলতি ভাষার নামে দেখায়।
+     * ক্যাটাগরির নিজস্ব নাম অপরিবর্তিত থাকে — শুধু ডিসপ্লে লেবেল।
+     */
+    function ame_txn_label(string $key): string
+    {
+        $raw = trim($key);
+        if ($raw === '' || $raw === 'অশ্রেণীবদ্ধ' || strcasecmp($raw, 'uncategorized') === 0) {
+            return t('txn_uncategorized');
+        }
+        $norm = strtolower($raw);
+        $langKey = 'txn_' . $norm;
+        if (has_t($langKey)) {
+            return t($langKey);
+        }
+        return $raw;
+    }
+}
+
+if (!function_exists('ame_account_type_label')) {
+    /** অ্যাকাউন্ট ধরনের ইংরেজি কোড (Cash/Bank/Mobile) চলতি ভাষায় দেখায়। */
+    function ame_account_type_label(string $type): string
+    {
+        $raw = trim($type);
+        if ($raw === '' || $raw === 'অন্যান্য') {
+            return t('acct_other');
+        }
+        $norm = strtolower(str_replace([' ', '-'], '_', $raw));
+        $langKey = 'acct_' . $norm;
+        if (has_t($langKey)) {
+            return t($langKey);
+        }
+        return $raw;
+    }
+}
+
 if (!function_exists('ame_i18n_assets')) {
     function ame_i18n_assets(): string
     {

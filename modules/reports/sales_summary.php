@@ -60,7 +60,7 @@ $ame_slip = [
 ];
 ?>
 <div style="padding: 15px;">
-    <?php report_header('বিক্রয় রিপোর্ট (সামারি)', '🧾', $csv_url); ?>
+    <?php report_header(ame_l('বিক্রয় রিপোর্ট', 'Sales Summary'), '🧾', $csv_url); ?>
     <?php report_date_filter($start_date, $end_date); ?>
 
     <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>

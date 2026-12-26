@@ -78,7 +78,7 @@ $ame_slip = [
 ];
 ?>
 <div style="padding: 15px;">
-    <?php report_header('স্টক মুভমেন্ট বিশ্লেষণ (Fast/Slow/Non-Moving)', '🚦', $csv_url); ?>
+    <?php report_header(ame_l('স্টক মুভমেন্ট বিশ্লেষণ', 'Stock Movement Analysis'), '🚦', $csv_url); ?>
     <?php report_date_filter($start_date, $end_date); ?>
 
     <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>
@@ -90,27 +90,27 @@ $ame_slip = [
     </div>
 
     <p style="font-size:11.5px; color:#94A3B8; margin-top:-10px; margin-bottom:16px;">
-        ⓘ নির্বাচিত সময়সীমায় ১০+ বিক্রিত হলে <strong>Fast Moving</strong>, ১-৯ হলে <strong>Slow Moving</strong>, একবারও বিক্রি না হলেও স্টকে থাকলে <strong>Non-Moving</strong>।
+        ⓘ <?php echo htmlspecialchars(ame_l('নির্বাচিত সময়সীমায় ১০+ বিক্রিত হলে দ্রুত চলমান, ১-৯ হলে ধীর চলমান, একবারও বিক্রি না হলেও স্টকে থাকলে অচল স্টক।', 'In the selected range, 10+ sold is fast moving, 1–9 is slow moving, and unsold stock still on hand is non-moving.'), ENT_QUOTES, 'UTF-8'); ?>
     </p>
 
     <div style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
         <div style="flex:1; min-width:140px; background:linear-gradient(135deg,#0B8043,#2ECC71); color:#fff; border-radius:14px; padding:14px;">
-            <div style="font-size:11px; opacity:.85;">🚀 Fast Moving</div>
+            <div style="font-size:11px; opacity:.85;">🚀 <?php echo htmlspecialchars(ame_l('দ্রুত চলমান', 'Fast moving'), ENT_QUOTES, 'UTF-8'); ?></div>
             <div style="font-size:20px; font-weight:800;"><?php echo count($fast_moving); ?> টা</div>
         </div>
         <div style="flex:1; min-width:140px; background:linear-gradient(135deg,#F57C00,#FFB74D); color:#fff; border-radius:14px; padding:14px;">
-            <div style="font-size:11px; opacity:.85;">🐢 Slow Moving</div>
+            <div style="font-size:11px; opacity:.85;">🐢 <?php echo htmlspecialchars(ame_l('ধীর চলমান', 'Slow moving'), ENT_QUOTES, 'UTF-8'); ?></div>
             <div style="font-size:20px; font-weight:800;"><?php echo count($slow_moving); ?> টা</div>
         </div>
         <div style="flex:1; min-width:140px; background:linear-gradient(135deg,#C62828,#E53935); color:#fff; border-radius:14px; padding:14px;">
-            <div style="font-size:11px; opacity:.85;">💀 Non-Moving (Dead Stock)</div>
+            <div style="font-size:11px; opacity:.85;">💀 <?php echo htmlspecialchars(ame_l('অচল স্টক', 'Non-moving'), ENT_QUOTES, 'UTF-8'); ?></div>
             <div style="font-size:20px; font-weight:800;"><?php echo count($non_moving); ?> টা</div>
         </div>
     </div>
 
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap:14px;">
         <div class="card">
-            <h4 style="margin-top:0; color:#0B8043; font-size:14px;">🚀 Fast Moving (শীর্ষ ১০)</h4>
+            <h4 style="margin-top:0; color:#0B8043; font-size:14px;">🚀 <?php echo htmlspecialchars(ame_l('দ্রুত চলমান (শীর্ষ ১০)', 'Fast moving (top 10)'), ENT_QUOTES, 'UTF-8'); ?></h4>
             <?php if (empty($fast_moving)): report_empty_state(); else: foreach (array_slice($fast_moving, 0, 10) as $p): ?>
                 <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #F1F5F9; font-size:12.5px;">
                     <span><?php echo htmlspecialchars($p['name']); ?></span>
@@ -120,8 +120,8 @@ $ame_slip = [
         </div>
 
         <div class="card">
-            <h4 style="margin-top:0; color:#C62828; font-size:14px;">💀 Non-Moving / Dead Stock (স্টক আটকে আছে)</h4>
-            <?php if (empty($non_moving)): report_empty_state('কোনো Dead Stock নেই — চমৎকার!'); else: foreach (array_slice($non_moving, 0, 10) as $p): ?>
+            <h4 style="margin-top:0; color:#C62828; font-size:14px;">💀 <?php echo htmlspecialchars(ame_l('অচল স্টক', 'Non-moving / dead stock'), ENT_QUOTES, 'UTF-8'); ?></h4>
+            <?php if (empty($non_moving)): report_empty_state(ame_l('কোনো অচল স্টক নেই।', 'No dead stock.')); else: foreach (array_slice($non_moving, 0, 10) as $p): ?>
                 <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #F1F5F9; font-size:12.5px;">
                     <span><?php echo htmlspecialchars($p['name']); ?></span>
                     <strong style="color:#C62828;">স্টকে <?php echo number_format((float)$p['stock'], 0); ?></strong>
@@ -131,7 +131,7 @@ $ame_slip = [
     </div>
 
     <div class="card" style="margin-top:16px;">
-        <h4 style="margin-top:0; color:var(--dark-blue); font-size:14px;">⏳ Stock Ageing (শেষ বিক্রয়ের পর কত দিন)</h4>
+        <h4 style="margin-top:0; color:var(--dark-blue); font-size:14px;">⏳ <?php echo htmlspecialchars(ame_l('স্টক বয়স — শেষ বিক্রয়ের পর কত দিন', 'Stock ageing — days since last sale'), ENT_QUOTES, 'UTF-8'); ?></h4>
         <div style="overflow-x:auto;">
         <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
             <thead><tr style="background:var(--dark-blue); color:#fff;"><th style="padding:10px;">পণ্য</th><th style="padding:10px; text-align:right;">স্টক</th><th style="padding:10px; text-align:right;">শেষ বিক্রয়</th></tr></thead>

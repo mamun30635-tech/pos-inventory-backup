@@ -345,8 +345,8 @@ include '../../partials/header.php';
         <label>লেনদেনের উৎস</label>
         <select name="ref_type">
           <option value="">সব</option>
-          <?php foreach (['sale' => 'বিক্রয়', 'manual_income' => 'আয়', 'manual_expense' => 'খরচ', 'purchase' => 'ক্রয়', 'supplier_payment' => 'সাপ্লায়ার', 'transfer' => 'ট্রান্সফার', 'reversal' => 'রিভার্সাল'] as $rk => $rl): ?>
-          <option value="<?php echo $rk; ?>" <?php echo $filters['ref'] === $rk ? 'selected' : ''; ?>><?php echo $rl; ?></option>
+          <?php foreach (['sale', 'manual_income', 'manual_expense', 'purchase', 'supplier_payment', 'transfer', 'reversal'] as $rk): ?>
+          <option value="<?php echo $rk; ?>" <?php echo $filters['ref'] === $rk ? 'selected' : ''; ?>><?php echo htmlspecialchars(ame_txn_label($rk), ENT_QUOTES, 'UTF-8'); ?></option>
           <?php endforeach; ?>
         </select>
       </div>

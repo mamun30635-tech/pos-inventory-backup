@@ -252,7 +252,7 @@ include '../../partials/header.php';
                     <td><?php echo $i + 1; ?></td>
                     <td><?php echo htmlspecialchars(date('d-m-Y', strtotime((string)$line['created_at'])), ENT_QUOTES, 'UTF-8'); ?></td>
                     <td>
-                        <?php echo htmlspecialchars((string)($line['note'] !== '' ? $line['note'] : $line['ref_type']), ENT_QUOTES, 'UTF-8'); ?>
+                        <?php echo htmlspecialchars((string)($line['note'] !== '' ? $line['note'] : ame_txn_label((string)$line['ref_type'])), ENT_QUOTES, 'UTF-8'); ?>
                         <?php if (!empty($line['advance'])): ?><em>অগ্রিম</em><?php endif; ?>
                     </td>
                     <td class="num in"><?php echo (string)$line['type'] === 'credit' ? bs_taka((float)$line['amount']) : ''; ?></td>

@@ -78,7 +78,7 @@ $ame_slip = [
 ];
 ?>
 <div style="padding: 15px;">
-    <?php report_header('Payable Ageing (দেনার বয়স-বিশ্লেষণ)', '🚚', $csv_url); ?>
+    <?php report_header(ame_l('দেনার বয়স-বিশ্লেষণ', 'Payable Ageing'), '🚚', $csv_url); ?>
 
     <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>
     <div id="ame-slip">
@@ -89,7 +89,7 @@ $ame_slip = [
     </div>
 
     <div style="background:linear-gradient(135deg,#7B1FA2,#AB47BC); color:#fff; border-radius:16px; padding:18px; margin-bottom:18px; text-align:center;">
-        <div style="font-size:12px; opacity:.85;">সর্বমোট দেনা (Payable)</div>
+        <div style="font-size:12px; opacity:.85;"><?php echo htmlspecialchars(ame_l('সর্বমোট দেনা', 'Total payable'), ENT_QUOTES, 'UTF-8'); ?></div>
         <div style="font-size:26px; font-weight:800; margin-top:4px;">৳<?php echo number_format($total_payable, 2); ?></div>
     </div>
 

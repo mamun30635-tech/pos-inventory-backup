@@ -72,7 +72,7 @@ $ame_slip = [
 ];
 ?>
 <div style="padding: 15px;">
-    <?php report_header('পণ্যের কর্মক্ষমতা ও বিক্রয় ট্রেন্ড', '🔥', $csv_url); ?>
+    <?php report_header(ame_l('পণ্যের কর্মক্ষমতা ও বিক্রয় ট্রেন্ড', 'Product Performance'), '🔥', $csv_url); ?>
     <?php report_date_filter($start_date, $end_date); ?>
 
     <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>

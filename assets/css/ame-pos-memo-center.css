@@ -350,6 +350,7 @@ html body.ame-pos-terminal-page #main-content #draftDrawer.open .ame-memo-acts {
   flex-direction: row !important;
   flex-wrap: nowrap !important;
   align-items: stretch !important;
+  justify-content: flex-end !important;
   gap: 6px !important;
   width: 100% !important;
   max-width: 100% !important;
@@ -358,13 +359,36 @@ html body.ame-pos-terminal-page #main-content #draftDrawer.open .ame-memo-acts {
   margin-top: 6px !important;
 }
 
-html body.ame-pos-terminal-page #draftDrawer.open .ame-memo-acts a,
-html body.ame-pos-terminal-page #draftDrawer.open .ame-memo-acts button {
-  flex: 1 1 0 !important;
+html body.ame-pos-terminal-page #draftDrawer.open .ame-memo-acts a {
+  display: none !important;
+}
+
+html body.ame-pos-terminal-page #draftDrawer.open .ame-memo-acts button,
+html body.ame-pos-terminal-page #draftDrawer.open .ame-memo-acts .ame-memo-edit,
+html body.ame-pos-terminal-page #main-content #draftDrawer.open .ame-memo-acts .ame-memo-edit {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
   min-width: 0 !important;
+  min-height: 38px !important;
+  padding: 8px 14px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
+}
+
+@media (min-width: 540px) {
+  html body.ame-pos-terminal-page #draftDrawer.open .ame-memo-acts .ame-memo-edit,
+  html body.ame-pos-terminal-page #main-content #draftDrawer.open .ame-memo-acts .ame-memo-edit {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 168px !important;
+  }
 }
 
 html body.ame-pos-terminal-page #draftDrawer.open .pos-recent-pager,

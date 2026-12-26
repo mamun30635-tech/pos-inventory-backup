@@ -293,6 +293,26 @@
             existing.dataset.alt = String((draft && draft.customer_alt) || (existing.dataset && existing.dataset.alt) || '');
             existing.dataset.due = due;
             existing.dataset.credit = Number((draft && draft.customer_credit) || (existing.dataset && existing.dataset.credit) || 0).toFixed(2);
+            var wholesaleFlag = !!(
+                draft
+                && (
+                    draft.customer_always_wholesale
+                    || draft.always_wholesale
+                    || draft.alwaysWholesale
+                )
+            );
+            if (wholesaleFlag) {
+                existing.dataset.alwaysWholesale = '1';
+            } else if (
+                draft
+                && (
+                    Object.prototype.hasOwnProperty.call(draft, 'customer_always_wholesale')
+                    || Object.prototype.hasOwnProperty.call(draft, 'always_wholesale')
+                    || Object.prototype.hasOwnProperty.call(draft, 'alwaysWholesale')
+                )
+            ) {
+                existing.dataset.alwaysWholesale = '0';
+            }
             if (!existing.dataset.isCustomer) {
                 existing.dataset.isCustomer = '1';
             }
@@ -1097,6 +1117,15 @@
             window.ameSetCart(loadedCart);
         } else {
             cart = loadedCart;
+        }
+
+        // কার্ট বসানোর পর পাইকারি/খুচরা মোড আবার সিঙ্ক — ড্রাফট এডিটে
+        // নতুন পণ্য ও আগের লাইন যেন একই প্রাইস স্টেট অনুসরণ করে।
+        // ১২% গ্লোবাল ডিসকাউন্ট চালু থাকলে পাইকারি ক্রেতাও খুচরায় থাকে (PR #27)।
+        if (typeof window.ameApplyAlwaysWholesalePriceMode === 'function') {
+            window.ameApplyAlwaysWholesalePriceMode();
+        } else if (typeof window.applyPriceModeToCart === 'function') {
+            window.applyPriceModeToCart();
         }
 
         if (typeof window.ameSetExchange === 'function') {

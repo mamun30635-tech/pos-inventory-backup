@@ -185,6 +185,27 @@ html body .master-header-fixed .hdr-stock-wrap {
 html body .master-header-fixed .hdr-stock-wrap .hdr-i-stock {
     border-radius: 10px 0 0 10px !important;
 }
+html body .master-header-fixed .hdr-stock-wrap .hdr-i-stocklist {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    margin: 0 0 0 -1px !important;
+    padding: 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    border-radius: 0 !important;
+    background: #0f766e !important;
+    color: #ffffff !important;
+    text-decoration: none !important;
+}
+html body .master-header-fixed .hdr-stock-wrap .hdr-i-stocklist svg {
+    width: 18px !important;
+    height: 18px !important;
+}
 html body .master-header-fixed .hdr-stock-free {
     position: static !important;
     z-index: 3 !important;

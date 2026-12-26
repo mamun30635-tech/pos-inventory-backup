@@ -73,7 +73,7 @@ $ame_sb_store_id = function_exists('current_store_id') ? current_store_id() : 0;
     <?php if ($ame_sb_stock_ok): ?>
     <a href="/modules/inventory/restock_invoice.php" class="direct-link">
         <?php echo ame_sb_icon('inventory'); ?>
-        <span class="sb-label"><?php echo te('stock_alert'); ?></span>
+        <span class="sb-label"><?php echo te('nav_product_short_list'); ?></span>
         <?php if ($ame_sb_stock > 0): ?>
         <span class="sb-quick-badge sb-quick-badge-stock"><?php echo $ame_sb_stock > 99 ? '99+' : $ame_sb_stock; ?></span>
         <?php endif; ?>

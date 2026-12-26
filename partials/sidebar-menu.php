@@ -152,7 +152,8 @@ $englishAtlas = function_exists('current_lang') && current_lang() === 'en';
     </div>
     <div id="m-purchase" class="menu-list hidden">
         <a href="/modules/purchase/add.php"><?php echo ame_sb_dot('purchase', 'nav_stock_buy'); ?> <span class="sb-label"><?php echo te('nav_stock_buy'); ?></span></a>
-        <a href="/modules/inventory/restock_invoice.php"><?php echo ame_sb_dot('purchase', 'nav_restock_invoice'); ?> <span class="sb-label"><?php echo te('nav_restock_invoice'); ?></span></a>
+        <a href="/modules/inventory/restock_invoice.php"><?php echo ame_sb_dot('purchase', 'nav_restock_invoice'); ?> <span class="sb-label"><?php echo te('nav_product_short_list'); ?></span></a>
+        <a href="/modules/inventory/product_stock_list.php"><?php echo ame_sb_dot('purchase', 'nav_product_stock_list'); ?> <span class="sb-label"><?php echo te('nav_product_stock_list'); ?></span></a>
         <a href="/modules/purchase/history.php"><?php echo ame_sb_dot('purchase', 'nav_purchase_hist'); ?> <span class="sb-label"><?php echo te('nav_purchase_hist'); ?></span></a>
         <a href="/modules/reports/purchase_summary.php"><?php echo ame_sb_dot('purchase', 'nav_purchase_report'); ?> <span class="sb-label"><?php echo te('nav_purchase_report'); ?></span></a>
     </div>
@@ -184,7 +185,8 @@ $englishAtlas = function_exists('current_lang') && current_lang() === 'en';
         <a href="/modules/inventory/list.php"><?php echo ame_sb_dot('inventory', 'nav_stock_list'); ?> <span class="sb-label"><?php echo te('nav_stock_list'); ?></span></a>
         <a href="/modules/inventory/unit_setup.php"><?php echo ame_sb_dot('inventory', 'unit_setup'); ?> <span class="sb-label"><?php echo ame_l('ইউনিট ও রূপান্তর', 'Units and conversion'); ?></span></a>
         <a href="/modules/inventory/unit_stock.php"><?php echo ame_sb_dot('inventory', 'unit_stock'); ?> <span class="sb-label"><?php echo ame_l('ইউনিট স্টক', 'Unit stock'); ?></span></a>
-        <a href="/modules/inventory/restock_invoice.php"><?php echo ame_sb_dot('inventory', 'nav_restock_invoice'); ?> <span class="sb-label"><?php echo te('nav_restock_invoice'); ?></span></a>
+        <a href="/modules/inventory/restock_invoice.php"><?php echo ame_sb_dot('inventory', 'nav_restock_invoice'); ?> <span class="sb-label"><?php echo te('nav_product_short_list'); ?></span></a>
+        <a href="/modules/inventory/product_stock_list.php"><?php echo ame_sb_dot('inventory', 'nav_product_stock_list'); ?> <span class="sb-label"><?php echo te('nav_product_stock_list'); ?></span></a>
         <a href="/modules/inventory/old_battery.php"><?php echo ame_sb_dot('inventory', 'nav_old_battery'); ?> <span class="sb-label"><?php echo te('nav_old_battery'); ?></span></a>
         <a href="/modules/inventory/add_product.php"><?php echo ame_sb_dot('inventory', 'nav_new_product'); ?> <span class="sb-label"><?php echo te('nav_new_product'); ?></span></a>
         <a href="/modules/inventory/categories.php"><?php echo ame_sb_dot('inventory', 'nav_category'); ?> <span class="sb-label"><?php echo te('nav_category'); ?></span></a>

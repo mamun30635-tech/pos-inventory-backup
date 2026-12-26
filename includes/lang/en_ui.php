@@ -70,6 +70,8 @@ return [
     'nav_inventory' => 'Parts stock',
     'nav_stock_list' => 'Stock list',
     'nav_restock_invoice' => 'Stock alert invoice',
+    'nav_product_short_list' => 'Product Short List',
+    'nav_product_stock_list' => 'Product Stock List',
     'nav_old_battery' => 'Old battery stock',
     'nav_new_product' => 'New part',
     'nav_category' => 'Categories',

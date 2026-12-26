@@ -407,33 +407,52 @@ html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-moda
   border-bottom: 3px solid #003f8f !important;
 }
 
-html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-modal-header,
-html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-table-wrap,
-html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-modal-footer {
-  display: block !important;
-  flex: 0 0 auto !important;
+html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-modal-header {
+  display: flex !important;
+  flex-direction: row !important;
   flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 5 !important;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
   box-sizing: border-box !important;
+  background: #ffffff !important;
 }
 
-html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-table-wrap {
+html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-table-wrap,
+html body.ame-pos-terminal-page #main-content #draftDrawer.open .ame-memo-board {
+  display: flex !important;
+  flex-direction: column !important;
   flex: 1 1 auto !important;
+  flex-wrap: nowrap !important;
   min-height: 0 !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
-  max-height: min(62dvh, 520px) !important;
+  max-height: 70vh !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
   background: #ffffff !important;
+}
+
+html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-modal-footer {
+  display: none !important;
 }
 
 html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-modal-header h3,
 html body.ame-pos-terminal-page #main-content #draftDrawerTitle {
   display: block !important;
+  flex: 1 1 auto !important;
   width: auto !important;
-  margin: 0 auto !important;
-  text-align: center !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  text-align: left !important;
   background: #ffffff !important;
   color: #003f8f !important;
   -webkit-text-fill-color: #003f8f !important;
@@ -582,15 +601,8 @@ html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-moda
   background-color: #ffffff !important;
 }
 
-html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-pager {
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 8px !important;
-  margin-right: auto !important;
-}
-
+html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-pager,
+html body.ame-pos-terminal-page #main-content #draftDrawer.open #draftListPager,
 html body.ame-pos-terminal-page #main-content #draftDrawer.open .pos-recent-pager[hidden] {
   display: none !important;
 }

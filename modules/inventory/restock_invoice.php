@@ -81,6 +81,11 @@ $qtyf = static function ($n) {
 };
 
 $items = ame_stock_alert_items($db);
+$items = array_values(array_filter($items, static function ($item) {
+    $stock = (float)($item['stock'] ?? $item['available'] ?? 0);
+    $alert = (float)($item['min_stock'] ?? 0);
+    return $stock <= $alert;
+}));
 $shop_name = function_exists('shop_name') ? shop_name() : (string)($shop['shop_name'] ?? '');
 $shop_phone = function_exists('shop_phone') ? shop_phone() : '';
 $shop_address = function_exists('shop_address') ? shop_address() : '';

@@ -14,31 +14,35 @@ $can_update = (isset($_SESSION['role']) && strtolower((string)$_SESSION['role'])
 $words = $is_english
     ? [
         'title' => 'Product Stock List',
-        'lead' => 'Every product, with current stock and stock alert. Update saves both. Stock alert can also be saved on its own.',
+        'lead' => 'Every product, with current stock and stock alert. Update saves both on that line.',
         'search' => 'Search by name, code, or ID',
         'product' => 'Product',
         'stock' => 'Current stock',
         'new' => 'New stock',
         'alert' => 'Stock alert',
         'update' => 'Update',
-        'save_alert' => 'Save',
         'empty' => 'No products found.',
         'store' => 'Store',
         'count' => 'Products',
+        'prev' => 'Previous',
+        'next' => 'Next',
+        'page' => 'Page',
     ]
     : [
         'title' => 'প্রোডাক্ট স্টক লিস্ট',
-        'lead' => 'সব পণ্য, বর্তমান স্টক ও স্টক অ্যালার্ট। আপডেট দুটোই সেভ করে। অ্যালার্ট আলাদা করেও সেভ করা যায়।',
+        'lead' => 'সব পণ্য, বর্তমান স্টক ও স্টক অ্যালার্ট। আপডেট সেই লাইনের দুটোই সেভ করে।',
         'search' => 'নাম, কোড বা আইডি দিয়ে খুঁজুন',
         'product' => 'পণ্য',
         'stock' => 'বর্তমান স্টক',
         'new' => 'নতুন স্টক',
         'alert' => 'স্টক অ্যালার্ট',
         'update' => 'আপডেট',
-        'save_alert' => 'সেভ',
         'empty' => 'কোনো পণ্য পাওয়া যায়নি।',
         'store' => 'স্টোর',
         'count' => 'পণ্য',
+        'prev' => 'আগে',
+        'next' => 'পরে',
+        'page' => 'পাতা',
     ];
 
 $h = static function ($value) {
@@ -58,27 +62,56 @@ if ($store_id <= 0 && function_exists('ame_default_store_id')) {
 $q = trim((string)($_GET['q'] ?? ''));
 $q = mb_substr($q, 0, 80, 'UTF-8');
 
-$sql = "SELECT p.id, p.name, IFNULL(p.sku,'') AS sku, COALESCE(p.min_stock, 0) AS min_stock, {$select}, IFNULL(u.unit_name,'') AS unit_name
-        FROM products p
-        LEFT JOIN product_units u ON p.unit_id = u.id
-        {$join}
-        WHERE " . ame_product_option_sql('p.status');
+$page_size = 50;
+$page = max(1, (int)($_GET['page'] ?? 1));
+
+$where = ' WHERE ' . ame_product_option_sql('p.status');
 $types = '';
 $params = [];
 if ($q !== '') {
     $like = '%' . $q . '%';
-    $sql .= " AND (p.name LIKE ? OR IFNULL(p.sku,'') LIKE ? OR IFNULL(p.oem_code,'') LIKE ?
+    $where .= " AND (p.name LIKE ? OR IFNULL(p.sku,'') LIKE ? OR IFNULL(p.oem_code,'') LIKE ?
               OR IFNULL(p.supplier_code,'') LIKE ? OR CAST(p.id AS CHAR) = ?)";
     $types = 'sssss';
     $params = [$like, $like, $like, $like, $q];
 }
-$sql .= ' ORDER BY p.name ASC';
+
+$total = 0;
+$count_sql = 'SELECT COUNT(*) AS c FROM products p ' . $join . $where;
+$count_stmt = $db->prepare($count_sql);
+if ($count_stmt) {
+    if ($types !== '') {
+        $count_stmt->bind_param($types, ...$params);
+    }
+    $count_stmt->execute();
+    $count_res = $count_stmt->get_result();
+    $count_row = $count_res ? $count_res->fetch_assoc() : null;
+    $total = (int)($count_row['c'] ?? 0);
+    $count_stmt->close();
+}
+
+$pages = max(1, (int)ceil($total / $page_size));
+if ($page > $pages) {
+    $page = $pages;
+}
+$offset = ($page - 1) * $page_size;
+
+$sql = "SELECT p.id, p.name, IFNULL(p.sku,'') AS sku, COALESCE(p.min_stock, 0) AS min_stock, {$select}, IFNULL(u.unit_name,'') AS unit_name
+        FROM products p
+        LEFT JOIN product_units u ON p.unit_id = u.id
+        {$join}
+        {$where}
+        ORDER BY p.name ASC
+        LIMIT ? OFFSET ?";
 
 $rows = [];
 $stmt = $db->prepare($sql);
 if ($stmt) {
     if ($types !== '') {
-        $stmt->bind_param($types, ...$params);
+        $limit_types = $types . 'ii';
+        $stmt->bind_param($limit_types, ...array_merge($params, [$page_size, $offset]));
+    } else {
+        $stmt->bind_param('ii', $page_size, $offset);
     }
     $stmt->execute();
     $res = $stmt->get_result();
@@ -101,6 +134,7 @@ if ($stmt) {
              ORDER BY name ASC'
         );
     }
+    $matched = [];
     while ($fallback && ($row = $fallback->fetch_assoc())) {
         if ($q !== '') {
             $hay = $row['name'] . ' ' . $row['sku'] . ' ' . $row['id'];
@@ -108,15 +142,27 @@ if ($stmt) {
                 continue;
             }
         }
-        $rows[] = $row;
+        $matched[] = $row;
     }
+    $total = count($matched);
+    $pages = max(1, (int)ceil($total / $page_size));
+    if ($page > $pages) {
+        $page = $pages;
+    }
+    $offset = ($page - 1) * $page_size;
+    $rows = array_slice($matched, $offset, $page_size);
 }
+
+$pager_q = $q !== '' ? ('q=' . rawurlencode($q) . '&') : '';
+$page_href = static function (int $n) use ($pager_q) {
+    return 'product_stock_list.php?' . $pager_q . 'page=' . $n;
+};
 
 $ver = htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8');
 $ame_body_class = 'psl-body';
 include '../../partials/header.php';
 ?>
-<link rel="stylesheet" href="/assets/css/product-stock-list.css?v=<?php echo $ver; ?>-5">
+<link rel="stylesheet" href="/assets/css/product-stock-list.css?v=<?php echo $ver; ?>-6">
 <?php
 $ame_stock_tab = 'stock';
 include __DIR__ . '/stock_list_tabs.php';
@@ -127,9 +173,12 @@ include __DIR__ . '/stock_list_tabs.php';
         <h1><?php echo $h($words['title']); ?></h1>
         <p><?php echo $h($words['lead']); ?></p>
         <p class="psl-meta">
-            <?php echo $h($words['count']); ?>: <?php echo count($rows); ?>
+            <?php echo $h($words['count']); ?>: <?php echo $total; ?>
             <?php if (function_exists('current_store_name') && current_store_name()): ?>
                 · <?php echo $h($words['store']); ?>: <?php echo $h(current_store_name()); ?>
+            <?php endif; ?>
+            <?php if ($total > $page_size): ?>
+                · <?php echo $h($words['page']); ?> <?php echo $page; ?> / <?php echo $pages; ?>
             <?php endif; ?>
         </p>
     </header>
@@ -157,6 +206,9 @@ include __DIR__ . '/stock_list_tabs.php';
                         <th><?php echo $h($words['stock']); ?></th>
                         <th><?php echo $h($words['new']); ?></th>
                         <th><?php echo $h($words['alert']); ?></th>
+                        <?php if ($can_update): ?>
+                        <th class="psl-col-act"><?php echo $h($words['update']); ?></th>
+                        <?php endif; ?>
                     </tr>
                 </thead>
                 <tbody>
@@ -190,7 +242,6 @@ include __DIR__ . '/stock_list_tabs.php';
                                     <input class="psl-qty" type="number" name="qty" step="0.001" min="0" value="<?php echo $h($stock_txt); ?>" inputmode="decimal">
                                     <button type="button" class="psl-plus" data-step="qty" aria-label="+">+</button>
                                 </div>
-                                <button type="submit" class="psl-save"><?php echo $h($words['update']); ?></button>
                             </form>
                             <?php else: ?>
                                 <span class="psl-readonly"><?php echo $h($stock_txt); ?></span>
@@ -205,24 +256,42 @@ include __DIR__ . '/stock_list_tabs.php';
                                     <input class="psl-alert" form="<?php echo $h($form_id); ?>" type="number" name="min_stock" step="0.001" min="0" value="<?php echo $h($alert_txt); ?>" inputmode="decimal">
                                     <button type="button" class="psl-plus" data-step="alert" aria-label="+">+</button>
                                 </div>
-                                <button type="button" class="psl-save psl-alert-save" data-form="<?php echo $h($form_id); ?>"><?php echo $h($words['save_alert']); ?></button>
                             </div>
                             <?php endif; ?>
                         </td>
+                        <?php if ($can_update): ?>
+                        <td class="psl-col-act" data-label="<?php echo $h($words['update']); ?>">
+                            <button type="submit" class="psl-save" form="<?php echo $h($form_id); ?>"><?php echo $h($words['update']); ?></button>
+                        </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
+        <?php if ($pages > 1): ?>
+        <nav class="psl-pager" aria-label="<?php echo $h($words['page']); ?>">
+            <?php if ($page > 1): ?>
+                <a href="<?php echo $h($page_href($page - 1)); ?>"><?php echo $h($words['prev']); ?></a>
+            <?php else: ?>
+                <span class="is-off"><?php echo $h($words['prev']); ?></span>
+            <?php endif; ?>
+            <b><?php echo $page; ?> / <?php echo $pages; ?></b>
+            <?php if ($page < $pages): ?>
+                <a href="<?php echo $h($page_href($page + 1)); ?>"><?php echo $h($words['next']); ?></a>
+            <?php else: ?>
+                <span class="is-off"><?php echo $h($words['next']); ?></span>
+            <?php endif; ?>
+        </nav>
+        <?php endif; ?>
     <?php endif; ?>
 </div>
 
 <script>
 window.AME_PSL = <?php echo json_encode([
     'ok' => $is_english ? 'Stock and stock alert updated.' : 'স্টক ও স্টক অ্যালার্ট আপডেট হয়েছে।',
-    'alertOk' => $is_english ? 'Stock alert updated.' : 'স্টক অ্যালার্ট আপডেট হয়েছে।',
     'fail' => $is_english ? 'Update failed.' : 'আপডেট হয়নি।',
 ], JSON_UNESCAPED_UNICODE); ?>;
 </script>
-<script src="/assets/js/product-stock-list.js?v=<?php echo $ver; ?>-2"></script>
+<script src="/assets/js/product-stock-list.js?v=<?php echo $ver; ?>-3"></script>
 <?php include '../../partials/footer.php'; ?>

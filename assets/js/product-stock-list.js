@@ -1,5 +1,6 @@
 (function () {
     var cfg = window.AME_PSL || {};
+    var page = document.querySelector('.psl-page');
     var flash = document.getElementById('pslFlash');
 
     function showFlash(text, isError) {
@@ -28,15 +29,7 @@
         return step.querySelector('.psl-qty, .psl-alert');
     }
 
-    document.querySelectorAll('.psl-minus, .psl-plus').forEach(function (button) {
-        button.addEventListener('click', function () {
-            var input = inputFor(button);
-            var delta = button.classList.contains('psl-plus') ? 1 : -1;
-            setQty(input, qtyValue(input) + delta);
-        });
-    });
-
-    function applyResult(row, result, mode) {
+    function applyResult(row, result) {
         if (!result.ok) {
             showFlash((result.data && result.data.message) || cfg.fail || 'আপডেট হয়নি।', true);
             return;
@@ -58,17 +51,15 @@
                 setQty(row.querySelector('.psl-alert'), alert);
             }
         }
-        var okText = mode === 'alert'
-            ? (cfg.alertOk || result.data.message)
-            : (result.data.message || cfg.ok);
-        showFlash(okText || 'সেভ হয়েছে।', false);
+        showFlash((result.data && result.data.message) || cfg.ok || 'সেভ হয়েছে।', false);
     }
 
-    function postForm(form, mode, button) {
+    function postForm(form, button) {
         if (!form) return;
         if (button) button.disabled = true;
         var body = new FormData(form);
-        body.set('save', mode);
+        body.set('save', 'both');
+        body.set('ajax', '1');
         fetch(form.action, {
             method: 'POST',
             body: body,
@@ -79,7 +70,7 @@
                 return { ok: res.ok && data && data.ok, data: data || {} };
             });
         }).then(function (result) {
-            applyResult(form.closest('.psl-row'), result, mode);
+            applyResult(form.closest('.psl-row'), result);
         }).catch(function () {
             showFlash(cfg.fail || 'আপডেট হয়নি।', true);
         }).finally(function () {
@@ -87,17 +78,24 @@
         });
     }
 
-    document.querySelectorAll('.psl-edit[id]').forEach(function (form) {
-        form.addEventListener('submit', function (ev) {
+    if (!page) return;
+
+    page.addEventListener('click', function (ev) {
+        var stepBtn = ev.target.closest('.psl-minus, .psl-plus');
+        if (stepBtn && page.contains(stepBtn)) {
             ev.preventDefault();
-            postForm(form, 'both', form.querySelector('.psl-save'));
-        });
+            var input = inputFor(stepBtn);
+            var delta = stepBtn.classList.contains('psl-plus') ? 1 : -1;
+            setQty(input, qtyValue(input) + delta);
+        }
     });
 
-    document.querySelectorAll('.psl-alert-save').forEach(function (button) {
-        button.addEventListener('click', function () {
-            var form = document.getElementById(button.getAttribute('data-form') || '');
-            postForm(form, 'alert', button);
-        });
+    page.addEventListener('submit', function (ev) {
+        var form = ev.target.closest('.psl-edit');
+        if (!form || !page.contains(form)) return;
+        ev.preventDefault();
+        var row = form.closest('.psl-row');
+        var button = row ? row.querySelector('.psl-save') : form.querySelector('.psl-save');
+        postForm(form, button);
     });
 })();

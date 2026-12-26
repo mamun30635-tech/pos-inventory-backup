@@ -943,6 +943,54 @@ html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > .ame-pos
 html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > #amePosDraftComplete { order: 2 !important; }
 html body.ame-pos-terminal-page:not(#_) #main-content #amePosTopTools > .ame-pos-top-recent-sales { order: 3 !important; }
 
+/* সাম্প্রতিক বিক্রয় · ড্রাফট মেমো — উল্লম্ব তালিকা, স্টিকি হেডার, ফুল-উইডথ কার্ড */
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .pos-recent-modal-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 5 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+}
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-board {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 70vh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-card {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-acts {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  gap: 6px !important;
+}
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-acts a,
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-acts button {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+}
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .pos-recent-pager,
+html body.ame-pos-terminal-page:not(#_) #draftDrawer.open #draftListPager {
+  display: none !important;
+}
+
         </style>
         <?php if ($ame_pos_title_line !== ''): ?>
         <div

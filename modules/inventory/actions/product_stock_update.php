@@ -117,6 +117,41 @@ if ($want_alert && $alert !== null) {
     }
 }
 
+$final_alert = $alert !== null ? $alert : (float)($found['min_stock'] ?? 0);
+$final_stock = $qty;
+if ($final_stock === null) {
+    $stock_row = null;
+    if ($store_id > 0) {
+        $cur = $db->prepare('SELECT COALESCE(ss.qty, p.stock) AS store_qty FROM products p LEFT JOIN store_stock ss ON ss.product_id = p.id AND ss.store_id = ? WHERE p.id = ? LIMIT 1');
+        if ($cur) {
+            $cur->bind_param('ii', $store_id, $product_id);
+            $cur->execute();
+            $stock_row = $cur->get_result()->fetch_assoc();
+            $cur->close();
+        }
+    }
+    if (!$stock_row) {
+        $cur = $db->prepare('SELECT stock AS store_qty FROM products WHERE id = ? LIMIT 1');
+        if ($cur) {
+            $cur->bind_param('i', $product_id);
+            $cur->execute();
+            $stock_row = $cur->get_result()->fetch_assoc();
+            $cur->close();
+        }
+    }
+    $final_stock = (float)($stock_row['store_qty'] ?? 0);
+}
+
+if ($final_stock > $final_alert) {
+    $sid = max(0, $store_id);
+    $drop = $db->prepare('DELETE FROM ame_stock_shortlist WHERE product_id = ? AND store_id = ?');
+    if ($drop) {
+        $drop->bind_param('ii', $product_id, $sid);
+        $drop->execute();
+        $drop->close();
+    }
+}
+
 if (session_status() === PHP_SESSION_ACTIVE) {
     unset($_SESSION['ame_stock_badge']);
 }
@@ -125,7 +160,8 @@ $extra = ['product_id' => $product_id];
 if ($qty !== null) {
     $extra['stock'] = $fmt($qty);
 }
-$extra['min_stock'] = $fmt($alert !== null ? $alert : (float)($found['min_stock'] ?? 0));
+$extra['min_stock'] = $fmt($final_alert);
+$extra['on_short'] = $final_stock <= $final_alert;
 
 $message = 'স্টক ও স্টক অ্যালার্ট আপডেট হয়েছে।';
 if ($save === 'stock') {

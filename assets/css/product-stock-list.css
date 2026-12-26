@@ -157,12 +157,22 @@
     font-weight: 700;
 }
 
-.psl-now {
+.psl-now,
+.psl-alert-now {
     display: inline-block;
     min-width: 48px;
-    color: #DC2626;
     font-size: 20px;
     font-weight: 800;
+}
+
+.psl-now {
+    color: #DC2626;
+}
+
+.psl-alert-now {
+    display: block;
+    margin-bottom: 6px;
+    color: #C2410C;
 }
 
 .psl-edit {
@@ -192,7 +202,8 @@
     cursor: pointer;
 }
 
-.psl-qty {
+.psl-qty,
+.psl-alert {
     width: 88px;
     height: 44px;
     border: 0;
@@ -203,19 +214,26 @@
     color: #0B1E4D;
 }
 
-.psl-row.is-saved .psl-now {
+.psl-row.is-saved .psl-now,
+.psl-row.is-saved .psl-alert-now {
     color: #047857;
+}
+
+.psl-table th:nth-child(2),
+.psl-table td:nth-child(2) {
+    white-space: nowrap;
 }
 
 /* Global button styles stretch these controls. Keep minus, number, plus in one row. */
 html body.psl-body #main-content .psl-edit {
     display: flex !important;
     flex-direction: row !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: flex-start !important;
     gap: 8px !important;
     width: auto !important;
+    max-width: 100% !important;
 }
 html body.psl-body #main-content .psl-step {
     display: inline-flex !important;
@@ -239,12 +257,13 @@ html body.psl-body #main-content .psl-step button.psl-plus {
     padding: 0 !important;
     border-radius: 0 !important;
 }
-html body.psl-body #main-content .psl-qty {
+html body.psl-body #main-content .psl-qty,
+html body.psl-body #main-content .psl-alert {
     display: inline-block !important;
-    flex: 0 0 88px !important;
-    width: 88px !important;
-    min-width: 88px !important;
-    max-width: 88px !important;
+    flex: 0 0 72px !important;
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
     height: 44px !important;
     margin: 0 !important;
 }
@@ -254,8 +273,9 @@ html body.psl-body #main-content .psl-save {
     justify-content: center !important;
     flex: 0 0 auto !important;
     width: auto !important;
-    min-width: 92px !important;
-    max-width: none !important;
+    min-width: 104px !important;
+    width: 104px !important;
+    max-width: 104px !important;
     height: 44px !important;
     margin: 0 !important;
 }
@@ -318,5 +338,28 @@ html body.psl-body #main-content .psl-save {
         justify-content: flex-end !important;
         flex-wrap: wrap !important;
         width: 100% !important;
+    }
+
+    .psl-table td:nth-child(4) {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .psl-alert-now {
+        margin-bottom: 0;
+        margin-left: auto;
+    }
+
+    html body.psl-body #main-content .psl-table td .psl-alert-edit {
+        flex: 1 0 100% !important;
+        justify-content: flex-end !important;
+        margin-top: 6px;
+    }
+}
+
+@media (max-width: 1100px) and (min-width: 761px) {
+    .psl-table th,
+    .psl-table td {
+        padding: 10px 8px;
     }
 }

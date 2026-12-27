@@ -53,9 +53,12 @@ html body.ame-customer-payment-page #main-content .cpd-form {
     align-items: stretch;
   }
 
-  html:not(.ame-phone-desktop) body.ame-customer-payment-page #main-content .cpd-actions .cpd-submit {
-    width: 100%;
-    min-height: 48px;
+  html:not(.ame-phone-desktop) body.ame-customer-payment-page #main-content .cpd-actions .cpd-submit,
+  html:not(.ame-phone-desktop) body.ame-customer-payment-page #main-content #cpayConfirmBtn.cpay-primary-cta {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 56px !important;
+    height: auto !important;
   }
 }
 

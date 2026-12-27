@@ -305,11 +305,13 @@
 
 .cpay-primary-cta {
   flex: 1 1 220px;
-  min-height: 50px !important;
+  min-height: 52px !important;
   border-radius: 12px !important;
-  font-size: 16px !important;
-  background: var(--cpay-primary) !important;
-  box-shadow: 0 8px 24px rgba(11, 61, 145, 0.25);
+  font-size: 17px !important;
+  background: #15803d !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 10px 22px rgba(21, 128, 61, 0.28);
 }
 
 .cpay-primary-cta:disabled {
@@ -363,5 +365,415 @@
   }
   .cpay-primary-cta {
     width: 100%;
+  }
+}
+
+/* 10.98.1433 — payment receive visual hierarchy, neutral cards, collapsible optional blocks */
+html body.ame-customer-payment-page #main-content .cpay-page.cpd {
+  --cpay-line: #e2e8f0;
+  --cpay-line-strong: #cbd5e1;
+  --cpay-slate: #0f172a;
+  --cpay-slate-muted: #64748b;
+  background: #f8fafc;
+  padding: 12px;
+}
+
+html body.ame-customer-payment-page #main-content .cpd-panel {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  padding: 16px !important;
+  background: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05) !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpd-form h1 {
+  margin: 0 0 14px;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+  letter-spacing: -0.02em;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-customer-card,
+html body.ame-customer-payment-page #main-content .cpay-pex-card,
+html body.ame-customer-payment-page #main-content .cpay-due-fold,
+html body.ame-customer-payment-page #main-content .cpay-account-balance-chip,
+html body.ame-customer-payment-page #main-content .cpay-money-field {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+html body.ame-customer-payment-page #main-content .cpay-customer-card {
+  padding: 14px 16px;
+  background: #f8fafc !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpd-fields,
+html body.ame-customer-payment-page #main-content .cpd-due {
+  gap: 12px 14px;
+  margin-top: 14px;
+}
+
+html body.ame-customer-payment-page #main-content .cpd-label,
+html body.ame-customer-payment-page #main-content .cpd-label.cpay-label,
+html body.ame-customer-payment-page #main-content .cpd-c-amber,
+html body.ame-customer-payment-page #main-content .cpay-schedule-grid .cpd-label {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+
+html body.ame-customer-payment-page #main-content .cpd-input,
+html body.ame-customer-payment-page #main-content .cpd-search input,
+html body.ame-customer-payment-page #main-content .cpay-select,
+html body.ame-customer-payment-page #main-content .cpd .method-trigger {
+  width: 100%;
+  min-height: 46px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  box-shadow: none !important;
+  padding: 10px 12px !important;
+  font-size: 15px !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-money-field .cpay-money-input,
+html body.ame-customer-payment-page #main-content .cpd-field .cpd-input,
+html body.ame-customer-payment-page #main-content .cpd-due .cpd-field .cpd-input {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-money-field .cpay-money-input {
+  border-color: transparent !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-money-field .cpay-money-input {
+  border: 0 !important;
+  min-height: 46px !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpd-input:focus,
+html body.ame-customer-payment-page #main-content .cpd-search input:focus,
+html body.ame-customer-payment-page #main-content .cpay-money-field:focus-within {
+  border-color: #94a3b8 !important;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.22) !important;
+  outline: none;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-pex-card,
+html body.ame-customer-payment-page #main-content .ame-partner-cost-box.cpay-pex-card {
+  padding: 8px 12px !important;
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-pex-toggle,
+html body.ame-customer-payment-page #main-content .cpay-due-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 4px;
+  min-height: 48px;
+  border: 0 !important;
+  border-radius: 12px;
+  background: transparent !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  text-align: left;
+  box-shadow: none !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-due-fold {
+  margin-top: 14px;
+  padding: 4px 12px 8px;
+  background: #f8fafc !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-due-toggle__text,
+html body.ame-customer-payment-page #main-content .cpay-pex-toggle__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-due-toggle small,
+html body.ame-customer-payment-page #main-content .cpay-pex-toggle small {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-pex-chevron,
+html body.ame-customer-payment-page #main-content .cpay-due-toggle .chevron {
+  color: #64748b;
+  transition: transform 0.18s ease;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-pex-toggle[aria-expanded="true"] .cpay-pex-chevron,
+html body.ame-customer-payment-page #main-content .cpay-due-toggle.open .chevron,
+html body.ame-customer-payment-page #main-content .cpay-due-toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+html body.ame-customer-payment-page #main-content #dueBody.cpay-due-body {
+  display: none !important;
+  margin-top: 4px;
+  padding: 4px 0 8px;
+}
+
+html body.ame-customer-payment-page #main-content #dueBody.cpay-due-body.open {
+  display: grid !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-chip,
+html body.ame-customer-payment-page #main-content button.cpay-chip {
+  background: #ffffff !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 999px !important;
+  min-height: 36px !important;
+  width: auto !important;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpd-check {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  margin: 12px 0 6px;
+  font-weight: 600;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-impact-bar,
+html body.ame-customer-payment-page #main-content .cpd-preview.cpay-impact-bar {
+  margin: 12px 0;
+  padding: 14px 16px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  background: #f1f5f9 !important;
+  box-shadow: none !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-impact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 10px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-impact-item b,
+html body.ame-customer-payment-page #main-content .cpd-preview #calcBefore,
+html body.ame-customer-payment-page #main-content .cpd-preview #calcNow,
+html body.ame-customer-payment-page #main-content .cpd-preview #calcAfter,
+html body.ame-customer-payment-page #main-content .cpd-preview #calcBeforeLabel,
+html body.ame-customer-payment-page #main-content .cpd-preview #calcAfterLabel {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-impact-item--result {
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-impact-item--result b,
+html body.ame-customer-payment-page #main-content .cpd-preview #calcAfter {
+  color: #15803d !important;
+  -webkit-text-fill-color: #15803d !important;
+  font-size: 18px;
+}
+
+html body.ame-customer-payment-page #main-content .cpd .ame-pay-sec,
+html body.ame-customer-payment-page #main-content .cpay-page .ame-pay-sec {
+  margin: 8px 0 10px !important;
+  padding: 10px 12px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  background: #f8fafc !important;
+  box-shadow: none !important;
+}
+
+html body.ame-customer-payment-page #main-content .ame-pay-sec-kicker {
+  margin: 0 0 6px !important;
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+  font-size: 12px !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpd .ame-pay-sec-code,
+html body.ame-customer-payment-page #main-content .ame-pay-sec .ame-pay-sec-code {
+  margin: 0 0 6px !important;
+  padding: 6px 10px !important;
+  border: 1px dashed #cbd5e1 !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  font-size: 22px !important;
+  letter-spacing: 0.12em !important;
+  min-height: 0 !important;
+  width: 100% !important;
+}
+
+html body.ame-customer-payment-page #main-content .ame-pay-sec-click-hint,
+html body.ame-customer-payment-page #main-content .cpd .ame-pay-sec-hint,
+html body.ame-customer-payment-page #main-content .cpd .ame-pay-sec-lbl {
+  margin: 0 0 6px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpd .ame-pay-sec-input,
+html body.ame-customer-payment-page #main-content .ame-pay-sec .ame-pay-sec-input {
+  min-height: 42px !important;
+  padding: 8px 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  font-size: 16px !important;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-action-bar,
+html body.ame-customer-payment-page #main-content .cpd-actions.cpay-action-bar {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 0;
+}
+
+html body.ame-customer-payment-page #main-content .cpay-action-bar__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  order: 2;
+}
+
+html body.ame-customer-payment-page #main-content a.cpay-btn-outline,
+html body.ame-customer-payment-page #main-content .cpay-action-bar__links a.cpay-btn-outline {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px !important;
+  width: auto !important;
+  padding: 8px 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+html body.ame-customer-payment-page #main-content a.cpay-btn-outline.cpay-btn-muted {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+}
+
+html body.ame-customer-payment-page #main-content #cpayConfirmBtn.cpay-primary-cta,
+html body.ame-customer-payment-page #main-content #cpayConfirmBtn.cpd-submit {
+  order: 1;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 54px !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 12px 18px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: #15803d !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  box-shadow: 0 10px 22px rgba(21, 128, 61, 0.28) !important;
+}
+
+html body.ame-customer-payment-page #main-content #cpayConfirmBtn .ame-wait-label,
+html body.ame-customer-payment-page #main-content #cpayConfirmBtn * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+
+html body.ame-customer-payment-page #main-content #searchCustomerBtn.cpay-search-btn {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none !important;
+}
+
+@media (min-width: 721px) {
+  html body.ame-customer-payment-page #main-content .cpay-action-bar,
+  html body.ame-customer-payment-page #main-content .cpd-actions.cpay-action-bar {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  html body.ame-customer-payment-page #main-content .cpay-action-bar__links {
+    order: 1;
+  }
+  html body.ame-customer-payment-page #main-content #cpayConfirmBtn.cpay-primary-cta,
+  html body.ame-customer-payment-page #main-content #cpayConfirmBtn.cpd-submit {
+    order: 2;
+    width: auto !important;
+    min-width: 280px !important;
+    flex: 1 1 280px;
+  }
+}
+
+@media (max-width: 720px) {
+  html body.ame-customer-payment-page #main-content .cpd-panel {
+    padding: 14px 12px !important;
+  }
+  html body.ame-customer-payment-page #main-content .cpd-label,
+  html body.ame-customer-payment-page #main-content .cpd-input,
+  html body.ame-customer-payment-page #main-content .cpay-money-field,
+  html body.ame-customer-payment-page #main-content .cpay-select {
+    width: 100%;
+  }
+  html body.ame-customer-payment-page #main-content .cpay-action-bar__links a.cpay-btn-outline {
+    flex: 1 1 calc(33.33% - 8px);
+  }
+  html body.ame-customer-payment-page #main-content #cpayConfirmBtn.cpay-primary-cta,
+  html body.ame-customer-payment-page #main-content #cpayConfirmBtn.cpd-submit {
+    width: 100% !important;
+    min-height: 56px !important;
+    font-size: 18px !important;
   }
 }

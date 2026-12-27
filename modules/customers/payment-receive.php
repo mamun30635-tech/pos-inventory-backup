@@ -1,5 +1,5 @@
 <?php
-/* 10.98.1121 — payment receive SaaS UI (logic unchanged) */
+/* 10.98.1433 — payment receive SaaS UI (logic unchanged) */
 require_once __DIR__ . '/../../includes/config.php';
 require_once __DIR__ . '/customer_schema.php';
 require_once __DIR__ . '/../../includes/lang_helper.php';
@@ -128,12 +128,12 @@ include __DIR__ . '/../../partials/header.php';
                 </div>
 
                 <div class="cpd-field cpd-span-2 ame-partner-cost-box cpay-pex-card" id="amePartnerCostPayBox">
-                    <button type="button" class="cpay-pex-toggle" id="cpayPexToggle" aria-expanded="true">
+                    <button type="button" class="cpay-pex-toggle" id="cpayPexToggle" aria-expanded="false" aria-controls="cpayPexBody">
                         <span class="ame-partner-cost-badge" aria-hidden="true">PEX</span>
                         <span class="cpay-pex-toggle__text"><strong>পার্টনার খরচ রিপোর্ট</strong><small>ডিসকাউন্ট দিলে খরচ বিভাগে স্বয়ংক্রিয় এন্ট্রি</small></span>
                         <span class="cpay-pex-chevron" aria-hidden="true">▾</span>
                     </button>
-                    <div class="ame-partner-cost-grid cpay-pex-body" id="cpayPexBody">
+                    <div class="ame-partner-cost-grid cpay-pex-body is-collapsed" id="cpayPexBody">
                         <div class="ame-partner-cost-field">
                             <label class="cpd-label cpay-label" for="partnerCostDiscountPay">পার্টনার খরচ · ডিসকাউন্ট</label>
                             <div class="cpay-money-field">
@@ -187,7 +187,12 @@ include __DIR__ . '/../../partials/header.php';
                 </div>
                 </div>
 
-                <div class="cpd-due cpay-schedule-grid" id="dueBody">
+                <div class="cpay-fold cpay-due-fold">
+                <button type="button" class="cpay-due-toggle" id="dueToggle" aria-expanded="false" aria-controls="dueBody">
+                    <span class="cpay-due-toggle__text"><strong>পরবর্তী পেমেন্ট</strong><small>তারিখ, পরিমাণ ও নোট — ঐচ্ছিক</small></span>
+                    <span class="chevron" aria-hidden="true">▾</span>
+                </button>
+                <div class="cpd-due cpay-schedule-grid cpay-due-body" id="dueBody">
                     <div class="cpd-field">
                     <label class="cpd-label cpay-label" for="nextDueInput">পরবর্তী পেমেন্টের তারিখ</label>
                     <input class="cpd-input cpay-date-input" type="date" name="next_due_date" id="nextDueInput">
@@ -204,7 +209,7 @@ include __DIR__ . '/../../partials/header.php';
                     <input class="cpd-input" type="text" name="due_note" id="cpdDueNote" maxlength="255" placeholder="যেমন: মাসিক কিস্তি">
                     </div>
                 </div>
-                <button type="button" class="cpay-due-toggle" id="dueToggle" hidden>পরবর্তী তারিখ</button>
+                </div>
 
                 <label class="cpd-check">
                     <input type="checkbox" name="notify_off" id="notifyOffInput" value="1">
@@ -984,6 +989,96 @@ if (navigator.onLine) {
 
 updateSummary();
 </script>
+<script>
+(function () {
+    function filled(el, allowZero) {
+        if (!el) return false;
+        var value = String(el.value || '').trim();
+        if (value === '') return false;
+        if (!allowZero && Number(value) === 0) return false;
+        return true;
+    }
+    function setPexOpen(open) {
+        var body = document.getElementById('cpayPexBody');
+        var toggle = document.getElementById('cpayPexToggle');
+        if (!body || !toggle) return;
+        body.classList.toggle('is-collapsed', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function setDueOpen(open) {
+        var body = document.getElementById('dueBody');
+        var toggle = document.getElementById('dueToggle');
+        if (!body || !toggle) return;
+        body.classList.toggle('open', open);
+        toggle.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    var pexOpenedForValue = false;
+    var dueOpenedForValue = false;
+    function syncOptionalSections() {
+        var pexHasValue = filled(document.getElementById('partnerCostDiscountPay'), false)
+            || filled(document.getElementById('partnerCostNotePay'), true);
+        var dueHasValue = filled(document.getElementById('nextDueInput'), true)
+            || filled(document.getElementById('nextDueAmountInput'), false)
+            || filled(document.getElementById('cpdDueNote'), true);
+        if (pexHasValue && !pexOpenedForValue) {
+            setPexOpen(true);
+            pexOpenedForValue = true;
+        }
+        if (dueHasValue && !dueOpenedForValue) {
+            setDueOpen(true);
+            dueOpenedForValue = true;
+        }
+    }
+    var pexToggle = document.getElementById('cpayPexToggle');
+    if (pexToggle) {
+        pexToggle.addEventListener('click', function () {
+            window.setTimeout(function () {
+                var body = document.getElementById('cpayPexBody');
+                pexToggle.setAttribute('aria-expanded', body && !body.classList.contains('is-collapsed') ? 'true' : 'false');
+            }, 0);
+        });
+    }
+    var dueToggle = document.getElementById('dueToggle');
+    if (dueToggle) {
+        dueToggle.addEventListener('click', function () {
+            window.setTimeout(function () {
+                var body = document.getElementById('dueBody');
+                dueToggle.setAttribute('aria-expanded', body && body.classList.contains('open') ? 'true' : 'false');
+            }, 0);
+        });
+    }
+    ['partnerCostDiscountPay', 'partnerCostNotePay', 'nextDueInput', 'nextDueAmountInput', 'cpdDueNote'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', syncOptionalSections);
+        el.addEventListener('change', syncOptionalSections);
+    });
+    syncOptionalSections();
+    window.setInterval(syncOptionalSections, 400);
+
+    var sec = document.querySelector('#paymentReceiveForm .ame-pay-sec');
+    if (sec) {
+        sec.style.setProperty('border', '1px solid #e2e8f0', 'important');
+        sec.style.setProperty('background', '#f8fafc', 'important');
+        sec.style.setProperty('background-color', '#f8fafc', 'important');
+        var kicker = sec.querySelector('.ame-pay-sec-kicker');
+        if (kicker) {
+            kicker.style.setProperty('color', '#475569', 'important');
+            kicker.style.setProperty('-webkit-text-fill-color', '#475569', 'important');
+        }
+        var codeBtn = sec.querySelector('.ame-pay-sec-code');
+        if (codeBtn) {
+            codeBtn.style.setProperty('border', '1px dashed #cbd5e1', 'important');
+            codeBtn.style.setProperty('color', '#0f172a', 'important');
+            codeBtn.style.setProperty('-webkit-text-fill-color', '#0f172a', 'important');
+            codeBtn.style.setProperty('font-size', '22px', 'important');
+        }
+        var secInput = sec.querySelector('.ame-pay-sec-input');
+        if (secInput) secInput.style.setProperty('border', '1px solid #cbd5e1', 'important');
+    }
+})();
+</script>
 <?php include __DIR__ . '/../../partials/footer.php'; ?>
 <style id="cpay-white-535">
 html body.ame-premium-ui.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page),
@@ -1008,5 +1103,140 @@ html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-pa
 html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content #cpayNoticeBtn.is-ok {
     background: #04933A !important;
     background-color: #04933A !important;
+}
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #cpayConfirmBtn.cpd-submit.cpay-primary-cta,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content button#cpayConfirmBtn {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 56px !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 14px 18px !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: #15803d !important;
+    background-color: #15803d !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 10px 22px rgba(21, 128, 61, 0.28) !important;
+}
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #cpayConfirmBtn.cpay-primary-cta *,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content button#cpayConfirmBtn * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: transparent !important;
+}
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content a.cpay-btn-outline,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content .cpay-action-bar__links a.cpay-btn-outline {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-height: 42px !important;
+    height: auto !important;
+    padding: 8px 14px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+}
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button.cpay-chip,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button.cpay-pex-toggle,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button.cpay-due-toggle,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button#searchCustomerBtn,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button.ame-pay-sec-code {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+}
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button.cpay-chip *,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button.cpay-pex-toggle *,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button.cpay-due-toggle *,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button#searchCustomerBtn * {
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    border-color: transparent !important;
+}
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button.cpay-pex-toggle .ame-partner-cost-badge {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: #475569 !important;
+    border: 0 !important;
+}
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm .cpay-pex-toggle__text,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm .cpay-due-toggle__text {
+    flex: 1 1 auto !important;
+    text-align: left !important;
+}
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button.cpay-pex-toggle,
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button.cpay-due-toggle {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    min-height: 52px !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 8px 4px !important;
+    border: 0 !important;
+    text-align: left !important;
+}
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm button.cpay-chip {
+    width: auto !important;
+    min-height: 36px !important;
+    height: auto !important;
+    border-radius: 999px !important;
+    padding: 6px 12px !important;
+}
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #paymentReceiveForm a.cpay-btn-outline {
+    min-height: 42px !important;
+    height: 42px !important;
+    white-space: nowrap !important;
+}
+html body.ame-customer-payment-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content button.ame-pay-sec-code {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    border-style: dashed !important;
+    min-height: 0 !important;
+    font-size: 22px !important;
+}
+html body.ame-customer-payment-page #main-content .cpd-input,
+html body.ame-customer-payment-page #main-content textarea.cpd-input,
+html body.ame-customer-payment-page #main-content select.cpd-input {
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+}
+html body.ame-customer-payment-page #main-content .cpay-action-bar,
+html body.ame-customer-payment-page #main-content .cpd-actions.cpay-action-bar {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    padding-bottom: 72px !important;
+}
+html body.ame-customer-payment-page #main-content .cpay-action-bar__links {
+    order: 2 !important;
+}
+html body.ame-customer-payment-page #main-content #cpayConfirmBtn {
+    order: 1 !important;
 }
 </style>

@@ -94,6 +94,7 @@ if (!function_exists('ame_open_mysqli')) {
     function ame_open_mysqli(): ?mysqli
     {
         if (isset($GLOBALS['db']) && $GLOBALS['db'] instanceof mysqli) {
+            $GLOBALS['db']->query("SET time_zone = '+06:00'");
             return $GLOBALS['db'];
         }
         $p = ame_db_connect_params();
@@ -134,6 +135,7 @@ if (!function_exists('ame_open_mysqli')) {
             return null;
         }
         $db->set_charset('utf8mb4');
+        $db->query("SET time_zone = '+06:00'");
         return $db;
     }
 }

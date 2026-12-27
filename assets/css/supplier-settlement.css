@@ -387,7 +387,6 @@ html body.ame-spay-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-co
   border: 1.5px solid #003f8f !important;
 }
 html body.ame-spay-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content .spay button.spay-btn.primary:not(.hdr-icon-btn):not(.lgn-eye):not(.ame-calc-btn):not(.cus-suggest-item),
-html body.ame-spay-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content .spay button.spay-btn.primary:not(.hdr-icon-btn):not(.lgn-eye):not(.ame-calc-btn):not(.cus-suggest-item) *,
 html body.ame-spay-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content .spay a.spay-btn.primary:not(.hdr-icon-btn):not(.ghost):not(.btn-outline),
 html body.ame-spay-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content .spay a.spay-btn.primary:not(.hdr-icon-btn):not(.ghost):not(.btn-outline) *,
 html body.ame-spay-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content .spay a.spay-pay-go,
@@ -1214,10 +1213,19 @@ html body.ame-spay-page #main-content#main-content .spay button#spSave.spay-btn.
   border-radius: 12px !important;
   box-shadow: 0 8px 18px rgba(21, 128, 61, 0.22) !important;
 }
+html body.ame-spay-page #main-content#main-content .spay button.spay-btn.spay-save-btn span,
+html body.ame-spay-page #main-content#main-content .spay button.spay-btn.spay-save-btn i,
 html body.ame-spay-page #main-content#main-content .spay button.spay-btn.spay-save-btn *,
+html body.ame-spay-page #main-content#main-content .spay button#spSave span,
+html body.ame-spay-page #main-content#main-content .spay button#spSave i,
 html body.ame-spay-page #main-content#main-content .spay button#spSave * {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 html body.ame-spay-page #main-content#main-content .spay .spay-btn-secondary,
 html body.ame-spay-page #main-content#main-content .spay button.spay-btn.spay-btn-secondary,
@@ -1237,3 +1245,5 @@ html body.ame-spay-page #main-content#main-content .spay a.spay-pay-go * {
   -webkit-text-fill-color: #ffffff !important;
   border: 1px solid #15803d !important;
 }
+
+/* 10.98.1435 — পেমেন্ট সংরক্ষণ বাটনের ভেতরের লেখা সাদা, ব্যাকগ্রাউন্ড স্বচ্ছ। */

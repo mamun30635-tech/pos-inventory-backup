@@ -3,6 +3,8 @@
  * APONSHOP - GLOBAL CONFIGURATION
  */
 
+date_default_timezone_set('Asia/Dhaka');
+
 // Load the private environment file before reading APP_ENV. A staging
 // document root reads /.env.staging only and never the live .env.
 require_once __DIR__ . '/env_bootstrap.php';
@@ -120,9 +122,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// ৩. টাইমজোন সেটিংস
-date_default_timezone_set('Asia/Dhaka');
-
 // ৩.১. সফটওয়্যার ভারসন ও CSS/JS ক্যাশ-বাস্টিং
 // -------------------------------------------------------------
 // header.php/footer.php-তে বেশ কয়েক জায়গায় CSS/JS লিংকের শেষে
@@ -175,6 +174,9 @@ if (!isset($db) || !($db instanceof mysqli)) {
 if ((!isset($db) || !($db instanceof mysqli)) && $ame_page_now !== 'install.php' && PHP_SAPI !== 'cli') {
     header('Location: /install.php');
     exit();
+}
+if (isset($db) && $db instanceof mysqli) {
+    $db->query("SET time_zone = '+06:00'");
 }
 
 // ৪.১. গ্লোবাল হেল্পার ফাংশন (admin_only, clean_input, log_activity, csrf_token, format_bdt)

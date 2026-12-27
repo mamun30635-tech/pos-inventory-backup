@@ -228,11 +228,6 @@ if ($paid_total > 0.009) {
         if ($snap === null) {
             ame_purchase_respond_client($purchase_wants_json, 'অ্যাকাউন্ট খুঁজে পাওয়া যায়নি।', 'account_missing');
         }
-        $available = round((float)($snap['amount'] ?? 0), 2);
-        if ($available + 0.009 < $paid_total) {
-            $msg = 'অপর্যাপ্ত ব্যালেন্স — এই পরিমাণ (৳' . number_format($paid_total, 2) . ') লেনদেনের জন্য অ্যাকাউন্টে পর্যাপ্ত টাকা নেই। পর্যাপ্ত ব্যালেন্সের অন্য অ্যাকাউন্ট বেছে নিয়ে আবার সম্পন্ন করুন।';
-            ame_purchase_respond_client($purchase_wants_json, $msg, 'insufficient_balance');
-        }
     }
 }
 

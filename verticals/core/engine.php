@@ -279,9 +279,6 @@ function vx_cash(int $accountId, string $direction, float $amount, string $refTy
         throw new RuntimeException(t('need_account'));
     }
     $balance = round((float) $acc['balance'], 2);
-    if ($direction === 'out' && $balance + 0.001 < $amount) {
-        throw new RuntimeException(t('low_balance'));
-    }
     $next = $direction === 'in' ? $balance + $amount : $balance - $amount;
     vx_exec('UPDATE ' . vx_t('accounts') . ' SET balance=? WHERE id=?', 'di', [round($next, 2), $accountId]);
     vx_insert(

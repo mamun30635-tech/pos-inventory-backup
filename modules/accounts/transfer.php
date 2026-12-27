@@ -230,9 +230,6 @@ include '../../partials/header.php';
         var o = opt(sel);
         return o ? Number(o.getAttribute('data-bal') || 0) : 0;
     }
-    function isMasked() {
-        return (fromEl.getAttribute('data-masked') === '1') || (toEl.getAttribute('data-masked') === '1');
-    }
     function paint() {
         var fb = bal(fromEl);
         var tb = bal(toEl);
@@ -254,11 +251,6 @@ include '../../partials/header.php';
         if (!(amt > 0)) {
             live.textContent = 'পরিমাণ লিখুন — ইউনিট ৳।';
             live.className = 'xf-live';
-            return;
-        }
-        if (!isMasked() && amt > fb + 0.0001) {
-            live.textContent = 'উৎসে যথেষ্ট ব্যালেন্স নেই। সাবেক ' + taka(fb) + '।';
-            live.className = 'xf-live warn';
             return;
         }
         live.textContent = taka(amt) + ' সরবে। উৎস ' + taka(fb - amt) + ', গন্তব্য ' + taka(tb + amt) + '।';
@@ -316,9 +308,8 @@ include '../../partials/header.php';
     }
     if (form) {
         form.addEventListener('submit', function (ev) {
-            var fb = bal(fromEl);
             var amt = Number(amtEl.value || 0);
-            if (fromEl.value === toEl.value || !(amt > 0) || (!isMasked() && amt > fb + 0.0001)) {
+            if (fromEl.value === toEl.value || !(amt > 0)) {
                 ev.preventDefault();
                 paint();
                 if (window.AmeSubmitWait) window.AmeSubmitWait.hideAll();

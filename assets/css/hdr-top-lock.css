@@ -29,6 +29,7 @@ html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-custadd,
 html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-due8,
 html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-bell,
 html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-pay,
+html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-spay,
 html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-expense,
 html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-txn,
 html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-staffpay,
@@ -100,6 +101,11 @@ html body .master-header-fixed .hdr-icon-btn.hdr-i-due8.is-off {
 html body .master-header-fixed .hdr-icon-btn.hdr-i-pay {
     background: linear-gradient(145deg, #22d3ee, #0e7490) !important;
     color: #ecfeff !important;
+}
+html body .master-header-fixed .hdr-icon-btn.hdr-i-spay {
+    display: inline-flex !important;
+    background: linear-gradient(145deg, #f59e0b, #b45309) !important;
+    color: #fffbeb !important;
 }
 html body .master-header-fixed .hdr-icon-btn.hdr-i-expense {
     background: linear-gradient(145deg, #a78bfa, #6d28d9) !important;
@@ -436,6 +442,7 @@ html body .master-header-fixed .hdr-icon-btn.hdr-i-duty,
 html body .master-header-fixed .hdr-icon-btn.hdr-i-custadd,
 html body .master-header-fixed .hdr-icon-btn.hdr-i-bell,
 html body .master-header-fixed .hdr-icon-btn.hdr-i-pay,
+html body .master-header-fixed .hdr-icon-btn.hdr-i-spay,
 html body .master-header-fixed .hdr-icon-btn.hdr-i-txn,
 html body .master-header-fixed .hdr-icon-btn.hdr-i-live,
 html body .master-header-fixed .hdr-icon-btn.hdr-i-daily,
@@ -456,6 +463,7 @@ html body .master-header-fixed .hdr-icon-btn.hdr-i-duty { color: #166534 !import
 html body .master-header-fixed .hdr-icon-btn.hdr-i-custadd { color: #be185d !important; -webkit-text-fill-color: #be185d !important; }
 html body .master-header-fixed .hdr-icon-btn.hdr-i-bell { color: #b91c1c !important; -webkit-text-fill-color: #b91c1c !important; }
 html body .master-header-fixed .hdr-icon-btn.hdr-i-pay { color: #0e7490 !important; -webkit-text-fill-color: #0e7490 !important; }
+html body .master-header-fixed .hdr-icon-btn.hdr-i-spay { color: #b45309 !important; -webkit-text-fill-color: #b45309 !important; }
 html body .master-header-fixed .hdr-icon-btn.hdr-i-txn { color: #7c3aed !important; -webkit-text-fill-color: #7c3aed !important; }
 html body .master-header-fixed .hdr-icon-btn.hdr-i-live { color: #c2410c !important; -webkit-text-fill-color: #c2410c !important; }
 html body .master-header-fixed .hdr-icon-btn.hdr-i-daily { color: #0b1e4d !important; -webkit-text-fill-color: #0b1e4d !important; }

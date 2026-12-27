@@ -127,6 +127,10 @@ html body .master-header-fixed .hdr-icon-btn.hdr-i-sales {
   background: #04933A !important;
   color: #fff !important;
 }
+html body .master-header-fixed .hdr-icon-btn.hdr-i-spay {
+  background: #b45309 !important;
+  color: #fff !important;
+}
 html body .master-header-fixed .hdr-icon-btn.hdr-i-bell,
 html body .master-header-fixed .hdr-icon-btn.hdr-i-expense {
   background: #DC2626 !important;

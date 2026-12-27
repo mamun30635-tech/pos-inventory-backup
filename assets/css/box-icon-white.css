@@ -78,6 +78,9 @@ html body.ame-saas-os .master-header-fixed .hdr-icon-btn.hdr-i-bell,
 html body .master-header-fixed .hdr-icon-btn.hdr-i-pay,
 html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-pay,
 html body.ame-saas-os .master-header-fixed .hdr-icon-btn.hdr-i-pay,
+html body .master-header-fixed .hdr-icon-btn.hdr-i-spay,
+html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-spay,
+html body.ame-saas-os .master-header-fixed .hdr-icon-btn.hdr-i-spay,
 html body .master-header-fixed .hdr-icon-btn.hdr-i-txn,
 html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-txn,
 html body.ame-saas-os .master-header-fixed .hdr-icon-btn.hdr-i-txn,
@@ -126,6 +129,9 @@ html body.ame-saas-os .master-header-fixed .hdr-icon-btn.hdr-i-bell { color: #b9
 html body .master-header-fixed .hdr-icon-btn.hdr-i-pay,
 html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-pay,
 html body.ame-saas-os .master-header-fixed .hdr-icon-btn.hdr-i-pay { color: #0e7490 !important; -webkit-text-fill-color: #0e7490 !important; border-color: #0e7490 !important; }
+html body .master-header-fixed .hdr-icon-btn.hdr-i-spay,
+html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-spay,
+html body.ame-saas-os .master-header-fixed .hdr-icon-btn.hdr-i-spay { color: #b45309 !important; -webkit-text-fill-color: #b45309 !important; border-color: #b45309 !important; }
 html body .master-header-fixed .hdr-icon-btn.hdr-i-txn,
 html body.ame-premium-ui .master-header-fixed .hdr-icon-btn.hdr-i-txn,
 html body.ame-saas-os .master-header-fixed .hdr-icon-btn.hdr-i-txn { color: #7c3aed !important; -webkit-text-fill-color: #7c3aed !important; border-color: #7c3aed !important; }

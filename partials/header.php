@@ -467,6 +467,12 @@ html body .master-header-fixed .hdr-icon-btn .hdr-badge.hdr-badge-stock{backgrou
         </a>
         <?php endif; ?>
 
+        <?php if ($is_admin_hdr || has_permission($db, 'm-suppliers') || has_permission($db, 'm-purchase')): ?>
+        <a href="/modules/suppliers/pay.php" class="hdr-icon-btn hdr-i-spay" title="<?php echo current_lang() === 'en' ? 'Supplier payment' : 'সাপ্লায়ার পেমেন্ট'; ?>" aria-label="<?php echo current_lang() === 'en' ? 'Supplier payment' : 'সাপ্লায়ার পেমেন্ট'; ?>">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.2" y="6.4" width="13.2" height="8.2" rx="1.5" stroke="currentColor" stroke-width="2"/><path d="M6.2 10.5h7.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.6 15.2h4.2M18.7 13.2v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </a>
+        <?php endif; ?>
+
         <?php if ($is_admin_hdr || has_permission($db, 'm-acc') || has_permission($db, 'm-transactions') || has_permission($db, 'm-sales-report')): ?>
         <a href="/modules/accounts/daily_audit.php" class="hdr-icon-btn hdr-i-audit" title="<?php echo te('nav_daily_audit'); ?>">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="3.6" width="16" height="16.8" rx="2.2" stroke="currentColor" stroke-width="2"/><path d="M8 9.2h8M8 12.6h8M8 16h5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>

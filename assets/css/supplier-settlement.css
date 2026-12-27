@@ -1,9 +1,11 @@
 /* সাপ্লায়ার পেমেন্ট — দোকানের ব্র্যান্ড রং। আলাদা প্যালেট নেই। */
 .spay {
-  padding: 12px;
+  padding: 12px 16px 24px;
   color: var(--brand-text, #111);
-  max-width: 1180px;
-  margin: 0 auto;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
 }
 .spay h1, .spay h2 {
   margin: 0 0 10px;
@@ -19,8 +21,8 @@
 }
 .spay-kpi {
   background: var(--brand-bg, #fff);
-  border: 1.5px solid var(--brand-border, #5C6B80);
-  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   padding: 8px 10px;
   min-height: 64px;
 }
@@ -42,8 +44,8 @@
 .spay-kpi.ok strong { color: var(--brand-success, #0E8F52); }
 .spay-card {
   background: var(--brand-bg, #fff);
-  border: 1.5px solid var(--brand-border, #5C6B80);
-  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   padding: 12px;
   margin-bottom: 12px;
 }
@@ -70,8 +72,8 @@
   box-sizing: border-box;
   min-height: 42px;
   padding: 8px 10px;
-  border: 1.5px solid #5C6B80;
-  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
   background: #fff;
   color: #111;
   font-size: 16px;
@@ -89,19 +91,19 @@
   justify-content: center;
   min-height: 44px;
   padding: 8px 14px;
-  border-radius: 8px;
-  border: 1.5px solid var(--brand-navy, #0B1E4D);
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
   background: #fff;
-  color: var(--brand-navy, #0B1E4D);
+  color: #334155;
   font-weight: 800;
   font-size: 15px;
   text-decoration: none;
   cursor: pointer;
 }
 .spay-btn.primary {
-  background: var(--brand-success, #0E8F52);
-  border-color: var(--brand-success, #0E8F52);
-  color: #fff;
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
   min-height: 52px;
   font-size: 17px;
   width: 100%;
@@ -132,8 +134,10 @@
   text-align: left;
 }
 .spay-hit.is-on, .spay-hit:hover { background: #e8f1fb; }
-.spay-table-wrap { overflow-x: auto; }
+.spay-table-wrap { overflow-x: auto; width: 100%; max-width: 100%; }
 .spay table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.spay-nowrap,
+.spay-amt { white-space: nowrap; }
 .spay th {
   background: var(--brand-navy, #0B1E4D);
   color: #fff;
@@ -165,10 +169,6 @@
 .spay-muted { color: var(--brand-muted, #3D4D63); font-size: 13px; font-weight: 700; }
 .spay-receipt-head { text-align: center; margin-bottom: 12px; }
 .spay-receipt-head img { width: 64px; height: 64px; object-fit: contain; }
-@media (max-width: 900px) {
-  .spay-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .spay-grid { grid-template-columns: 1fr; }
-}
 .spay-hero {
   display: flex;
   justify-content: space-between;
@@ -195,17 +195,12 @@
 .spay-badge.due { background: #C62828; }
 .spay-amt { font-weight: 800; font-size: 16px; }
 .spay-kpi strong { font-size: 26px; }
-@media (max-width: 700px) {
-  .spay-hero-due { text-align: left; }
-  .spay-hero h2 { font-size: 22px; }
-  .spay-hero-due strong { font-size: 28px; }
-}
 @media print {
   body * { visibility: hidden !important; }
   #spReceipt, #spReceipt * { visibility: visible !important; }
   #spReceipt { position: absolute; left: 0; top: 0; width: 100%; background: #fff; color: #142016; }
   .sidebar, .hdr, header, .master-header-fixed, .spay-no-print, .menu-head, #sidebar, nav, footer { display: none !important; }
-  .spay { max-width: none; padding: 0; }
+  .spay { max-width: none; width: 100%; padding: 0; }
 }
 @page { size: A4; margin: 12mm; }
 .spay-slip { max-width: 80mm; }
@@ -499,10 +494,6 @@ html body.ame-spay-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-co
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-}
-@media (max-width: 640px) {
-  .spay-ledger-box { grid-template-columns: 1fr; }
-  .nx-pay-acts { grid-template-columns: 1fr; }
 }
 #ame-memo-capture-clone .spay-ledger-box {
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1090,4 +1081,159 @@ html body #ame-memo-capture-clone.spay-memo .ame-op-stamp,
 html body #ame-memo-capture-clone.spay-memo .ame-op-stamp p {
   color: #0F766E !important;
   -webkit-text-fill-color: #0F766E !important;
+}
+
+/* 10.98.1434 — সাপ্লায়ার পেমেন্ট: পূর্ণ প্রস্থ ডেস্কটপ লেআউট। হিসাব ও ইনপুট নাম বদলায় না। */
+html body.ame-spay-page #main-content#main-content,
+html body.ame-spay-page.ame-premium-ui #main-content#main-content,
+html body.ame-spay-page.ame-saas-os #main-content#main-content {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+html body.ame-spay-page #main-content#main-content .spay {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+html body.ame-spay-page #main-content#main-content .spay .spay-kpis {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(148px, 1fr)) !important;
+  overflow-x: auto !important;
+}
+html body.ame-spay-page #main-content#main-content .spay .spay-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(180px, 1fr)) !important;
+  overflow-x: auto !important;
+}
+html body.ame-spay-page #main-content#main-content .spay .spay-kpi strong {
+  white-space: nowrap !important;
+}
+html body.ame-spay-page #main-content#main-content .spay .spay-card,
+html body.ame-spay-page #main-content#main-content .spay .spay-kpi,
+html body.ame-spay-page #main-content#main-content .spay form.spay-card,
+html body.ame-spay-page #main-content#main-content .spay .spay-hero,
+html body.ame-spay-page #main-content#main-content .spay .spay-table-wrap {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+}
+html body.ame-spay-page #main-content#main-content .spay .spay-kpi:nth-child(n) {
+  border-color: #e2e8f0 !important;
+}
+html body.ame-spay-page #main-content#main-content .spay input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="file"]):not([type="color"]):not([type="range"]):not([type="image"]),
+html body.ame-spay-page #main-content#main-content .spay select,
+html body.ame-spay-page #main-content#main-content .spay textarea {
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+}
+html body.ame-spay-page #main-content#main-content .spay .spay-table-wrap {
+  overflow-x: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  position: relative !important;
+}
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table,
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table.ame-stack-table {
+  display: table !important;
+  width: 100% !important;
+}
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table > thead,
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table.ame-stack-table > thead {
+  display: table-header-group !important;
+}
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table > tbody,
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table.ame-stack-table > tbody {
+  display: table-row-group !important;
+}
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table > tbody > tr,
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table.ame-stack-table > tbody > tr {
+  display: table-row !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table th,
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table td,
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table.ame-stack-table > tbody > tr > td {
+  display: table-cell !important;
+  width: auto !important;
+}
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table.ame-stack-table > tbody > tr > td::before {
+  content: none !important;
+  display: none !important;
+}
+html body.ame-spay-page #main-content#main-content .spay .spay-nowrap,
+html body.ame-spay-page #main-content#main-content .spay .spay-amt,
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table td.spay-nowrap,
+html body.ame-spay-page #main-content#main-content .spay table.spay-desk-table td.spay-amt {
+  white-space: nowrap !important;
+}
+html body.ame-spay-page #main-content#main-content .spay .spay-hist-table td.spay-hist-acts {
+  display: table-cell !important;
+  position: static !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+}
+html body.ame-spay-page #main-content#main-content .spay .spay-hist-acts .spay-btn {
+  display: inline-flex !important;
+  position: static !important;
+  float: none !important;
+  min-height: 36px !important;
+  margin: 0 4px 0 0 !important;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+}
+html body.ame-spay-page #main-content#main-content .spay .spay-hist-table .nx-pay-bar,
+html body.ame-spay-page #main-content#main-content .spay .spay-hist-table .inv-action-bar,
+html body.ame-spay-page #main-content#main-content .spay .spay-hist-table .acc-share-bar,
+html body.ame-spay-page #main-content#main-content .spay .spay-hist-table .acc-share-wrap {
+  display: none !important;
+}
+html body.ame-spay-page #main-content#main-content .spay button.spay-btn.spay-save-btn,
+html body.ame-spay-page #main-content#main-content .spay button.spay-btn.primary.spay-save-btn,
+html body.ame-spay-page #main-content#main-content .spay button#spSave.spay-btn.primary {
+  background: #15803d !important;
+  background-color: #15803d !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #15803d !important;
+  min-height: 52px !important;
+  min-width: 220px !important;
+  padding: 12px 22px !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 18px rgba(21, 128, 61, 0.22) !important;
+}
+html body.ame-spay-page #main-content#main-content .spay button.spay-btn.spay-save-btn *,
+html body.ame-spay-page #main-content#main-content .spay button#spSave * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html body.ame-spay-page #main-content#main-content .spay .spay-btn-secondary,
+html body.ame-spay-page #main-content#main-content .spay button.spay-btn.spay-btn-secondary,
+html body.ame-spay-page #main-content#main-content .spay a.spay-btn.spay-btn-secondary {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+html body.ame-spay-page #main-content#main-content .spay a.spay-pay-go,
+html body.ame-spay-page #main-content#main-content .spay a.spay-pay-go * {
+  background: #15803d !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #15803d !important;
 }

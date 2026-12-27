@@ -184,7 +184,21 @@ function spay_money(float $n): string
                 <div>
                     <label for="spAccount"><?php echo te('spay_account'); ?></label>
                     <select class="ame-account-select" data-ame-account-select="1" data-ame-direction="pay" id="spAccount" name="account_id" required>
-                        <?php echo ame_render_account_options($account_rows, (int)($edit['account_id'] ?? 0)); ?>
+                        <option value=""><?php echo htmlspecialchars(current_lang() === 'en' ? 'Choose the account' : 'প্রকৃত অ্যাকাউন্ট নির্বাচন করুন', ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php foreach ($account_rows as $account):
+                            $acc_id = (int)($account['id'] ?? 0);
+                            if ($acc_id < 1) {
+                                continue;
+                            }
+                            $acc_name = trim((string)($account['account_name'] ?? ''));
+                            $acc_bal = function_exists('ame_account_spendable_amount')
+                                ? ame_account_spendable_amount($account)
+                                : (float)($account['balance'] ?? 0);
+                            $acc_label = $acc_name . ' (৳' . number_format($acc_bal, 2) . ')';
+                            $acc_type = strtolower(trim((string)($account['account_type'] ?? '')));
+                        ?>
+                        <option value="<?php echo $acc_id; ?>" data-type="<?php echo htmlspecialchars($acc_type, ENT_QUOTES, 'UTF-8'); ?>" <?php echo ((int)($edit['account_id'] ?? 0) === $acc_id) ? 'selected' : ''; ?>><?php echo htmlspecialchars($acc_label, ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div>
@@ -208,10 +222,10 @@ function spay_money(float $n): string
             <?php echo ame_pay_sec_box('supplier_pay', (int)$card['id'], 'এই কোড না দিলে পেমেন্ট হবে না। একই টাকা দুবার কাটবে না।', 'This code is required. The same amount will not be paid twice.'); ?>
             <?php endif; ?>
             <div class="spay-row spay-submit-near" style="margin: 8px 0 12px;">
-                <button class="spay-btn primary" type="submit" name="intent" value="pay" id="spSave"><?php echo te('spay_save'); ?></button>
-                <button class="spay-btn" type="submit" name="intent" value="draft"><?php echo te('spay_draft'); ?></button>
-                <a class="spay-btn" href="payments-list.php"><?php echo te('spay_hist'); ?></a>
-                <a class="spay-btn" href="ledger.php?id=<?php echo (int)$card['id']; ?>"><?php echo te('nav_sup_ledger'); ?></a>
+                <button class="spay-btn primary spay-save-btn" type="submit" name="intent" value="pay" id="spSave"><?php echo te('spay_save'); ?></button>
+                <button class="spay-btn spay-btn-secondary" type="submit" name="intent" value="draft"><?php echo te('spay_draft'); ?></button>
+                <a class="spay-btn spay-btn-secondary" href="payments-list.php"><?php echo te('spay_hist'); ?></a>
+                <a class="spay-btn spay-btn-secondary" href="ledger.php?id=<?php echo (int)$card['id']; ?>"><?php echo te('nav_sup_ledger'); ?></a>
             </div>
 
             <div class="spay-modes" style="margin: 10px 0;">
@@ -224,7 +238,7 @@ function spay_money(float $n): string
             </div>
 
             <div class="spay-table-wrap">
-                <table>
+                <table class="spay-desk-table">
                     <thead>
                         <tr>
                             <th></th>
@@ -240,9 +254,9 @@ function spay_money(float $n): string
                     <?php else: foreach ($invoices as $inv): ?>
                         <tr data-memo="<?php echo htmlspecialchars($inv['memo'], ENT_QUOTES, 'UTF-8'); ?>" data-open="<?php echo htmlspecialchars((string)$inv['open'], ENT_QUOTES, 'UTF-8'); ?>" data-date="<?php echo htmlspecialchars($inv['date'], ENT_QUOTES, 'UTF-8'); ?>">
                             <td><input type="checkbox" name="pick[]" value="<?php echo htmlspecialchars($inv['memo'], ENT_QUOTES, 'UTF-8'); ?>"></td>
-                            <td><?php echo htmlspecialchars($inv['memo'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td><?php echo htmlspecialchars(date('d-m-Y', strtotime($inv['date'])), ENT_QUOTES, 'UTF-8'); ?><br><span class="spay-muted"><?php echo htmlspecialchars($inv['due_on'], ENT_QUOTES, 'UTF-8'); ?></span></td>
-                            <td><?php echo spay_money((float)$inv['open']); ?></td>
+                            <td class="spay-nowrap"><?php echo htmlspecialchars($inv['memo'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><span class="spay-nowrap"><?php echo htmlspecialchars(date('d-m-Y', strtotime($inv['date'])), ENT_QUOTES, 'UTF-8'); ?></span><br><span class="spay-muted spay-nowrap"><?php echo htmlspecialchars($inv['due_on'], ENT_QUOTES, 'UTF-8'); ?></span></td>
+                            <td class="spay-amt spay-nowrap"><?php echo spay_money((float)$inv['open']); ?></td>
                             <td><input type="number" class="spay-alloc" name="alloc[<?php echo htmlspecialchars($inv['memo'], ENT_QUOTES, 'UTF-8'); ?>]" min="0" step="0.01" value="0"></td>
                         </tr>
                     <?php endforeach; endif; ?>
@@ -255,7 +269,7 @@ function spay_money(float $n): string
         <section class="spay-card">
             <h2><?php echo te('spay_memos'); ?></h2>
             <div class="spay-table-wrap">
-                <table>
+                <table class="spay-desk-table">
                     <thead>
                         <tr>
                             <th><?php echo te('spay_invoice'); ?></th>
@@ -275,11 +289,11 @@ function spay_money(float $n): string
                         $stKey = $st === 'paid' ? 'spay_status_paid' : ($st === 'partial' ? 'spay_status_partial' : 'spay_status_due');
                     ?>
                         <tr>
-                            <td><?php echo htmlspecialchars($memo['memo'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td><?php echo htmlspecialchars(date('d-m-Y', strtotime($memo['date'])), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td class="spay-amt"><?php echo spay_money((float)$memo['bill']); ?></td>
-                            <td class="spay-amt"><?php echo spay_money((float)$memo['paid']); ?></td>
-                            <td class="spay-amt"><?php echo spay_money((float)$memo['due']); ?></td>
+                            <td class="spay-nowrap"><?php echo htmlspecialchars($memo['memo'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="spay-nowrap"><?php echo htmlspecialchars(date('d-m-Y', strtotime($memo['date'])), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="spay-amt spay-nowrap"><?php echo spay_money((float)$memo['bill']); ?></td>
+                            <td class="spay-amt spay-nowrap"><?php echo spay_money((float)$memo['paid']); ?></td>
+                            <td class="spay-amt spay-nowrap"><?php echo spay_money((float)$memo['due']); ?></td>
                             <td><span class="spay-badge <?php echo htmlspecialchars($st, ENT_QUOTES, 'UTF-8'); ?>"><?php echo te($stKey); ?></span></td>
                             <td><?php if ($memo['due'] > 0.009): ?><button type="button" class="spay-btn" data-pay-memo="<?php echo htmlspecialchars($memo['memo'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo te('spay_pay_memo'); ?></button><?php endif; ?></td>
                         </tr>
@@ -292,7 +306,7 @@ function spay_money(float $n): string
         <section class="spay-card">
             <h2><?php echo te('spay_hist'); ?></h2>
             <div class="spay-table-wrap">
-                <table>
+                <table class="spay-desk-table spay-hist-table">
                     <thead>
                         <tr>
                             <th><?php echo te('spay_id'); ?></th>
@@ -311,15 +325,15 @@ function spay_money(float $n): string
                         <tr><td colspan="9"><?php echo te('spay_empty'); ?></td></tr>
                     <?php else: foreach ($hist['rows'] as $pay): ?>
                         <tr>
-                            <td><?php echo htmlspecialchars((string)$pay['payment_no'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td><?php echo htmlspecialchars((string)$pay['payment_date'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td class="spay-amt"><?php echo spay_money((float)$pay['amount_bdt']); ?></td>
+                            <td class="spay-nowrap"><?php echo htmlspecialchars((string)$pay['payment_no'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="spay-nowrap"><?php echo htmlspecialchars((string)$pay['payment_date'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="spay-amt spay-nowrap"><?php echo spay_money((float)$pay['amount_bdt']); ?></td>
                             <td><?php echo htmlspecialchars(ame_spay_methods()[$pay['method']] ?? $pay['method'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td><?php echo htmlspecialchars((string)($pay['reference_no'] ?: $pay['cheque_no'] ?: '—'), ENT_QUOTES, 'UTF-8'); ?></td>
                             <td><?php echo htmlspecialchars((string)($pay['invoices'] ?: '—'), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td><?php echo spay_money((float)$pay['previous_due']); ?></td>
-                            <td><?php echo spay_money((float)$pay['remaining_due']); ?></td>
-                            <td class="spay-row">
+                            <td class="spay-amt spay-nowrap"><?php echo spay_money((float)$pay['previous_due']); ?></td>
+                            <td class="spay-amt spay-nowrap"><?php echo spay_money((float)$pay['remaining_due']); ?></td>
+                            <td class="spay-hist-acts">
                                 <a class="spay-btn" href="receipt.php?id=<?php echo (int)$pay['id']; ?>"><?php echo te('spay_view'); ?></a>
                                 <a class="spay-btn" href="receipt.php?id=<?php echo (int)$pay['id']; ?>&print=1"><?php echo te('spay_print'); ?></a>
                                 <a class="spay-btn" href="receipt.php?id=<?php echo (int)$pay['id']; ?>&amp;share=1"><?php echo te('spay_share'); ?></a>
@@ -334,7 +348,7 @@ function spay_money(float $n): string
         <section class="spay-card">
             <h2><?php echo te('spay_ledger'); ?></h2>
             <div class="spay-table-wrap">
-                <table>
+                <table class="spay-desk-table">
                     <thead>
                         <tr>
                             <th><?php echo te('spay_col_date'); ?></th>
@@ -355,14 +369,14 @@ function spay_money(float $n): string
                         $la = (float)$lrow['amount'];
                     ?>
                         <tr>
-                            <td><?php echo htmlspecialchars(date('d-m-Y', strtotime((string)$lrow['created_at'])), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td><?php echo htmlspecialchars((string)($lrow['ref_no'] ?: '—'), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td><?php echo htmlspecialchars((string)($lrow['ref'] ?: '—'), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="spay-nowrap"><?php echo htmlspecialchars(date('d-m-Y', strtotime((string)$lrow['created_at'])), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="spay-nowrap"><?php echo htmlspecialchars((string)($lrow['ref_no'] ?: '—'), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="spay-nowrap"><?php echo htmlspecialchars((string)($lrow['ref'] ?: '—'), ENT_QUOTES, 'UTF-8'); ?></td>
                             <td><?php echo htmlspecialchars((string)($lrow['note'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td class="spay-amt"><?php echo in_array($lk, ['purchase', 'opening'], true) ? spay_money($la) : '—'; ?></td>
-                            <td class="spay-amt"><?php echo in_array($lk, ['payment', 'reversal'], true) ? spay_money($la) : '—'; ?></td>
-                            <td class="spay-amt"><?php echo $lk === 'return' ? spay_money($la) : '—'; ?></td>
-                            <td class="spay-amt"><?php echo spay_money((float)$lrow['_bal']); ?></td>
+                            <td class="spay-amt spay-nowrap"><?php echo in_array($lk, ['purchase', 'opening'], true) ? spay_money($la) : '—'; ?></td>
+                            <td class="spay-amt spay-nowrap"><?php echo in_array($lk, ['payment', 'reversal'], true) ? spay_money($la) : '—'; ?></td>
+                            <td class="spay-amt spay-nowrap"><?php echo $lk === 'return' ? spay_money($la) : '—'; ?></td>
+                            <td class="spay-amt spay-nowrap"><?php echo spay_money((float)$lrow['_bal']); ?></td>
                         </tr>
                     <?php endforeach; endif; ?>
                     </tbody>

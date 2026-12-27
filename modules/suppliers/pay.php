@@ -222,7 +222,7 @@ function spay_money(float $n): string
             <?php echo ame_pay_sec_box('supplier_pay', (int)$card['id'], 'এই কোড না দিলে পেমেন্ট হবে না। একই টাকা দুবার কাটবে না।', 'This code is required. The same amount will not be paid twice.'); ?>
             <?php endif; ?>
             <div class="spay-row spay-submit-near" style="margin: 8px 0 12px;">
-                <button class="spay-btn primary spay-save-btn" type="submit" name="intent" value="pay" id="spSave"><?php echo te('spay_save'); ?></button>
+                <button class="spay-btn primary spay-save-btn" type="submit" name="intent" value="pay" id="spSave"><span><?php echo te('spay_save'); ?></span></button>
                 <button class="spay-btn spay-btn-secondary" type="submit" name="intent" value="draft"><?php echo te('spay_draft'); ?></button>
                 <a class="spay-btn spay-btn-secondary" href="payments-list.php"><?php echo te('spay_hist'); ?></a>
                 <a class="spay-btn spay-btn-secondary" href="ledger.php?id=<?php echo (int)$card['id']; ?>"><?php echo te('nav_sup_ledger'); ?></a>

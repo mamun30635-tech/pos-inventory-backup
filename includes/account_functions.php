@@ -779,7 +779,8 @@ function account_credit($account_id, $amount, $ref_type, $ref_id, $note, $catego
 }
 
 // ২. অ্যাকাউন্ট থেকে টাকা খরচ করা (Debit)
-// $allow_negative = true দিলে ব্যালেন্স কম থাকলেও জোর করে ঋণাত্মক করা যাবে (শুধু রিভার্সালের মতো বিশেষ ক্ষেত্রে ব্যবহার করুন)
+// ব্যালেন্স কম থাকলেও খরচ/পেমেন্ট চলবে; ব্যালেন্স শূন্যের নিচে নামতে পারে।
+// $allow_negative পুরনো কল সাইটের জন্য রাখা — এখন সব ডেবিটেই ঋণাত্মক ব্যালেন্স অনুমোদিত।
 function account_debit($account_id, $amount, $ref_type, $ref_id, $note, $allow_negative = false, $category_id = null, $merchant_id = null, $member_id = null) {
     global $db;
 
@@ -815,11 +816,6 @@ function account_debit($account_id, $amount, $ref_type, $ref_id, $note, $allow_n
         }
 
         $current_balance = round((float)$snap['amount'], 2);
-
-        // ⭐ নেগেটিভ ব্যালেন্স সুরক্ষা
-        if (!$allow_negative && $current_balance < $amount) {
-            throw new Exception('অপর্যাপ্ত ব্যালেন্স — এই পরিমাণ (৳' . number_format($amount, 2) . ') লেনদেনের জন্য অ্যাকাউন্টে পর্যাপ্ত টাকা নেই।');
-        }
 
         $new_balance = round($current_balance - $amount, 2);
         ame_account_store_balance($db, $account_id, $new_balance, $snap['source']);

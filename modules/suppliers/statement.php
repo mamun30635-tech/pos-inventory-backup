@@ -118,8 +118,9 @@ require_once __DIR__ . '/../customers/customer_ledger_functions.php';
 $linked_customer_id = function_exists('ame_party_linked_customer_id')
     ? ame_party_linked_customer_id($db, $sup_id)
     : 0;
+$unified = null;
 if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
-    $unified = ame_party_unified_statement($db, $linked_customer_id, $sup_id, '', '', 'supplier');
+    $unified = ame_party_unified_statement($db, $linked_customer_id, $sup_id, $from, $to, 'customer');
     $closing = (float)$unified['live_balance'];
     $supplier_total = round($closing, 2);
     $sheet_all = [];
@@ -139,6 +140,7 @@ if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
             'settlement_id' => 0,
             'ledger_id' => 0,
             'return_id' => 0,
+            'memo_href' => is_array($urow['memo_href'] ?? null) ? $urow['memo_href'] : [],
         ];
     }
 }
@@ -157,7 +159,7 @@ foreach ($sheet_all as $row) {
 
 $opening_show = $rows !== []
     ? (float)$rows[0]['previous']
-    : (float)($linked_customer_id > 0 ? ($unified['opening'] ?? $closing) : $book['opening']);
+    : (float)(is_array($unified) ? ($unified['opening'] ?? $closing) : $book['opening']);
 $closing_show = $rows !== [] ? (float)$rows[count($rows) - 1]['total'] : $closing;
 $purch_show = 0.0;
 $pay_show = 0.0;
@@ -331,6 +333,12 @@ include '../../partials/header.php';
                     ফোন: <?php echo htmlspecialchars((string)($sup_info['phone'] ?? '—'), ENT_QUOTES, 'UTF-8'); ?>
                     <?php if (!empty($sup_info['address'])): ?><br><?php echo htmlspecialchars((string)$sup_info['address'], ENT_QUOTES, 'UTF-8'); ?><?php endif; ?>
                 </p>
+                <?php if ($linked_customer_id > 0): ?>
+                <p class="cdesk-linked" style="margin:8px 0 0;">
+                    <span class="cdesk-linked-badge">কাস্টমার + সাপ্লায়ার (লিংকড পার্টি)</span>
+                    <a href="/modules/customers/ledger.php?id=<?php echo (int)$linked_customer_id; ?>">কাস্টমার লেজার</a>
+                </p>
+                <?php endif; ?>
             </div>
             <div class="sst-box">
                 <div class="lbl">সারসংক্ষেপ / Summary</div>
@@ -345,11 +353,11 @@ include '../../partials/header.php';
                 <div class="v"><?php echo $ame_stmt_taka($opening_show); ?></div>
             </div>
             <div class="sst-kpi debit">
-                <div class="lbl">ক্রয় (+)</div>
+                <div class="lbl"><?php echo !empty($linked_customer_id) ? 'মোট চার্জ / ডেবিট' : 'ক্রয় (+)'; ?></div>
                 <div class="v"><?php echo $ame_stmt_taka($purch_show); ?></div>
             </div>
             <div class="sst-kpi credit">
-                <div class="lbl">পরিশোধ (−)</div>
+                <div class="lbl"><?php echo !empty($linked_customer_id) ? 'মোট পেমেন্ট / ক্রেডিট' : 'পরিশোধ (−)'; ?></div>
                 <div class="v"><?php echo $ame_stmt_taka($pay_show); ?></div>
             </div>
             <div class="sst-kpi credit">
@@ -453,7 +461,12 @@ include '../../partials/header.php';
                         $print_href = '';
                         $view_href = '';
                         $share_href = '';
-                        if ($kind === 'payment' && $pay_id > 0) {
+                        $memo_href = is_array($row['memo_href'] ?? null) ? $row['memo_href'] : [];
+                        if (!empty($memo_href['view'])) {
+                            $view_href = (string)$memo_href['view'];
+                            $print_href = (string)($memo_href['print'] ?? $view_href);
+                            $share_href = (string)($memo_href['share'] ?? $view_href);
+                        } elseif ($kind === 'payment' && $pay_id > 0) {
                             $view_href = '/modules/suppliers/receipt.php?id=' . $pay_id;
                             $print_href = $view_href . '&print=1';
                             $share_href = $view_href . '&share=1';
@@ -466,11 +479,14 @@ include '../../partials/header.php';
                             $print_href = $view_href . '&do=print';
                             $share_href = $view_href . '&do=share';
                         }
-                        $kind_bn = $kind_label[$kind] ?? '';
-                        if ($kind_bn === '' && $kind !== '') {
-                            $kind_bn = function_exists('ame_party_ledger_caption')
-                                ? ame_party_ledger_caption(['module_type' => $kind, 'description' => ''])
-                                : $kind;
+                        $kind_bn = function_exists('ame_party_ledger_caption')
+                            ? ame_party_ledger_caption([
+                                'module_type' => $kind,
+                                'description' => '',
+                            ])
+                            : ($kind_label[$kind] ?? '');
+                        if ($kind_bn === $kind || $kind_bn === 'লেনদেন' || !preg_match('/\p{Bengali}/u', $kind_bn)) {
+                            $kind_bn = $kind_label[strtolower($kind)] ?? ($kind_label[$kind] ?? $kind_bn);
                         }
                     ?>
                     <tr class="sst-row<?php echo $view_href !== '' ? ' sst-row-open' : ''; ?><?php echo $idx === 0 ? ' sst-newest' : ''; ?>"<?php if ($view_href !== ''): ?> data-href="<?php echo htmlspecialchars($view_href, ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>>

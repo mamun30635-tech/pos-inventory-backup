@@ -1,6 +1,6 @@
 /**
  * Customer deposit payout + full statement desk.
- * 10.98.581 — opening + due/advance KPIs match the live ledger.
+ * 10.98.1440 — unified party ledger, full-width money columns.
  */
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,700&family=Noto+Sans+Bengali:wght@500;600;700;800&display=swap");
 
@@ -244,9 +244,10 @@ html.ame-device-tablet body.ame-customer-ledger .cdesk-wrap,
 html.ame-device-pc body.ame-customer-ledger .cdesk-wrap,
 html.ame-phone-desktop body.ame-customer-ledger .cdesk-wrap,
 html.ame-force-phone body.ame-customer-ledger .cdesk-wrap,
-html.ame-is-phone body.ame-customer-ledger .cdesk-wrap {
-  width: min(1120px, calc(100% - 16px)) !important;
-  max-width: 1120px !important;
+html.ame-is-phone body.ame-customer-ledger .cdesk-wrap,
+html body.ame-supplier-ledger .cdesk-wrap {
+  width: min(calc(100% - 16px), 98vw) !important;
+  max-width: 1680px !important;
   margin-left: auto !important;
   margin-right: auto !important;
 }
@@ -594,4 +595,68 @@ html body.ame-customer-ledger .cdesk-pick-page a.cdesk-pick-row.cdesk-gone {
   html body.ame-customer-ledger .cdesk-pick-page .cdesk-pick-row b {
     font-size: 15px;
   }
+}
+
+/* 10.98.1440 — SaaS/ERP ledger columns: date and money never wrap. */
+html body.ame-customer-ledger table.cdesk-table,
+html body.ame-supplier-ledger table.cdesk-table {
+  min-width: 980px;
+}
+html body.ame-customer-ledger table.cdesk-table th.cdesk-col-when,
+html body.ame-customer-ledger table.cdesk-table td.cdesk-col-when,
+html body.ame-supplier-ledger table.cdesk-table th.cdesk-col-when,
+html body.ame-supplier-ledger table.cdesk-table td.cdesk-col-when {
+  min-width: 10.5rem;
+  white-space: nowrap !important;
+}
+html body.ame-customer-ledger table.cdesk-table th.num,
+html body.ame-customer-ledger table.cdesk-table td.num,
+html body.ame-customer-ledger table.cdesk-table th.cdesk-col-money,
+html body.ame-customer-ledger table.cdesk-table td.cdesk-col-money,
+html body.ame-supplier-ledger table.cdesk-table th.num,
+html body.ame-supplier-ledger table.cdesk-table td.num,
+html body.ame-supplier-ledger table.cdesk-table th.cdesk-col-money,
+html body.ame-supplier-ledger table.cdesk-table td.cdesk-col-money {
+  min-width: 8rem;
+  text-align: right !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  html body.ame-customer-ledger table.ame-stack-table > tbody > tr > td.cdesk-col-when,
+  html body.ame-customer-ledger table.ame-stack-table > tfoot > tr > td.cdesk-col-when,
+  html body.ame-customer-ledger table.ame-stack-table > tbody > tr > td.num,
+  html body.ame-customer-ledger table.ame-stack-table > tfoot > tr > td.num,
+  html body.ame-customer-ledger table.ame-stack-table > tbody > tr > td.cdesk-col-money,
+  html body.ame-customer-ledger table.ame-stack-table > tfoot > tr > td.cdesk-col-money {
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums;
+  }
+  html body.ame-customer-ledger table.ame-stack-table > tbody > tr > td.num,
+  html body.ame-customer-ledger table.ame-stack-table > tfoot > tr > td.num {
+    text-align: right !important;
+    justify-content: flex-end !important;
+  }
+}
+.cdesk-linked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px !important;
+}
+.cdesk-linked-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef4ff;
+  border: 1px solid #bfd2f6;
+  color: #0b3a82;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cdesk-linked-badge .ame-pair em {
+  display: none;
 }

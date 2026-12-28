@@ -40,6 +40,8 @@ $ame_slip = [
                 $item_sql = "SELECT p.name, SUM(si.qty) as total_qty, SUM(si.qty * si.sale_price) as total_amount
                              FROM sale_items si
                              JOIN products p ON si.product_id = p.id
+                             JOIN sales s ON s.id = si.sale_id
+                             WHERE s.status = 'completed'
                              GROUP BY si.product_id
                              ORDER BY total_qty DESC";
                 $res = $db->query($item_sql);

@@ -698,6 +698,7 @@ function ame_customer_ledger_backfill_one($db, int $customer_id): int
                 FROM sales s
                 WHERE s.customer_id = ?
                   AND (s.status IS NULL OR s.status = '' OR s.status = 'completed')
+                  AND IFNULL(s.status, '') <> 'draft'
                 ORDER BY COALESCE(s.sale_date, s.completed_at, s.created_at, s.id) ASC, s.id ASC";
         $stmt = $db->prepare($sql);
         if ($stmt) {

@@ -13,7 +13,7 @@ if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $end_date)) {
 }
 
 // ১. মোট বিক্রয় (Net Sales) — prepared statement ব্যবহার করা হলো
-$sales_stmt = $db->prepare("SELECT SUM(net_payable) as total FROM sales WHERE DATE(sale_date) BETWEEN ? AND ?");
+$sales_stmt = $db->prepare("SELECT SUM(net_payable) as total FROM sales WHERE status = 'completed' AND DATE(sale_date) BETWEEN ? AND ?");
 $sales_stmt->bind_param('ss', $start_date, $end_date);
 $sales_stmt->execute();
 $total_sales = $sales_stmt->get_result()->fetch_assoc()['total'] ?? 0;
@@ -23,7 +23,7 @@ $total_sales = $sales_stmt->get_result()->fetch_assoc()['total'] ?? 0;
 $cogs_stmt = $db->prepare(
     "SELECT SUM(qty * purchase_price) as total_cost FROM sale_items si 
      JOIN sales s ON si.sale_id = s.id 
-     WHERE DATE(s.sale_date) BETWEEN ? AND ?"
+     WHERE s.status = 'completed' AND DATE(s.sale_date) BETWEEN ? AND ?"
 );
 $cogs_stmt->bind_param('ss', $start_date, $end_date);
 $cogs_stmt->execute();

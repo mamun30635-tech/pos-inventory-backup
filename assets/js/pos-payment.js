@@ -882,6 +882,9 @@ if (typeof document !== 'undefined') {
             // গাড়ির নম্বর (ঐচ্ছিক) — মেমোতে দেখানোর জন্য
             vehicle_no: (element('posVehicleNo')?.value || '').trim(),
             sale_date: (element('ameSaleDate')?.value || '').trim(),
+            price_mode: (typeof selectedPriceMode === 'function'
+                ? selectedPriceMode()
+                : ((document.querySelector('input[name="price_mode"]:checked') || {}).value || 'retail')),
             next_pay_date: (element('ameNextPayDate')?.value || '').trim(),
             next_pay_amount: (element('ameNextPayAmount')?.value || '').trim(),
 

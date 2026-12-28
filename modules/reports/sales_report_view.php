@@ -33,7 +33,7 @@ $qtyf = static function ($value): string {
     return $s === '' ? '0' : $s;
 };
 
-$stmt = $db->prepare("SELECT s.*, COALESCE(NULLIF(c.name, ''), NULLIF(s.guest_customer_name, ''), '') AS customer_name, c.phone AS customer_phone FROM sales s LEFT JOIN customers c ON c.id = s.customer_id WHERE s.id = ? AND (s.status IS NULL OR s.status = '' OR s.status = 'completed') LIMIT 1");
+$stmt = $db->prepare("SELECT s.*, COALESCE(NULLIF(c.name, ''), NULLIF(s.guest_customer_name, ''), '') AS customer_name, c.phone AS customer_phone FROM sales s LEFT JOIN customers c ON c.id = s.customer_id WHERE s.id = ? AND (s.status IS NULL OR s.status = '' OR s.status = 'completed') AND IFNULL(s.status, '') <> 'draft' LIMIT 1");
 if (!$stmt) {
     http_response_code(500);
     exit('Error');

@@ -461,8 +461,29 @@
             ).trim(),
             sale_date: (
                 element('ameSaleDate')?.value || ''
-            ).trim()
+            ).trim(),
+            price_mode: (typeof selectedPriceMode === 'function'
+                ? selectedPriceMode()
+                : ((document.querySelector('input[name="price_mode"]:checked') || {}).value || 'retail'))
         };
+    }
+
+    function restoreDraftPriceMode(mode) {
+        var wanted = String(mode || 'retail').toLowerCase();
+        if (wanted !== 'wholesale' && wanted !== 'dealer') {
+            wanted = 'retail';
+        }
+        var radio = document.querySelector(
+            'input[name="price_mode"][value="' + wanted + '"]'
+        );
+        if (radio && !radio.disabled) {
+            radio.checked = true;
+        }
+        if (wanted !== 'retail' && typeof window.togglePriceModes === 'function') {
+            window.togglePriceModes(true);
+        } else if (wanted !== 'retail' && typeof togglePriceModes === 'function') {
+            togglePriceModes(true);
+        }
     }
 
     function showDraftNotice(options) {
@@ -1224,7 +1245,7 @@
                 stock: isCustom ? null : number(item.stock),
                 current_price: savedPrice,
                 is_custom: isCustom,
-                price_locked: isCustom,
+                price_locked: true,
                 unit: item.unit || '',
                 sale_price: salePrice,
                 wholesale_price: wholesalePrice > 0 ? wholesalePrice : salePrice,
@@ -1232,19 +1253,19 @@
             };
         });
 
+        restoreDraftPriceMode(draft.price_mode);
+
         if (typeof window.ameSetCart === 'function') {
             window.ameSetCart(loadedCart);
         } else {
             cart = loadedCart;
         }
 
-        // কার্ট বসানোর পর পাইকারি/খুচরা মোড আবার সিঙ্ক — ড্রাফট এডিটে
-        // নতুন পণ্য ও আগের লাইন যেন একই প্রাইস স্টেট অনুসরণ করে।
+        // প্রাইস টাইপ রিস্টোরের পর পাইকারি-লক কাস্টমারের নিয়ম আবার চালু।
         // ১২% গ্লোবাল ডিসকাউন্ট চালু থাকলে পাইকারি ক্রেতাও খুচরায় থাকে (PR #27)।
+        // লক করা ড্রাফট লাইনের রেট তখনই বদলায় যখন এই নিয়ম কার্ট রিপ্রাইস করে।
         if (typeof window.ameApplyAlwaysWholesalePriceMode === 'function') {
             window.ameApplyAlwaysWholesalePriceMode();
-        } else if (typeof window.applyPriceModeToCart === 'function') {
-            window.applyPriceModeToCart();
         }
 
         if (typeof window.ameSetExchange === 'function') {

@@ -74,6 +74,7 @@ $lp = @$db->prepare("SELECT COALESCE(NULLIF(si.item_name, ''), p.name, '') AS it
     INNER JOIN sale_items si ON si.sale_id = s.id
     LEFT JOIN products p ON p.id = si.product_id
     WHERE s.customer_id = ?
+      AND (s.status IS NULL OR s.status = '' OR s.status = 'completed')
     ORDER BY s.id DESC, si.id DESC
     LIMIT 1");
 if ($lp) {

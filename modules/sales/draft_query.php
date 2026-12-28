@@ -10,6 +10,7 @@ require_once '../../includes/sales/sale_common.php';
 $action = (string)($_GET['action'] ?? 'list');
 if ($action !== 'list') {
     ensure_sales_schema($db);
+    ame_sale_ensure_price_mode_column($db);
 }
 
 require_once '../../includes/sales/sale_draft.php';
@@ -270,6 +271,11 @@ try {
 
         $item_stmt->close();
 
+        $price_mode = ame_sale_resolve_draft_price_mode(
+            $draft['price_mode'] ?? '',
+            $items
+        );
+
         /*
          * Draft-এর Service — একটি ইনভয়েসে একাধিক ইঞ্জিনিয়ার বিল
          */
@@ -499,6 +505,7 @@ try {
                         ),
                     'sale_date' =>
                         substr((string)($draft['sale_date'] ?? ''), 0, 10),
+                    'price_mode' => $price_mode,
                     'adjust_due' =>
                         (float)$draft[
                             'due_adjustment_amount'

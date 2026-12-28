@@ -488,6 +488,23 @@ html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="ইন�
 html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="ক্যাটাগরি"] {
   white-space: normal !important;
 }
+html body #main-content .pa-page .pa-exp-table-wrap {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100% !important;
+}
+html body #main-content .pa-page .pa-exp-table {
+  min-width: 960px !important;
+  width: max-content !important;
+}
+html body #main-content .pa-page .pa-exp-table th:nth-child(6),
+html body #main-content .pa-page .pa-exp-table.pa-keep-table td[data-label="বিবরণ"],
+html body #main-content .pa-page .pa-table.pa-exp-table > tbody > tr > td[data-label="বিবরণ"] {
+  min-width: 240px !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+}
 html body #main-content .pa-page .pa-table.pa-keep-table > tbody > tr > td::before,
 html body #main-content .pa-page .pa-table.pa-keep-table > tfoot > tr > td::before,
 html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table > tbody > tr > td::before,
@@ -533,10 +550,37 @@ html body #main-content .pa-page .pa-sabek-actions a.pa-btn {
 }
 html body #main-content .pa-page .pa-sabek-month .acc-share-wrap,
 html body #main-content .pa-page .pa-sabek-month .acc-share-bar,
+html body #main-content .pa-page .pa-sabek-month .ame-confirm-acts,
+html body #main-content .pa-page .pa-sabek-history .ame-confirm-acts,
 html body #main-content .pa-page.pa-dash .acc-share-wrap,
 html body #main-content .pa-page.pa-dash .acc-share-bar,
-html body #main-content .pa-page.pa-dash .acc-share-sheet {
+html body #main-content .pa-page.pa-dash .acc-share-sheet,
+html body #main-content .pa-page.pa-dash .ame-confirm-acts,
+html body #main-content .pa-page.pa-dash #ameConfirmActs {
   display: none !important;
+}
+html body:has(.pa-page.pa-dash) .ame-confirm-acts,
+html body:has(.pa-page.pa-dash) #ameConfirmActs {
+  display: none !important;
+}
+html body #main-content .pa-page .pa-sabek-actions .pa-btn,
+html body #main-content .pa-page .pa-sabek-actions button.pa-sabek-act,
+html body #main-content .pa-page .pa-sabek-actions a.pa-btn {
+  display: inline-flex !important;
+}
+html body #main-content .pa-page [data-pa-pane]:not(.is-on) {
+  display: none !important;
+}
+html body #main-content .pa-page [data-pa-pane].is-on {
+  display: block !important;
+}
+html body #main-content .pa-page details.pa-fold > summary,
+html body #main-content .pa-page details.pa-sabek-month > summary {
+  list-style: none;
+}
+html body #main-content .pa-page details.pa-fold > summary::-webkit-details-marker,
+html body #main-content .pa-page details.pa-sabek-month > summary::-webkit-details-marker {
+  display: none;
 }
 html body #main-content .pa-page .pa-cat-chips,
 html body #main-content .pa-page .pa-exp-cat-chips {

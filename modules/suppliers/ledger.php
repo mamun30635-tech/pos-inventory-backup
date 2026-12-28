@@ -6,6 +6,9 @@ require_once '../../includes/config.php';
 require_once '../../includes/purchase_functions.php';
 require_once '../customers/customer_ledger_functions.php';
 ensure_purchase_schema($db);
+if (is_file(__DIR__ . '/../../includes/hire_functions.php')) {
+    require_once __DIR__ . '/../../includes/hire_functions.php';
+}
 
 if (!function_exists('ame_pair')) {
     function ame_pair(string $bn, string $en): string
@@ -112,11 +115,28 @@ $linked_customer_id = function_exists('ame_party_linked_customer_id')
     ? ame_party_linked_customer_id($db, $sup_id)
     : 0;
 if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
-    $statement = ame_party_unified_statement($db, $linked_customer_id, $sup_id, $from, $to, 'supplier');
+    $statement = ame_party_unified_statement($db, $linked_customer_id, $sup_id, $from, $to, 'customer');
 } else {
     $statement = ame_supplier_only_statement($db, $sup_id, $from, $to);
 }
 $entries = $statement['rows'];
+$type = trim((string)($_GET['type'] ?? 'all'));
+$hire_types = array_keys(function_exists('ame_party_ledger_filter_labels') ? ame_party_ledger_filter_labels() : ['all' => []]);
+if ($hire_types === []) {
+    $hire_types = ['all', 'sales', 'purchase', 'payment', 'rental', 'deposit', 'deposit_use', 'refund', 'damage', 'late', 'adjustment'];
+}
+if (!in_array($type, $hire_types, true)) {
+    $type = 'all';
+}
+if ($type !== 'all') {
+    $entries = array_values(array_filter($entries, static function ($e) use ($type) {
+        $kind = function_exists('ame_party_ledger_kind') ? ame_party_ledger_kind($e) : 'other';
+        if ($type === 'refund') {
+            return $kind === 'deposit' && str_contains(mb_strtolower((string)($e['description'] ?? ''), 'UTF-8'), 'ফেরত');
+        }
+        return $kind === $type;
+    }));
+}
 $period_label = 'শুরু থেকে আজ';
 if ($from !== '' && $to !== '') {
     $period_label = $from . ' — ' . $to;
@@ -184,6 +204,7 @@ $ame_slip = [
 <div class="cdesk-wrap">
   <form class="cdesk-card no-print" method="get" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
     <input type="hidden" name="id" value="<?php echo (int)$sup_id; ?>">
+    <input type="hidden" name="type" value="<?php echo htmlspecialchars($type, ENT_QUOTES, 'UTF-8'); ?>">
     <label class="cdesk-field">
       <span><?php echo ame_pair('শুরু', 'From'); ?></span>
       <input type="date" name="from" value="<?php echo htmlspecialchars($from, ENT_QUOTES, 'UTF-8'); ?>">
@@ -194,6 +215,19 @@ $ame_slip = [
     </label>
     <button type="submit" class="cdesk-btn"><?php echo ame_pair('ফিল্টার', 'Filter'); ?></button>
   </form>
+  <?php
+    $hire_filter_labels = [];
+    foreach (function_exists('ame_party_ledger_filter_labels') ? ame_party_ledger_filter_labels() : [] as $key => $pair) {
+        $hire_filter_labels[$key] = ame_pair($pair[0], $pair[1]);
+    }
+  ?>
+  <nav class="cdesk-toolbar no-print" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px;">
+    <?php foreach ($hire_filter_labels as $key => $lab):
+        $href = 'ledger.php?id=' . (int)$sup_id . '&from=' . rawurlencode($from) . '&to=' . rawurlencode($to) . '&type=' . rawurlencode($key);
+    ?>
+      <a class="cdesk-btn" href="<?php echo htmlspecialchars($href, ENT_QUOTES, 'UTF-8'); ?>" style="<?php echo $type === $key ? 'background:#003F8F;color:#fff;' : ''; ?>"><?php echo $lab; ?></a>
+    <?php endforeach; ?>
+  </nav>
 
   <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>
   <div class="ame-slip-statement" id="ame-slip">
@@ -203,13 +237,14 @@ $ame_slip = [
     <?php if ($shop_ph !== ''): ?><p style="margin:2px 0 0;font-size:12px;color:#555;"><?php echo ame_pair('ফোন', 'Phone'); ?>: <?php echo htmlspecialchars($shop_ph, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
   </div>
   <header class="cdesk-mast">
-    <p class="cdesk-kicker"><?php echo ame_pair('সাপ্লায়ার লেজার', 'Supplier ledger'); ?></p>
+    <p class="cdesk-kicker"><?php echo ame_pair('সম্পূর্ণ স্টেটমেন্ট', 'Full statement'); ?></p>
     <h1><?php echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?></h1>
     <p><?php echo htmlspecialchars($period_label, ENT_QUOTES, 'UTF-8'); ?></p>
     <p><?php echo $phone !== '' ? htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') : ''; ?></p>
-    <p><?php echo ame_pair('সাবেক + ডেবিট − ক্রেডিট = এই সময়কালের মোট। সর্বশেষ লেনদেন উপরে। ডানদিকে সেই সারির রানিং।', 'Opening + debit − credit = period total. Newest transaction on top. Running on the right is that row.'); ?></p>
+    <p><?php echo ame_pair('সাবেক + চার্জ − পরিশোধ = এই সময়কালের মোট। সর্বশেষ লেনদেন উপরে। ডানদিকে সেই সারির রানিং।', 'Opening + charges − payments = period total. Newest transaction on top. Running on the right is that row.'); ?></p>
     <?php if ($linked_customer_id > 0): ?>
-    <p><?php echo ame_pair('এই পার্টি কাস্টমার ও সাপ্লায়ার দুই ভূমিকাতেই যুক্ত। দুই লেজারে একই লেনদেন ও একই নিট হিসাব।', 'This party is both customer and supplier. Both ledgers show the same entries and the same net.'); ?>
+    <p class="cdesk-linked">
+      <span class="cdesk-linked-badge"><?php echo ame_pair('কাস্টমার + সাপ্লায়ার (লিংকড পার্টি)', 'Customer + supplier (linked party)'); ?></span>
       <a href="/modules/customers/ledger.php?id=<?php echo (int)$linked_customer_id; ?>"><?php echo ame_pair('কাস্টমার লেজার', 'Customer ledger'); ?></a>
     </p>
     <?php endif; ?>
@@ -221,17 +256,17 @@ $ame_slip = [
       <b><?php echo $ame_taka($opening); ?></b>
     </article>
     <article class="is-out">
-      <span><?php echo ame_pair('মোট ডেবিট', 'Total debit'); ?></span>
+      <span><?php echo ame_pair('মোট চার্জ / ডেবিট', 'Total charges / debit'); ?></span>
       <b>৳<?php echo number_format($total_bill, 2); ?></b>
     </article>
     <article class="is-in">
-      <span><?php echo ame_pair('মোট ক্রেডিট', 'Total credit'); ?></span>
+      <span><?php echo ame_pair('মোট পেমেন্ট / ক্রেডিট', 'Total payments / credit'); ?></span>
       <b>৳<?php echo number_format($total_dep, 2); ?></b>
     </article>
     <article class="<?php echo $period_adv > 0.009 ? 'is-left' : ($period_due > 0.009 ? 'is-due' : ''); ?>">
       <span><?php echo $period_adv > 0.009
         ? ame_pair('অগ্রিম', 'Advance')
-        : ($period_due > 0.009 ? ame_pair('অবশিষ্ট দেনা', 'Remaining payable') : ame_pair('হিসাব সমান', 'Settled')); ?></span>
+        : ($period_due > 0.009 ? ame_pair('অবশিষ্ট বকেয়া', 'Remaining due') : ame_pair('হিসাব সমান', 'Settled')); ?></span>
       <b><?php echo $ame_taka($period_close); ?></b>
     </article>
     <?php if (abs($live_bal - $period_close) > 0.009): ?>
@@ -249,12 +284,12 @@ $ame_slip = [
     <table class="cdesk-table">
       <thead>
         <tr>
-          <th><?php echo ame_pair('তারিখ ও সময়', 'Date and time'); ?></th>
+          <th class="cdesk-col-when"><?php echo ame_pair('তারিখ ও সময়', 'Date and time'); ?></th>
           <th><?php echo ame_pair('রেফারেন্স', 'Reference'); ?></th>
           <th><?php echo ame_pair('বিবরণ', 'Description'); ?></th>
-          <th class="num"><?php echo ame_pair('ডেবিট', 'Debit'); ?></th>
-          <th class="num"><?php echo ame_pair('ক্রেডিট', 'Credit'); ?></th>
-          <th class="num"><?php echo ame_pair('রানিং ব্যালেন্স', 'Running Balance'); ?></th>
+          <th class="num cdesk-col-money"><?php echo ame_pair('ডেবিট', 'Debit'); ?></th>
+          <th class="num cdesk-col-money"><?php echo ame_pair('ক্রেডিট', 'Credit'); ?></th>
+          <th class="num cdesk-col-money"><?php echo ame_pair('রানিং ব্যালেন্স', 'Running Balance'); ?></th>
         </tr>
       </thead>
       <tbody>
@@ -273,20 +308,31 @@ $ame_slip = [
                 }
             }
             $href = is_array($e['memo_href'] ?? null) ? $e['memo_href'] : [];
+            if ($href === [] && function_exists('ame_party_row_memo_href')) {
+                $href = ame_party_row_memo_href($e);
+            }
         ?>
         <tr>
-          <td><?php echo htmlspecialchars($when, ENT_QUOTES, 'UTF-8'); ?></td>
+          <td class="cdesk-col-when"><?php echo htmlspecialchars($when, ENT_QUOTES, 'UTF-8'); ?></td>
           <td>
             <?php if (!empty($href['view'])): ?>
               <a href="<?php echo htmlspecialchars((string)$href['view'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($ref !== '' ? $ref : 'মেমো', ENT_QUOTES, 'UTF-8'); ?></a>
+              <span class="cdesk-memo-acts no-print">
+                <?php if (!empty($href['share'])): ?>
+                <a href="<?php echo htmlspecialchars((string)$href['share'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo ame_pair('শেয়ার', 'Share'); ?></a>
+                <?php endif; ?>
+                <?php if (!empty($href['print'])): ?>
+                <a href="<?php echo htmlspecialchars((string)$href['print'], ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?php echo ame_pair('প্রিন্ট', 'Print'); ?></a>
+                <?php endif; ?>
+              </span>
             <?php else: ?>
               <?php echo htmlspecialchars($ref !== '' ? $ref : '—', ENT_QUOTES, 'UTF-8'); ?>
             <?php endif; ?>
           </td>
           <td><?php echo htmlspecialchars($desc !== '' ? $desc : '—', ENT_QUOTES, 'UTF-8'); ?></td>
-          <td class="num bill"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount($debit, '+') : number_format($debit, 2); ?></td>
-          <td class="num dep"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount($credit, '-') : number_format($credit, 2); ?></td>
-          <td class="num"><?php echo number_format((float)$e['running_balance'], 2); ?></td>
+          <td class="num bill cdesk-col-money"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount($debit, '+') : number_format($debit, 2); ?></td>
+          <td class="num dep cdesk-col-money"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount($credit, '-') : number_format($credit, 2); ?></td>
+          <td class="num cdesk-col-money"><?php echo number_format((float)$e['running_balance'], 2); ?></td>
         </tr>
         <?php endforeach; endif; ?>
       </tbody>
@@ -294,9 +340,9 @@ $ame_slip = [
       <tfoot>
         <tr>
           <td colspan="3"><?php echo ame_pair('সর্বমোট', 'Totals'); ?></td>
-          <td class="num bill"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount((float)$statement['period_debit'], '+') : number_format((float)$statement['period_debit'], 2); ?></td>
-          <td class="num dep"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount((float)$statement['period_credit'], '-') : number_format((float)$statement['period_credit'], 2); ?></td>
-          <td class="num"><?php echo $ame_taka($period_close); ?></td>
+          <td class="num bill cdesk-col-money"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount((float)$statement['period_debit'], '+') : number_format((float)$statement['period_debit'], 2); ?></td>
+          <td class="num dep cdesk-col-money"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount((float)$statement['period_credit'], '-') : number_format((float)$statement['period_credit'], 2); ?></td>
+          <td class="num cdesk-col-money"><?php echo $ame_taka($period_close); ?></td>
         </tr>
       </tfoot>
       <?php endif; ?>

@@ -106,7 +106,15 @@
 }
 .sst-table thead th.r { text-align: right; }
 .sst-table tbody td { padding: 9px 10px; border-bottom: 1px solid #eef2f7; vertical-align: top; }
-.sst-table tbody td.r { text-align: right; font-variant-numeric: tabular-nums; }
+.sst-table tbody td.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 7.5rem; }
+.sst-table thead th.r { min-width: 7.5rem; }
+.sst-table tbody td:nth-child(2) { white-space: nowrap; min-width: 7.5rem; }
+.cdesk-linked { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cdesk-linked-badge {
+    display: inline-flex; align-items: center; padding: 4px 10px;
+    border-radius: 999px; background: #eef4ff; border: 1px solid #bfd2f6;
+    color: #0b3a82; font-size: 12px; font-weight: 800; white-space: nowrap;
+}
 .sst-table tbody tr:nth-child(even) { background: #f8fafc; }
 .sst-table tbody tr:hover { background: #eef6ff; }
 .sst-table tbody tr.sst-newest td { background: #fff7ed; }

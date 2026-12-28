@@ -1761,40 +1761,191 @@ function ame_party_norm_ref(string $ref): string
     return $ref;
 }
 
+function ame_party_phone_key(string $phone): string
+{
+    $digits = preg_replace('/\D+/', '', $phone) ?? '';
+    if (strlen($digits) >= 10) {
+        return substr($digits, -10);
+    }
+    return $digits;
+}
+
+function ame_party_phone_digits_sql(string $column): string
+{
+    if (!preg_match('/^[a-z_]+$/', $column)) {
+        return "''";
+    }
+    return "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(IFNULL(`{$column}`,''), ' ', ''), '-', ''), '+', ''), '(', ''), ')', '')";
+}
+
+/**
+ * @return list<int>
+ */
+function ame_party_ids_by_phone($db, string $table, string $phone, int $limit = 40): array
+{
+    if (!($db instanceof mysqli) || ($table !== 'customers' && $table !== 'suppliers')) {
+        return [];
+    }
+    $key = ame_party_phone_key($phone);
+    if (strlen($key) < 10) {
+        return [];
+    }
+    $expr = ame_party_phone_digits_sql('phone');
+    $like = '%' . $key . '%';
+    $sql = "SELECT id, phone FROM `{$table}` WHERE {$expr} LIKE ? ORDER BY id ASC LIMIT " . (int)$limit;
+    $st = @$db->prepare($sql);
+    if (!$st) {
+        return [];
+    }
+    $st->bind_param('s', $like);
+    $st->execute();
+    $res = $st->get_result();
+    $ids = [];
+    if ($res) {
+        while ($row = $res->fetch_assoc()) {
+            if (ame_party_phone_key((string)($row['phone'] ?? '')) !== $key) {
+                continue;
+            }
+            $id = (int)($row['id'] ?? 0);
+            if ($id > 0) {
+                $ids[] = $id;
+            }
+        }
+    }
+    $st->close();
+    return array_values(array_unique($ids));
+}
+
 function ame_party_ledger_caption(array $row): string
 {
     $desc = trim((string)($row['description'] ?? $row['note'] ?? ''));
     $key = trim((string)($row['module_type'] ?? $row['kind'] ?? ''));
-    if ($desc !== '' && $desc !== $key) {
-        return $desc;
-    }
-    if ($desc !== '' && preg_match('/[A-Za-z]/', $desc) && !preg_match('/\p{Bengali}/u', $desc)) {
-        $key = $desc;
-    } elseif ($desc !== '') {
-        return $desc;
-    }
-    if ($key === '') {
-        return $desc;
-    }
     $map = [
         'purchase' => 'ক্রয়',
-        'payment' => 'পরিশোধ',
+        'payment' => 'পেমেন্ট',
+        'payment_reverse' => 'পেমেন্ট বাতিল',
         'opening' => 'প্রারম্ভিক',
         'return' => 'ফেরত',
         'adjustment' => 'সমন্বয়',
         'reversal' => 'বাতিল',
         'sale' => 'বিক্রয়',
+        'sales' => 'বিক্রয়',
+        'netting' => 'সমন্বয়',
+        'withdraw' => 'উত্তোলন',
+        'withdrawal' => 'উত্তোলন',
+        'rental' => 'ভাড়া',
+        'deposit' => 'জামানত',
     ];
-    if (isset($map[$key])) {
-        return $map[$key];
-    }
-    if (function_exists('ame_txn_label')) {
+    $mapped = $map[strtolower($key)] ?? '';
+    if ($mapped === '' && $key !== '' && function_exists('ame_txn_label')) {
         $label = trim((string)ame_txn_label($key));
-        if ($label !== '') {
-            return $label;
+        if ($label !== '' && strcasecmp($label, $key) !== 0) {
+            $mapped = $label;
         }
     }
-    return $key;
+    $descIsKey = $desc === '' || strcasecmp($desc, $key) === 0 || isset($map[strtolower($desc)]);
+    if ($desc !== '' && !$descIsKey) {
+        return $desc;
+    }
+    if ($mapped !== '') {
+        return $mapped;
+    }
+    if ($desc !== '' && preg_match('/\p{Bengali}/u', $desc)) {
+        return $desc;
+    }
+    return 'লেনদেন';
+}
+
+function ame_party_ledger_kind(array $entry): string
+{
+    $mod = trim((string)($entry['module_type'] ?? $entry['kind'] ?? ''));
+    $low = function_exists('mb_strtolower') ? mb_strtolower($mod, 'UTF-8') : strtolower($mod);
+    $ref = strtoupper(trim((string)($entry['ref_no'] ?? '')));
+    $isPurchaseRef = str_starts_with($ref, 'PUR-') || str_starts_with($ref, 'SPAY-');
+    if (
+        $mod === 'purchase'
+        || $mod === 'ক্রয়'
+        || str_contains($low, 'purchase')
+        || $isPurchaseRef
+        || !empty($entry['merged_supplier'])
+    ) {
+        if (str_contains($low, 'return') || str_contains($mod, 'ফেরত')) {
+            return 'return';
+        }
+        if (
+            $low === 'payment'
+            || $mod === 'পরিশোধ'
+            || $mod === 'পেমেন্ট'
+            || str_starts_with($ref, 'SPAY-')
+        ) {
+            return 'payment';
+        }
+        if ($low === 'adjustment' || str_contains($mod, 'সমন্বয়') || $low === 'netting') {
+            return 'adjustment';
+        }
+        if ($low === 'reversal' || str_contains($mod, 'বাতিল')) {
+            return 'adjustment';
+        }
+        if (str_starts_with($ref, 'PUR-') || $mod === 'purchase' || $mod === 'ক্রয়' || str_contains($low, 'purchase') || !empty($entry['merged_supplier'])) {
+            return 'purchase';
+        }
+    }
+    if (function_exists('hire_ledger_kind')) {
+        $kind = hire_ledger_kind($entry);
+        if ($kind !== 'other') {
+            return $kind;
+        }
+    }
+    if ($low === 'adjustment' || str_contains($mod, 'সমন্বয়') || $mod === 'NETTING') {
+        return 'adjustment';
+    }
+    if (function_exists('ame_ledger_is_payment') && ame_ledger_is_payment($mod)) {
+        return 'payment';
+    }
+    if (function_exists('ame_ledger_is_return') && ame_ledger_is_return($mod)) {
+        return 'return';
+    }
+    return 'other';
+}
+
+/**
+ * @return array<string, array{0:string,1:string}>
+ */
+function ame_party_ledger_filter_labels(): array
+{
+    return [
+        'all' => ['সব', 'All'],
+        'sales' => ['বিক্রি', 'Sales'],
+        'purchase' => ['ক্রয়', 'Purchase'],
+        'payment' => ['পেমেন্ট', 'Payment'],
+        'rental' => ['ভাড়া', 'Rental'],
+        'deposit' => ['জামানত', 'Deposit'],
+        'deposit_use' => ['জামানত ব্যবহার', 'Deposit use'],
+        'refund' => ['জামানত ফেরত', 'Deposit refund'],
+        'damage' => ['ক্ষতি চার্জ', 'Damage'],
+        'late' => ['বিলম্ব ফি', 'Late fee'],
+        'adjustment' => ['সমন্বয়', 'Adjustment'],
+    ];
+}
+
+function ame_party_row_memo_href(array $row): array
+{
+    $existing = $row['memo_href'] ?? [];
+    if (is_array($existing) && $existing !== []) {
+        return $existing;
+    }
+    if (function_exists('ame_customer_row_memo_href')) {
+        $href = ame_customer_row_memo_href($row);
+        if ($href !== []) {
+            return $href;
+        }
+    }
+    $ref = trim((string)($row['ref_no'] ?? ''));
+    if ($ref !== '' && preg_match('/^PUR-/i', $ref)) {
+        $view = '/modules/purchase/memo_digital.php?memo=' . rawurlencode($ref);
+        return ['view' => $view, 'print' => $view . '&do=print', 'share' => $view . '&do=share'];
+    }
+    return [];
 }
 
 function ame_party_linked_supplier_id($db, array $customer): int
@@ -1810,15 +1961,45 @@ function ame_party_linked_supplier_id($db, array $customer): int
         return $linked;
     }
     if (function_exists('ame_dual_role_supplier_id')) {
-        return (int)ame_dual_role_supplier_id($db, $customer);
+        $sid = (int)ame_dual_role_supplier_id($db, $customer);
+        if ($sid > 0) {
+            return $sid;
+        }
     }
-    return 0;
+    $hits = ame_party_ids_by_phone($db, 'suppliers', (string)($customer['phone'] ?? ''));
+    return count($hits) === 1 ? $hits[0] : 0;
 }
 
 function ame_party_linked_customer_id($db, int $supplier_id): int
 {
     if (!($db instanceof mysqli) || $supplier_id <= 0) {
         return 0;
+    }
+    if (function_exists('ame_ledger_has_column') && ame_ledger_has_column($db, 'customers', 'linked_supplier_id')) {
+        $st = @$db->prepare('SELECT id FROM customers WHERE linked_supplier_id = ? ORDER BY id ASC LIMIT 1');
+        if ($st) {
+            $st->bind_param('i', $supplier_id);
+            $st->execute();
+            $row = $st->get_result()->fetch_assoc();
+            $st->close();
+            $cid = (int)($row['id'] ?? 0);
+            if ($cid > 0) {
+                return $cid;
+            }
+        }
+    }
+    if (function_exists('ame_ledger_has_column') && ame_ledger_has_column($db, 'customers', 'supplier_id')) {
+        $st = @$db->prepare('SELECT id FROM customers WHERE supplier_id = ? ORDER BY id ASC LIMIT 1');
+        if ($st) {
+            $st->bind_param('i', $supplier_id);
+            $st->execute();
+            $row = $st->get_result()->fetch_assoc();
+            $st->close();
+            $cid = (int)($row['id'] ?? 0);
+            if ($cid > 0) {
+                return $cid;
+            }
+        }
     }
     if (!function_exists('ame_dual_role_customer_id') && is_file(dirname(__DIR__, 2) . '/includes/party_dual_role_sync.php')) {
         require_once dirname(__DIR__, 2) . '/includes/party_dual_role_sync.php';
@@ -1837,30 +2018,14 @@ function ame_party_linked_customer_id($db, int $supplier_id): int
     $phoneSt->execute();
     $sup = $phoneSt->get_result()->fetch_assoc();
     $phoneSt->close();
-    $phone = trim((string)($sup['phone'] ?? ''));
-    if ($phone === '') {
-        return 0;
-    }
-    $custSt = @$db->prepare('SELECT id FROM customers WHERE phone = ? ORDER BY id ASC LIMIT 2');
-    if (!$custSt) {
-        return 0;
-    }
-    $custSt->bind_param('s', $phone);
-    $custSt->execute();
-    $res = $custSt->get_result();
-    $ids = [];
-    if ($res) {
-        while ($row = $res->fetch_assoc()) {
-            $ids[] = (int)($row['id'] ?? 0);
-        }
-    }
-    $custSt->close();
-    return count($ids) === 1 ? $ids[0] : 0;
+    $hits = ame_party_ids_by_phone($db, 'customers', (string)($sup['phone'] ?? ''));
+    return count($hits) === 1 ? $hits[0] : 0;
 }
 
 /**
  * লিংকড পার্টির এক খাতা। কাস্টমার লেজারই মূল সারি;
  * সাপ্লায়ার খাতায় যে সারি এখনো কাস্টমার লেজারে নেই, শুধু সেগুলো দেখানোর জন্য যোগ হয়।
+ * কাস্টমার ও সাপ্লায়ার পেজ একই ডেবিট/ক্রেডিট ও রানিং ব্যালেন্স দেখায়।
  * ডাটাবেজে নতুন পোস্টেড সারি লেখা হয় না।
  *
  * @return array<string,mixed>
@@ -1946,7 +2111,7 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
                 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
                     $day = date('Y-m-d');
                 }
-                $chrono[] = [
+                $merged = [
                     'id' => 0,
                     'txn_date' => $day,
                     'created_at' => $when,
@@ -1959,6 +2124,8 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
                     'memo_href' => [],
                     'merged_supplier' => true,
                 ];
+                $merged['memo_href'] = ame_party_row_memo_href($merged);
+                $chrono[] = $merged;
             }
         }
     }
@@ -2007,6 +2174,7 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
         $row['previous'] = $prev;
         $row['running_balance'] = $running;
         $row['description'] = ame_party_ledger_caption($row);
+        $row['memo_href'] = ame_party_row_memo_href($row);
         if (!$inPeriod) {
             continue;
         }
@@ -2032,26 +2200,6 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
     }
     $shown = array_values(array_reverse($shown));
     $net = round($running, 2);
-
-    if ($perspective === 'supplier') {
-        foreach ($shown as &$row) {
-            $debit = (float)$row['debit'];
-            $row['debit'] = (float)$row['credit'];
-            $row['credit'] = $debit;
-            $row['running_balance'] = round(-1 * (float)$row['running_balance'], 2);
-            $row['previous'] = round(-1 * (float)$row['previous'], 2);
-        }
-        unset($row);
-        $opening = round(-1 * $opening, 2);
-        $periodClosing = round(-1 * $periodClosing, 2);
-        $net = round(-1 * $net, 2);
-        $swap = $periodDebit;
-        $periodDebit = $periodCredit;
-        $periodCredit = $swap;
-        $swap = $charges;
-        $charges = $payments;
-        $payments = $swap;
-    }
 
     $money = static function (float $n): string {
         $sign = $n < -0.009 ? '−' : '';
@@ -2081,6 +2229,7 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
         'linked' => true,
         'customer_id' => $customer_id,
         'supplier_id' => $supplier_id,
+        'perspective' => $perspective === 'supplier' ? 'supplier' : 'customer',
     ];
 }
 
@@ -2144,11 +2293,7 @@ function ame_supplier_only_statement($db, int $supplier_id, string $from = '', s
             'previous' => $prev,
             'memo_href' => [],
         ];
-        $memo = trim((string)$row['ref_no']);
-        if ($memo !== '' && in_array((string)($srow['kind'] ?? ''), ['purchase', 'payment'], true)) {
-            $view = '/modules/purchase/memo_digital.php?memo=' . rawurlencode($memo);
-            $row['memo_href'] = ['view' => $view, 'print' => $view, 'share' => $view];
-        }
+        $row['memo_href'] = ame_party_row_memo_href($row);
         if (!$inPeriod) {
             continue;
         }

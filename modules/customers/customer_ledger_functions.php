@@ -1761,6 +1761,43 @@ function ame_party_norm_ref(string $ref): string
     return $ref;
 }
 
+/**
+ * ক্রয় মেমো / সেল ইনভয়েস মিলানোর একই চাবি — PUR-1926, 1926, "মেমো: 1926" এক।
+ */
+function ame_party_row_token(string $ref, string $desc = ''): string
+{
+    $norm = ame_party_norm_ref($ref);
+    if ($norm !== '') {
+        return $norm;
+    }
+    if (preg_match('/মেমো:\s*([^)]+)/u', $desc, $m)) {
+        return ame_party_norm_ref(trim($m[1]));
+    }
+    if (preg_match('/\b(SALE-\d+|PAY-\d+|PUR-[A-Z0-9-]+|SPAY-\d+)\b/i', $desc, $m)) {
+        return ame_party_norm_ref($m[1]);
+    }
+    return '';
+}
+
+/**
+ * সাপ্লায়ার খাতার অমিল সারি কি কাস্টমার খাতায় যোগ করা যাবে?
+ * কাস্টমার লিস্টের receivable_balance-ই অ্যাঙ্কর। যোগ করলে সেই নেট নষ্ট হলে সারি বাদ।
+ */
+function ame_party_unmatched_supplier_rows_fit(
+    float $customerNet,
+    float $unmatchedNet,
+    float $anchor,
+    bool $customerHasRows
+): bool {
+    if (!$customerHasRows) {
+        return true;
+    }
+    if (abs($unmatchedNet) <= 0.02) {
+        return true;
+    }
+    return abs(round($customerNet + $unmatchedNet, 2) - $anchor) <= 0.02;
+}
+
 function ame_party_phone_key(string $phone): string
 {
     $digits = preg_replace('/\D+/', '', $phone) ?? '';
@@ -2034,13 +2071,24 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
 {
     $statement = ame_customer_statement($db, $customer_id, '', '');
     $chrono = array_reverse($statement['rows']);
+    $customerNet = round((float)($statement['current_balance'] ?? 0), 2);
+    $anchor = $customerNet;
+    if ($customer_id > 0 && $db instanceof mysqli) {
+        $balSt = @$db->prepare('SELECT receivable_balance FROM customers WHERE id = ? LIMIT 1');
+        if ($balSt) {
+            $balSt->bind_param('i', $customer_id);
+            $balSt->execute();
+            $balRow = $balSt->get_result()->fetch_assoc();
+            $balSt->close();
+            if ($balRow) {
+                $anchor = round((float)($balRow['receivable_balance'] ?? 0), 2);
+            }
+        }
+    }
     $pool = [];
     foreach ($chrono as $idx => $row) {
-        $ref = ame_party_norm_ref((string)($row['ref_no'] ?? ''));
         $desc = (string)($row['description'] ?? '');
-        if ($ref === '' && preg_match('/মেমো:\s*([^)]+)/u', $desc, $m)) {
-            $ref = ame_party_norm_ref(trim($m[1]));
-        }
+        $ref = ame_party_row_token((string)($row['ref_no'] ?? ''), $desc);
         $pool[] = [
             'ref' => $ref,
             'debit' => round((float)($row['debit'] ?? 0), 2),
@@ -2051,6 +2099,7 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
         unset($idx);
     }
 
+    $extras = [];
     if ($supplier_id > 0) {
         $purchaseFile = dirname(__DIR__, 2) . '/includes/purchase_functions.php';
         if (!function_exists('ame_supplier_ledger_rows') && is_file($purchaseFile)) {
@@ -2064,7 +2113,8 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
                     continue;
                 }
                 $ref_raw = trim((string)($srow['ref_no'] ?? $srow['ref'] ?? ''));
-                $ref = ame_party_norm_ref($ref_raw);
+                $note = (string)($srow['note'] ?? '');
+                $ref = ame_party_row_token($ref_raw, $note);
                 $plus = round((float)($srow['plus'] ?? $srow['debit'] ?? 0), 2);
                 $minus = round((float)($srow['minus'] ?? $srow['credit'] ?? 0), 2);
                 if ($plus <= 0.009 && $minus <= 0.009) {
@@ -2080,7 +2130,6 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
                 }
                 $wantDebit = $minus;
                 $wantCredit = $plus;
-                $note = (string)($srow['note'] ?? '');
                 $matched = false;
                 foreach ($pool as &$slot) {
                     if (!empty($slot['used'])) {
@@ -2117,7 +2166,7 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
                     'created_at' => $when,
                     'module_type' => $kind !== '' ? $kind : 'purchase',
                     'ref_no' => $ref_raw,
-                    'description' => (string)($srow['note'] ?? ''),
+                    'description' => $note,
                     'debit' => $minus,
                     'credit' => $plus,
                     'user_label' => '',
@@ -2125,8 +2174,18 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
                     'merged_supplier' => true,
                 ];
                 $merged['memo_href'] = ame_party_row_memo_href($merged);
-                $chrono[] = $merged;
+                $extras[] = $merged;
             }
+        }
+    }
+
+    $unmatchedNet = 0.0;
+    foreach ($extras as $extra) {
+        $unmatchedNet = round($unmatchedNet + (float)$extra['debit'] - (float)$extra['credit'], 2);
+    }
+    if (ame_party_unmatched_supplier_rows_fit($customerNet, $unmatchedNet, $anchor, $chrono !== [])) {
+        foreach ($extras as $extra) {
+            $chrono[] = $extra;
         }
     }
 
@@ -2199,6 +2258,7 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
         $periodClosing = round($running, 2);
     }
     $shown = array_values(array_reverse($shown));
+    $shown = ame_statement_attach_sale_work($db, $shown);
     $net = round($running, 2);
 
     $money = static function (float $n): string {

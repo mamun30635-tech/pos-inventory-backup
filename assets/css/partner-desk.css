@@ -483,7 +483,6 @@ html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table > tfoot
 html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="বিবরণ"],
 html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="নোট"],
 html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="ক্রেতা"],
-html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="পার্টনার"],
 html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="ইনভয়েস"],
 html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="ক্যাটাগরি"] {
   white-space: normal !important;
@@ -601,4 +600,134 @@ html body #main-content .pa-page details.pa-start-fold > summary {
 }
 html body #main-content .pa-page details.pa-start-fold > summary::-webkit-details-marker {
   display: none;
+}
+
+/* 10.98.1448 — calm SaaS palette + compact partner/status columns */
+html body #main-content:has(.pa-page) {
+  background: #F8FAFC !important;
+}
+html body #main-content .pa-page {
+  color: #0F172A;
+}
+html body #main-content .pa-page .pa-hero,
+html body #main-content .pa-page .pa-panel,
+html body #main-content .pa-page .pa-card,
+html body #main-content .pa-page .pa-sabek-month,
+html body #main-content .pa-page .pa-hero-range,
+html body #main-content .pa-page .pa-stmt-cta-bar,
+html body #main-content .pa-page .pa-period-report,
+html body #main-content .pa-page .pa-sabek-history,
+html body #main-content .pa-page .pa-fold,
+html body #main-content .pa-page .pa-start {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-top-width: 1px !important;
+  box-shadow: none !important;
+}
+html body #main-content .pa-page .pa-kicker,
+html body #main-content .pa-page .pa-hero h1,
+html body #main-content .pa-page .pa-panel h2,
+html body #main-content .pa-page .pa-period-head h2 {
+  color: #0F172A !important;
+}
+html body #main-content .pa-page .pa-btn.primary,
+html body #main-content .pa-page .pa-tab.is-on,
+html body #main-content .pa-page a.pa-tab.is-on,
+html body #main-content .pa-page .pa-hero-stmt-btn,
+html body #main-content .pa-page .pa-stmt-open,
+html body #main-content .pa-page .pa-table thead th {
+  background: #1E3A8A !important;
+  border-color: #1E3A8A !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background-image: none !important;
+}
+html body #main-content .pa-page a.pa-tab {
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+html body #main-content .pa-page .pa-plus,
+html body #main-content .pa-page .pa-lbl-plus,
+html body #main-content .pa-page .pa-sabek-line.plus .v,
+html body #main-content .pa-page .pa-badge.on {
+  color: #059669 !important;
+}
+html body #main-content .pa-page .pa-minus,
+html body #main-content .pa-page .pa-lbl-minus,
+html body #main-content .pa-page .pa-sabek-line.minus .v,
+html body #main-content .pa-page .pa-btn.red {
+  color: #DC2626;
+}
+html body #main-content .pa-page .pa-btn.red {
+  background: #fff !important;
+  border: 1px solid #FECACA !important;
+  color: #DC2626 !important;
+  -webkit-text-fill-color: #DC2626 !important;
+}
+html body #main-content .pa-page .pa-partners-wrap,
+html body #main-content .pa-page .pa-table-wrap:has(.pa-cat-profit-table) {
+  overflow-x: auto !important;
+}
+html body #main-content .pa-page .pa-partners-table {
+  min-width: 920px !important;
+}
+html body #main-content .pa-page .pa-cat-profit-table {
+  min-width: 860px !important;
+}
+html body #main-content .pa-page .pa-openstart-form input[type="number"],
+html body #main-content .pa-page .pa-bal-form input[type="number"] {
+  max-width: 120px !important;
+  width: 120px !important;
+  min-height: 34px !important;
+  font-size: 13px !important;
+}
+html body #main-content .pa-page .pa-openstart-form .pa-btn,
+html body #main-content .pa-page .pa-bal-form .pa-btn {
+  max-width: 120px !important;
+  min-height: 30px !important;
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+}
+html body #main-content .pa-page .pa-partners-table th:last-child,
+html body #main-content .pa-page .pa-partners-table td:last-child {
+  position: sticky !important;
+  right: 0 !important;
+  z-index: 3 !important;
+  min-width: 7.25rem !important;
+  white-space: nowrap !important;
+  background: #fff !important;
+  box-shadow: -6px 0 8px -6px rgba(15, 23, 42, 0.18);
+}
+html body #main-content .pa-page .pa-partners-table thead th:last-child {
+  background: #1E3A8A !important;
+  color: #fff !important;
+}
+html body #main-content .pa-page .pa-cat-profit-table td[data-label="পার্টনার"],
+html body #main-content .pa-page .pa-cat-profit-table td[data-label="পার্টনার"] .pa-name,
+html body #main-content .pa-page .pa-table.pa-keep-table.pa-cat-profit-table td[data-label="পার্টনার"] {
+  white-space: nowrap !important;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html body #main-content .pa-page .pa-cat-profit-table th:last-child,
+html body #main-content .pa-page .pa-cat-profit-table td:last-child {
+  min-width: 9rem !important;
+  padding-right: 16px !important;
+}
+html body #main-content .pa-page .pa-cat-chip,
+html body #main-content .pa-page .pa-exp-cat-chip,
+html body #main-content .pa-page .pa-exp-pick,
+html body #main-content .pa-page .pa-sabek-badge {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #0F172A !important;
+}
+html body #main-content .pa-page .pa-exp-pick.on,
+html body #main-content .pa-page .pa-sabek-badge.cur {
+  background: #EEF2FF !important;
+  border-color: #1E3A8A !important;
+  color: #1E3A8A !important;
 }

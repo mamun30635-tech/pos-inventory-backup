@@ -283,6 +283,13 @@ $ame_slip = [
 include '../../partials/header.php';
 ?>
 <link rel="stylesheet" href="/assets/css/supplier-statement.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8'); ?>">
+<style>
+.sst-work { margin-top: 8px; font-size: 12px; }
+.sst-work > b { display: block; margin-bottom: 4px; }
+.sst-work-table { width: 100%; border-collapse: collapse; }
+.sst-work-table th, .sst-work-table td { padding: 2px 6px; border: 1px solid #dbe3f0; }
+.sst-work-table th { text-align: left; background: #f1f5fb; }
+</style>
 <div class="sst-page">
     <div class="sst-toolbar no-print">
         <a href="list.php" class="sst-btn back">তালিকায় ফিরুন</a>
@@ -531,6 +538,35 @@ include '../../partials/header.php';
                                     <?php endif; ?>
                                 </span>
                                 <?php endif; ?>
+                            <?php endif; ?>
+                            <?php
+                            $workLines = is_array($row['work_lines'] ?? null) ? $row['work_lines'] : [];
+                            if ($workLines):
+                            ?>
+                              <div class="sst-work">
+                                <b>ইঞ্জিনিয়ার ও কাজের বিল</b>
+                                <table class="sst-work-table">
+                                  <thead>
+                                    <tr>
+                                      <th>কর্মী</th>
+                                      <th>কাজের বিবরণ</th>
+                                      <th class="r">টাকা</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <?php foreach ($workLines as $work):
+                                        $wname = trim((string)($work['engineer_name'] ?? ''));
+                                        $wtype = trim((string)($work['service_type'] ?? ''));
+                                    ?>
+                                    <tr>
+                                      <td><?php echo htmlspecialchars($wname !== '' ? $wname : '—', ENT_QUOTES, 'UTF-8'); ?></td>
+                                      <td><?php echo htmlspecialchars($wtype !== '' ? $wtype : 'কাজের বিল', ENT_QUOTES, 'UTF-8'); ?></td>
+                                      <td class="r"><?php echo number_format((float)($work['amount'] ?? 0), 2); ?></td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                  </tbody>
+                                </table>
+                              </div>
                             <?php endif; ?>
                         </td>
                         <td><?php if ($idx === 0): ?><span class="sst-new-chip">নতুন</span><?php endif; ?><?php echo $ts ? date('d-m-Y', $ts) : '—'; ?></td>

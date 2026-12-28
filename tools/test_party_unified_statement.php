@@ -53,8 +53,33 @@ $ok('supplier ledger uses unified customer book', str_contains($supLedger, "ame_
 
 $supStmt = (string)file_get_contents($root . '/modules/suppliers/statement.php');
 $ok('supplier statement copies work_lines onto the sheet', str_contains($supStmt, "urow['work_lines']"));
+$ok('supplier statement renders work table', str_contains($supStmt, 'sst-work-table'));
+
+$ok(
+    'SALE-63700 kind is sales',
+    ame_party_ledger_kind(['ref_no' => 'SALE-63700', 'module_type' => 'বিক্রয়', 'debit' => 150, 'credit' => 0]) === 'sales'
+);
+$ok(
+    'shadow supplier-customer loses to real customer',
+    ame_party_best_customer_id([
+        ['id' => 5, 'is_customer' => 0, 'is_supplier' => 1],
+        ['id' => 12, 'is_customer' => 1, 'is_supplier' => 1],
+    ]) === 12
+);
+$ok(
+    'link score prefers directory customer',
+    ame_party_customer_link_score(['is_customer' => 1, 'is_supplier' => 1])
+        > ame_party_customer_link_score(['is_customer' => 0, 'is_supplier' => 1])
+);
+
+$srcLink = (string)file_get_contents($root . '/modules/customers/customer_ledger_functions.php');
+$ok(
+    'supplier→customer lookup no longer returns LIMIT 1 blindly',
+    !str_contains($srcLink, 'SELECT id FROM customers WHERE linked_supplier_id = ? ORDER BY id ASC LIMIT 1')
+        && str_contains($srcLink, 'ame_party_best_customer_id')
+);
 
 $config = (string)file_get_contents($root . '/includes/config.php');
-$ok('asset version bumped', str_contains($config, "define('AME_ASSET_VERSION', '10.98.1441')"));
+$ok('asset version bumped', str_contains($config, "define('AME_ASSET_VERSION', '10.98.1442')"));
 
 exit($failures > 0 ? 1 : 0);

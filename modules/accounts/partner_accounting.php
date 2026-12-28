@@ -348,7 +348,14 @@ include '../../partials/header.php';
     $pa_opening_splits = !empty($dash['shares_ok']) ? pa_business_opening_splits($db, $pa_business_default) : [];
     $pa_effective_opening = pa_business_opening_total_effective($db);
     ?>
-    <section class="pa-panel no-print pa-start">
+    <details class="pa-panel no-print pa-start pa-start-fold">
+        <summary class="pa-start-summary">
+            <span class="pa-start-summary-copy">
+                <span class="pa-start-summary-kicker">সেটআপ</span>
+                <strong>ব্যবসা শুরুর ব্যালেন্স · PA-INTL-100</strong>
+            </span>
+            <span class="pa-start-summary-amt"><?php echo pa_taka($pa_business_total > 0.009 ? $pa_business_total : $pa_business_default); ?></span>
+        </summary>
         <div class="pa-head">
             <div>
                 <h2>ব্যবসা শুরুর ব্যালেন্স · PA-INTL-100</h2>
@@ -412,7 +419,7 @@ include '../../partials/header.php';
             <input type="date" name="start_date" required value="<?php echo htmlspecialchars($pa_form_start); ?>">
             <button type="submit" class="pa-btn soft">শুধু খাতার তারিখ সেভ</button>
         </form>
-    </section>
+    </details>
 
     <?php
     $edit_id = (int)($_GET['edit'] ?? 0);
@@ -457,7 +464,7 @@ include '../../partials/header.php';
             <div class="pa-empty">সক্রিয় পার্টনার লাগবে।</div>
         <?php else: ?>
         <div class="pa-table-wrap">
-            <table class="pa-table pa-period-table">
+            <table class="pa-table pa-period-table pa-keep-table" data-ame-no-page="1">
                 <thead>
                     <tr>
                         <th>পার্টনার</th>
@@ -539,7 +546,7 @@ include '../../partials/header.php';
                     <?php endforeach; ?>
                 </div>
                 <?php endif; ?>
-                <div class="pa-sabek-actions no-print" role="group" aria-label="মাস স্টেটমেন্ট">
+                <div class="pa-sabek-actions pa-sabek-bar no-print" role="group" aria-label="মাস স্টেটমেন্ট">
                     <button type="button" class="pa-btn soft pa-sabek-act" data-pa-sabek-act="print-card">প্রিন্ট</button>
                     <button type="button" class="pa-btn soft pa-sabek-act" data-pa-sabek-act="print-full">PDF</button>
                     <button type="button" class="pa-btn soft pa-sabek-act" data-pa-sabek-act="share">শেয়ার</button>
@@ -771,7 +778,7 @@ include '../../partials/header.php';
             <div class="pa-empty">সক্রিয় পার্টনার লাগবে। তারপর শেয়ার অনুযায়ী নিট লাভ ভাগ হবে।</div>
         <?php else: ?>
             <div class="pa-table-wrap">
-                <table class="pa-table">
+                <table class="pa-table pa-keep-table" data-ame-no-page="1">
                     <thead>
                         <tr>
                             <th>পার্টনার</th>
@@ -824,7 +831,7 @@ include '../../partials/header.php';
             <div class="pa-empty">এই মাসে এই খাতের কোনো ইনভয়েস নেই। ক্যাটাগরি বদলালে সেই খাতের ইনভয়েস ও মোট এখানে আসবে।</div>
         <?php else: ?>
             <div class="pa-table-wrap">
-                <table class="pa-table">
+                <table class="pa-table pa-keep-table" data-ame-no-page="1">
                     <thead>
                         <tr>
                             <th>ক্যাটাগরি</th>
@@ -898,7 +905,7 @@ include '../../partials/header.php';
         <?php else: ?>
             <div class="pa-table-wrap">
                 <p class="pa-opening-edit-hint no-print">নিচে <b>মাসের শুরু ওপেনিং সেভ</b> = সেই মাস শুরুতে সাবেক+জমা; <b>মাস শেষ ব্যালেন্স সেভ</b> = মাস শেষ মোট।</p>
-                <table class="pa-table">
+                <table class="pa-table pa-keep-table" data-ame-no-page="1">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -1084,7 +1091,7 @@ include '../../partials/header.php';
             <div class="pa-empty">এই মাসে নতুন মূলধন জমা নেই।</div>
         <?php else: ?>
             <div class="pa-table-wrap">
-                <table class="pa-table">
+                <table class="pa-table pa-keep-table" data-ame-no-page="1">
                     <thead><tr><th>তারিখ</th><th>পার্টনার</th><th>ধরন</th><th class="num">টাকা</th><th>নোট</th></tr></thead>
                     <tbody>
                         <?php foreach ($invest_rows as $cr): ?>
@@ -1130,7 +1137,7 @@ include '../../partials/header.php';
             <div class="pa-empty">সক্রিয় পার্টনার লাগবে।</div>
         <?php else: ?>
             <div class="pa-table-wrap">
-                <table class="pa-table">
+                <table class="pa-table pa-keep-table" data-ame-no-page="1">
                     <thead>
                         <tr>
                             <th>পার্টনার</th>
@@ -1200,7 +1207,7 @@ include '../../partials/header.php';
             <div class="pa-empty">এই মাসে অ্যাক্টিভ খাতের কোনো বিক্রয় নেই। যে ক্যাটাগরিতে ৫০% অ্যাক্টিভ, শুধু সেই পণ্যের ইনভয়েস এখানে আসে।</div>
         <?php else: ?>
             <div class="pa-table-wrap">
-                <table class="pa-table">
+                <table class="pa-table pa-keep-table" data-ame-no-page="1">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -1338,7 +1345,7 @@ include '../../partials/header.php';
             <div class="pa-empty">এই মাসে উত্তোলন নেই।</div>
         <?php else: ?>
             <div class="pa-table-wrap">
-                <table class="pa-table">
+                <table class="pa-table pa-keep-table" data-ame-no-page="1">
                     <thead><tr><th>তারিখ</th><th>পার্টনার</th><th>ধরন</th><th class="num">টাকা</th><th>নোট</th></tr></thead>
                     <tbody>
                         <?php foreach ($draw_rows as $cr): ?>
@@ -1439,7 +1446,7 @@ include '../../partials/header.php';
             <div class="pa-empty">কোনো খোলা অ্যাকাউন্ট পাওয়া যায়নি।</div>
         <?php else: ?>
             <div class="pa-table-wrap">
-                <table class="pa-table">
+                <table class="pa-table pa-keep-table" data-ame-no-page="1">
                     <thead><tr><th>অ্যাকাউন্ট</th><th>ধরন</th><th class="num">ব্যালেন্স</th></tr></thead>
                     <tbody>
                         <?php foreach ($reserve['rows'] as $acc): ?>
@@ -1455,7 +1462,7 @@ include '../../partials/header.php';
         <?php endif; ?>
         <h2 style="margin-top:16px;">এই মাসের পেমেন্ট</h2>
         <div class="pa-table-wrap">
-            <table class="pa-table">
+            <table class="pa-table pa-keep-table" data-ame-no-page="1">
                 <thead><tr><th>তারিখ</th><th>পার্টনার</th><th>মাধ্যম</th><th class="num">টাকা</th><th>নোট</th><th class="no-print"></th></tr></thead>
                 <tbody>
                     <?php foreach ($dash['payments'] as $pay):
@@ -1525,7 +1532,7 @@ include '../../partials/header.php';
                 ?>
                 <h3 id="pa-book-<?php echo (int)$book['partner_id']; ?>" style="margin-top:14px;"><a class="pa-name" href="<?php echo htmlspecialchars(pa_partner_edit_href($ym, (int)$book['partner_id'])); ?>"><?php echo htmlspecialchars($book['name']); ?></a> · <?php echo number_format((float)$book['share_pct'], 2); ?>%</h3>
                 <div class="pa-table-wrap">
-                    <table class="pa-table pa-book">
+                    <table class="pa-table pa-book pa-keep-table pa-stmt-grid" data-ame-no-page="1">
                         <thead>
                             <tr><th>তারিখ</th><th>বিবরণ</th><th class="num">প্লাস</th><th class="num">মাইনাস</th><th class="num">চলতি</th></tr>
                         </thead>
@@ -1653,6 +1660,18 @@ include '../../partials/header.php';
         if (ev.target === sheet) closeSheet();
     });
 })();
+(function () {
+    function keepPaTables() {
+        document.querySelectorAll('.pa-page table.pa-keep-table').forEach(function (table) {
+            table.classList.remove('ame-stack-table');
+            table.classList.add('ame-keep-table');
+            table.setAttribute('data-ame-no-page', '1');
+        });
+    }
+    keepPaTables();
+    window.addEventListener('resize', keepPaTables);
+    window.addEventListener('load', keepPaTables);
+})();
 </script>
 <?php include '../../partials/footer.php'; ?>
 <style id="pa-acct-618">
@@ -1661,10 +1680,25 @@ html body #main-content .pa-page .pa-acct-txt,
 html body #main-content .pa-page .pa-acct-list button,
 html body #main-content .pa-page td.pa-kind,
 html body #main-content .pa-page .pa-card .lbl,
-html body #main-content .pa-page .pa-mini .row > span:first-child {
+html body #main-content .pa-page .pa-mini .row > span:first-child,
+html body #main-content .pa-page .pa-table td.num,
+html body #main-content .pa-page .pa-table th.num,
+html body #main-content .pa-page .pa-table td[data-label="তারিখ"],
+html body #main-content .pa-page .pa-table td[data-label="ভাউচার"],
+html body #main-content .pa-page .pa-table td[data-label="খাত"],
+html body #main-content .pa-page .pa-table td[data-label="টাকা"],
+html body #main-content .pa-page .pa-sale-date,
+html body #main-content .pa-page .pa-sale-line b,
+html body #main-content .pa-page .pa-start-summary-amt {
     white-space: nowrap !important;
     word-break: keep-all !important;
     overflow-wrap: normal !important;
+}
+html body #main-content .pa-page .pa-table td.num,
+html body #main-content .pa-page .pa-table th.num {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums !important;
+    min-width: 7.5rem;
 }
 html body #main-content .pa-page .pa-head-filters {
     display: flex;

@@ -14,20 +14,20 @@ function pa_expense_category_manager_html(mysqli $db, string $ym, array $activeC
         <h3 class="pa-exp-h">খরচের খাত</h3>
         <p class="sub" style="margin:0 0 10px;">পুরনো নির্ধারিত খাত আর নেই — নিজে খাতের নাম লিখে যোগ করুন। বাতিল করলে নতুন খরচে দেখাবে না; আগের খরচের রেকর্ড যেমন আছে।</p>
         <?php if ($rows): ?>
-        <ul class="pa-exp-cat-list">
+        <div class="pa-cat-chips pa-exp-cat-chips">
             <?php foreach ($rows as $row): ?>
-                <li>
+                <span class="pa-cat-chip pa-exp-cat-chip">
                     <span><?php echo $h($row['name']); ?></span>
                     <form method="POST" action="actions/partner_accounting.php" class="inline" data-pa-exp-cat-del="1">
                         <?php echo csrf_field(); ?>
                         <input type="hidden" name="action" value="remove_expense_category">
                         <input type="hidden" name="month" value="<?php echo $h($ym); ?>">
                         <input type="hidden" name="category_id" value="<?php echo (int)$row['id']; ?>">
-                        <button type="submit" class="pa-btn soft">বাতিল</button>
+                        <button type="submit" class="pa-chip-x" title="বাতিল" aria-label="বাতিল">×</button>
                     </form>
-                </li>
+                </span>
             <?php endforeach; ?>
-        </ul>
+        </div>
         <?php else: ?>
         <div class="pa-empty" style="margin-bottom:10px;">এখনও কোনো খাত নেই। নিচে নাম লিখে প্রথম খাত যোগ করুন।</div>
         <?php endif; ?>
@@ -125,7 +125,7 @@ function pa_expense_table_html($db, array $rows, array $cats, $ym, $locked)
     ob_start();
     ?>
     <div class="pa-table-wrap">
-        <table class="pa-table pa-exp-table">
+        <table class="pa-table pa-exp-table pa-keep-table" data-ame-no-page="1">
             <thead>
                 <tr><th>ভাউচার</th><th>তারিখ</th><th>খাত</th><th>প্রাপক</th><th>মাধ্যম</th><th>বিবরণ</th><th class="num">টাকা</th><th class="no-print"></th></tr>
             </thead>
@@ -199,7 +199,7 @@ function pa_voided_expense_html(array $rows, array $cats)
     <details class="pa-exp-void no-print">
         <summary>বাতিল খরচ (<?php echo (int)count($rows); ?>) — হিসাবে ধরা হয় না</summary>
         <div class="pa-table-wrap">
-            <table class="pa-table">
+            <table class="pa-table pa-keep-table" data-ame-no-page="1">
                 <thead><tr><th>ভাউচার</th><th>তারিখ</th><th>খাত</th><th>বিবরণ</th><th class="num">টাকা</th><th>বাতিলের কারণ</th></tr></thead>
                 <tbody>
                     <?php foreach ($rows as $ex): ?>

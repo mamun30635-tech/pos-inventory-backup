@@ -398,8 +398,15 @@ html body #main-content .pa-page .pa-tab.is-on {
 }
 html body #main-content .pa-page .pa-table .num,
 html body #main-content .pa-page .pa-card .val,
-html body #main-content .pa-page .pa-range-sum b {
+html body #main-content .pa-page .pa-range-sum b,
+html body #main-content .pa-page .pa-sale-line b,
+html body #main-content .pa-page .pa-sabek-line .v {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html body #main-content .pa-page .pa-card .val {
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
 }
 @media (min-width: 800px) {
   html body #main-content .pa-page .pa-cards {
@@ -423,4 +430,131 @@ html body #main-content .pa-page .pa-range-sum b {
     -webkit-line-clamp: unset;
     overflow: visible;
   }
+}
+
+/* 10.98.1446 — beat footer responsive-fix / module-actions stacking */
+html body #main-content .pa-page .pa-table-wrap {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100% !important;
+}
+html body #main-content .pa-page .pa-table.pa-keep-table,
+html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table {
+  display: table !important;
+  width: max-content !important;
+  min-width: 100% !important;
+}
+html body #main-content .pa-page .pa-table.pa-keep-table > thead,
+html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table > thead {
+  display: table-header-group !important;
+}
+html body #main-content .pa-page .pa-table.pa-keep-table > tbody,
+html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table > tbody {
+  display: table-row-group !important;
+}
+html body #main-content .pa-page .pa-table.pa-keep-table > tfoot,
+html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table > tfoot {
+  display: table-footer-group !important;
+}
+html body #main-content .pa-page .pa-table.pa-keep-table > tbody > tr,
+html body #main-content .pa-page .pa-table.pa-keep-table > tfoot > tr,
+html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table > tbody > tr,
+html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table > tfoot > tr {
+  display: table-row !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body #main-content .pa-page .pa-table.pa-keep-table > tbody > tr > td,
+html body #main-content .pa-page .pa-table.pa-keep-table > tfoot > tr > td,
+html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table > tbody > tr > td,
+html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table > tfoot > tr > td {
+  display: table-cell !important;
+  width: auto !important;
+  padding: 8px 10px !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="বিবরণ"],
+html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="নোট"],
+html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="ক্রেতা"],
+html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="পার্টনার"],
+html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="ইনভয়েস"],
+html body #main-content .pa-page .pa-table.pa-keep-table td[data-label="ক্যাটাগরি"] {
+  white-space: normal !important;
+}
+html body #main-content .pa-page .pa-table.pa-keep-table > tbody > tr > td::before,
+html body #main-content .pa-page .pa-table.pa-keep-table > tfoot > tr > td::before,
+html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table > tbody > tr > td::before,
+html body #main-content .pa-page .pa-table.pa-keep-table.ame-stack-table > tfoot > tr > td::before {
+  content: none !important;
+  display: none !important;
+}
+html body #main-content .pa-page .pa-table .num,
+html body #main-content .pa-page .pa-table td.num,
+html body #main-content .pa-page .pa-table th.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  min-width: 7.5rem;
+}
+html body #main-content .pa-page .pa-table td[data-label="তারিখ"],
+html body #main-content .pa-page .pa-table td[data-label="ভাউচার"],
+html body #main-content .pa-page .pa-table td[data-label="খাত"],
+html body #main-content .pa-page .pa-table td[data-label="টাকা"] {
+  white-space: nowrap !important;
+}
+html body #main-content .pa-page .pa-sabek-actions,
+html body #main-content .pa-page .pa-sabek-actions.pa-sabek-bar,
+html body #main-content .pa-page [class*="-actions"].pa-sabek-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  overflow-x: auto !important;
+}
+html body #main-content .pa-page .pa-sabek-actions .pa-btn,
+html body #main-content .pa-page .pa-sabek-actions a.pa-btn {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  min-height: 34px !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  white-space: nowrap !important;
+  border-radius: 999px !important;
+}
+html body #main-content .pa-page .pa-sabek-month .acc-share-wrap,
+html body #main-content .pa-page .pa-sabek-month .acc-share-bar,
+html body #main-content .pa-page.pa-dash .acc-share-wrap,
+html body #main-content .pa-page.pa-dash .acc-share-bar,
+html body #main-content .pa-page.pa-dash .acc-share-sheet {
+  display: none !important;
+}
+html body #main-content .pa-page .pa-cat-chips,
+html body #main-content .pa-page .pa-exp-cat-chips {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+html body #main-content .pa-page .pa-cat-chip,
+html body #main-content .pa-page .pa-exp-cat-chip {
+  width: auto !important;
+  min-height: 32px !important;
+  border-radius: 999px !important;
+}
+html body #main-content .pa-page details.pa-start-fold > summary {
+  list-style: none;
+}
+html body #main-content .pa-page details.pa-start-fold > summary::-webkit-details-marker {
+  display: none;
 }

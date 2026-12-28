@@ -1,4 +1,4 @@
-/* Partner accounting · 10.98.1061 মাসিক সাবেক শেয়ার/প্রিন্ট */
+/* Partner accounting · 10.98.1446 dashboard table/button layout */
 
 /* Hero — unified report range (PA-INTL-100) */
 .pa-hero-range {
@@ -164,7 +164,14 @@
 }
 /* ড্যাশবোর্ডে গ্লোবাল শেয়ার বার নয় — শুধু স্টেটমেন্ট/প্রিন্ট পেজে */
 .pa-page.pa-dash .acc-share-wrap,
-.pa-page.pa-dash .acc-share-bar {
+.pa-page.pa-dash .acc-share-bar,
+.pa-page.pa-dash .acc-share-sheet,
+.pa-page.pa-dash .acc-print-banner,
+.pa-page.pa-dash .pa-slip-share,
+.pa-sabek-month .acc-share-wrap,
+.pa-sabek-month .acc-share-bar,
+.pa-sabek-month .acc-share-tile,
+.pa-sabek-month .pa-slip-share {
     display: none !important;
 }
 
@@ -297,22 +304,30 @@
 }
 .pa-sabek-actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 6px;
     margin-top: 12px;
     align-items: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
 }
 .pa-sabek-actions .pa-btn {
-    flex: 1 1 calc(33.33% - 6px);
+    flex: 0 0 auto;
+    width: auto;
     min-width: 0;
+    min-height: 34px;
     font-size: 12px;
-    padding: 8px 6px;
+    font-weight: 800;
+    padding: 6px 10px;
     text-align: center;
     justify-content: center;
+    white-space: nowrap;
+    border-radius: 999px;
 }
 .pa-sabek-actions .pa-sabek-open {
-    flex: 1 1 100%;
-    margin-top: 2px;
+    flex: 0 0 auto;
+    margin-top: 0;
 }
 .pa-sabek-toast {
     margin: 10px 0 0;
@@ -662,16 +677,16 @@ article.pa-stmt {
     color: #0f4c5c;
 }
 
-/* Phone + Chrome “desktop site” (wide viewport, coarse pointer) */
+/* Phone stacking only on dedicated statement sheets — dashboard stays a real table */
 @media (max-width: 1100px), ((hover: none) and (pointer: coarse)) {
-    .pa-table-wrap {
+    article.pa-stmt .pa-table-wrap {
         overflow: visible;
     }
-    .pa-table.pa-book thead {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) thead {
         display: none;
     }
-    .pa-table.pa-book tbody tr.pa-stmt-row,
-    .pa-table.pa-book tfoot tr {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) tbody tr.pa-stmt-row,
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) tfoot tr {
         display: block;
         margin: 0 0 12px;
         padding: 10px 12px;
@@ -680,7 +695,7 @@ article.pa-stmt {
         background: #fff;
         box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
     }
-    .pa-table.pa-book td {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
@@ -689,7 +704,7 @@ article.pa-stmt {
         border: 0;
         text-align: right;
     }
-    .pa-table.pa-book td[data-label]:not([data-label=""])::before {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td[data-label]:not([data-label=""])::before {
         content: attr(data-label);
         flex: 0 0 auto;
         max-width: 42%;
@@ -698,7 +713,7 @@ article.pa-stmt {
         color: #374151;
         font-size: 13px;
     }
-    .pa-table.pa-book td[data-label="বিবরণ"] {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td[data-label="বিবরণ"] {
         flex-direction: column;
         align-items: stretch;
         text-align: left;
@@ -706,11 +721,11 @@ article.pa-stmt {
         margin-bottom: 4px;
         border-bottom: 1px dashed #e5e7eb;
     }
-    .pa-table.pa-book td[data-label="বিবরণ"]::before {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td[data-label="বিবরণ"]::before {
         max-width: none;
         margin-bottom: 4px;
     }
-    .pa-table.pa-book td.pa-prev {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td.pa-prev {
         background: #ecfeff;
         margin: 4px -4px;
         padding: 8px 8px;
@@ -1130,28 +1145,28 @@ a.pa-pager-link {
     color: #4338ca;
 }
 @media (max-width: 1100px), ((hover: none) and (pointer: coarse)) {
-    .pa-table.pa-book td[data-label="তারিখ"]::before {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td[data-label="তারিখ"]::before {
         color: #1d4ed8;
     }
-    .pa-table.pa-book td[data-label="বিবরণ"]::before {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td[data-label="বিবরণ"]::before {
         color: #4338ca;
     }
-    .pa-table.pa-book td[data-label="সাবেক"]::before {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td[data-label="সাবেক"]::before {
         color: #0f766e;
     }
-    .pa-table.pa-book td[data-label="প্লাস"]::before {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td[data-label="প্লাস"]::before {
         color: #15803d;
     }
-    .pa-table.pa-book td[data-label="মাইনাস"]::before {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td[data-label="মাইনাস"]::before {
         color: #c2410c;
     }
-    .pa-table.pa-book td[data-label="চলতি"]::before {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td[data-label="চলতি"]::before {
         color: #111827;
     }
-    .pa-table.pa-book td[data-label="মাইনাসের কারণ"]::before {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td[data-label="মাইনাসের কারণ"]::before {
         color: #b45309;
     }
-    .pa-table.pa-book td[data-label="ক্রমিক"]::before {
+    article.pa-stmt .pa-table.pa-book:not(.pa-keep-table) td[data-label="ক্রমিক"]::before {
         color: #64748b;
     }
 }
@@ -1311,4 +1326,217 @@ html body #main-content .pa-page .pa-books-start-hint {
     html body #main-content .pa-page .pa-business-opening-grid {
         grid-template-columns: 1.2fr 1fr 1fr;
     }
+}
+
+/* 10.98.1446 — compact ERP tables, chips, PA-INTL-100 fold */
+.pa-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+}
+.pa-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.pa-table th,
+.pa-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+}
+.pa-table thead th {
+    background: #0f766e;
+    color: #fff;
+    font-weight: 800;
+    white-space: nowrap;
+    text-align: left;
+}
+.pa-table thead th.num {
+    text-align: right;
+}
+.pa-table .num,
+.pa-table td.num,
+.pa-table th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    min-width: 7.5rem;
+}
+.pa-table td[data-label="তারিখ"],
+.pa-table td[data-label="ভাউচার"],
+.pa-table td[data-label="খাত"],
+.pa-table td[data-label="ধরন"],
+.pa-table td[data-label="মাধ্যম"],
+.pa-table td[data-label="টাকা"],
+.pa-table td[data-label="ব্যালেন্স"],
+.pa-table td[data-label="প্লাস"],
+.pa-table td[data-label="মাইনাস"],
+.pa-table td[data-label="চলতি"],
+.pa-table td[data-label="লাভ"],
+.pa-table td[data-label="বিক্রি"],
+.pa-table td[data-label="খরচ"],
+.pa-table td.pa-one {
+    white-space: nowrap;
+}
+.pa-table td[data-label="তারিখ"] {
+    min-width: 6.75rem;
+}
+.pa-table td[data-label="ভাউচার"] {
+    min-width: 9rem;
+}
+.pa-table.pa-keep-table thead {
+    display: table-header-group;
+}
+.pa-table.pa-keep-table,
+.pa-table.pa-keep-table > thead,
+.pa-table.pa-keep-table > tbody,
+.pa-table.pa-keep-table > tfoot {
+    display: revert;
+}
+.pa-table.pa-keep-table > tbody > tr,
+.pa-table.pa-keep-table > tfoot > tr {
+    display: table-row;
+}
+.pa-table.pa-keep-table > tbody > tr > td,
+.pa-table.pa-keep-table > tfoot > tr > td {
+    display: table-cell;
+}
+.pa-table.pa-keep-table td[data-label]::before {
+    content: none;
+    display: none;
+}
+.pa-table.pa-stmt-grid {
+    min-width: 640px;
+}
+.pa-table.pa-stmt-grid th:nth-child(1),
+.pa-table.pa-stmt-grid td[data-label="তারিখ"] {
+    min-width: 6.75rem;
+    white-space: nowrap;
+}
+.pa-table.pa-stmt-grid th:nth-child(2),
+.pa-table.pa-stmt-grid td[data-label="বিবরণ"] {
+    min-width: 12rem;
+    white-space: normal;
+}
+.pa-table.pa-stmt-grid th.num,
+.pa-table.pa-stmt-grid td.num {
+    min-width: 8rem;
+}
+.pa-sale-date,
+.pa-sale-line b {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.pa-cat-chips,
+.pa-exp-cat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 12px;
+}
+.pa-cat-chip,
+.pa-exp-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f766e;
+    white-space: nowrap;
+}
+.pa-cat-chip b,
+.pa-exp-cat-chip b {
+    font-variant-numeric: tabular-nums;
+}
+.pa-cat-chip form,
+.pa-exp-cat-chip form {
+    display: inline-flex;
+    margin: 0;
+}
+.pa-chip-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+}
+.pa-exp-cat-mgr .pa-exp-h {
+    margin: 0 0 6px;
+    font-size: 15px;
+}
+.pa-start-fold {
+    padding: 0 !important;
+}
+.pa-start-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    list-style: none;
+}
+.pa-start-summary::-webkit-details-marker {
+    display: none;
+}
+.pa-start-summary-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.pa-start-summary-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #b45309;
+}
+.pa-start-summary strong {
+    font-size: 14px;
+    color: #92400e;
+}
+.pa-start-summary-amt {
+    flex: 0 0 auto;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: #0f766e;
+}
+.pa-start-fold[open] .pa-start-summary {
+    border-bottom: 1px dashed #fde68a;
+}
+.pa-start-fold .pa-head,
+.pa-start-fold form,
+.pa-start-fold p,
+.pa-start-fold ul {
+    margin-left: 14px;
+    margin-right: 14px;
+}
+.pa-start-fold .pa-head {
+    margin-top: 10px;
+}
+.pa-start-fold .pa-head h2 {
+    display: none;
+}
+.pa-start-fold .pa-books-start-mini {
+    margin-left: 14px;
+    margin-right: 14px;
+    padding-bottom: 14px;
 }

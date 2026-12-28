@@ -164,10 +164,27 @@ function ame_biz_loan_reverse_txn(mysqli $db, int $txnId, string $why): void
     if (!function_exists('reverse_ledger_entry')) {
         require_once __DIR__ . '/account_functions.php';
     }
+    ame_biz_loan_reverse_open_ledger($db, $txnId, $why);
+    $void = $db->prepare('UPDATE biz_loan_txns SET voided = 1 WHERE id = ? AND voided = 0');
+    $void->bind_param('i', $txnId);
+    $void->execute();
+    $void->close();
+}
+
+/** এখনো রিভার্স হয়নি এমন ঋণ লেজার সারি উল্টে দেয়। লেনদেন বাতিল করে না। */
+function ame_biz_loan_reverse_open_ledger(mysqli $db, int $txnId, string $why): void
+{
+    if (!function_exists('reverse_ledger_entry')) {
+        require_once __DIR__ . '/account_functions.php';
+    }
     $stmt = $db->prepare(
-        "SELECT id FROM account_ledger
-         WHERE ref_id = ? AND ref_type IN ('biz_loan_in','biz_loan_out')
-         ORDER BY id ASC"
+        "SELECT l.id FROM account_ledger l
+         WHERE l.ref_id = ? AND l.ref_type IN ('biz_loan_in','biz_loan_out')
+           AND NOT EXISTS (
+             SELECT 1 FROM account_ledger r
+             WHERE r.ref_type = 'reversal' AND r.ref_id = l.id
+           )
+         ORDER BY l.id ASC"
     );
     $stmt->bind_param('i', $txnId);
     $stmt->execute();
@@ -180,10 +197,6 @@ function ame_biz_loan_reverse_txn(mysqli $db, int $txnId, string $why): void
     foreach ($ids as $ledgerId) {
         reverse_ledger_entry($ledgerId, $why);
     }
-    $void = $db->prepare('UPDATE biz_loan_txns SET voided = 1 WHERE id = ? AND voided = 0');
-    $void->bind_param('i', $txnId);
-    $void->execute();
-    $void->close();
 }
 
 function ame_biz_loan_add_txn(
@@ -706,12 +719,30 @@ function ame_biz_loan_summary(mysqli $db): array
 
 function ame_biz_loan_statement(mysqli $db, int $loanId): array
 {
-    $stmt = $db->prepare('SELECT * FROM biz_loan_txns WHERE loan_id = ? ORDER BY txn_date ASC, id ASC');
+    $stmt = $db->prepare(
+        'SELECT t.*, a.account_name, a.account_type
+         FROM biz_loan_txns t
+         LEFT JOIN accounts a ON a.id = t.account_id
+         WHERE t.loan_id = ?
+         ORDER BY t.txn_date ASC, t.id ASC'
+    );
     $stmt->bind_param('i', $loanId);
     $stmt->execute();
     $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     $stmt->close();
     return $rows;
+}
+
+function ame_biz_loan_account_label(array $t): string
+{
+    $name = trim((string)($t['account_name'] ?? ''));
+    $type = trim((string)($t['account_type'] ?? ''));
+    if ($name === '') {
+        $id = (int)($t['account_id'] ?? 0);
+        return $id > 0 ? ('অ্যাকাউন্ট #' . $id) : '—';
+    }
+
+    return $type !== '' ? ($name . ' · ' . $type) : $name;
 }
 
 function ame_biz_loan_txn_label(array $t): string
@@ -836,4 +867,64 @@ function ame_biz_loan_topup(mysqli $db, int $loanId, array $in, int $userId): vo
         $db->rollback();
         throw $e;
     }
+}
+
+/**
+ * টপ-আপ এন্ট্রি সংশোধন। পুরনো জমা রিভার্স হয়, নতুন পরিমাণ ও অ্যাকাউন্ট বসে, আসল পুনর্গণনা হয়।
+ */
+function ame_biz_loan_topup_edit(mysqli $db, int $loanId, array $in, int $userId): void
+{
+    $txnId = (int)($in['txn_id'] ?? 0);
+    $txn = $txnId > 0 ? ame_biz_loan_txn($db, $txnId) : null;
+    if (!$txn || (int)$txn['loan_id'] !== $loanId || (string)$txn['kind'] !== 'topup' || (int)$txn['voided'] === 1) {
+        throw new InvalidArgumentException('এই টপ-আপ এডিট করা যায় না।');
+    }
+    $loan = ame_biz_loan_row($db, $loanId);
+    if (!$loan) {
+        throw new InvalidArgumentException('ঋণ পাওয়া যায়নি।');
+    }
+    $date = (string)($in['txn_date'] ?? '');
+    $accountId = (int)($in['account_id'] ?? 0);
+    $amount = round((float)($in['amount'] ?? 0), 2);
+    if ($amount <= 0 || $accountId < 1 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        throw new InvalidArgumentException('তারিখ, টাকার পরিমাণ ও জমা অ্যাকাউন্ট দিন।');
+    }
+    $note = trim((string)($in['note'] ?? ''));
+    if ($note === '') {
+        $note = 'অতিরিক্ত ঋণ গ্রহণ / টপ-আপ';
+    }
+    $oldAmount = round((float)$txn['total'], 2);
+    $oldAccount = (int)$txn['account_id'];
+    $newPrincipal = round((float)$loan['principal'] - $oldAmount + $amount, 2);
+    if ($newPrincipal + 0.009 < (float)$loan['principal_paid']) {
+        throw new InvalidArgumentException('নতুন পরিমাণে মোট আসল পরিশোধিত আসলের কম হয়ে যায়। আগে পরের কিস্তি ঠিক করুন।');
+    }
+    $ledgerChanged = abs($amount - $oldAmount) > 0.009 || $accountId !== $oldAccount;
+    $db->begin_transaction();
+    try {
+        if ($ledgerChanged) {
+            ame_biz_loan_reverse_open_ledger($db, $txnId, 'টপ-আপ এডিট');
+        }
+        $upTxn = $db->prepare(
+            'UPDATE biz_loan_txns
+             SET txn_date = ?, principal_part = ?, total = ?, account_id = ?, note = ?
+             WHERE id = ? AND loan_id = ? AND kind = \'topup\' AND voided = 0'
+        );
+        $upTxn->bind_param('sddisii', $date, $amount, $amount, $accountId, $note, $txnId, $loanId);
+        $upTxn->execute();
+        $upTxn->close();
+        if ($ledgerChanged) {
+            ame_biz_loan_post_cash($db, $accountId, $amount, 'in', $txnId, 'ব্যবসার ঋণ টপ-আপ: ' . (string)$loan['lender_name']);
+        }
+        $upLoan = $db->prepare('UPDATE biz_loans SET principal = ? WHERE id = ?');
+        $upLoan->bind_param('di', $newPrincipal, $loanId);
+        $upLoan->execute();
+        $upLoan->close();
+        ame_biz_loan_recompute($db, $loanId);
+        $db->commit();
+    } catch (Throwable $e) {
+        $db->rollback();
+        throw $e;
+    }
+    unset($userId);
 }

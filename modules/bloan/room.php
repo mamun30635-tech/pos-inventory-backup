@@ -61,7 +61,18 @@ if ($print) {
     echo '<table><tr><th>তারিখ</th><th>বিবরণ</th><th>+</th><th>−</th><th>বাকি</th></tr>';
     foreach ($bookNewest as $line) {
         $t = $line['txn'];
-        echo '<tr><td>' . $h($bdDate((string)$t['txn_date'])) . '</td><td>' . $h(ame_biz_loan_txn_label($t)) . '</td>';
+        $desc = ame_biz_loan_txn_label($t);
+        if ((string)($t['kind'] ?? '') === 'topup') {
+            $desc = 'টপ-আপ ঋণ · জমা: ' . ame_biz_loan_account_label($t);
+            $note = trim((string)($t['note'] ?? ''));
+            if ($note !== '') {
+                $desc .= ' · ' . $note;
+            }
+            if ((int)($t['voided'] ?? 0) === 1) {
+                $desc .= ' · বাতিল';
+            }
+        }
+        echo '<tr><td>' . $h($bdDate((string)$t['txn_date'])) . '</td><td>' . $h($desc) . '</td>';
         echo '<td class="plus">' . ame_biz_loan_taka((float)$line['plus']) . '</td><td class="minus">' . ame_biz_loan_taka((float)$line['minus']) . '</td>';
         echo '<td>' . ame_biz_loan_taka((float)$line['principal_left']) . '</td></tr>';
     }
@@ -83,7 +94,7 @@ $blVer = htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1'
         <div>
             <h1><?php echo $h($openLoan['lender_name']); ?></h1>
             <p class="bl-room-branch"><?php echo $h($branchLbl); ?> · <?php echo $h(ame_biz_loan_source_label((string)$openLoan['source_type'])); ?></p>
-            <p class="bl-room-due">মোট আসল <b><?php echo ame_biz_loan_taka((float)$openLoan['principal']); ?></b> · বাকি আসল <b><?php echo ame_biz_loan_taka($leftNow); ?></b> · জমা সঞ্চয় <b class="bl-sav"><?php echo ame_biz_loan_taka((float)$book['savings']); ?></b></p>
+            <p class="bl-room-due">মোট আসল <b><?php echo ame_biz_loan_taka((float)$openLoan['principal']); ?></b> · পরিশোধিত <b><?php echo ame_biz_loan_taka((float)$openLoan['principal_paid']); ?></b> · বাকি আসল <b><?php echo ame_biz_loan_taka($leftNow); ?></b> · জমা সঞ্চয় <b class="bl-sav"><?php echo ame_biz_loan_taka((float)$book['savings']); ?></b></p>
             <?php if ((string)$openLoan['status'] !== 'paid'): ?>
             <p class="bl-room-acts"><button type="button" class="bl-btn bl-topup-btn" id="blTopupOpen">+ নতুন টাকা নিন</button></p>
             <?php endif; ?>
@@ -150,14 +161,34 @@ $blVer = htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1'
             <?php endif; ?>
             <?php foreach ($bookNewest as $line):
                 $t = $line['txn'];
+                $isTopup = (string)($t['kind'] ?? '') === 'topup';
+                $desc = ame_biz_loan_txn_label($t);
+                if ($isTopup) {
+                    $desc = 'টপ-আপ ঋণ · জমা: ' . ame_biz_loan_account_label($t);
+                    $note = trim((string)($t['note'] ?? ''));
+                    if ($note !== '') {
+                        $desc .= ' · ' . $note;
+                    }
+                    if ((int)($t['voided'] ?? 0) === 1) {
+                        $desc .= ' · বাতিল';
+                    }
+                }
             ?>
             <tr>
                 <td class="bl-col-date"><?php echo $h($bdDate((string)$t['txn_date'])); ?></td>
-                <td class="bl-stmt-desc"><?php echo $h(ame_biz_loan_txn_label($t)); ?></td>
-                <td class="bl-plus bl-col-money"><?php echo ame_biz_loan_taka((float)$line['plus']); ?></td>
+                <td class="bl-stmt-desc"><?php echo $h($desc); ?></td>
+                <td class="bl-plus bl-col-money"><?php echo ($isTopup && (float)$line['plus'] > 0 ? '+' : '') . ame_biz_loan_taka((float)$line['plus']); ?></td>
                 <td class="bl-minus bl-col-money"><?php echo ame_biz_loan_taka((float)$line['minus']); ?></td>
                 <td class="bl-col-money"><?php echo ame_biz_loan_taka((float)$line['principal_left']); ?></td>
                 <td class="bl-stmt-act">
+                    <?php if ((int)$t['voided'] !== 1 && $isTopup): ?>
+                    <button type="button" class="bl-btn bl-btn-sm" data-bl-topup-edit="1"
+                        data-txn-id="<?php echo (int)$t['id']; ?>"
+                        data-date="<?php echo $h(substr((string)$t['txn_date'], 0, 10)); ?>"
+                        data-amount="<?php echo $h((string)(float)$t['total']); ?>"
+                        data-account="<?php echo (int)$t['account_id']; ?>"
+                        data-note="<?php echo $h((string)($t['note'] ?? '')); ?>">এডিট</button>
+                    <?php endif; ?>
                     <?php if ((int)$t['voided'] !== 1): ?>
                     <form method="post" action="<?php echo $h($self); ?>#blBook"><?php echo csrf_field(); ?><input type="hidden" name="act" value="void"><input type="hidden" name="loan_id" value="<?php echo $loanId; ?>"><input type="hidden" name="txn_id" value="<?php echo (int)$t['id']; ?>"><button type="submit" class="bl-btn bl-btn-sm">বাতিল</button></form>
                     <?php endif; ?>
@@ -170,6 +201,39 @@ $blVer = htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1'
         </div>
     </section>
 </main>
+<?php
+$editAccountIds = [];
+foreach ($accounts as $a) {
+    $editAccountIds[(int)$a['id']] = true;
+}
+$editExtraAccounts = [];
+foreach ($txns as $t) {
+    $aid = (int)($t['account_id'] ?? 0);
+    if ((string)($t['kind'] ?? '') !== 'topup' || $aid < 1 || isset($editAccountIds[$aid])) {
+        continue;
+    }
+    $editAccountIds[$aid] = true;
+    $editExtraAccounts[] = $t;
+}
+?>
+<div class="bl-modal" id="blTopupEdit">
+    <form class="bl-sheet bl-form" method="post" action="<?php echo $h($self); ?>#blBook">
+        <?php echo csrf_field(); ?>
+        <input type="hidden" name="act" value="topup_edit">
+        <input type="hidden" name="loan_id" value="<?php echo $loanId; ?>">
+        <input type="hidden" name="txn_id" id="blTopupEditId" value="">
+        <h2>টপ-আপ এডিট</h2>
+        <p class="bl-lead">তারিখ, টাকা, জমা অ্যাকাউন্ট ও নোট বদলে সেভ করুন।</p>
+        <label>তারিখ<input type="date" name="txn_date" id="blTopupEditDate" lang="en-GB" required></label>
+        <label>টাকার পরিমাণ<input type="number" name="amount" id="blTopupEditAmount" min="0.01" step="0.01" required></label>
+        <label>জমা অ্যাকাউন্ট<select name="account_id" id="blTopupEditAccount" required><option value="">বাছুন</option><?php foreach ($accounts as $a): ?><option value="<?php echo (int)$a['id']; ?>"><?php echo $h(ame_account_option_label($a)); ?></option><?php endforeach; ?><?php foreach ($editExtraAccounts as $extra): ?><option value="<?php echo (int)$extra['account_id']; ?>"><?php echo $h(ame_biz_loan_account_label($extra)); ?></option><?php endforeach; ?></select></label>
+        <label>নোট / বিবরণ<input name="note" id="blTopupEditNote"></label>
+        <div class="bl-actions">
+            <button class="bl-btn go" type="submit">সেভ</button>
+            <button class="bl-btn" type="button" data-close>বন্ধ</button>
+        </div>
+    </form>
+</div>
 <div class="bl-modal" id="blTopup">
     <form class="bl-sheet bl-form" method="post" action="<?php echo $h($self); ?>">
         <?php echo csrf_field(); ?>
@@ -211,11 +275,32 @@ $blVer = htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1'
     }
     var topBtn = document.getElementById('blTopupOpen');
     if (topBtn) topBtn.addEventListener('click', openTopup);
-    document.querySelectorAll('#blTopup [data-close]').forEach(function (b) {
+    document.querySelectorAll('[data-bl-topup-edit]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var modal = document.getElementById('blTopupEdit');
+            if (!modal) return;
+            var idEl = document.getElementById('blTopupEditId');
+            var dateEl = document.getElementById('blTopupEditDate');
+            var amtEl = document.getElementById('blTopupEditAmount');
+            var accEl = document.getElementById('blTopupEditAccount');
+            var noteEl = document.getElementById('blTopupEditNote');
+            if (idEl) idEl.value = btn.getAttribute('data-txn-id') || '';
+            if (dateEl) dateEl.value = btn.getAttribute('data-date') || '';
+            if (amtEl) amtEl.value = btn.getAttribute('data-amount') || '';
+            if (accEl) accEl.value = btn.getAttribute('data-account') || '';
+            if (noteEl) noteEl.value = btn.getAttribute('data-note') || '';
+            if (modal.parentElement !== document.body) document.body.appendChild(modal);
+            modal.classList.add('open');
+            document.documentElement.classList.add('bl-modal-open');
+        });
+    });
+    document.querySelectorAll('#blTopup [data-close], #blTopupEdit [data-close]').forEach(function (b) {
         b.addEventListener('click', function () { shut(b.closest('.bl-modal')); });
     });
     var topModal = document.getElementById('blTopup');
     if (topModal) topModal.addEventListener('click', function (ev) { if (ev.target === topModal) shut(topModal); });
+    var editModal = document.getElementById('blTopupEdit');
+    if (editModal) editModal.addEventListener('click', function (ev) { if (ev.target === editModal) shut(editModal); });
 })();
 </script>
 <?php include '../../partials/footer.php'; ?>

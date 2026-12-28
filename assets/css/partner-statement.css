@@ -342,6 +342,33 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig.signed .psp
 
 .psp-docs { grid-template-columns: repeat(4, 1fr) !important; }
 .psp-doc-tab { font-size: 13.5px !important; padding: 10px 4px !important; }
+html body #main-content#main-content .psp-doc-tab.on,
+html body #main-content#main-content .psp-doc-tab.on:hover,
+html body #main-content#main-content .psp-doc-tab.on:focus,
+html body #main-content#main-content .psp-doc-tab.on:focus-visible,
+html body #main-content#main-content .psp-doc-tab.active,
+html body #main-content#main-content .psp-doc-tab.active:hover,
+html body #main-content#main-content .psp-doc-tab.active:focus,
+html body #main-content#main-content .psp-doc-tab.active:focus-visible,
+html body #main-content#main-content .psp-doc-tab[aria-selected="true"],
+html body #main-content#main-content .psp-doc-tab[aria-selected="true"]:hover,
+html body #main-content#main-content .psp-doc-tab[aria-selected="true"]:focus,
+html body #main-content#main-content .psp-doc-tab[aria-selected="true"]:focus-visible,
+.psp-doc-tab.on,
+.psp-doc-tab.on:hover,
+.psp-doc-tab.on:focus,
+.psp-doc-tab.on:focus-visible,
+.psp-doc-tab.active,
+.psp-doc-tab.active:hover,
+.psp-doc-tab.active:focus,
+.psp-doc-tab.active:focus-visible,
+.psp-doc-tab[aria-selected="true"],
+.psp-doc-tab[aria-selected="true"]:hover,
+.psp-doc-tab[aria-selected="true"]:focus,
+.psp-doc-tab[aria-selected="true"]:focus-visible {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
 @media (max-width: 560px) { .psp-docs { grid-template-columns: repeat(2, 1fr) !important; } }
 @media (max-width: 560px) {
   html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-hero { border-radius:16px !important; padding:10px 8px !important; }

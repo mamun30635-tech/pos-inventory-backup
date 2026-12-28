@@ -19,12 +19,23 @@ try {
 $m = $dash['month'];
 $bounds = $m['bounds'];
 $ym = $bounds['ym'];
-$selected = $invoice_id ? pa_find_invoice($db, $invoice_id, $ym) : ($m['invoices'][0] ?? null);
+$selected = null;
 $exp_cat_active = pa_expense_categories($db);
 $cats = pa_expense_category_labels($db);
 $methods = pa_payment_methods();
 $locked = !empty($dash['locked']);
 $closed = !empty($dash['closed']);
+$tab = (string)($_GET['tab'] ?? 'capital');
+if (!in_array($tab, ['capital', 'draw', 'bank', 'stmt'], true)) {
+    $tab = 'capital';
+}
+$pa_req = [];
+$pa_hit = static function (string $key, callable $build) use (&$pa_req) {
+    if (array_key_exists($key, $pa_req)) {
+        return $pa_req[$key];
+    }
+    return $pa_req[$key] = $build();
+};
 
 $flash_ok = [
     'partner' => 'পার্টনারের সব তথ্য সেভ হয়েছে।',
@@ -75,8 +86,12 @@ $pcat = trim((string)($_GET['pcat'] ?? ''));
 if ($pcat !== '' && !in_array($pcat, $shared_cats, true)) {
     $pcat = '';
 }
-$reserve = pa_reserve_accounts($db);
-$capital_rows = pa_capital_history($db, $bounds['from'], $bounds['to']);
+$reserve = ($tab === 'bank')
+    ? pa_reserve_accounts($db)
+    : ['cash' => 0.0, 'bank' => 0.0, 'mobile' => 0.0, 'other' => 0.0, 'all' => 0.0, 'rows' => []];
+$capital_rows = ($tab === 'capital' || $tab === 'draw')
+    ? pa_capital_history($db, $bounds['from'], $bounds['to'])
+    : [];
 $pa_month_draw = [];
 foreach ($capital_rows as $cr) {
     if ((string)($cr['type'] ?? '') !== 'capital_withdrawal') {
@@ -85,13 +100,13 @@ foreach ($capital_rows as $cr) {
     $draw_pid = (int)($cr['partner_id'] ?? 0);
     $pa_month_draw[$draw_pid] = round(($pa_month_draw[$draw_pid] ?? 0) + pa_money($cr['amount'] ?? 0), 2);
 }
-$tab = (string)($_GET['tab'] ?? 'capital');
-if (!in_array($tab, ['capital', 'draw', 'bank', 'stmt'], true)) {
-    $tab = 'capital';
-}
+$month_draw = $pa_month_draw;
 $stmt_id = (int)($_GET['stmt'] ?? 0);
-$stmt_partner = $stmt_id ? pa_find_partner($db, $stmt_id) : ($dash['partners'][0] ?? null);
-$stmt_led = $stmt_partner ? pa_ledger_rows($db, $stmt_partner, $ym) : null;
+$stmt_partner = null;
+if ($tab === 'stmt') {
+    $stmt_partner = $stmt_id ? pa_find_partner($db, $stmt_id) : ($dash['partners'][0] ?? null);
+    $selected = $invoice_id ? pa_find_invoice($db, $invoice_id, $ym) : ($m['invoices'][0] ?? null);
+}
 $cap_labels = [
     'investment' => 'মূলধন জমা',
     'capital_withdrawal' => 'মূলধন উত্তোলন',
@@ -99,8 +114,11 @@ $cap_labels = [
 ];
 $pa_books = [];
 foreach ($dash['partners'] as $pa_partner_row) {
+    $pa_book_id = (int)$pa_partner_row['id'];
     try {
-        $pa_books[(int)$pa_partner_row['id']] = pa_partner_book($db, $pa_partner_row, $ym);
+        $pa_books[$pa_book_id] = $pa_hit('book:' . $pa_book_id, static function () use ($db, $pa_partner_row, $ym) {
+            return pa_partner_book($db, $pa_partner_row, $ym);
+        });
     } catch (Throwable $e) {
         error_log('partner books: ' . $e->getMessage());
     }
@@ -117,7 +135,50 @@ foreach ($dash['active'] as $pa_act) {
     $pa_active_partners[] = $pa_act['partner'];
 }
 $pa_share_pcts = pa_active_share_pcts($db);
-$pa_sabek_history = pa_statement_month_history($db, $ym, 24, $pa_active_partners, $pa_share_pcts);
+$pa_sabek_history = pa_statement_month_history($db, $ym, 2, $pa_active_partners, $pa_share_pcts);
+$pa_sabek_loaded = [];
+foreach ($pa_sabek_history['months'] as $pa_sh_row) {
+    $pa_sabek_loaded[(string)$pa_sh_row['ym']] = true;
+}
+$pa_sabek_start = (string)($pa_sabek_history['from_ym'] ?? '');
+if (function_exists('pa_intl100_start')) {
+    $pa_books_start = pa_month(substr((string)pa_intl100_start($db), 0, 7))['ym'] ?? '';
+    if (is_string($pa_books_start) && preg_match('/^\d{4}-\d{2}$/', $pa_books_start)) {
+        $pa_sabek_start = $pa_books_start;
+    }
+}
+$pa_sabek_cursor = date('Y-m', strtotime($ym . '-01 -2 months'));
+$pa_sabek_guard = 0;
+while ($pa_sabek_start !== '' && $pa_sabek_cursor >= $pa_sabek_start && $pa_sabek_guard < 22) {
+    $pa_sabek_guard++;
+    if (empty($pa_sabek_loaded[$pa_sabek_cursor])) {
+        $pa_mb = pa_month($pa_sabek_cursor);
+        $pa_href = pa_statement_share_href(
+            $pa_sabek_cursor,
+            (string)($pa_mb['from'] ?? ($pa_sabek_cursor . '-01')),
+            (string)($pa_mb['to'] ?? date('Y-m-t', strtotime($pa_sabek_cursor . '-01'))),
+            'all'
+        );
+        $pa_sabek_history['months'][] = [
+            'ym' => $pa_sabek_cursor,
+            'label' => (string)($pa_mb['label'] ?? $pa_sabek_cursor),
+            'light' => true,
+            'open' => 0.0,
+            'profit' => 0.0,
+            'expense' => 0.0,
+            'fund_net' => 0.0,
+            'locked' => false,
+            'partners' => [],
+            'stmt_href' => $pa_href,
+            'print_href' => $pa_href . '&print=1',
+            'share_text' => '',
+        ];
+    }
+    $pa_sabek_cursor = date('Y-m', strtotime($pa_sabek_cursor . '-01 -1 month'));
+}
+if ($pa_sabek_start !== '') {
+    $pa_sabek_history['from_ym'] = $pa_sabek_start;
+}
 $pur_pack = pa_ledger_purchase_lines($db, $sale_from, $sale_to, $range_on ? 500 : 120);
 $pur_lines = $pur_pack['lines'] ?? [];
 $pa_rep_qs = pa_report_qs($ym, $sale_from, $sale_to, ['tab' => $tab]);
@@ -479,7 +540,9 @@ include '../../partials/header.php';
                     <?php foreach ($dash['active'] as $a):
                         $pid = (int)$a['partner']['id'];
                         $slice = $pa_period_cuts[$pid] ?? ['gross' => 0.0, 'expense' => 0.0, 'net' => 0.0];
-                        $open_pack = pa_opening($db, $a['partner'], $ym);
+                        $open_pack = $pa_hit('open:' . $pid, static function () use ($db, $a, $ym) {
+                            return pa_opening($db, $a['partner'], $ym);
+                        });
                         $open_bal = (float)($open_pack['opening'] ?? 0);
                         $open_seed = (float)($open_pack['seed'] ?? 0);
                         $book_total = (float)($pa_books[$pid]['total'] ?? 0);
@@ -526,9 +589,20 @@ include '../../partials/header.php';
             $pa_sh_idx = 0;
             foreach ($pa_sabek_history['months'] as $pa_sh):
                 $is_cur = ($pa_sh['ym'] === $ym);
-                $pa_sh_open = ($pa_sh_idx < 2);
-                $pa_sh_idx++;
+                $pa_sh_light = !empty($pa_sh['light']);
+                $pa_sh_open = (!$pa_sh_light && $pa_sh_idx < 2);
+                if (!$pa_sh_light) {
+                    $pa_sh_idx++;
+                }
             ?>
+            <?php if ($pa_sh_light): ?>
+            <div class="pa-sabek-month pa-sabek-light<?php echo $is_cur ? ' on' : ''; ?>">
+                <div class="pa-sabek-month-h">
+                    <span class="pa-sabek-month-label"><?php echo htmlspecialchars($pa_sh['label']); ?></span>
+                    <a class="pa-btn soft pa-sabek-open" href="<?php echo htmlspecialchars((string)($pa_sh['stmt_href'] ?? '')); ?>">স্টেটমেন্ট খুলুন</a>
+                </div>
+            </div>
+            <?php else: ?>
             <details class="pa-sabek-month<?php echo $is_cur ? ' on' : ''; ?><?php echo !empty($pa_sh['locked']) ? ' locked' : ''; ?>"
                 <?php echo $pa_sh_open ? 'open' : ''; ?>
                 data-share-text="<?php echo htmlspecialchars((string)($pa_sh['share_text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
@@ -562,6 +636,7 @@ include '../../partials/header.php';
                     <a class="pa-btn primary pa-sabek-act pa-sabek-open" href="<?php echo htmlspecialchars((string)($pa_sh['stmt_href'] ?? '')); ?>">স্টেটমেন্ট খুলুন</a>
                 </div>
             </details>
+            <?php endif; ?>
             <?php endforeach; ?>
         </div>
         <p class="pa-sabek-foot">খাতার শুরু <?php echo htmlspecialchars($pa_sabek_history['from_ym']); ?> থেকে · সর্বোচ্চ ২৪ মাস · একই হিসাব যেমন সম্পূর্ণ স্টেটমেন্ট।</p>
@@ -785,7 +860,7 @@ include '../../partials/header.php';
             <div class="pa-empty">সক্রিয় পার্টনার লাগবে। তারপর শেয়ার অনুযায়ী নিট লাভ ভাগ হবে।</div>
         <?php else: ?>
             <div class="pa-table-wrap">
-                <table class="pa-table pa-keep-table" data-ame-no-page="1">
+                <table class="pa-table pa-keep-table pa-cat-profit-table" data-ame-no-page="1">
                     <thead>
                         <tr>
                             <th>পার্টনার</th>
@@ -799,11 +874,12 @@ include '../../partials/header.php';
                     </thead>
                     <tbody>
                         <?php
-                        $nestle_pcts = [];
-                        foreach ($dash['active'] as $a) {
-                            $nestle_pcts[(int)$a['partner']['id']] = (float)$a['share_pct'];
-                        }
-                        $nestle_cuts = pa_share_cuts((float)$nestle['profit'], (float)$nestle['expense'], $nestle_pcts);
+                        $nestle_cuts = $pa_hit(
+                            'cuts:nestle:' . md5((string)$nestle['profit'] . '|' . (string)$nestle['expense']),
+                            static function () use ($nestle, $pa_period_pcts) {
+                                return pa_share_cuts((float)$nestle['profit'], (float)$nestle['expense'], $pa_period_pcts);
+                            }
+                        );
                         foreach ($dash['active'] as $a):
                             $pid = (int)$a['partner']['id'];
                             $slice_cut = ($range_on && $pcat === '')
@@ -894,13 +970,14 @@ include '../../partials/header.php';
     </section>
 
     <div class="pa-tabs no-print" role="tablist">
-        <button type="button" class="pa-tab<?php echo $tab === 'capital' ? ' is-on' : ''; ?>" data-pa-tab="capital">ক্যাপিটাল ও ইনভেস্টমেন্ট</button>
-        <button type="button" class="pa-tab<?php echo $tab === 'draw' ? ' is-on' : ''; ?>" data-pa-tab="draw">পার্টনার খরচ</button>
-        <button type="button" class="pa-tab<?php echo $tab === 'bank' ? ' is-on' : ''; ?>" data-pa-tab="bank">ব্যাংক স্টেটমেন্ট</button>
-        <button type="button" class="pa-tab<?php echo $tab === 'stmt' ? ' is-on' : ''; ?>" data-pa-tab="stmt">পার্টনার স্টেটমেন্ট</button>
+        <a class="pa-tab<?php echo $tab === 'capital' ? ' is-on' : ''; ?>" href="<?php echo htmlspecialchars(pa_report_qs($ym, $sale_from, $sale_to, ['tab' => 'capital'])); ?>">ক্যাপিটাল ও ইনভেস্টমেন্ট</a>
+        <a class="pa-tab<?php echo $tab === 'draw' ? ' is-on' : ''; ?>" href="<?php echo htmlspecialchars(pa_report_qs($ym, $sale_from, $sale_to, ['tab' => 'draw'])); ?>">পার্টনার খরচ</a>
+        <a class="pa-tab<?php echo $tab === 'bank' ? ' is-on' : ''; ?>" href="<?php echo htmlspecialchars(pa_report_qs($ym, $sale_from, $sale_to, ['tab' => 'bank'])); ?>">ব্যাংক স্টেটমেন্ট</a>
+        <a class="pa-tab<?php echo $tab === 'stmt' ? ' is-on' : ''; ?>" href="<?php echo htmlspecialchars(pa_report_qs($ym, $sale_from, $sale_to, ['tab' => 'stmt'])); ?>">পার্টনার স্টেটমেন্ট</a>
     </div>
 
-    <section class="pa-panel pa-pane<?php echo $tab === 'capital' ? ' is-on' : ''; ?>" data-pa-pane="capital">
+    <?php if ($tab === 'capital'): ?>
+    <section class="pa-panel pa-pane is-on" data-pa-pane="capital">
         <div class="pa-head">
             <div>
                 <h2>পার্টনার তথ্য</h2>
@@ -910,9 +987,9 @@ include '../../partials/header.php';
         <?php if (!$dash['partners']): ?>
             <div class="pa-empty">এখনো পার্টনার নেই। নিচে নাম, মূলধন ও শেয়ার দিয়ে যোগ করুন।</div>
         <?php else: ?>
-            <div class="pa-table-wrap">
+            <div class="pa-table-wrap pa-partners-wrap">
                 <p class="pa-opening-edit-hint no-print">নিচে <b>মাসের শুরু ওপেনিং সেভ</b> = সেই মাস শুরুতে সাবেক+জমা; <b>মাস শেষ ব্যালেন্স সেভ</b> = মাস শেষ মোট।</p>
-                <table class="pa-table pa-keep-table" data-ame-no-page="1">
+                <table class="pa-table pa-keep-table pa-partners-table" data-ame-no-page="1">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -932,9 +1009,14 @@ include '../../partials/header.php';
                             }
                             $open_start = (float)($row['opening_start'] ?? 0);
                             if ($row === null) {
-                                $open_start = (float)(pa_opening($db, $p, $ym)['opening'] ?? 0);
+                                $open_pack_row = $pa_hit('open:' . (int)$p['id'], static function () use ($db, $p, $ym) {
+                                    return pa_opening($db, $p, $ym);
+                                });
+                                $open_start = (float)($open_pack_row['opening'] ?? 0);
                             }
-                            $cap_m = $row['capital_month'] ?? pa_capital_since($db, (int)$p['id'], $bounds['from'], $bounds['to']);
+                            $cap_m = $row['capital_month'] ?? $pa_hit('cap:' . (int)$p['id'], static function () use ($db, $p, $bounds) {
+                                return pa_capital_since($db, (int)$p['id'], $bounds['from'], $bounds['to']);
+                            });
                             $cap_m_net = (float)($cap_m['total'] ?? 0);
                             $st = strtolower((string)($p['status'] ?? 'active'));
                             ?>
@@ -1132,8 +1214,10 @@ include '../../partials/header.php';
         </form>
         <?php endif; ?>
     </section>
+    <?php endif; ?>
 
-    <section class="pa-panel pa-pane<?php echo $tab === 'stmt' ? ' is-on' : ''; ?>" data-pa-pane="stmt">
+    <?php if ($tab === 'stmt'): ?>
+    <section class="pa-panel pa-pane is-on" data-pa-pane="stmt">
         <div class="pa-head">
             <div>
                 <h2>মাসিক পার্টনার সারাংশ · <?php echo htmlspecialchars($bounds['label']); ?></h2>
@@ -1202,11 +1286,10 @@ include '../../partials/header.php';
         <?php endif; ?>
     </section>
 
-    <section class="pa-panel pa-pane<?php echo $tab === 'stmt' ? ' is-on' : ''; ?>" data-pa-pane="stmt">
+    <section class="pa-panel pa-pane is-on" data-pa-pane="stmt">
         <div class="pa-head">
             <div>
                 <h2>ইনভয়েস অনুযায়ী লাভ · <?php echo htmlspecialchars($bounds['label']); ?></h2>
-                <?php $shared_cats = pa_shared_category_names($db); ?>
                 <div class="sub"><?php if ($shared_cats): ?>অ্যাক্টিভ খাত: <?php echo htmlspecialchars(implode(', ', $shared_cats)); ?>। শুধু এই খাতের পণ্য বিক্রি হলে পার্টনারের অংশ যোগ হয়। এক ইনভয়েসে অন্য পণ্য থাকলে সেই লাভ ধরা হয় না।<?php else: ?>কোনো ক্যাটাগরিতে ৫০% অ্যাক্টিভ নেই, তাই পার্টনার লাভে কোনো ইনভয়েস যোগ হচ্ছে না।<?php endif; ?></div>
             </div>
         </div>
@@ -1266,8 +1349,10 @@ include '../../partials/header.php';
             </div>
         <?php endif; ?>
     </section>
+    <?php endif; ?>
 
-    <section class="pa-panel pa-pane<?php echo $tab === 'draw' ? ' is-on' : ''; ?>" data-pa-pane="draw">
+    <?php if ($tab === 'draw'): ?>
+    <section class="pa-panel pa-pane is-on" data-pa-pane="draw">
         <div class="pa-head">
             <div>
                 <h2>পার্টনারশিপ খরচ · <?php echo htmlspecialchars($bounds['label']); ?></h2>
@@ -1397,8 +1482,10 @@ include '../../partials/header.php';
         </details>
         <?php endif; ?>
     </section>
+    <?php endif; ?>
 
-    <div class="pa-split pa-pane<?php echo $tab === 'stmt' ? ' is-on' : ''; ?>" data-pa-pane="stmt">
+    <?php if ($tab === 'stmt'): ?>
+    <div class="pa-split pa-pane is-on" data-pa-pane="stmt">
         <section class="pa-panel">
             <h2>ইনভয়েস বিস্তারিত</h2>
             <?php if (!$selected): ?>
@@ -1443,8 +1530,10 @@ include '../../partials/header.php';
             <?php endif; ?>
         </section>
     </div>
+    <?php endif; ?>
 
-    <section class="pa-panel pa-pane<?php echo $tab === 'bank' ? ' is-on' : ''; ?>" data-pa-pane="bank">
+    <?php if ($tab === 'bank'): ?>
+    <section class="pa-panel pa-pane is-on" data-pa-pane="bank">
         <h2><span class="pa-nowrap">সব অ্যাকাউন্ট</span></h2>
         <div class="sub">খোলা সব অ্যাকাউন্ট এখানে। ক্যাশ, ব্যাংক, মোবাইল ও অন্যান্য — কেউ বাদ নেই। টাকার হিসাব শুধু দেখায়, বদলায় না।</div>
         <div class="pa-mini">
@@ -1503,8 +1592,10 @@ include '../../partials/header.php';
             </table>
         </div>
     </section>
+    <?php endif; ?>
 
-    <section class="pa-panel pa-pane<?php echo $tab === 'stmt' ? ' is-on' : ''; ?>" data-pa-pane="stmt">
+    <?php if ($tab === 'stmt'): ?>
+    <section class="pa-panel pa-pane is-on" data-pa-pane="stmt">
         <div class="pa-head">
             <div>
                 <h2>পার্টনার স্টেটমেন্ট</h2>
@@ -1585,22 +1676,10 @@ include '../../partials/header.php';
             </div>
         <?php endif; ?>
     </section>
+    <?php endif; ?>
 </div>
 <script>
 (function () {
-    var tabs = document.querySelectorAll('[data-pa-tab]');
-    var panes = document.querySelectorAll('[data-pa-pane]');
-    function show(name) {
-        tabs.forEach(function (tab) {
-            tab.classList.toggle('is-on', tab.getAttribute('data-pa-tab') === name);
-        });
-        panes.forEach(function (pane) {
-            pane.classList.toggle('is-on', pane.getAttribute('data-pa-pane') === name);
-        });
-    }
-    tabs.forEach(function (tab) {
-        tab.addEventListener('click', function () { show(tab.getAttribute('data-pa-tab')); });
-    });
     document.querySelectorAll('[data-pa-acct]').forEach(function (box) {
         var btn = box.querySelector('.pa-acct-btn');
         var list = box.querySelector('.pa-acct-list');
@@ -1725,7 +1804,7 @@ html body #main-content .pa-page .pa-subhead {
     margin: 1.25rem 0 0.35rem;
     font-size: 1.05rem;
     font-weight: 700;
-    color: #0f4c81;
+    color: #1E3A8A;
 }
 html body #main-content .pa-page .pa-subhead-note {
     margin: 0 0 0.75rem;
@@ -1733,16 +1812,16 @@ html body #main-content .pa-page .pa-subhead-note {
 html body:not(.ame-sales-pro) #main-content#main-content .pa-page button.pa-acct-btn,
 html body:not(.ame-sales-pro) #main-content#main-content .pa-page .pa-acct-list button {
     background: #ffffff !important;
-    color: #0b5cad !important;
-    -webkit-text-fill-color: #0b5cad !important;
-    border: 1.5px solid #bfdbfe !important;
+    color: #1E3A8A !important;
+    -webkit-text-fill-color: #1E3A8A !important;
+    border: 1.5px solid #E2E8F0 !important;
     width: 100% !important;
     text-align: left !important;
 }
 html body:not(.ame-sales-pro) #main-content#main-content .pa-page .pa-acct-btn .pa-acct-txt,
 html body:not(.ame-sales-pro) #main-content#main-content .pa-page .pa-acct-btn .pa-acct-caret {
-    color: #0b5cad !important;
-    -webkit-text-fill-color: #0b5cad !important;
+    color: #1E3A8A !important;
+    -webkit-text-fill-color: #1E3A8A !important;
     background: transparent !important;
 }
 </style>

@@ -1628,3 +1628,79 @@ html body #main-content .pa-page .pa-books-start-hint {
 .pa-fold > *:not(summary) {
     padding: 12px 14px 14px;
 }
+
+/* 10.98.1448 — compact partner table, calm palette, light months */
+.pa-partners-wrap,
+.pa-table-wrap:has(.pa-cat-profit-table) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.pa-partners-table {
+    min-width: 920px;
+}
+.pa-cat-profit-table {
+    min-width: 860px;
+}
+.pa-partners-table .pa-openstart-form,
+.pa-partners-table .pa-bal-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    margin-top: 4px;
+}
+.pa-partners-table .pa-openstart-form input[type="number"],
+.pa-partners-table .pa-bal-form input[type="number"] {
+    max-width: 120px;
+    width: 120px;
+    min-height: 34px;
+    font-size: 13px;
+}
+.pa-partners-table .pa-openstart-form .pa-btn,
+.pa-partners-table .pa-bal-form .pa-btn {
+    max-width: 120px;
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 11px;
+}
+.pa-partners-table th:last-child,
+.pa-partners-table td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    min-width: 7.25rem;
+    white-space: nowrap;
+    background: #fff;
+    box-shadow: -6px 0 8px -6px rgba(15, 23, 42, 0.18);
+}
+.pa-partners-table thead th:last-child {
+    background: #1e3a8a;
+    color: #fff;
+}
+.pa-partners-table td[data-label="স্ট্যাটাস"] {
+    white-space: nowrap;
+}
+.pa-partners-table td[data-label="স্ট্যাটাস"] .pa-btn {
+    margin-left: 6px;
+}
+.pa-cat-profit-table td[data-label="পার্টনার"],
+.pa-cat-profit-table td[data-label="পার্টনার"] .pa-name {
+    white-space: nowrap;
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pa-cat-profit-table th:last-child,
+.pa-cat-profit-table td:last-child {
+    min-width: 9rem;
+    padding-right: 16px;
+}
+.pa-sabek-light {
+    padding: 10px 14px;
+}
+.pa-sabek-light .pa-sabek-month-h {
+    margin: 0;
+}
+.pa-tab {
+    text-decoration: none;
+}

@@ -271,7 +271,9 @@ html body #pspCap#pspCap .psp-foot span:first-child { min-width: 0 !important; o
 /* 10.98.715 — ২০ লাইনের স্পষ্ট পাতা: বড় লেখা, খাত-শিরোনাম, নিট লাভ, শেষ পাতার সারসংক্ষেপ */
 .psp-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .psp-doc-tab { display: block; text-align: center; padding: 11px 8px; border-radius: 12px; border: 1.5px solid #E2E8F0; background: #fff; color: #166534; font-weight: 800; font-size: 15px; text-decoration: none; }
-.psp-doc-tab.on { background: #166534; border-color: #166534; color: #fff; }
+.psp-doc-tab.on,
+.psp-doc-tab.active,
+.psp-doc-tab[aria-selected="true"] { background: #166534; border-color: #166534; color: #FFFFFF; }
 
 /* 10.98.1450 — all statement thead cells: dark green + white (Partner 1 / Partner 2 readable) */
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-table th,
@@ -291,4 +293,33 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period th,
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
   background: transparent !important;
+}
+
+/* 10.98.1451 — active tab text white on #166534 (hover/focus too) */
+html body #main-content#main-content .psp-doc-tab.on,
+html body #main-content#main-content .psp-doc-tab.on:hover,
+html body #main-content#main-content .psp-doc-tab.on:focus,
+html body #main-content#main-content .psp-doc-tab.on:focus-visible,
+html body #main-content#main-content .psp-doc-tab.active,
+html body #main-content#main-content .psp-doc-tab.active:hover,
+html body #main-content#main-content .psp-doc-tab.active:focus,
+html body #main-content#main-content .psp-doc-tab.active:focus-visible,
+html body #main-content#main-content .psp-doc-tab[aria-selected="true"],
+html body #main-content#main-content .psp-doc-tab[aria-selected="true"]:hover,
+html body #main-content#main-content .psp-doc-tab[aria-selected="true"]:focus,
+html body #main-content#main-content .psp-doc-tab[aria-selected="true"]:focus-visible,
+.psp-doc-tab.on,
+.psp-doc-tab.on:hover,
+.psp-doc-tab.on:focus,
+.psp-doc-tab.on:focus-visible,
+.psp-doc-tab.active,
+.psp-doc-tab.active:hover,
+.psp-doc-tab.active:focus,
+.psp-doc-tab.active:focus-visible,
+.psp-doc-tab[aria-selected="true"],
+.psp-doc-tab[aria-selected="true"]:hover,
+.psp-doc-tab[aria-selected="true"]:focus,
+.psp-doc-tab[aria-selected="true"]:focus-visible {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
 }

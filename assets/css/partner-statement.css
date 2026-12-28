@@ -1,3 +1,4 @@
+/* 10.98.1450 — payment-receipt palette #166534 + #FFFFFF; thead white on dark green */
 /* 10.98.1057 — dead ladder CSS removed; 10.98.1056 সারসংক্ষেপ ৭ বক্স */
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-page { background:#fff !important; color:#0f172a !important; }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-head { min-height:104px !important; height:auto !important; overflow:visible !important; align-items:flex-start !important; }
@@ -586,9 +587,9 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table tbody 
   min-height: 36px !important;
 }
 
-/* Two-color corporate palette: #1E3A8A + neutrals only */
+/* Two-color corporate palette: #166534 + #FFFFFF (payment receipt) */
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-topbar {
-  background: #1E3A8A !important;
+  background: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-shop,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-title,
@@ -598,7 +599,7 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c1 .psp-partner-nam
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c2 .psp-partner-name,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c3 .psp-partner-name,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c4 .psp-partner-name {
-  color: #1E3A8A !important;
+  color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-addr,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec-sub,
@@ -616,7 +617,7 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc-grid b:nth-of-type(4)
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-doc {
   background: #FFFFFF !important;
   border: 1px solid #E2E8F0 !important;
-  border-left: 4px solid #1E3A8A !important;
+  border-left: 4px solid #166534 !important;
   box-shadow: none !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell,
@@ -625,33 +626,33 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c3,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c4 {
   background: #FFFFFF !important;
   border: 1px solid #E2E8F0 !important;
-  border-left: 4px solid #1E3A8A !important;
+  border-left: 4px solid #166534 !important;
   box-shadow: none !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pno,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c2 .psp-pno,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c3 .psp-pno,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-pcell.c4 .psp-pno {
-  background: #1E3A8A !important;
+  background: #166534 !important;
   color: #FFFFFF !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-partner-share {
   background: #F8FAFC !important;
   border: 1px solid #E2E8F0 !important;
-  color: #1E3A8A !important;
+  color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec-dot,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .psp-sec-dot,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .psp-sec-dot,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.set .psp-sec-dot {
-  background: #1E3A8A !important;
+  background: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec-count,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .psp-sec-count,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .psp-sec-count {
   background: #F8FAFC !important;
   border: 1px solid #E2E8F0 !important;
-  color: #1E3A8A !important;
+  color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set,
@@ -663,17 +664,27 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period {
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table th,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-table th,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table th.pst-col-dash,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table th:nth-child(6),
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set th,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini th,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period th {
-  background: #1E3A8A !important;
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period th,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period th.num {
+  background: #166534 !important;
   color: #FFFFFF !important;
-  border-top-color: #1E3A8A !important;
-  border-bottom-color: #1E3A8A !important;
-  border-left-color: #1E3A8A !important;
-  border-right-color: #1E3A8A !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-top-color: #166534 !important;
+  border-bottom-color: #166534 !important;
+  border-left-color: #166534 !important;
+  border-right-color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th small,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set th .nm {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: transparent !important;
+  border: 0 !important;
+}
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th.psh1,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th.psh2,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table th.psh3,
@@ -687,8 +698,9 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini th.psh2,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini th.psh3,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini th.psh4 {
   color: #FFFFFF !important;
-  background: transparent !important;
-  border: 0 !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: #166534 !important;
+  border-color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td,
@@ -703,8 +715,6 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.c-prod,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.c-amt,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.c-qty,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.c-pur,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.pos,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.neg,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.psh1,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.psh2,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.psh3,
@@ -713,10 +723,6 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.psh1,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.psh2,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.psh3,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.psh4,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.pos,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.neg,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.pos,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.neg,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.c-amt,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.c-pur,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.c-date,
@@ -734,19 +740,19 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-hd
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table tbody tr.pst-cat-hdr td,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-table tbody tr.pst-cat-hdr td {
   background: #F8FAFC !important;
-  color: #1E3A8A !important;
+  color: #166534 !important;
   border-top: 1px solid #E2E8F0 !important;
   border-bottom: 1px solid #E2E8F0 !important;
-  border-left: 4px solid #1E3A8A !important;
+  border-left: 4px solid #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-cat-tag,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-cat-tag,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-cat-tag {
-  background: #1E3A8A !important;
+  background: #166534 !important;
   color: #FFFFFF !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-cat-title {
-  color: #1E3A8A !important;
+  color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-cat-cont {
   background: #F8FAFC !important;
@@ -764,10 +770,8 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-table t
   border-bottom: 1px solid #E2E8F0 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.pst-sum-lbl b,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table tbody tr.pst-cat-end td.pst-sum-lbl b,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.num b,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.num.neg b {
-  color: #1E3A8A !important;
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.num b {
+  color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.num .pst-sum-k,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.pst-sum-lbl small {
@@ -777,17 +781,16 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow t
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table tbody tr.pst-trow td,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-table tbody tr.pst-trow td {
   background: #F8FAFC !important;
-  color: #1E3A8A !important;
-  border-top: 2px solid #1E3A8A !important;
-  border-bottom: 2px solid #1E3A8A !important;
+  color: #166534 !important;
+  border-top: 2px solid #166534 !important;
+  border-bottom: 2px solid #166534 !important;
   overflow: visible !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td b,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td.num b {
-  color: #1E3A8A !important;
+  color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td span,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td.hi,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow .pst-trow-meta,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td.num .pst-sum-k {
   color: #475569 !important;
@@ -814,15 +817,15 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.r-seed td,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-period tfoot td,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tfoot td {
   background: #F8FAFC !important;
-  color: #1E3A8A !important;
-  border-color: #1E3A8A !important;
+  color: #166534 !important;
+  border-color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.grand td.lbl,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.grand td.tot,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody tr.r-carry td.tot b,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.lbl,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.lbl small {
-  color: #1E3A8A !important;
+  color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-wrap,
@@ -845,7 +848,7 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net.cl-sabek-pro
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-grand,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-fund-close-grand {
   background: #F8FAFC !important;
-  border: 2px solid #1E3A8A !important;
+  border: 2px solid #166534 !important;
   box-shadow: none !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-formula,
@@ -857,12 +860,8 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-row.psh4,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .k,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .v,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .v b,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .v b.pos,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .v b.neg,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-title,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-v,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.tone-pos .psp-flow-v,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.tone-neg .psp-flow-v,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.tone-fund .psp-flow-v,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-h,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-opening-cell b,
@@ -875,10 +874,8 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-total b,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill b,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.main b,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.net b,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.grand b,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.profit b.pos,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.expense b.neg {
-  color: #1E3A8A !important;
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.grand b {
+  color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.hi,
@@ -897,11 +894,8 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.expense {
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-formula,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-formula.note,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-line.plus .amt,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-line strong.pos,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-plus,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-eq,
-html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-minus {
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-eq {
   color: #475569 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig,
@@ -912,13 +906,41 @@ html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig .psp-sig-na
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig:nth-child(1) .psp-sig-name,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig:nth-child(2) .psp-sig-name,
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig:last-child .psp-sig-name {
-  color: #1E3A8A !important;
+  color: #166534 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sign .psp-sig .psp-sig-hint {
   color: #475569 !important;
 }
 html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-grand-formula b {
-  color: #1E3A8A !important;
+  color: #166534 !important;
+}
+
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.pos,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.pos,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.pos,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .v b.pos,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.tone-pos .psp-flow-v,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-face-line.plus .amt,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-month-close-line strong.pos,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.profit b.pos,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-trow td.hi {
+  color: #15803D !important;
+}
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.neg,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-set tbody td.neg,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.neg,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody td.c-pur,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-mini tbody td.c-pur,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-calc .cl-net .v b.neg,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-flow-box.tone-neg .psp-flow-v,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-pill.expense b.neg,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-carry-minus,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .pst-table tbody tr.pst-cat-end td.num.neg b,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table tbody tr.pst-cat-end td.pst-sum-lbl b,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.exp .pst-table tbody tr.pst-cat-end td.num b,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-table tbody tr.pst-cat-end td.pst-sum-lbl b,
+html body :is(#pspStage#pspStage, #pspCap#pspCap) .psp-sec.purchase .pst-table tbody tr.pst-cat-end td.num b {
+  color: #B91C1C !important;
 }
 
 @media print {

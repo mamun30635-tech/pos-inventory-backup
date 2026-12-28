@@ -1,5 +1,5 @@
 <?php
-/* 10.98.789 */
+/* 10.98.1445 */
 require_once '../../includes/config.php';
 require_once '../../includes/account_functions.php';
 require_once '../../includes/txn_types.php';
@@ -81,6 +81,7 @@ include '../../partials/header.php';
         <a class="txn-btn ghost" href="family_members.php">পরিবার</a>
         <a class="txn-btn ghost" href="cash_book.php">ক্যাশ বই</a>
         <a class="txn-btn ghost" href="list.php">হিসাব তালিকা</a>
+        <a class="txn-btn ghost" href="partner_accounting.php?tab=draw">পার্টনার খরচ</a>
     </nav>
 
     <?php if (count($accounts) === 0): ?>

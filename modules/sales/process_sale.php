@@ -136,6 +136,8 @@ if ($session_token === '' || $posted_token === '' || !hash_equals($session_token
 
 // গাড়ির নম্বর (ঐচ্ছিক) — মেমোতে দেখানোর জন্য, হিসাবের কোনো কলামের সাথে সম্পর্কিত নয়
 $vehicle_no = substr(trim((string)($data['vehicle_no'] ?? '')), 0, 40);
+$price_mode_in = strtolower(trim((string)($data['price_mode'] ?? '')));
+$price_mode = ame_sale_normalize_price_mode($price_mode_in !== '' ? $price_mode_in : 'retail');
 
 $offline_ref = substr(trim((string)($data['offline_client_ref'] ?? $data['client_ref'] ?? '')), 0, 80);
 if ($offline_ref !== '') {
@@ -761,6 +763,12 @@ try {
 
         $number_update->execute();
         $number_update->close();
+    }
+
+    if (!empty($sale_id) && function_exists('ame_sale_store_price_mode')) {
+        if ($price_mode_in !== '' || (int)$draft_id <= 0) {
+            ame_sale_store_price_mode($db, (int)$sale_id, $price_mode);
+        }
     }
 
     // গাড়ির নম্বর — আলাদা, সরল UPDATE (হিসাবের মূল INSERT/UPDATE-কে স্পর্শ করে না)

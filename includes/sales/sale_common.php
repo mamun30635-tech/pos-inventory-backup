@@ -14,6 +14,97 @@ function ame_sale_stock_required(): bool
     return empty($GLOBALS['ame_finish_draft_stock']);
 }
 
+function ame_sale_normalize_price_mode($mode): string
+{
+    $mode = strtolower(trim((string)$mode));
+    if ($mode === 'wholesale' || $mode === 'dealer' || $mode === 'retail') {
+        return $mode;
+    }
+    return 'retail';
+}
+
+function ame_sale_ensure_price_mode_column($db): void
+{
+    static $ready = false;
+    if ($ready || !($db instanceof mysqli)) {
+        return;
+    }
+    $col = @$db->query("SHOW COLUMNS FROM sales LIKE 'price_mode'");
+    if ($col && $col->num_rows === 0) {
+        @$db->query(
+            "ALTER TABLE sales ADD COLUMN price_mode VARCHAR(20) NOT NULL DEFAULT 'retail'"
+        );
+    }
+    $ready = true;
+}
+
+function ame_sale_store_price_mode($db, int $sale_id, $mode): void
+{
+    if ($sale_id <= 0 || !($db instanceof mysqli)) {
+        return;
+    }
+    ame_sale_ensure_price_mode_column($db);
+    $price_mode = ame_sale_normalize_price_mode($mode);
+    $stmt = $db->prepare('UPDATE sales SET price_mode = ? WHERE id = ?');
+    if (!$stmt) {
+        return;
+    }
+    $stmt->bind_param('si', $price_mode, $sale_id);
+    $stmt->execute();
+    $stmt->close();
+}
+
+function ame_sale_infer_price_mode_from_items(array $items): string
+{
+    $votes = [
+        'retail' => 0,
+        'wholesale' => 0,
+        'dealer' => 0,
+    ];
+    foreach ($items as $item) {
+        if (!is_array($item) || !empty($item['is_custom'])) {
+            continue;
+        }
+        $saved = round((float)($item['saved_price'] ?? 0), 2);
+        $retail = round((float)($item['sale_price'] ?? 0), 2);
+        $wholesale = round((float)($item['wholesale_price'] ?? 0), 2);
+        $dealer = round((float)($item['dealer_price'] ?? 0), 2);
+        if (
+            $wholesale > 0
+            && abs($saved - $wholesale) < 0.009
+            && abs($wholesale - $retail) >= 0.009
+        ) {
+            $votes['wholesale']++;
+        } elseif (
+            $dealer > 0
+            && abs($saved - $dealer) < 0.009
+            && abs($dealer - $retail) >= 0.009
+        ) {
+            $votes['dealer']++;
+        } else {
+            $votes['retail']++;
+        }
+    }
+    arsort($votes);
+    $best = (string)array_key_first($votes);
+    return ($votes[$best] ?? 0) > 0
+        ? ame_sale_normalize_price_mode($best)
+        : 'retail';
+}
+
+function ame_sale_resolve_draft_price_mode($stored, array $items): string
+{
+    $stored_mode = ame_sale_normalize_price_mode($stored);
+    if ($stored_mode === 'wholesale' || $stored_mode === 'dealer') {
+        return $stored_mode;
+    }
+    $inferred = ame_sale_infer_price_mode_from_items($items);
+    if ($inferred === 'wholesale' || $inferred === 'dealer') {
+        return $inferred;
+    }
+    return 'retail';
+}
+
 function ensure_sales_schema($db)
 {
     static $done = false;
@@ -40,6 +131,7 @@ function ensure_sales_schema($db)
         if (!function_exists('ame_sale_load_exchange_items')) {
             require_once __DIR__ . '/sale_exchange.php';
         }
+        ame_sale_ensure_price_mode_column($db);
         $done = true;
         return;
     }
@@ -83,6 +175,7 @@ function ensure_sales_schema($db)
         'guest_customer_phone' => "VARCHAR(30) NULL",
         'guest_customer_note' => "VARCHAR(255) NULL",
         'store_id' => "INT NULL",
+        'price_mode' => "VARCHAR(20) NOT NULL DEFAULT 'retail'",
     ];
 
     $existing = [];

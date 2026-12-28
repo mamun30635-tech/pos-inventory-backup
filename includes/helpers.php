@@ -1346,7 +1346,7 @@ function ame_due8_list($db, string $search = ''): array
         $sql .= ', NULL AS last_pay';
     }
     if (ame_due8_table_ok($db, 'sales')) {
-        $sql .= ", (SELECT DATE(MAX(s.sale_date)) FROM sales s WHERE s.customer_id = c.id AND s.sale_date IS NOT NULL AND s.sale_date > '1000-01-01') AS last_sale";
+        $sql .= ", (SELECT DATE(MAX(s.sale_date)) FROM sales s WHERE s.customer_id = c.id AND s.sale_date IS NOT NULL AND s.sale_date > '1000-01-01' AND (s.status IS NULL OR s.status = '' OR s.status = 'completed')) AS last_sale";
     } else {
         $sql .= ', NULL AS last_sale';
     }

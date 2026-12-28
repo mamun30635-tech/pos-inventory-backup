@@ -68,7 +68,7 @@ $ame_slip = [
                 $sql = "SELECT s.id, s.net_payable,
                         (SELECT GROUP_CONCAT(COALESCE(NULLIF(si.item_name, ''), p.name) SEPARATOR ', ') FROM sale_items si LEFT JOIN products p ON si.product_id = p.id WHERE si.sale_id = s.id) as item_names,
                         (SELECT SUM((si.sale_price - si.purchase_price) * si.qty) FROM sale_items si WHERE si.sale_id = s.id) as profit
-                        FROM sales s WHERE DATE(s.sale_date) BETWEEN ? AND ? ORDER BY s.id DESC LIMIT 50";
+                        FROM sales s WHERE s.status = 'completed' AND DATE(s.sale_date) BETWEEN ? AND ? ORDER BY s.id DESC LIMIT 50";
                 $stmt = $db->prepare($sql);
                 $stmt->bind_param('ss', $from, $to);
                 $stmt->execute();

@@ -23,6 +23,7 @@ if (strtotime($start) > strtotime($end)) {
 $q = "SELECT COUNT(*) AS n, COALESCE(SUM(net_payable),0) AS bill
       FROM sales s
       WHERE (s.status IS NULL OR s.status='' OR s.status='completed')
+        AND IFNULL(s.status, '') <> 'draft'
         AND DATE($saleWhenExpr) >= ?
         AND DATE($saleWhenExpr) <= ?";
 $sum = $db->prepare($q);
@@ -44,6 +45,7 @@ $list = $db->prepare(
      FROM sales s
      LEFT JOIN customers c ON c.id = s.customer_id
      WHERE (s.status IS NULL OR s.status='' OR s.status='completed')
+       AND IFNULL(s.status, '') <> 'draft'
        AND DATE($saleWhenExpr) >= ?
        AND DATE($saleWhenExpr) <= ?
      ORDER BY $saleWhenExpr DESC, s.id DESC

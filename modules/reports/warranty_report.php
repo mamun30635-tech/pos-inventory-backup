@@ -67,7 +67,7 @@ $ame_slip = [
                     "SELECT sw.*, p.name as prod_name, s.sale_date FROM sale_warranties sw
                      JOIN products p ON sw.product_id = p.id
                      JOIN sales s ON sw.sale_id = s.id
-                     WHERE DATE(s.sale_date) BETWEEN ? AND ?
+                     WHERE s.status = 'completed' AND DATE(s.sale_date) BETWEEN ? AND ?
                      ORDER BY sw.id DESC LIMIT 200"
                 );
                 $warranties_stmt->bind_param('ss', $from, $to);

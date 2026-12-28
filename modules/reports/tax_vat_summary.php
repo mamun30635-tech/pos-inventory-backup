@@ -7,7 +7,7 @@ require_once '../../includes/report_engine.php';
 if (($_GET['export'] ?? '') === 'csv') {
     $stmt = $db->prepare(
         "SELECT id, sale_date, invoice_number, net_payable, vat_percent, vat_amount
-         FROM sales WHERE DATE(sale_date) BETWEEN ? AND ? AND vat_amount > 0
+         FROM sales WHERE DATE(sale_date) BETWEEN ? AND ? AND status = 'completed' AND vat_amount > 0
          ORDER BY sale_date DESC"
     );
     $stmt->bind_param('ss', $start_date, $end_date);

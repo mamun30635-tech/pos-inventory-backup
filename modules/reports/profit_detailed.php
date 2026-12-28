@@ -39,6 +39,8 @@ $ame_slip = [
                     SUM((si.sale_price - si.purchase_price) * si.qty) as total_profit
                     FROM sale_items si
                     JOIN products p ON si.product_id = p.id
+                    JOIN sales s ON s.id = si.sale_id
+                    WHERE s.status = 'completed'
                     GROUP BY si.product_id ORDER BY total_profit DESC
                 ");
                 while($p = $profit_query->fetch_assoc()): ?>

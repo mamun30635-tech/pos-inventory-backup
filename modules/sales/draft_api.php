@@ -7,6 +7,7 @@ require_once '../../includes/config.php';
 require_once '../../includes/lang_helper.php';
 require_once '../../includes/sales/sale_common.php';
 ensure_sales_schema($db);
+ame_sale_ensure_price_mode_column($db);
 require_once '../../includes/sales/sale_inventory.php';
 require_once '../../includes/sales/sale_finance.php';
 require_once '../../includes/sales/sale_draft.php';
@@ -197,6 +198,8 @@ try {
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $sale_date_keep)) {
         $sale_date_keep = date('Y-m-d');
     }
+
+    $price_mode = ame_sale_normalize_price_mode($data['price_mode'] ?? 'retail');
 
     $parsed_services = ame_sale_parse_services(
         $data,
@@ -592,6 +595,8 @@ try {
     if (function_exists('ame_sales_set_store')) {
         ame_sales_set_store($db, $draft_id);
     }
+
+    ame_sale_store_price_mode($db, $draft_id, $price_mode);
 
     // গাড়ির নম্বর — insert/update দুটো ক্ষেত্রেই (নতুন Draft ও পুরোনো Draft
     // এডিট দুই অবস্থাতেই) $draft_id এতক্ষণে নিশ্চিত, তাই এখানেই একবারে সেট করা

@@ -19,10 +19,10 @@ html body #main-content#main-content .psp-btn:disabled { opacity: .55; }
 .psp-hint { margin: 0; font-size: 12.5px; color: #475b7a; font-weight: 600; }
 
 .psp-stage { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; overflow-x: hidden; }
-.psp-page { position: relative; flex: 0 0 auto; width: 794px; height: 1123px; box-sizing: border-box; padding: 30px 36px 54px; background: #fff; color: #0f172a; border: 1px solid #d9e3f1; box-shadow: 0 6px 22px rgba(15, 35, 70, .12); overflow: hidden; font-size: 13px; line-height: 1.35; }
+.psp-page { position: relative; flex: 0 0 auto; width: 794px; min-height: 1123px; height: auto; box-sizing: border-box; padding: 30px 36px 72px; background: #fff; color: #0f172a; border: 1px solid #d9e3f1; box-shadow: 0 6px 22px rgba(15, 35, 70, .12); overflow: visible; font-size: 13px; line-height: 1.35; }
 .psp-page, .psp-page * { -webkit-text-fill-color: currentColor; }
 .psp-page p, .psp-page div, .psp-page span, .psp-page strong, .psp-page b, .psp-page small, .psp-page i { line-height: 1.35; }
-.psp-topbar { position: absolute; left: 0; right: 0; top: 0; height: 8px; background: linear-gradient(90deg, #0b1e4d 0%, #1d4ed8 55%, #0ea5e9 100%); }
+.psp-topbar { position: absolute; left: 0; right: 0; top: 0; height: 8px; background: #1E3A8A; }
 .psp-head { flex-wrap: wrap; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; min-height: 104px; height: auto; box-sizing: border-box; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #cdd9ea; overflow: visible; }
 .psp-brand { flex-wrap: nowrap; display: flex; align-items: center; gap: 14px; flex: 1 1 0; min-width: 0; }
 .psp-brand-txt { flex: 1 1 0; min-width: 0; }
@@ -99,17 +99,17 @@ html body #main-content#main-content .psp-btn:disabled { opacity: .55; }
 .psp-sign div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
 .psp-sign i { display: block; border-bottom: 1px solid #64748b; height: 22px; }
 .psp-sign span { font-size: 11px; font-weight: 700; color: #475569; text-align: center; padding-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.psp-foot { position: absolute; left: 36px; right: 36px; bottom: 20px; display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: #64748b; font-weight: 700; border-top: 1px solid #e3ebf6; padding-top: 8px; }
+.psp-foot { position: static; left: auto; right: auto; bottom: auto; display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: #475569; font-weight: 700; border-top: 1px solid #e2e8f0; padding-top: 8px; margin-top: 18px; }
 .psp-foot span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .psp-busy { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 100000; background: #111827; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; }
 .psp-busy[hidden], .psp-msg[hidden] { display: none; }
 
 
 /* 10.98.702 — সাইটের গ্লোবাল টেবিল/ফন্ট নিয়ম ঠেকিয়ে A4 পাতার মাপ ঠিক রাখে */
-html body #pspStage#pspStage .psp-page { position: relative !important; flex: 0 0 auto !important; width: 794px !important; height: 1123px !important; box-sizing: border-box !important; padding: 30px 36px 54px !important; background: #fff !important; color: #0f172a !important; border: 1px solid #d9e3f1 !important; box-shadow: 0 6px 22px rgba(15, 35, 70, .12) !important; overflow: hidden !important; font-size: 13px !important; line-height: 1.35 !important; }
+html body #pspStage#pspStage .psp-page { position: relative !important; flex: 0 0 auto !important; width: 794px !important; min-height: 1123px !important; height: auto !important; box-sizing: border-box !important; padding: 30px 36px 72px !important; background: #fff !important; color: #0f172a !important; border: 1px solid #e2e8f0 !important; box-shadow: 0 6px 22px rgba(15, 35, 70, .12) !important; overflow: visible !important; font-size: 13px !important; line-height: 1.35 !important; }
 html body #pspStage#pspStage .psp-page, html body #pspStage#pspStage .psp-page * { -webkit-text-fill-color: currentColor !important; }
 html body #pspStage#pspStage .psp-page p, html body #pspStage#pspStage .psp-page div, html body #pspStage#pspStage .psp-page span, html body #pspStage#pspStage .psp-page strong, html body #pspStage#pspStage .psp-page b, html body #pspStage#pspStage .psp-page small, html body #pspStage#pspStage .psp-page i { line-height: 1.35 !important; }
-html body #pspStage#pspStage .psp-topbar { position: absolute !important; left: 0 !important; right: 0 !important; top: 0 !important; height: 8px !important; background: linear-gradient(90deg, #0b1e4d 0%, #1d4ed8 55%, #0ea5e9 100%) !important; }
+html body #pspStage#pspStage .psp-topbar { position: absolute !important; left: 0 !important; right: 0 !important; top: 0 !important; height: 8px !important; background: #1E3A8A !important; }
 html body #pspStage#pspStage .psp-head { flex-wrap: wrap !important; display: flex !important; justify-content: space-between !important; align-items: flex-start !important; gap: 16px !important; min-height: 104px !important; height: auto !important; box-sizing: border-box !important; padding-bottom: 12px !important; margin-bottom: 14px !important; border-bottom: 1px solid #cdd9ea !important; overflow: visible !important; }
 html body #pspStage#pspStage .psp-brand { flex-wrap: nowrap !important; display: flex !important; align-items: center !important; gap: 14px !important; flex: 1 1 0 !important; min-width: 0 !important; }
 html body #pspStage#pspStage .psp-brand-txt { flex: 1 1 0 !important; min-width: 0 !important; }
@@ -178,12 +178,12 @@ html body #pspStage#pspStage .psp-sign { display: flex !important; gap: 22px !im
 html body #pspStage#pspStage .psp-sign div { flex: 1 1 0 !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; }
 html body #pspStage#pspStage .psp-sign i { display: block !important; border-bottom: 1px solid #64748b !important; height: 22px !important; }
 html body #pspStage#pspStage .psp-sign span { font-size: 11px !important; font-weight: 700 !important; color: #475569 !important; text-align: center !important; padding-top: 3px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
-html body #pspStage#pspStage .psp-foot { position: absolute !important; left: 36px !important; right: 36px !important; bottom: 20px !important; display: flex !important; justify-content: space-between !important; gap: 12px !important; font-size: 11px !important; color: #64748b !important; font-weight: 700 !important; border-top: 1px solid #e3ebf6 !important; padding-top: 8px !important; }
+html body #pspStage#pspStage .psp-foot { position: static !important; left: auto !important; right: auto !important; bottom: auto !important; display: flex !important; justify-content: space-between !important; gap: 12px !important; font-size: 11px !important; color: #475569 !important; font-weight: 700 !important; border-top: 1px solid #e2e8f0 !important; padding-top: 8px !important; margin-top: 18px !important; width: auto !important; }
 html body #pspStage#pspStage .psp-foot span:first-child { min-width: 0 !important; overflow: hidden !important; white-space: nowrap !important; text-overflow: ellipsis !important; }
-html body #pspCap#pspCap .psp-page { position: relative !important; flex: 0 0 auto !important; width: 794px !important; height: 1123px !important; box-sizing: border-box !important; padding: 30px 36px 54px !important; background: #fff !important; color: #0f172a !important; border: 1px solid #d9e3f1 !important; box-shadow: 0 6px 22px rgba(15, 35, 70, .12) !important; overflow: hidden !important; font-size: 13px !important; line-height: 1.35 !important; }
+html body #pspCap#pspCap .psp-page { position: relative !important; flex: 0 0 auto !important; width: 794px !important; min-height: 1123px !important; height: auto !important; box-sizing: border-box !important; padding: 30px 36px 72px !important; background: #fff !important; color: #0f172a !important; border: 1px solid #e2e8f0 !important; box-shadow: none !important; overflow: visible !important; font-size: 13px !important; line-height: 1.35 !important; }
 html body #pspCap#pspCap .psp-page, html body #pspCap#pspCap .psp-page * { -webkit-text-fill-color: currentColor !important; }
 html body #pspCap#pspCap .psp-page p, html body #pspCap#pspCap .psp-page div, html body #pspCap#pspCap .psp-page span, html body #pspCap#pspCap .psp-page strong, html body #pspCap#pspCap .psp-page b, html body #pspCap#pspCap .psp-page small, html body #pspCap#pspCap .psp-page i { line-height: 1.35 !important; }
-html body #pspCap#pspCap .psp-topbar { position: absolute !important; left: 0 !important; right: 0 !important; top: 0 !important; height: 8px !important; background: linear-gradient(90deg, #0b1e4d 0%, #1d4ed8 55%, #0ea5e9 100%) !important; }
+html body #pspCap#pspCap .psp-topbar { position: absolute !important; left: 0 !important; right: 0 !important; top: 0 !important; height: 8px !important; background: #1E3A8A !important; }
 html body #pspCap#pspCap .psp-head { flex-wrap: wrap !important; display: flex !important; justify-content: space-between !important; align-items: flex-start !important; gap: 16px !important; min-height: 104px !important; height: auto !important; box-sizing: border-box !important; padding-bottom: 12px !important; margin-bottom: 14px !important; border-bottom: 1px solid #cdd9ea !important; overflow: visible !important; }
 html body #pspCap#pspCap .psp-brand { flex-wrap: nowrap !important; display: flex !important; align-items: center !important; gap: 14px !important; flex: 1 1 0 !important; min-width: 0 !important; }
 html body #pspCap#pspCap .psp-brand-txt { flex: 1 1 0 !important; min-width: 0 !important; }
@@ -252,16 +252,18 @@ html body #pspCap#pspCap .psp-sign { display: flex !important; gap: 22px !import
 html body #pspCap#pspCap .psp-sign div { flex: 1 1 0 !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; }
 html body #pspCap#pspCap .psp-sign i { display: block !important; border-bottom: 1px solid #64748b !important; height: 22px !important; }
 html body #pspCap#pspCap .psp-sign span { font-size: 11px !important; font-weight: 700 !important; color: #475569 !important; text-align: center !important; padding-top: 3px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
-html body #pspCap#pspCap .psp-foot { position: absolute !important; left: 36px !important; right: 36px !important; bottom: 20px !important; display: flex !important; justify-content: space-between !important; gap: 12px !important; font-size: 11px !important; color: #64748b !important; font-weight: 700 !important; border-top: 1px solid #e3ebf6 !important; padding-top: 8px !important; }
+html body #pspCap#pspCap .psp-foot { position: static !important; left: auto !important; right: auto !important; bottom: auto !important; display: flex !important; justify-content: space-between !important; gap: 12px !important; font-size: 11px !important; color: #475569 !important; font-weight: 700 !important; border-top: 1px solid #e2e8f0 !important; padding-top: 8px !important; margin-top: 18px !important; width: auto !important; }
 html body #pspCap#pspCap .psp-foot span:first-child { min-width: 0 !important; overflow: hidden !important; white-space: nowrap !important; text-overflow: ellipsis !important; }
 
 @media print {
-    @page { size: A4; margin: 0; }
+    @page { size: A4; margin: 10mm 8mm 14mm; }
     body * { visibility: hidden; }
     .psp-stage, .psp-stage * { visibility: visible; }
     .psp-stage { position: absolute; left: 0; top: 0; display: block; zoom: 1 !important; }
-    .psp-page { zoom: 1 !important; box-shadow: none; border: 0; page-break-after: always; break-after: page; margin: 0; }
+    .psp-page { zoom: 1 !important; box-shadow: none; border: 0; page-break-after: always; break-after: page; margin: 0; height: auto !important; min-height: 0 !important; overflow: visible !important; padding-bottom: 28px !important; }
     .psp-page:last-child { page-break-after: auto; break-after: auto; }
+    .psp-foot { position: static !important; margin-top: 16px !important; }
+    .pst-trow, .psp-foot { break-inside: avoid; page-break-inside: avoid; }
     .no-print { display: none !important; }
 }
 

@@ -143,9 +143,7 @@ if (!function_exists('ame_biz_loan_render_tiles')) {
             echo '<td data-label="অবস্থা">' . ($paid ? 'সম্পন্ন' : 'চলমান') . '</td>';
             echo '<td class="bl-col-act bl-acts" data-label="">';
             echo '<a class="bl-btn bl-btn-sm" href="' . $h($href) . '">' . ($paid ? 'স্টেটমেন্ট' : 'পেমেন্ট') . '</a>';
-            if (!$paid) {
-                echo '<button type="button" class="bl-btn bl-btn-sm bl-topup-btn" data-bl-topup="1" data-loan-id="' . $id . '" data-loan-name="' . $h($name . ' · ' . $branch) . '">+ নতুন টাকা নিন</button>';
-            }
+            echo '<button type="button" class="bl-btn bl-btn-sm bl-topup-btn" data-bl-topup="1" data-loan-id="' . $id . '" data-loan-name="' . $h($name . ' · ' . $branch) . '">+ নতুন টাকা নিন</button>';
             if ($isDup) {
                 $payN = ($db instanceof mysqli && function_exists('ame_biz_loan_non_receive_txn_count'))
                     ? ame_biz_loan_non_receive_txn_count($db, $id)

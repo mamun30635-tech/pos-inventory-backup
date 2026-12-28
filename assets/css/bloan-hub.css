@@ -2,7 +2,9 @@
 
 html body.ame-bloan-hub #main-content .bl-hub-page,
 html body.ame-bloan-room #main-content .bl-room {
-  margin: 0 auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
   padding: 12px 14px 8px !important;
   box-sizing: border-box !important;
 }
@@ -66,8 +68,8 @@ html body.ame-bloan-page #main-content .bl-kpi-card strong {
   -webkit-text-fill-color: #0b1e4d !important;
   font-variant-numeric: tabular-nums !important;
   white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
 }
 
 html body.ame-bloan-page #main-content .bl-hub-empty {
@@ -534,8 +536,8 @@ html body.ame-bloan-room #main-content .bl-stmt-table td {
 }
 
 html body.ame-bloan-room #main-content .bl-stmt-desc {
-  max-width: 200px;
-  word-break: break-word;
+  max-width: none;
+  white-space: nowrap;
 }
 
 html body.ame-bloan-page #main-content .bl-plus {
@@ -574,7 +576,7 @@ html body.ame-bloan-hub #main-content .bl-cards {
 
 @media (max-width: 720px) {
   html body.ame-bloan-page #main-content .bl-kpi {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
   html body.ame-bloan-page #main-content .bl-search-card {
     grid-template-columns: 1fr !important;

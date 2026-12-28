@@ -111,7 +111,7 @@ function ame_biz_loan_recompute(mysqli $db, int $loanId): void
     $stmt = $db->prepare(
         "SELECT COALESCE(SUM(principal_part),0) p, COALESCE(SUM(interest_part),0) i
          FROM biz_loan_txns
-         WHERE loan_id = ? AND voided = 0 AND kind <> 'receive'"
+         WHERE loan_id = ? AND voided = 0 AND kind NOT IN ('receive','topup')"
     );
     $stmt->bind_param('i', $loanId);
     $stmt->execute();
@@ -419,7 +419,7 @@ function ame_biz_loan_savings_balance(mysqli $db, array $loan): float
     $loanId = (int)$loan['id'];
     $stmt = $db->prepare(
         "SELECT COALESCE(SUM(CASE WHEN kind = 'savings_out' THEN -total ELSE savings_part END),0) s
-         FROM biz_loan_txns WHERE loan_id = ? AND voided = 0 AND kind <> 'receive'"
+         FROM biz_loan_txns WHERE loan_id = ? AND voided = 0 AND kind NOT IN ('receive','topup')"
     );
     $stmt->bind_param('i', $loanId);
     $stmt->execute();
@@ -452,12 +452,31 @@ function ame_biz_loan_void(mysqli $db, int $txnId, int $userId): void
         $n = (int)($cnt->get_result()->fetch_assoc()['c'] ?? 0);
         $cnt->close();
         if ($n > 0) {
-            throw new InvalidArgumentException('পেমেন্ট থাকলে ঋণ গ্রহণ মুছা যায় না। আগে পেমেন্ট বাতিল করুন।');
+            throw new InvalidArgumentException('পেমেন্ট বা টপ-আপ থাকলে ঋণ গ্রহণ মুছা যায় না। আগে পরের এন্ট্রি বাতিল করুন।');
+        }
+    }
+    if ((string)$txn['kind'] === 'topup') {
+        $loan = ame_biz_loan_row($db, (int)$txn['loan_id']);
+        if (!$loan) {
+            throw new InvalidArgumentException('ঋণ পাওয়া যায়নি।');
+        }
+        $topAmt = round((float)$txn['total'], 2);
+        $newPrincipal = round((float)$loan['principal'] - $topAmt, 2);
+        if ($newPrincipal + 0.009 < (float)$loan['principal_paid']) {
+            throw new InvalidArgumentException('এই টপ-আপ বাতিল করলে পরিশোধিত আসল মোট আসলের বেশি হয়ে যায়। আগে পরের কিস্তি বাতিল করুন।');
         }
     }
     $db->begin_transaction();
     try {
         ame_biz_loan_reverse_txn($db, $txnId, 'ঋণ এন্ট্রি বাতিল');
+        if ((string)$txn['kind'] === 'topup') {
+            $loanId = (int)$txn['loan_id'];
+            $topAmt = round((float)$txn['total'], 2);
+            $cut = $db->prepare('UPDATE biz_loans SET principal = GREATEST(0, principal - ?) WHERE id = ?');
+            $cut->bind_param('di', $topAmt, $loanId);
+            $cut->execute();
+            $cut->close();
+        }
         ame_biz_loan_recompute($db, (int)$txn['loan_id']);
         $db->commit();
     } catch (Throwable $e) {
@@ -615,7 +634,7 @@ function ame_biz_loan_delete_loan(mysqli $db, int $loanId, int $userId): void
 function ame_biz_loan_list(mysqli $db, string $q, string $type): array
 {
     $sql = "SELECT l.*, (l.savings_opening + COALESCE((SELECT SUM(CASE WHEN t.kind = 'savings_out' THEN -t.total ELSE t.savings_part END)
-            FROM biz_loan_txns t WHERE t.loan_id = l.id AND t.voided = 0 AND t.kind <> 'receive'),0)) AS savings_balance
+            FROM biz_loan_txns t WHERE t.loan_id = l.id AND t.voided = 0 AND t.kind NOT IN ('receive','topup')),0)) AS savings_balance
         FROM biz_loans l WHERE 1=1";
     $types = '';
     $bind = [];
@@ -659,7 +678,7 @@ function ame_biz_loan_summary(mysqli $db): array
     )->fetch_assoc() ?: ['o' => 0];
     $savMove = $db->query(
         "SELECT COALESCE(SUM(CASE WHEN kind = 'savings_out' THEN -total ELSE savings_part END),0) s
-         FROM biz_loan_txns WHERE voided = 0 AND kind <> 'receive'"
+         FROM biz_loan_txns WHERE voided = 0 AND kind NOT IN ('receive','topup')"
     )->fetch_assoc() ?: ['s' => 0];
     $today = date('Y-m-d');
     $due = $db->query(
@@ -700,12 +719,19 @@ function ame_biz_loan_txn_label(array $t): string
     $kind = (string)($t['kind'] ?? '');
     $label = [
         'receive' => 'ঋণ গ্রহণ',
+        'topup' => 'টপ-আপ ঋণ',
         'principal' => 'আসল পরিশোধ',
         'interest' => 'লাভ/সুদ',
         'installment' => 'কিস্তি',
         'savings' => 'সঞ্চয় জমা',
         'savings_out' => 'সঞ্চয় ফেরত',
     ][$kind] ?? $kind;
+    if ($kind === 'topup') {
+        $note = trim((string)($t['note'] ?? ''));
+        if ($note !== '') {
+            $label .= ' · ' . $note;
+        }
+    }
     if ($kind === 'installment' && (float)($t['principal_part'] ?? 0) <= 0 && (float)($t['interest_part'] ?? 0) <= 0 && (float)($t['savings_part'] ?? 0) <= 0) {
         $label .= ' (ভাগ হয়নি)';
     }
@@ -739,9 +765,9 @@ function ame_biz_loan_book(array $txns, float $savingsOpening = 0.0): array
         $lineMinus = 0.0;
         $savDelta = 0.0;
         if (!$voided) {
-            if ($kind === 'receive' || $kind === 'savings_out') {
+            if ($kind === 'receive' || $kind === 'topup' || $kind === 'savings_out') {
                 $linePlus = $total;
-                if ($kind === 'receive') {
+                if ($kind === 'receive' || $kind === 'topup') {
                     $principalIn = round($principalIn + $total, 2);
                 } else {
                     $savDelta = -$total;
@@ -772,4 +798,42 @@ function ame_biz_loan_book(array $txns, float $savingsOpening = 0.0): array
         'net' => round($plus - $minus, 2),
         'savings' => $savings,
     ];
+}
+
+/**
+ * চলমান ঋণে অতিরিক্ত টাকা নেওয়া। আসল বাড়ে, নির্বাচিত অ্যাকাউন্টে জমা হয়।
+ */
+function ame_biz_loan_topup(mysqli $db, int $loanId, array $in, int $userId): void
+{
+    $loan = ame_biz_loan_row($db, $loanId);
+    if (!$loan) {
+        throw new InvalidArgumentException('ঋণ পাওয়া যায়নি।');
+    }
+    if ((string)$loan['status'] === 'paid' || ame_biz_loan_remaining($loan) <= 0.009) {
+        throw new InvalidArgumentException('শুধু চলমান ঋণে নতুন টাকা নেওয়া যায়।');
+    }
+    $date = (string)($in['txn_date'] ?? '');
+    $accountId = (int)($in['account_id'] ?? 0);
+    $amount = round((float)($in['amount'] ?? 0), 2);
+    if ($amount <= 0 || $accountId < 1 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        throw new InvalidArgumentException('তারিখ, টাকার পরিমাণ ও জমা অ্যাকাউন্ট দিন।');
+    }
+    $note = trim((string)($in['note'] ?? ''));
+    if ($note === '') {
+        $note = 'অতিরিক্ত ঋণ গ্রহণ / টপ-আপ';
+    }
+    $db->begin_transaction();
+    try {
+        $txnId = ame_biz_loan_add_txn($db, $loanId, $date, 'topup', $amount, 0, $amount, $accountId, $note, $userId);
+        ame_biz_loan_post_cash($db, $accountId, $amount, 'in', $txnId, 'ব্যবসার ঋণ টপ-আপ: ' . (string)$loan['lender_name']);
+        $up = $db->prepare('UPDATE biz_loans SET principal = principal + ? WHERE id = ?');
+        $up->bind_param('di', $amount, $loanId);
+        $up->execute();
+        $up->close();
+        ame_biz_loan_recompute($db, $loanId);
+        $db->commit();
+    } catch (Throwable $e) {
+        $db->rollback();
+        throw $e;
+    }
 }

@@ -72,10 +72,10 @@ html body.ame-bloan-page .ame-bloan-dock {
 
 /* হাব: পুরো প্রস্থ কিন্তু কেন্দ্রে কন্টেন্ট — ডেভেলপার গ্রিড */
 html body.ame-bloan-hub #main-content .bl-hub-page {
-  width: min(960px, 100%) !important;
-  max-width: 960px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 
 html body.ame-bloan-page #main-content .bl-top {

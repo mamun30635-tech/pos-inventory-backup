@@ -39,6 +39,12 @@ function ame_biz_loan_handle_post(mysqli $db, int $userId): array
             $flash = 'টপ-আপ ঋণ জমা হয়েছে। মোট আসল ও বাকি বেড়েছে, টাকা নির্বাচিত অ্যাকাউন্টে ঢুকেছে।';
             $flashOk = true;
             $redirect = 'room.php?loan=' . $lid . '#blBook';
+        } elseif ($act === 'topup_edit') {
+            $lid = (int)($_POST['loan_id'] ?? 0);
+            ame_biz_loan_topup_edit($db, $lid, $_POST, $userId);
+            $flash = 'টপ-আপ আপডেট হয়েছে। তারিখ, টাকা, অ্যাকাউন্ট ও ঋণের হিসাব নতুন করে মিলানো হয়েছে।';
+            $flashOk = true;
+            $redirect = 'room.php?loan=' . $lid . '#blBook';
         } elseif ($act === 'void') {
             ame_biz_loan_void($db, (int)($_POST['txn_id'] ?? 0), $userId);
             $flash = 'এন্ট্রি বাতিল হয়েছে।';
@@ -53,7 +59,7 @@ function ame_biz_loan_handle_post(mysqli $db, int $userId): array
         }
     } catch (Throwable $e) {
         $flash = $e->getMessage();
-        if ($act === 'pay' || $act === 'void' || $act === 'meta' || $act === 'topup') {
+        if ($act === 'pay' || $act === 'void' || $act === 'meta' || $act === 'topup' || $act === 'topup_edit') {
             $redirect = 'room.php?loan=' . (int)($_POST['loan_id'] ?? 0);
         } elseif ($act === 'delete') {
             $redirect = 'desk.php';

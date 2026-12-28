@@ -1218,16 +1218,16 @@ function ame_statement_attach_sale_work($db, array $rows): array
 {
     $ids = [];
     foreach ($rows as $row) {
-        $ref = trim((string)($row['ref_no'] ?? ''));
-        if (preg_match('/^SALE-(\d+)$/i', $ref, $m) && (float)($row['debit'] ?? 0) > 0.009) {
+        $ref = trim((string)($row['ref_no'] ?? $row['memo_no'] ?? ''));
+        if (preg_match('/^SALE-(\d+)$/i', $ref, $m)) {
             $ids[] = (int)$m[1];
         }
     }
     $map = ame_statement_sale_work_map($db, $ids);
     foreach ($rows as &$row) {
         $row['work_lines'] = [];
-        $ref = trim((string)($row['ref_no'] ?? ''));
-        if (!preg_match('/^SALE-(\d+)$/i', $ref, $m) || (float)($row['debit'] ?? 0) <= 0.009) {
+        $ref = trim((string)($row['ref_no'] ?? $row['memo_no'] ?? ''));
+        if (!preg_match('/^SALE-(\d+)$/i', $ref, $m)) {
             continue;
         }
         $row['work_lines'] = $map[(int)$m[1]] ?? [];
@@ -1898,6 +1898,21 @@ function ame_party_ledger_kind(array $entry): string
     $mod = trim((string)($entry['module_type'] ?? $entry['kind'] ?? ''));
     $low = function_exists('mb_strtolower') ? mb_strtolower($mod, 'UTF-8') : strtolower($mod);
     $ref = strtoupper(trim((string)($entry['ref_no'] ?? '')));
+    if (
+        str_starts_with($ref, 'SALE-')
+        || $mod === 'বিক্রয়'
+        || $mod === 'বাকি বিক্রি'
+        || str_contains($low, 'sale')
+        || str_contains($mod, 'কাজের বিল')
+        || str_contains($mod, 'সার্ভিস')
+        || str_contains($low, 'service')
+        || str_contains($low, 'engineer')
+    ) {
+        if (function_exists('ame_ledger_is_return') && ame_ledger_is_return($mod)) {
+            return 'return';
+        }
+        return 'sales';
+    }
     $isPurchaseRef = str_starts_with($ref, 'PUR-') || str_starts_with($ref, 'SPAY-');
     if (
         $mod === 'purchase'
@@ -1985,6 +2000,38 @@ function ame_party_row_memo_href(array $row): array
     return [];
 }
 
+/**
+ * সাপ্লায়ার-অনলি শ্যাডো কাস্টমার (is_customer=0) থেকে আসল কাস্টমার আলাদা।
+ * আসল কাস্টমারের লেজারেই SALE/কাজের বিল থাকে।
+ */
+function ame_party_customer_link_score(array $row): int
+{
+    $isCust = !array_key_exists('is_customer', $row) || (string)($row['is_customer'] ?? '1') !== '0';
+    $isSup = !empty($row['is_supplier']);
+    return ($isCust ? 2 : 0) + ($isSup ? 1 : 0);
+}
+
+/**
+ * @param list<array<string,mixed>> $rows
+ */
+function ame_party_best_customer_id(array $rows): int
+{
+    $best = 0;
+    $bestScore = -1;
+    foreach ($rows as $row) {
+        $id = (int)($row['id'] ?? 0);
+        if ($id <= 0) {
+            continue;
+        }
+        $score = ame_party_customer_link_score($row);
+        if ($score > $bestScore) {
+            $bestScore = $score;
+            $best = $id;
+        }
+    }
+    return $best;
+}
+
 function ame_party_linked_supplier_id($db, array $customer): int
 {
     if (!($db instanceof mysqli)) {
@@ -2012,51 +2059,99 @@ function ame_party_linked_customer_id($db, int $supplier_id): int
     if (!($db instanceof mysqli) || $supplier_id <= 0) {
         return 0;
     }
-    if (function_exists('ame_ledger_has_column') && ame_ledger_has_column($db, 'customers', 'linked_supplier_id')) {
-        $st = @$db->prepare('SELECT id FROM customers WHERE linked_supplier_id = ? ORDER BY id ASC LIMIT 1');
-        if ($st) {
-            $st->bind_param('i', $supplier_id);
-            $st->execute();
-            $row = $st->get_result()->fetch_assoc();
-            $st->close();
-            $cid = (int)($row['id'] ?? 0);
-            if ($cid > 0) {
-                return $cid;
+    $rows = [];
+    $seen = [];
+    $add = static function (?array $row) use (&$rows, &$seen): void {
+        if (!$row) {
+            return;
+        }
+        $id = (int)($row['id'] ?? 0);
+        if ($id <= 0 || isset($seen[$id])) {
+            return;
+        }
+        $seen[$id] = true;
+        $rows[] = $row;
+    };
+    $cols = 'id';
+    if (function_exists('ame_ledger_has_column') && ame_ledger_has_column($db, 'customers', 'is_supplier')) {
+        $cols .= ', is_supplier';
+    }
+    if (function_exists('ame_ledger_has_column') && ame_ledger_has_column($db, 'customers', 'is_customer')) {
+        $cols .= ', is_customer';
+    }
+    $lookup = static function (string $column) use ($db, $supplier_id, $cols, $add): void {
+        if ($column !== 'linked_supplier_id' && $column !== 'supplier_id') {
+            return;
+        }
+        if (!function_exists('ame_ledger_has_column') || !ame_ledger_has_column($db, 'customers', $column)) {
+            return;
+        }
+        $st = @$db->prepare("SELECT {$cols} FROM customers WHERE `{$column}` = ? ORDER BY id ASC LIMIT 8");
+        if (!$st) {
+            return;
+        }
+        $st->bind_param('i', $supplier_id);
+        $st->execute();
+        $res = $st->get_result();
+        if ($res) {
+            while ($row = $res->fetch_assoc()) {
+                $add($row);
             }
         }
-    }
-    if (function_exists('ame_ledger_has_column') && ame_ledger_has_column($db, 'customers', 'supplier_id')) {
-        $st = @$db->prepare('SELECT id FROM customers WHERE supplier_id = ? ORDER BY id ASC LIMIT 1');
-        if ($st) {
-            $st->bind_param('i', $supplier_id);
-            $st->execute();
-            $row = $st->get_result()->fetch_assoc();
-            $st->close();
-            $cid = (int)($row['id'] ?? 0);
-            if ($cid > 0) {
-                return $cid;
-            }
-        }
-    }
+        $st->close();
+    };
+    $lookup('linked_supplier_id');
+    $lookup('supplier_id');
     if (!function_exists('ame_dual_role_customer_id') && is_file(dirname(__DIR__, 2) . '/includes/party_dual_role_sync.php')) {
         require_once dirname(__DIR__, 2) . '/includes/party_dual_role_sync.php';
     }
     if (function_exists('ame_dual_role_customer_id')) {
-        $cid = (int)ame_dual_role_customer_id($db, $supplier_id);
-        if ($cid > 0) {
-            return $cid;
+        $dual = (int)ame_dual_role_customer_id($db, $supplier_id);
+        if ($dual > 0 && !isset($seen[$dual])) {
+            $st = @$db->prepare("SELECT {$cols} FROM customers WHERE id = ? LIMIT 1");
+            if ($st) {
+                $st->bind_param('i', $dual);
+                $st->execute();
+                $add($st->get_result()->fetch_assoc() ?: ['id' => $dual]);
+                $st->close();
+            } else {
+                $add(['id' => $dual]);
+            }
         }
     }
     $phoneSt = @$db->prepare('SELECT phone FROM suppliers WHERE id = ? LIMIT 1');
-    if (!$phoneSt) {
-        return 0;
+    if ($phoneSt) {
+        $phoneSt->bind_param('i', $supplier_id);
+        $phoneSt->execute();
+        $sup = $phoneSt->get_result()->fetch_assoc();
+        $phoneSt->close();
+        $hits = ame_party_ids_by_phone($db, 'customers', (string)($sup['phone'] ?? ''));
+        if ($hits !== []) {
+            $in = implode(',', array_map('intval', $hits));
+            $res = @$db->query("SELECT {$cols} FROM customers WHERE id IN ({$in}) ORDER BY id ASC");
+            if ($res) {
+                while ($row = $res->fetch_assoc()) {
+                    $add($row);
+                }
+            }
+        }
     }
-    $phoneSt->bind_param('i', $supplier_id);
-    $phoneSt->execute();
-    $sup = $phoneSt->get_result()->fetch_assoc();
-    $phoneSt->close();
-    $hits = ame_party_ids_by_phone($db, 'customers', (string)($sup['phone'] ?? ''));
-    return count($hits) === 1 ? $hits[0] : 0;
+    $best = ame_party_best_customer_id($rows);
+    if (
+        $best > 0
+        && function_exists('ame_ledger_has_column')
+        && ame_ledger_has_column($db, 'customers', 'linked_supplier_id')
+    ) {
+        $link = @$db->prepare(
+            'UPDATE customers SET linked_supplier_id = ? WHERE id = ? AND (linked_supplier_id IS NULL OR linked_supplier_id = 0)'
+        );
+        if ($link) {
+            $link->bind_param('ii', $supplier_id, $best);
+            $link->execute();
+            $link->close();
+        }
+    }
+    return $best;
 }
 
 /**

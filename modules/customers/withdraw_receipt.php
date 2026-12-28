@@ -98,10 +98,14 @@ if ($row) {
         $wa_phone = '880' . $wa_phone;
     }
     $wa_text = $shop_name . "\n"
+        . ($shop_address !== '' ? $shop_address . "\n" : '')
         . ame_l('উত্তোলন রসিদ', 'Payout receipt') . ': #' . $ref . "\n"
         . ame_l('তারিখ', 'Date') . ': ' . $formatted_when . "\n"
         . ame_l('কাস্টমার', 'Customer') . ': ' . $name . "\n"
+        . ($phone !== '' ? (ame_l('ফোন', 'Phone') . ': ' . $phone . "\n") : '')
+        . ame_l('মাধ্যম', 'Method') . ': ' . $method . "\n"
         . ame_l('তোলা হয়েছে', 'Withdrawn') . ': ৳' . number_format($amount, 2) . "\n"
+        . ($note !== '' ? (ame_l('বিবরণ', 'Note') . ': ' . $note . "\n") : '')
         . ame_l('ধন্যবাদ!', 'Thank you!');
     $wa_url = 'https://wa.me/' . ($wa_phone !== '' ? $wa_phone : '') . '?text=' . rawurlencode($wa_text);
 }
@@ -157,7 +161,7 @@ if (function_exists('ame_global_responsive_tier_script_echo')) {
     <div class="memo-head">
         <?php echo function_exists('shop_print_logo_tag') ? shop_print_logo_tag(72) : ''; ?>
         <h1 class="memo-shop-name"><?php echo htmlspecialchars($shop_name, ENT_QUOTES, 'UTF-8'); ?></h1>
-        <?php if ($shop_address !== '' && !empty($inv['show_address'])): ?>
+        <?php if ($shop_address !== ''): ?>
         <p class="memo-shop-desc"><?php echo htmlspecialchars($shop_address, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
         <?php if ($shop_phone !== ''): ?>
@@ -212,7 +216,7 @@ if (function_exists('ame_global_responsive_tier_script_echo')) {
                     <span class="sku-text"><?php echo htmlspecialchars($note, ENT_QUOTES, 'UTF-8'); ?></span>
                     <?php endif; ?>
                 </span></td>
-                <td data-k="<?php echo htmlspecialchars(ame_l('মাধ্যম', 'Method'), ENT_QUOTES, 'UTF-8'); ?>"><span class="cpay-val"><?php echo htmlspecialchars($method_label, ENT_QUOTES, 'UTF-8'); ?></span></td>
+                <td data-k="<?php echo htmlspecialchars(ame_l('মাধ্যম', 'Method'), ENT_QUOTES, 'UTF-8'); ?>"><span class="cpay-val"><?php echo htmlspecialchars($method_label . ($method !== '' && strcasecmp($method_label, $method) !== 0 ? ' (' . $method . ')' : ''), ENT_QUOTES, 'UTF-8'); ?></span></td>
                 <td class="tr" data-k="<?php echo htmlspecialchars(ame_l('টাকা', 'Amount'), ENT_QUOTES, 'UTF-8'); ?>"><span class="cpay-val" style="font-weight:700;"><?php echo number_format($amount, 2); ?></span></td>
             </tr>
         </tbody>

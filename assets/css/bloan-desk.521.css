@@ -22,10 +22,10 @@ html body.ame-bloan-page #main-content .bl textarea {
 }
 
 html body.ame-bloan-page #main-content .bl {
-  width: min(1120px, 100%) !important;
-  max-width: 1120px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
   box-sizing: border-box !important;
 }
 
@@ -107,7 +107,8 @@ html.ame-phone-desktop body.ame-bloan-page #main-content .bl,
 html.ame-device-phone body.ame-bloan-page #main-content .bl,
 html.ame-force-phone body.ame-bloan-page #main-content .bl,
 html.ame-is-phone body.ame-bloan-page #main-content .bl {
-  width: min(1120px, 100%) !important;
+  width: 100% !important;
+  max-width: none !important;
 }
 
 @media (max-width: 800px) {
@@ -415,7 +416,8 @@ html body.ame-bloan-page #main-content a.bl-tile .bl-loan-kicker {
 html body.ame-bloan-page #main-content .bl-kpi {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 8px !important;
+  gap: 12px !important;
+  width: 100% !important;
 }
 html body.ame-bloan-page #main-content .bl-kpi-card {
   background: #ffffff !important;
@@ -431,19 +433,154 @@ html body.ame-bloan-page #main-content .bl-search-card {
   background: #ffffff !important;
 }
 @media (max-width: 720px) {
-  html body.ame-bloan-page #main-content .bl-kpi {
+  html:not(.ame-phone-desktop) body.ame-bloan-page #main-content .bl-kpi {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  html:not(.ame-phone-desktop) body.ame-bloan-page #main-content .bl-search-card {
     grid-template-columns: 1fr !important;
   }
-  html body.ame-bloan-page #main-content .bl-search-card {
+}
+
+/* 10.98.1436 — ডেস্কটপ ফুল-উইডথ, ঋণ টেবিল, টপ-আপ */
+html body.ame-bloan-page #main-content,
+html body.ame-bloan-hub #main-content .bl-hub-page,
+html body.ame-bloan-room #main-content .bl-room {
+  width: 100% !important;
+  max-width: none !important;
+}
+html body.ame-bloan-page #main-content .bl-table-wrap,
+html body.ame-bloan-page #main-content .bl-stmt-scroll {
+  display: block !important;
+  width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+html body.ame-bloan-page #main-content table.bl-loan-table,
+html body.ame-bloan-page #main-content table.bl-stmt-table,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table {
+  display: table !important;
+  width: 100% !important;
+  min-width: 920px !important;
+  max-height: none !important;
+  overflow: visible !important;
+  border-collapse: collapse !important;
+}
+html body.ame-bloan-page #main-content table.bl-loan-table > thead,
+html body.ame-bloan-page #main-content table.bl-stmt-table > thead,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table > thead,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table > thead,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table > thead,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table > thead {
+  display: table-header-group !important;
+}
+html body.ame-bloan-page #main-content table.bl-loan-table > tbody,
+html body.ame-bloan-page #main-content table.bl-stmt-table > tbody,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table > tbody,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table > tbody,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table > tbody,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table > tbody {
+  display: table-row-group !important;
+}
+html body.ame-bloan-page #main-content table.bl-loan-table > tbody > tr,
+html body.ame-bloan-page #main-content table.bl-stmt-table > tbody > tr,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table > tbody > tr,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table > tbody > tr,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table > tbody > tr,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table > tbody > tr {
+  display: table-row !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+html body.ame-bloan-page #main-content table.bl-loan-table th,
+html body.ame-bloan-page #main-content table.bl-loan-table td,
+html body.ame-bloan-page #main-content table.bl-stmt-table th,
+html body.ame-bloan-page #main-content table.bl-stmt-table td,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table > tbody > tr > td,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table > tbody > tr > td,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table > tbody > tr > td,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table > tbody > tr > td {
+  display: table-cell !important;
+  width: auto !important;
+  max-width: none !important;
+  padding: 10px 12px !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+}
+html body.ame-bloan-page #main-content table.bl-loan-table > tbody > tr > td::before,
+html body.ame-bloan-page #main-content table.bl-stmt-table > tbody > tr > td::before,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table > tbody > tr > td::before,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-loan-table > tbody > tr > td::before,
+html:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table > tbody > tr > td::before,
+html[data-ame-device="phone"]:not(.ame-phone-desktop) body.ame-bloan-page #main-content table.bl-stmt-table > tbody > tr > td::before {
+  content: none !important;
+  display: none !important;
+}
+html body.ame-bloan-page #main-content .bl-col-name,
+html body.ame-bloan-page #main-content .bl-col-date,
+html body.ame-bloan-page #main-content .bl-col-money,
+html body.ame-bloan-page #main-content .bl-kpi-card strong {
+  white-space: nowrap !important;
+}
+html body.ame-bloan-page #main-content .bl-kpi-card strong {
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+html body.ame-bloan-page #main-content .bl-col-act,
+html body.ame-bloan-page #main-content td.bl-acts {
+  white-space: nowrap !important;
+}
+html body.ame-bloan-page #main-content td.bl-acts {
+  display: table-cell !important;
+}
+html body.ame-bloan-page #main-content td.bl-acts .bl-btn,
+html body.ame-bloan-page #main-content td.bl-acts a.bl-btn,
+html body.ame-bloan-page #main-content .bl-topup-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-height: 36px !important;
+  margin: 0 6px 0 0 !important;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+}
+html body.ame-bloan-page #main-content td.bl-acts .bl-tile-del {
+  position: static !important;
+  display: inline-flex !important;
+  vertical-align: middle !important;
+}
+html body.ame-bloan-page #main-content tr.is-dup td {
+  background: #fffbeb !important;
+}
+html body.ame-bloan-page #main-content .bl-search-card {
+  width: 100% !important;
+  grid-template-columns: minmax(0, 2fr) minmax(160px, 0.8fr) auto !important;
+}
+@media (min-width: 900px) {
+  html body.ame-bloan-room #main-content .bl-room-card .bl-form {
+    display: grid !important;
     grid-template-columns: 1fr !important;
+    gap: 10px !important;
   }
-  html body.ame-bloan-page #main-content a.bl-tile {
-    grid-template-columns: 44px minmax(0, 1fr) !important;
+  html body.ame-bloan-room #main-content .bl-room-card .bl-row,
+  html body.ame-bloan-room #main-content .bl-room-card .bl-row3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
   }
-  html body.ame-bloan-page #main-content a.bl-tile .bl-loan-side {
-    grid-column: 2 / -1 !important;
-    flex-direction: row !important;
-    flex-wrap: wrap !important;
-    justify-content: space-between !important;
+  html body.ame-bloan-room #main-content .bl-room-card .bl-row:not(.bl-row3) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
+}
+html body.ame-bloan-room #main-content .bl-room-acts {
+  margin: 10px 0 0 !important;
+}
+html body.ame-bloan-page .bl-modal .bl-sheet {
+  width: min(640px, 100%) !important;
+  max-width: min(640px, 100%) !important;
 }

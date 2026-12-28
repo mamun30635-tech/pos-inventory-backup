@@ -102,7 +102,19 @@ if (!function_exists('ame_biz_loan_render_tiles')) {
                 $dupIds[$id] = max($dupIds[$id] ?? 0, count($ids));
             }
         }
-        echo '<div class="bl-hub" role="list" aria-label="ঋণের তালিকা">';
+        echo '<div class="bl-table-wrap" role="region" aria-label="ঋণের তালিকা">';
+        echo '<table class="bl-table bl-loan-table">';
+        echo '<thead><tr>';
+        echo '<th class="bl-col-name">ঋণদাতা</th>';
+        echo '<th class="bl-col-name">শাখা</th>';
+        echo '<th>ধরন</th>';
+        echo '<th class="bl-col-date">তারিখ</th>';
+        echo '<th class="bl-col-money">আসল</th>';
+        echo '<th class="bl-col-money">পরিশোধ</th>';
+        echo '<th class="bl-col-money">বাকি</th>';
+        echo '<th>অবস্থা</th>';
+        echo '<th class="bl-col-act">কাজ</th>';
+        echo '</tr></thead><tbody>';
         foreach ($rows as $r) {
             $id = (int)($r['id'] ?? 0);
             if ($id < 1) {
@@ -111,30 +123,29 @@ if (!function_exists('ame_biz_loan_render_tiles')) {
             $name = (string)($r['lender_name'] ?? '');
             $branch = ame_biz_loan_branch_label($r);
             $left = $remainingFn($r);
-            $init = ame_biz_loan_icon_initials($name);
             $src = (string)($r['source_type'] ?? 'other');
-            $typeCls = ame_biz_loan_type_class($src);
             $typeLab = function_exists('ame_biz_loan_source_label') ? ame_biz_loan_source_label($src) : $src;
-            $pal = ame_biz_loan_icon_palette($src, $name . '|' . $branch);
             $paid = (string)($r['status'] ?? '') === 'paid';
             $href = 'room.php?loan=' . $id;
             $isDup = isset($dupIds[$id]) && $dupIds[$id] > 1;
-            echo '<div class="bl-tile-wrap' . ($isDup ? ' is-dup' : '') . '" role="listitem" style="--bl-card:' . $h($pal['card']) . ';--bl-border:' . $h($pal['border']) . ';--bl-mark:' . $h($pal['mark']) . '">';
-            echo '<a class="bl-tile' . ($paid ? ' is-settled' : '') . '" href="' . $h($href) . '">';
-            echo '<span class="bl-tile-mark ' . $h($typeCls) . '" aria-hidden="true"><span class="bl-tile-init">' . $h($init) . '</span></span>';
-            echo '<span class="bl-loan-main">';
-            echo '<span class="bl-tile-name" title="' . $h($name) . '">' . $h($name) . '</span>';
-            echo '<span class="bl-loan-line">';
-            echo '<span class="bl-tile-branch" title="' . $h($branch) . '">' . $h($branch) . '</span>';
-            echo '<span class="bl-loan-type">' . $h($typeLab) . '</span>';
-            echo '</span>';
-            echo '</span>';
-            echo '<span class="bl-loan-side">';
-            echo '<span class="bl-loan-kicker">' . ($paid ? 'স্ট্যাটাস' : 'বাকি আসল') . '</span>';
-            echo '<span class="bl-tile-meta">' . ($paid ? 'সম্পন্ন' : $h($takaFn($left))) . '</span>';
-            echo '<span class="bl-tile-go">' . ($paid ? 'স্টেটমেন্ট' : 'পেমেন্ট') . '</span>';
-            echo '</span>';
-            echo '</a>';
+            $loanDate = (string)($r['loan_date'] ?? '');
+            if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $loanDate, $dm)) {
+                $loanDate = $dm[3] . '/' . $dm[2] . '/' . $dm[1];
+            }
+            echo '<tr class="' . ($isDup ? 'is-dup' : '') . ($paid ? ' is-settled' : '') . '">';
+            echo '<td class="bl-col-name" data-label="ঋণদাতা"><a href="' . $h($href) . '" title="' . $h($name) . '">' . $h($name) . '</a></td>';
+            echo '<td class="bl-col-name" data-label="শাখা" title="' . $h($branch) . '">' . $h($branch) . '</td>';
+            echo '<td data-label="ধরন">' . $h($typeLab) . '</td>';
+            echo '<td class="bl-col-date" data-label="তারিখ">' . $h($loanDate !== '' ? $loanDate : '—') . '</td>';
+            echo '<td class="bl-col-money" data-label="আসল">' . $h($takaFn((float)($r['principal'] ?? 0))) . '</td>';
+            echo '<td class="bl-col-money" data-label="পরিশোধ">' . $h($takaFn((float)($r['principal_paid'] ?? 0))) . '</td>';
+            echo '<td class="bl-col-money" data-label="বাকি">' . ($paid ? 'সম্পন্ন' : $h($takaFn($left))) . '</td>';
+            echo '<td data-label="অবস্থা">' . ($paid ? 'সম্পন্ন' : 'চলমান') . '</td>';
+            echo '<td class="bl-col-act bl-acts" data-label="">';
+            echo '<a class="bl-btn bl-btn-sm" href="' . $h($href) . '">' . ($paid ? 'স্টেটমেন্ট' : 'পেমেন্ট') . '</a>';
+            if (!$paid) {
+                echo '<button type="button" class="bl-btn bl-btn-sm bl-topup-btn" data-bl-topup="1" data-loan-id="' . $id . '" data-loan-name="' . $h($name . ' · ' . $branch) . '">+ নতুন টাকা নিন</button>';
+            }
             if ($isDup) {
                 $payN = ($db instanceof mysqli && function_exists('ame_biz_loan_non_receive_txn_count'))
                     ? ame_biz_loan_non_receive_txn_count($db, $id)
@@ -148,9 +159,9 @@ if (!function_exists('ame_biz_loan_render_tiles')) {
                 echo ' title="' . ($payN > 0 ? 'পেমেন্ট আছে — বার্তা দেখতে চাপুন' : 'ডুপ্লিকেট মুছুন') . '">×</button>';
                 echo '</form>';
             }
-            echo '</div>';
+            echo '</td></tr>';
         }
-        echo '</div>';
+        echo '</tbody></table></div>';
     }
 }
 

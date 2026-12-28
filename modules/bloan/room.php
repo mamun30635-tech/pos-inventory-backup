@@ -71,7 +71,10 @@ if ($print) {
 
 $ame_body_class = 'ame-bloan-page ame-bloan-room';
 include '../../partials/header.php';
+$blVer = htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8');
 ?>
+<link rel="stylesheet" href="/assets/css/bloan-shell.css?v=<?php echo $blVer; ?>">
+<link rel="stylesheet" href="/assets/css/bloan-hub.css?v=<?php echo $blVer; ?>">
 <main class="bl bl-room" style="--bl-card:<?php echo $h($pal['card']); ?>;--bl-border:<?php echo $h($pal['border']); ?>;--bl-mark:<?php echo $h($pal['mark']); ?>">
     <a class="bl-back" href="desk.php">← সব শাখা</a>
 
@@ -80,7 +83,10 @@ include '../../partials/header.php';
         <div>
             <h1><?php echo $h($openLoan['lender_name']); ?></h1>
             <p class="bl-room-branch"><?php echo $h($branchLbl); ?> · <?php echo $h(ame_biz_loan_source_label((string)$openLoan['source_type'])); ?></p>
-            <p class="bl-room-due">বাকি আসল <b><?php echo ame_biz_loan_taka($leftNow); ?></b> · জমা সঞ্চয় <b class="bl-sav"><?php echo ame_biz_loan_taka((float)$book['savings']); ?></b></p>
+            <p class="bl-room-due">মোট আসল <b><?php echo ame_biz_loan_taka((float)$openLoan['principal']); ?></b> · বাকি আসল <b><?php echo ame_biz_loan_taka($leftNow); ?></b> · জমা সঞ্চয় <b class="bl-sav"><?php echo ame_biz_loan_taka((float)$book['savings']); ?></b></p>
+            <?php if ((string)$openLoan['status'] !== 'paid'): ?>
+            <p class="bl-room-acts"><button type="button" class="bl-btn bl-topup-btn" id="blTopupOpen">+ নতুন টাকা নিন</button></p>
+            <?php endif; ?>
         </div>
     </header>
 
@@ -92,24 +98,28 @@ include '../../partials/header.php';
             <?php echo csrf_field(); ?>
             <input type="hidden" name="act" value="pay">
             <input type="hidden" name="loan_id" value="<?php echo $loanId; ?>">
-            <label>তারিখ<input type="date" name="txn_date" lang="en-GB" value="<?php echo $h($today); ?>" required></label>
-            <label>ধরন<select name="kind" id="blBoxKind">
-                <?php if ((string)$openLoan['status'] !== 'paid'): ?>
-                <option value="installment">কিস্তি (আসল + লাভ + সঞ্চয়)</option>
-                <option value="principal">শুধু আসল</option>
-                <option value="interest">শুধু লাভ/সুদ</option>
-                <?php endif; ?>
-                <option value="savings">সঞ্চয় জমা</option>
-                <option value="savings_out">সঞ্চয় ফেরত</option>
-            </select></label>
-            <label>মোট টাকা<input type="number" name="amount" id="blBoxAmount" min="0.01" step="0.01" required value="<?php echo (float)$openLoan['installment_amount'] > 0 ? $h((string)(float)$openLoan['installment_amount']) : ''; ?>"></label>
+            <div class="bl-row bl-row3">
+                <label>তারিখ<input type="date" name="txn_date" lang="en-GB" value="<?php echo $h($today); ?>" required></label>
+                <label>ধরন<select name="kind" id="blBoxKind">
+                    <?php if ((string)$openLoan['status'] !== 'paid'): ?>
+                    <option value="installment">কিস্তি (আসল + লাভ + সঞ্চয়)</option>
+                    <option value="principal">শুধু আসল</option>
+                    <option value="interest">শুধু লাভ/সুদ</option>
+                    <?php endif; ?>
+                    <option value="savings">সঞ্চয় জমা</option>
+                    <option value="savings_out">সঞ্চয় ফেরত</option>
+                </select></label>
+                <label>মোট টাকা<input type="number" name="amount" id="blBoxAmount" min="0.01" step="0.01" required value="<?php echo (float)$openLoan['installment_amount'] > 0 ? $h((string)(float)$openLoan['installment_amount']) : ''; ?>"></label>
+            </div>
             <div class="bl-row bl-row3" id="blBoxSplit">
                 <label>আসল<input type="number" name="principal_part" min="0" step="0.01"></label>
                 <label>লাভ<input type="number" name="interest_part" min="0" step="0.01"></label>
                 <label>সঞ্চয়<input type="number" name="savings_part" min="0" step="0.01" value="<?php echo (float)($openLoan['savings_amount'] ?? 0) > 0 ? $h((string)(float)$openLoan['savings_amount']) : ''; ?>"></label>
             </div>
-            <label>অ্যাকাউন্ট<select name="account_id" required><option value="">বাছুন</option><?php foreach ($accounts as $a): ?><option value="<?php echo (int)$a['id']; ?>"><?php echo $h(ame_account_option_label($a)); ?></option><?php endforeach; ?></select></label>
-            <label>নোট<input name="note"></label>
+            <div class="bl-row">
+                <label>অ্যাকাউন্ট<select name="account_id" required><option value="">বাছুন</option><?php foreach ($accounts as $a): ?><option value="<?php echo (int)$a['id']; ?>"><?php echo $h(ame_account_option_label($a)); ?></option><?php endforeach; ?></select></label>
+                <label>নোট<input name="note"></label>
+            </div>
             <button class="bl-btn go" type="submit">পেমেন্ট দিন</button>
         </form>
     </section>
@@ -133,7 +143,7 @@ include '../../partials/header.php';
         <div class="bl-stmt-body bl-stmt-body-collapsed" id="blStmtBody" hidden>
         <div class="bl-stmt-scroll">
         <table class="bl-table bl-stmt-table">
-            <thead><tr><th>তারিখ</th><th>বিবরণ</th><th>+</th><th>−</th><th>বাকি</th><th></th></tr></thead>
+            <thead><tr><th class="bl-col-date">তারিখ</th><th>বিবরণ</th><th class="bl-col-money">+</th><th class="bl-col-money">−</th><th class="bl-col-money">বাকি</th><th></th></tr></thead>
             <tbody>
             <?php if (!$bookNewest): ?>
                 <tr><td colspan="6">এখনো এন্ট্রি নেই।</td></tr>
@@ -142,11 +152,11 @@ include '../../partials/header.php';
                 $t = $line['txn'];
             ?>
             <tr>
-                <td><?php echo $h($bdDate((string)$t['txn_date'])); ?></td>
+                <td class="bl-col-date"><?php echo $h($bdDate((string)$t['txn_date'])); ?></td>
                 <td class="bl-stmt-desc"><?php echo $h(ame_biz_loan_txn_label($t)); ?></td>
-                <td class="bl-plus"><?php echo ame_biz_loan_taka((float)$line['plus']); ?></td>
-                <td class="bl-minus"><?php echo ame_biz_loan_taka((float)$line['minus']); ?></td>
-                <td><?php echo ame_biz_loan_taka((float)$line['principal_left']); ?></td>
+                <td class="bl-plus bl-col-money"><?php echo ame_biz_loan_taka((float)$line['plus']); ?></td>
+                <td class="bl-minus bl-col-money"><?php echo ame_biz_loan_taka((float)$line['minus']); ?></td>
+                <td class="bl-col-money"><?php echo ame_biz_loan_taka((float)$line['principal_left']); ?></td>
                 <td class="bl-stmt-act">
                     <?php if ((int)$t['voided'] !== 1): ?>
                     <form method="post" action="<?php echo $h($self); ?>#blBook"><?php echo csrf_field(); ?><input type="hidden" name="act" value="void"><input type="hidden" name="loan_id" value="<?php echo $loanId; ?>"><input type="hidden" name="txn_id" value="<?php echo (int)$t['id']; ?>"><button type="submit" class="bl-btn bl-btn-sm">বাতিল</button></form>
@@ -160,6 +170,23 @@ include '../../partials/header.php';
         </div>
     </section>
 </main>
+<div class="bl-modal" id="blTopup">
+    <form class="bl-sheet bl-form" method="post" action="<?php echo $h($self); ?>">
+        <?php echo csrf_field(); ?>
+        <input type="hidden" name="act" value="topup">
+        <input type="hidden" name="loan_id" value="<?php echo $loanId; ?>">
+        <h2>টপ-আপ ঋণ</h2>
+        <p class="bl-lead"><?php echo $h($openLoan['lender_name'] . ' · ' . $branchLbl); ?> — নতুন টাকা নিন।</p>
+        <label>তারিখ<input type="date" name="txn_date" lang="en-GB" value="<?php echo $h($today); ?>" required></label>
+        <label>টাকার পরিমাণ<input type="number" name="amount" min="0.01" step="0.01" required></label>
+        <label>জমা অ্যাকাউন্ট<select name="account_id" required><option value="">বাছুন</option><?php foreach ($accounts as $a): ?><option value="<?php echo (int)$a['id']; ?>"><?php echo $h(ame_account_option_label($a)); ?></option><?php endforeach; ?></select></label>
+        <label>নোট / বিবরণ<input name="note" value="অতিরিক্ত ঋণ গ্রহণ / টপ-আপ"></label>
+        <div class="bl-actions">
+            <button class="bl-btn go" type="submit">টাকা নিন</button>
+            <button class="bl-btn" type="button" data-close>বন্ধ</button>
+        </div>
+    </form>
+</div>
 <script src="/assets/js/bloan-hub.js?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 <script>
 (function () {
@@ -170,6 +197,25 @@ include '../../partials/header.php';
         kind.addEventListener('change', paint);
         paint();
     }
+    function openTopup() {
+        var el = document.getElementById('blTopup');
+        if (!el) return;
+        if (el.parentElement !== document.body) document.body.appendChild(el);
+        el.classList.add('open');
+        document.documentElement.classList.add('bl-modal-open');
+    }
+    function shut(el) {
+        if (!el) return;
+        el.classList.remove('open');
+        if (!document.querySelector('.bl-modal.open')) document.documentElement.classList.remove('bl-modal-open');
+    }
+    var topBtn = document.getElementById('blTopupOpen');
+    if (topBtn) topBtn.addEventListener('click', openTopup);
+    document.querySelectorAll('#blTopup [data-close]').forEach(function (b) {
+        b.addEventListener('click', function () { shut(b.closest('.bl-modal')); });
+    });
+    var topModal = document.getElementById('blTopup');
+    if (topModal) topModal.addEventListener('click', function (ev) { if (ev.target === topModal) shut(topModal); });
 })();
 </script>
 <?php include '../../partials/footer.php'; ?>

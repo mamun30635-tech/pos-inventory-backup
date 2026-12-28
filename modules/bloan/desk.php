@@ -38,7 +38,10 @@ $today = date('Y-m-d');
 
 $ame_body_class = 'ame-bloan-page ame-bloan-hub';
 include '../../partials/header.php';
+$blVer = htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8');
 ?>
+<link rel="stylesheet" href="/assets/css/bloan-shell.css?v=<?php echo $blVer; ?>">
+<link rel="stylesheet" href="/assets/css/bloan-hub.css?v=<?php echo $blVer; ?>">
 <?php
 $kpiOpen = 0;
 $kpiPaid = 0;
@@ -126,6 +129,25 @@ foreach ($rows as $r) {
     </form>
 </div>
 
+<div class="bl-modal" id="blTopup">
+    <form class="bl-sheet bl-form" method="post" action="desk.php">
+        <?php echo csrf_field(); ?>
+        <input type="hidden" name="act" value="topup">
+        <input type="hidden" name="loan_id" id="blTopupLoanId" value="">
+        <h2>টপ-আপ ঋণ</h2>
+        <p class="bl-lead" id="blTopupWho">চলমান ঋণে নতুন টাকা নিন।</p>
+        <label>তারিখ<input type="date" name="txn_date" lang="en-GB" value="<?php echo $h($today); ?>" required><span class="bl-date-bd"></span></label>
+        <label>টাকার পরিমাণ<input type="number" name="amount" min="0.01" step="0.01" required></label>
+        <label>জমা অ্যাকাউন্ট<select name="account_id" required><option value="">বাছুন</option><?php foreach ($accounts as $a): ?><option value="<?php echo (int)$a['id']; ?>"><?php echo $h(ame_account_option_label($a)); ?></option><?php endforeach; ?></select></label>
+        <label>নোট / বিবরণ<input name="note" value="অতিরিক্ত ঋণ গ্রহণ / টপ-আপ"></label>
+        <div class="bl-actions">
+            <button class="bl-btn go" type="submit">টাকা নিন</button>
+            <button class="bl-btn" type="button" data-close>বন্ধ</button>
+        </div>
+    </form>
+</div>
+
+<script src="/assets/js/bloan-hub.js?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8'); ?>" defer></script>
 <script>
 (function () {
     function bd(iso) {
@@ -152,11 +174,24 @@ foreach ($rows as $r) {
     }
     var add = document.getElementById('blAdd');
     if (add) add.addEventListener('click', function () { open('blCreate'); });
+    document.querySelectorAll('[data-bl-topup]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var idEl = document.getElementById('blTopupLoanId');
+            var who = document.getElementById('blTopupWho');
+            if (idEl) idEl.value = btn.getAttribute('data-loan-id') || '';
+            if (who) who.textContent = (btn.getAttribute('data-loan-name') || 'চলমান ঋণ') + ' — নতুন টাকা নিন।';
+            open('blTopup');
+        });
+    });
     document.querySelectorAll('[data-close]').forEach(function (b) {
         b.addEventListener('click', function () { shut(b.closest('.bl-modal')); });
     });
     document.querySelectorAll('.bl-modal').forEach(function (modal) {
         modal.addEventListener('click', function (ev) { if (ev.target === modal) shut(modal); });
+    });
+    document.querySelectorAll('.bl-modal input[type="date"]').forEach(function (input) {
+        input.addEventListener('change', function () { paintDate(input); });
+        paintDate(input);
     });
 })();
 </script>

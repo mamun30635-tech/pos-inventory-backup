@@ -367,3 +367,44 @@ if (!function_exists('ame_purchase_post_commit_supplier_ledger')) {
         }
     }
 }
+
+if (!function_exists('ame_dual_role_mirror_supplier_cash')) {
+    /**
+     * লিংকড পার্টিকে সাপ্লায়ার পেমেন্ট/বাতিল কাস্টমার লেজারে একবারই বসে।
+     * একই রেফারেন্স থাকলে দ্বিতীয় সারি হয় না। পুরনো সারি মোছা হয় না।
+     */
+    function ame_dual_role_mirror_supplier_cash($db, int $supplier_id, string $ref_no, float $amount, bool $shop_paid, string $description, string $txn_date = ''): void
+    {
+        if (!($db instanceof mysqli) || $supplier_id <= 0) {
+            return;
+        }
+        $amount = round($amount, 2);
+        $ref_no = substr(trim($ref_no), 0, 80);
+        if ($amount <= 0.009 || $ref_no === '') {
+            return;
+        }
+        $ledgerFile = dirname(__DIR__) . '/modules/customers/customer_ledger_functions.php';
+        if ((!function_exists('add_ledger_entry') || !function_exists('ame_party_linked_customer_id')) && is_file($ledgerFile)) {
+            require_once $ledgerFile;
+        }
+        $customerId = function_exists('ame_party_linked_customer_id')
+            ? (int)ame_party_linked_customer_id($db, $supplier_id)
+            : ame_dual_role_customer_id($db, $supplier_id);
+        if ($customerId <= 0) {
+            return;
+        }
+        if (!function_exists('add_ledger_entry')) {
+            return;
+        }
+        if (function_exists('ame_ledger_ref_exists') && ame_ledger_ref_exists($db, $customerId, $ref_no)) {
+            return;
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $txn_date)) {
+            $txn_date = date('Y-m-d');
+        }
+        $debit = $shop_paid ? $amount : 0.0;
+        $credit = $shop_paid ? 0.0 : $amount;
+        $module = $shop_paid ? 'সাপ্লায়ার পেমেন্ট' : 'পেমেন্ট বাতিল';
+        add_ledger_entry($db, $customerId, $module, $ref_no, $description, $debit, $credit, $txn_date);
+    }
+}

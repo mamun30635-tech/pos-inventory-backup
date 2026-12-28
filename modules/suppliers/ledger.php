@@ -1,10 +1,21 @@
-<?php 
-if (!empty($_SERVER['DOCUMENT_ROOT']) && is_file($_SERVER['DOCUMENT_ROOT'] . '/ame_if_boot.php')) { require_once $_SERVER['DOCUMENT_ROOT'] . '/ame_if_boot.php'; }
+<?php
+if (!empty($_SERVER['DOCUMENT_ROOT']) && is_file($_SERVER['DOCUMENT_ROOT'] . '/ame_if_boot.php')) {
+    require_once $_SERVER['DOCUMENT_ROOT'] . '/ame_if_boot.php';
+}
 require_once '../../includes/config.php';
 require_once '../../includes/purchase_functions.php';
+require_once '../customers/customer_ledger_functions.php';
 ensure_purchase_schema($db);
 
+if (!function_exists('ame_pair')) {
+    function ame_pair(string $bn, string $en): string
+    {
+        return '<span class="ame-pair"><strong>' . htmlspecialchars($bn, ENT_QUOTES, 'UTF-8') . '</strong><em>' . htmlspecialchars($en, ENT_QUOTES, 'UTF-8') . '</em></span>';
+    }
+}
+
 $sup_id = (int)($_GET['id'] ?? 0);
+$ame_body_class = 'ame-customer-ledger ame-supplier-ledger';
 
 if ($sup_id <= 0) {
     if (!function_exists('ame_supplier_live_sql')) {
@@ -12,162 +23,285 @@ if ($sup_id <= 0) {
     }
     ame_supplier_schema_boot($db);
     $live = ame_supplier_live_sql($db);
-    $pick_stmt = $db->query("SELECT id, name, phone, address, total_due FROM suppliers WHERE {$live} ORDER BY name ASC LIMIT 500");
+    $pick_stmt = $db->query("SELECT id, name, phone, total_due FROM suppliers WHERE {$live} ORDER BY name ASC LIMIT 500");
     $pick_list = $pick_stmt ? $pick_stmt->fetch_all(MYSQLI_ASSOC) : [];
+    include '../../partials/header.php';
     ?>
-    <!DOCTYPE html>
-    <html lang="bn">
-    <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>সাপ্লায়ার লেজার — সাপ্লায়ার বাছাই করুন</title>
-    <link rel="stylesheet" href="/assets/css/theme.css">
-    <style>
-        body { font-family: sans-serif; background: #ffffff; padding:15px; margin:0; color: var(--pos-c-333333, #333); }
-        .card { background: var(--pos-c-ffffff, #fff); border-radius:10px; padding:18px; box-shadow:0 2px 8px var(--pos-rgba-black-08, rgba(0,0,0,0.08)); max-width:600px; margin:0 auto; }
-        input[type=text] { width:100%; box-sizing:border-box; padding:12px; border:1.5px solid var(--pos-c-cfe3f7, #cfe3f7); border-radius:8px; margin-bottom:14px; font-size:14px; }
-        .row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--pos-c-eeeeee, #eee); cursor:pointer; color: var(--pos-c-333333, #333); }
-        .row b { color: var(--dark-blue, #0B1E4D); }
-        .bal { color: var(--brand-danger, #D32F2F); font-weight:700; font-size:13px; }
-        .empty-msg { color: var(--pos-c-888888, #888); text-align:center; padding:20px 0; }
-    </style>
-
-</head>
-    <body>
-        <div class="card">
-            <h3 style="margin-top:0; color: var(--dark-blue, #0B1E4D);">📒 সাপ্লায়ার লেজার — সাপ্লায়ার বাছাই করুন</h3>
-            <input type="text" id="searchBox" placeholder="নাম বা ফোন নম্বর দিয়ে খুঁজুন..." autocomplete="off">
-            <div id="resultsList"></div>
-            <div id="emptyMsg" class="empty-msg" style="display:none;">কোনো সাপ্লায়ার পাওয়া যায়নি।</div>
-            <a href="list.php" style="display:block; text-align:center; margin-top:16px; color: var(--pos-c-666666, #666);">⬅️ ফিরে যান</a>
-        </div>
-        <script>
-            const AME_ALL_SUPPLIERS = <?php echo json_encode(array_map(function ($p) {
-                return ['id' => (int)$p['id'], 'name' => $p['name'], 'phone' => $p['phone'] ?? '', 'balance' => (float)$p['total_due']];
-            }, $pick_list), JSON_UNESCAPED_UNICODE); ?>;
-            const searchBox = document.getElementById('searchBox');
-            const resultsList = document.getElementById('resultsList');
-            const emptyMsg = document.getElementById('emptyMsg');
-            function renderRows(list) {
-                resultsList.innerHTML = '';
-                emptyMsg.style.display = list.length === 0 ? 'block' : 'none';
-                list.slice(0, 100).forEach(function (c) {
-                    const row = document.createElement('div');
-                    row.className = 'row';
-                    row.innerHTML = '<span><b>' + c.name + '</b><br><small>' + (c.phone || '—') + '</small></span><span class="bal">' + c.balance.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ৳</span>';
-                    row.addEventListener('click', function () { window.location.href = 'ledger.php?id=' + c.id; });
-                    resultsList.appendChild(row);
-                });
-            }
-            searchBox.addEventListener('input', function () {
-                const q = this.value.trim().toLowerCase();
-                if (q === '') { renderRows(AME_ALL_SUPPLIERS); return; }
-                renderRows(AME_ALL_SUPPLIERS.filter(function (c) {
-                    return c.name.toLowerCase().includes(q) || (c.phone || '').includes(q);
-                }));
-            });
-            renderRows(AME_ALL_SUPPLIERS);
-        </script>
-    </body>
-    </html>
+<link rel="stylesheet" href="/assets/css/cust-desk.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.64', ENT_QUOTES, 'UTF-8'); ?>">
+<div class="cdesk-wrap">
+  <header class="cdesk-mast">
+    <p class="cdesk-kicker"><?php echo ame_pair('সম্পূর্ণ স্টেটমেন্ট', 'Full statement'); ?></p>
+    <h1><?php echo ame_pair('সাপ্লায়ার বাছুন', 'Choose a supplier'); ?></h1>
+    <p><?php echo ame_pair('লেজারে তারিখ, রেফারেন্স, বিবরণ, ডেবিট, ক্রেডিট ও রানিং ব্যালেন্স থাকে।', 'The ledger shows date, reference, description, debit, credit and running balance.'); ?></p>
+  </header>
+  <section class="cdesk-card">
+    <input class="cdesk-search" type="search" id="stSearch" placeholder="নাম বা ফোন · name or phone" autocomplete="off">
+    <div id="stList">
+      <?php foreach ($pick_list as $c):
+          $name = function_exists('ame_clean_display_text') ? ame_clean_display_text((string)$c['name']) : (string)$c['name'];
+          $due = (float)($c['total_due'] ?? 0);
+      ?>
+      <a class="cdesk-row" href="ledger.php?id=<?php echo (int)$c['id']; ?>" data-q="<?php echo htmlspecialchars(strtolower($name . ' ' . ($c['phone'] ?? '')), ENT_QUOTES, 'UTF-8'); ?>">
+        <span>
+          <b><?php echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?></b><br>
+          <small><?php echo htmlspecialchars((string)($c['phone'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></small>
+        </span>
+        <?php if ($due > 0.009): ?>
+          <span class="cdesk-due"><?php echo ame_pair('দেনা', 'Payable'); ?> ৳<?php echo number_format($due, 2); ?></span>
+        <?php elseif ($due < -0.009): ?>
+          <span class="cdesk-held"><?php echo ame_pair('অগ্রিম', 'Advance'); ?> ৳<?php echo number_format(abs($due), 2); ?></span>
+        <?php else: ?>
+          <span>৳0.00</span>
+        <?php endif; ?>
+      </a>
+      <?php endforeach; ?>
+    </div>
+    <p class="cdesk-empty" id="stEmpty" hidden><?php echo ame_pair('কোনো সাপ্লায়ার মিলছে না।', 'No supplier matches.'); ?></p>
+  </section>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('stSearch');
+  var list = document.getElementById('stList');
+  var empty = document.getElementById('stEmpty');
+  if (!box || !list) return;
+  box.addEventListener('input', function () {
+    var q = box.value.trim().toLowerCase();
+    var n = 0;
+    list.querySelectorAll('.cdesk-row').forEach(function (row) {
+      var ok = !q || (row.getAttribute('data-q') || '').indexOf(q) !== -1;
+      row.hidden = !ok;
+      if (ok) n++;
+    });
+    if (empty) empty.hidden = n > 0;
+  });
+})();
+</script>
     <?php
-    exit();
+    include '../../partials/footer.php';
+    return;
 }
 
-$ame_body_class = 'ame-supplier-ledger';
-include '../../partials/header.php'; 
-$sup_stmt = $db->prepare("SELECT * FROM suppliers WHERE id = ?");
-$sup_stmt->bind_param("i", $sup_id);
+include '../../partials/header.php';
+
+$sup_stmt = $db->prepare('SELECT * FROM suppliers WHERE id = ?');
+$sup_stmt->bind_param('i', $sup_id);
 $sup_stmt->execute();
 $sup_info = $sup_stmt->get_result()->fetch_assoc();
+$sup_stmt->close();
+if (!$sup_info) {
+    echo '<div class="cdesk-wrap"><p class="cdesk-empty">সাপ্লায়ার পাওয়া যায়নি। / Supplier not found.</p></div>';
+    include '../../partials/footer.php';
+    return;
+}
 
-$ledger_rows = ame_supplier_ledger_rows($db, $sup_id);
-$due_now = $ledger_rows ? (float)$ledger_rows[0]['_bal'] : 0.0;
+$today = date('Y-m-d');
+$from = trim((string)($_GET['from'] ?? ''));
+$to = trim((string)($_GET['to'] ?? ''));
+if ($from !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) {
+    $from = '';
+}
+if ($to !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
+    $to = '';
+}
+if ($from !== '' && $to !== '' && $from > $to) {
+    [$from, $to] = [$to, $from];
+}
 
+$linked_customer_id = function_exists('ame_party_linked_customer_id')
+    ? ame_party_linked_customer_id($db, $sup_id)
+    : 0;
+if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
+    $statement = ame_party_unified_statement($db, $linked_customer_id, $sup_id, $from, $to, 'supplier');
+} else {
+    $statement = ame_supplier_only_statement($db, $sup_id, $from, $to);
+}
+$entries = $statement['rows'];
+$period_label = 'শুরু থেকে আজ';
+if ($from !== '' && $to !== '') {
+    $period_label = $from . ' — ' . $to;
+} elseif ($from !== '') {
+    $period_label = $from . ' থেকে';
+} elseif ($to !== '') {
+    $period_label = $to . ' পর্যন্ত';
+}
+
+$total_bill = (float)$statement['total_charges'];
+$total_dep = (float)$statement['total_payments'];
+$opening = (float)($statement['opening'] ?? 0);
+$period_close = (float)($statement['period_closing'] ?? $statement['current_balance']);
+$live_bal = (float)($statement['live_balance'] ?? $statement['current_balance']);
+$held = (float)($statement['held'] ?? 0);
+$due = $live_bal > 0.009 ? $live_bal : 0.0;
+$period_due = (float)($statement['remaining_due'] ?? 0);
+$period_adv = (float)($statement['advance'] ?? 0);
+$formula = (string)($statement['formula'] ?? '');
+$name = function_exists('ame_clean_display_text') ? ame_clean_display_text((string)($sup_info['name'] ?? '')) : (string)($sup_info['name'] ?? '');
 $shop = function_exists('shop_name') ? shop_name() : 'APONSHOP';
+$phone = trim((string)($sup_info['phone'] ?? ''));
 $shop_addr = function_exists('shop_address') ? shop_address() : '';
 $shop_ph = function_exists('shop_phone') ? shop_phone() : '';
+$ame_taka = static function (float $n): string {
+    $sign = $n < -0.009 ? '−' : '';
+    return $sign . '৳' . number_format(abs($n), 2);
+};
+$remain_label = $held > 0 ? 'বর্তমান অগ্রিম / Live advance' : ($due > 0 ? 'বর্তমান দেনা / Live payable' : 'বর্তমান ব্যালেন্স / Live balance');
+$remain_amt = $held > 0 ? $held : $due;
 $ame_slip = [
     'target' => '#ame-slip',
-    'file' => 'supplier-ledger-' . $sup_id,
-    'title' => $shop . ' · ' . ame_l('সাপ্লায়ার লেজার', 'Supplier ledger'),
+    'file' => 'supplier-ledger-' . $sup_id . '-' . $from . '-to-' . $to,
+    'title' => $shop . ' · ' . $name,
     'text' => implode("\n", array_filter([
         $shop,
-        ame_l('সাপ্লায়ার লেজার', 'Supplier ledger'),
-        (string) ($sup_info['name'] ?? ''),
-        ame_l('বর্তমান বকেয়া', 'Current due') . ': ৳' . number_format(abs($due_now), 2),
+        'সাপ্লায়ার লেজার / Supplier ledger',
+        $name,
+        $phone !== '' ? $phone : null,
+        $period_label,
+        'সাবেক: ' . $ame_taka($opening),
+        $remain_label . ': ৳' . number_format($remain_amt, 2),
     ])),
     'shop' => $shop,
+    'links' => [
+        [
+            'href' => 'ledger.php',
+            'html' => ame_pair('অন্য সাপ্লায়ার', 'Another supplier'),
+            'ghost' => true,
+        ],
+        [
+            'href' => 'pay.php?id=' . $sup_id,
+            'html' => ame_pair('পেমেন্ট প্রদান', 'Pay supplier'),
+            'ghost' => false,
+        ],
+        [
+            'href' => 'statement.php?id=' . $sup_id,
+            'html' => ame_pair('স্টেটমেন্ট', 'Statement'),
+            'ghost' => true,
+        ],
+    ],
 ];
 ?>
+<link rel="stylesheet" href="/assets/css/cust-desk.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.64', ENT_QUOTES, 'UTF-8'); ?>">
+<div class="cdesk-wrap">
+  <form class="cdesk-card no-print" method="get" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+    <input type="hidden" name="id" value="<?php echo (int)$sup_id; ?>">
+    <label class="cdesk-field">
+      <span><?php echo ame_pair('শুরু', 'From'); ?></span>
+      <input type="date" name="from" value="<?php echo htmlspecialchars($from, ENT_QUOTES, 'UTF-8'); ?>">
+    </label>
+    <label class="cdesk-field">
+      <span><?php echo ame_pair('শেষ', 'To'); ?></span>
+      <input type="date" name="to" value="<?php echo htmlspecialchars($to, ENT_QUOTES, 'UTF-8'); ?>">
+    </label>
+    <button type="submit" class="cdesk-btn"><?php echo ame_pair('ফিল্টার', 'Filter'); ?></button>
+  </form>
 
-<div class="ame-sup-ledger-page" style="padding: 15px;">
-    <?php include '../../partials/customer_slip_share.php'; ?>
-    <div id="ame-slip">
-    <div class="wdr-shop-head" style="text-align:center;">
-      <p style="margin:0;font-size:18px;font-weight:800;color: var(--dark-blue, #0B1E4D);"><?php echo htmlspecialchars($shop, ENT_QUOTES, 'UTF-8'); ?></p>
-      <?php if ($shop_addr !== ''): ?><p style="margin:2px 0 0;font-size:12px;color: var(--pos-c-555555, #555);"><?php echo htmlspecialchars($shop_addr, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
-      <?php if ($shop_ph !== ''): ?><p style="margin:2px 0 0;font-size:12px;color: var(--pos-c-555555, #555);"><?php echo ame_l('ফোন', 'Phone'); ?>: <?php echo htmlspecialchars($shop_ph, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
-    </div>
-    <div class="card" style="background:#ffffff; color:#0B1E4D; margin-bottom: 15px; border:1px solid #d6deea;">
-        <h3 style="margin:0;"><?php echo htmlspecialchars($sup_info['name'] ?? ''); ?></h3>
-        <p style="margin:5px 0 0 0;">
-            <?php if ($due_now > 0.009): ?>
-                মোট বকেয়া: <span style="color:#b91c1c; font-weight:bold;"><?php echo number_format($due_now, 2); ?> ৳</span>
-            <?php elseif ($due_now < -0.009): ?>
-                অগ্রিম: <span style="color:#0e8f52; font-weight:bold;"><?php echo number_format(abs($due_now), 2); ?> ৳</span>
+  <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>
+  <div class="ame-slip-statement" id="ame-slip">
+  <div class="wdr-shop-head" style="text-align:center;">
+    <p style="margin:0;font-size:18px;font-weight:800;color:#0B1E4D;"><?php echo htmlspecialchars($shop, ENT_QUOTES, 'UTF-8'); ?></p>
+    <?php if ($shop_addr !== ''): ?><p style="margin:2px 0 0;font-size:12px;color:#555;"><?php echo htmlspecialchars($shop_addr, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
+    <?php if ($shop_ph !== ''): ?><p style="margin:2px 0 0;font-size:12px;color:#555;"><?php echo ame_pair('ফোন', 'Phone'); ?>: <?php echo htmlspecialchars($shop_ph, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
+  </div>
+  <header class="cdesk-mast">
+    <p class="cdesk-kicker"><?php echo ame_pair('সাপ্লায়ার লেজার', 'Supplier ledger'); ?></p>
+    <h1><?php echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?></h1>
+    <p><?php echo htmlspecialchars($period_label, ENT_QUOTES, 'UTF-8'); ?></p>
+    <p><?php echo $phone !== '' ? htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') : ''; ?></p>
+    <p><?php echo ame_pair('সাবেক + ডেবিট − ক্রেডিট = এই সময়কালের মোট। সর্বশেষ লেনদেন উপরে। ডানদিকে সেই সারির রানিং।', 'Opening + debit − credit = period total. Newest transaction on top. Running on the right is that row.'); ?></p>
+    <?php if ($linked_customer_id > 0): ?>
+    <p><?php echo ame_pair('এই পার্টি কাস্টমার ও সাপ্লায়ার দুই ভূমিকাতেই যুক্ত। দুই লেজারে একই লেনদেন ও একই নিট হিসাব।', 'This party is both customer and supplier. Both ledgers show the same entries and the same net.'); ?>
+      <a href="/modules/customers/ledger.php?id=<?php echo (int)$linked_customer_id; ?>"><?php echo ame_pair('কাস্টমার লেজার', 'Customer ledger'); ?></a>
+    </p>
+    <?php endif; ?>
+  </header>
+
+  <div class="cdesk-stats">
+    <article>
+      <span><?php echo ame_pair('সাবেক ব্যালেন্স', 'Opening'); ?></span>
+      <b><?php echo $ame_taka($opening); ?></b>
+    </article>
+    <article class="is-out">
+      <span><?php echo ame_pair('মোট ডেবিট', 'Total debit'); ?></span>
+      <b>৳<?php echo number_format($total_bill, 2); ?></b>
+    </article>
+    <article class="is-in">
+      <span><?php echo ame_pair('মোট ক্রেডিট', 'Total credit'); ?></span>
+      <b>৳<?php echo number_format($total_dep, 2); ?></b>
+    </article>
+    <article class="<?php echo $period_adv > 0.009 ? 'is-left' : ($period_due > 0.009 ? 'is-due' : ''); ?>">
+      <span><?php echo $period_adv > 0.009
+        ? ame_pair('অগ্রিম', 'Advance')
+        : ($period_due > 0.009 ? ame_pair('অবশিষ্ট দেনা', 'Remaining payable') : ame_pair('হিসাব সমান', 'Settled')); ?></span>
+      <b><?php echo $ame_taka($period_close); ?></b>
+    </article>
+    <?php if (abs($live_bal - $period_close) > 0.009): ?>
+    <article class="<?php echo $held > 0.009 ? 'is-left' : ''; ?>">
+      <span><?php echo ame_pair('বর্তমান লেজার', 'Live ledger'); ?></span>
+      <b><?php echo $ame_taka($live_bal); ?></b>
+    </article>
+    <?php endif; ?>
+  </div>
+  <?php if ($formula !== ''): ?>
+    <p class="cdesk-formula"><?php echo htmlspecialchars($formula, ENT_QUOTES, 'UTF-8'); ?></p>
+  <?php endif; ?>
+
+  <div class="cdesk-table-wrap">
+    <table class="cdesk-table">
+      <thead>
+        <tr>
+          <th><?php echo ame_pair('তারিখ ও সময়', 'Date and time'); ?></th>
+          <th><?php echo ame_pair('রেফারেন্স', 'Reference'); ?></th>
+          <th><?php echo ame_pair('বিবরণ', 'Description'); ?></th>
+          <th class="num"><?php echo ame_pair('ডেবিট', 'Debit'); ?></th>
+          <th class="num"><?php echo ame_pair('ক্রেডিট', 'Credit'); ?></th>
+          <th class="num"><?php echo ame_pair('রানিং ব্যালেন্স', 'Running Balance'); ?></th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php if (!$entries): ?>
+          <tr><td colspan="6" class="cdesk-empty"><?php echo ame_pair('কোনো লেনদেন নেই।', 'No transactions yet.'); ?></td></tr>
+        <?php else: foreach ($entries as $e):
+            $desc = function_exists('ame_party_ledger_caption') ? ame_party_ledger_caption($e) : (string)($e['description'] ?? '');
+            $ref = trim((string)($e['ref_no'] ?? ''));
+            $debit = (float)($e['debit'] ?? 0);
+            $credit = (float)($e['credit'] ?? 0);
+            $when = (string)($e['txn_date'] ?? '');
+            if (!empty($e['created_at'])) {
+                $clock = strtotime((string)$e['created_at']);
+                if ($clock) {
+                    $when .= ' ' . date('H:i', $clock);
+                }
+            }
+            $href = is_array($e['memo_href'] ?? null) ? $e['memo_href'] : [];
+        ?>
+        <tr>
+          <td><?php echo htmlspecialchars($when, ENT_QUOTES, 'UTF-8'); ?></td>
+          <td>
+            <?php if (!empty($href['view'])): ?>
+              <a href="<?php echo htmlspecialchars((string)$href['view'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($ref !== '' ? $ref : 'মেমো', ENT_QUOTES, 'UTF-8'); ?></a>
             <?php else: ?>
-                ব্যালেন্স সমান
+              <?php echo htmlspecialchars($ref !== '' ? $ref : '—', ENT_QUOTES, 'UTF-8'); ?>
             <?php endif; ?>
-        </p>
-    </div>
-    <div class="card ame-ledger-master" style="padding: 0; overflow-x: auto; background: var(--pos-c-ffffff, white);">
-        <table style="width:100%; border-collapse: collapse; text-align:left; font-size:13px;">
-            <thead>
-                <tr style="background:#ffffff; color:#0B3A82;">
-                    <th style="padding:12px; color:#0B3A82;"><?php echo ame_l('তারিখ', 'Date'); ?></th>
-                    <th style="padding:12px; text-align:center; color:#0B3A82;"><?php echo ame_l('মেমো নং', 'Memo No'); ?></th>
-                    <th style="padding:12px; color:#0B3A82;"><?php echo ame_l('বিবরণ', 'Description'); ?></th>
-                    <th style="padding:12px; text-align:right; color:#0B3A82;"><?php echo ame_l('ডেবিট', 'Debit'); ?></th>
-                    <th style="padding:12px; text-align:right; color:#0B3A82;"><?php echo ame_l('ক্রেডিট', 'Credit'); ?></th>
-                    <th style="padding:12px; text-align:right; color:#0B3A82;"><?php echo ame_l('রানিং ব্যালেন্স', 'Running Balance'); ?></th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (!$ledger_rows): ?>
-                <tr><td colspan="6" style="padding:20px; text-align:center; color: var(--pos-c-64748b, #64748b);"><?php echo ame_l('এখনো কোনো লেনদেন নেই।', 'No transactions yet.'); ?></td></tr>
-                <?php else: foreach ($ledger_rows as $row):
-                    $ame_kind = (string)($row['kind'] ?? '');
-                    $ame_amt = (float)$row['amount'];
-                    $ame_debit = (!empty($row['_plus']) || in_array($ame_kind, ['purchase', 'opening', 'reversal'], true)) ? $ame_amt : 0.0;
-                    $ame_credit = (!empty($row['_minus']) || in_array($ame_kind, ['payment', 'return', 'adjustment'], true)) ? $ame_amt : 0.0;
-                    if ($ame_kind === 'reversal') {
-                        $ame_debit = $ame_amt;
-                        $ame_credit = 0.0;
-                    }
-                ?>
-                <tr style="border-bottom: 1px solid var(--pos-c-eeeeee, #eee);">
-                    <td style="padding:12px;"><?php echo date('d-m-Y', strtotime($row['created_at'])); ?></td>
-                    <td style="padding:12px; text-align:center; white-space:nowrap;">
-                        <?php $ame_ledger_memo = trim((string)($row['ref'] ?? $row['ref_no'] ?? '')); ?>
-                        <?php if ($ame_ledger_memo !== ''): ?>
-                            <a href="../purchase/memo_digital.php?memo=<?php echo urlencode($ame_ledger_memo); ?>" style="color: var(--pos-c-1565c0, #1565C0); font-weight:800; text-decoration:underline; font-size:13px;">#<?php echo htmlspecialchars($ame_ledger_memo, ENT_QUOTES, 'UTF-8'); ?></a>
-                            <br>
-                            <a href="../purchase/add.php?edit_memo=<?php echo urlencode($ame_ledger_memo); ?>" style="color: var(--pos-c-c62828, #C62828); font-weight:700; text-decoration:none; font-size:11px;"><?php echo ame_l('✏️ এডিট', '✏️ Edit'); ?></a>
-                        <?php else: ?>
-                            —
-                        <?php endif; ?>
-                    </td>
-                    <td style="padding:12px;"><?php echo htmlspecialchars($row['note'] ?? ''); ?></td>
-                    <td style="padding:12px; text-align:right; font-weight:800; color:#9a3412;"><?php echo ame_statement_signed_amount($ame_debit, '+'); ?></td>
-                    <td style="padding:12px; text-align:right; color:#0B6B3A; font-weight:800;"><?php echo ame_statement_signed_amount($ame_credit, '-'); ?></td>
-                    <td style="padding:12px; text-align:right; font-weight:800; color:#0B3A82;"><?php echo number_format((float)$row['_bal'], 2); ?></td>
-                </tr>
-                <?php endforeach; endif; ?>
-            </tbody>
-        </table>
-    </div>
-    </div>
-    <a href="list.php" class="btn-success" style="display:block; text-align:center; margin-top:15px; text-decoration:none; background:var(--dark-blue);">ফিরে যান</a>
+          </td>
+          <td><?php echo htmlspecialchars($desc !== '' ? $desc : '—', ENT_QUOTES, 'UTF-8'); ?></td>
+          <td class="num bill"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount($debit, '+') : number_format($debit, 2); ?></td>
+          <td class="num dep"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount($credit, '-') : number_format($credit, 2); ?></td>
+          <td class="num"><?php echo number_format((float)$e['running_balance'], 2); ?></td>
+        </tr>
+        <?php endforeach; endif; ?>
+      </tbody>
+      <?php if ($entries): ?>
+      <tfoot>
+        <tr>
+          <td colspan="3"><?php echo ame_pair('সর্বমোট', 'Totals'); ?></td>
+          <td class="num bill"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount((float)$statement['period_debit'], '+') : number_format((float)$statement['period_debit'], 2); ?></td>
+          <td class="num dep"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount((float)$statement['period_credit'], '-') : number_format((float)$statement['period_credit'], 2); ?></td>
+          <td class="num"><?php echo $ame_taka($period_close); ?></td>
+        </tr>
+      </tfoot>
+      <?php endif; ?>
+    </table>
+  </div>
+  </div>
 </div>
 <?php include '../../partials/footer.php'; ?>

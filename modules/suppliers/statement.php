@@ -114,6 +114,35 @@ $sheet_all = function_exists('ame_supplier_statement_sheet')
     ? ame_supplier_statement_sheet($book)
     : array_reverse($book['rows']);
 
+require_once __DIR__ . '/../customers/customer_ledger_functions.php';
+$linked_customer_id = function_exists('ame_party_linked_customer_id')
+    ? ame_party_linked_customer_id($db, $sup_id)
+    : 0;
+if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
+    $unified = ame_party_unified_statement($db, $linked_customer_id, $sup_id, '', '', 'supplier');
+    $closing = (float)$unified['live_balance'];
+    $supplier_total = round($closing, 2);
+    $sheet_all = [];
+    foreach (array_reverse($unified['rows']) as $urow) {
+        $sheet_all[] = [
+            'memo_no' => (string)($urow['ref_no'] ?? ''),
+            'txn_at' => (string)($urow['created_at'] ?? $urow['txn_date'] ?? ''),
+            'plus' => (float)($urow['debit'] ?? 0),
+            'minus' => (float)($urow['credit'] ?? 0),
+            'kind' => (string)($urow['module_type'] ?? ''),
+            'note' => function_exists('ame_party_ledger_caption')
+                ? ame_party_ledger_caption($urow)
+                : (string)($urow['description'] ?? ''),
+            'ref_no' => (string)($urow['ref_no'] ?? ''),
+            'previous' => (float)($urow['previous'] ?? 0),
+            'total' => (float)($urow['running_balance'] ?? 0),
+            'settlement_id' => 0,
+            'ledger_id' => 0,
+            'return_id' => 0,
+        ];
+    }
+}
+
 $rows = [];
 foreach ($sheet_all as $row) {
     $day = substr((string)($row['txn_at'] ?? $row['created_at'] ?? ''), 0, 10);
@@ -128,7 +157,7 @@ foreach ($sheet_all as $row) {
 
 $opening_show = $rows !== []
     ? (float)$rows[0]['previous']
-    : (float)$book['opening'];
+    : (float)($linked_customer_id > 0 ? ($unified['opening'] ?? $closing) : $book['opening']);
 $closing_show = $rows !== [] ? (float)$rows[count($rows) - 1]['total'] : $closing;
 $purch_show = 0.0;
 $pay_show = 0.0;
@@ -399,8 +428,8 @@ include '../../partials/header.php';
                         <th>মেমো</th>
                         <th>তারিখ</th>
                         <th class="r">সাবেক</th>
-                        <th class="r">ক্রয় (+)</th>
-                        <th class="r">পরিশোধ (−)</th>
+                        <th class="r"><?php echo !empty($linked_customer_id) ? 'ডেবিট (+)' : 'ক্রয় (+)'; ?></th>
+                        <th class="r"><?php echo !empty($linked_customer_id) ? 'ক্রেডিট (−)' : 'পরিশোধ (−)'; ?></th>
                         <th class="r">মোট</th>
                     </tr>
                 </thead>
@@ -438,6 +467,11 @@ include '../../partials/header.php';
                             $share_href = $view_href . '&do=share';
                         }
                         $kind_bn = $kind_label[$kind] ?? '';
+                        if ($kind_bn === '' && $kind !== '') {
+                            $kind_bn = function_exists('ame_party_ledger_caption')
+                                ? ame_party_ledger_caption(['module_type' => $kind, 'description' => ''])
+                                : $kind;
+                        }
                     ?>
                     <tr class="sst-row<?php echo $view_href !== '' ? ' sst-row-open' : ''; ?><?php echo $idx === 0 ? ' sst-newest' : ''; ?>"<?php if ($view_href !== ''): ?> data-href="<?php echo htmlspecialchars($view_href, ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>>
                         <td class="memo">

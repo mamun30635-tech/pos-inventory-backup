@@ -120,7 +120,7 @@ if ($id <= 0) {
     return;
 }
 
-$custStmt = $db->prepare('SELECT id, customer_code, name, phone, address, receivable_balance, purged_at FROM customers WHERE id = ?');
+$custStmt = $db->prepare('SELECT * FROM customers WHERE id = ?');
 $custStmt->bind_param('i', $id);
 $custStmt->execute();
 $customer = $custStmt->get_result()->fetch_assoc();
@@ -146,6 +146,12 @@ if ($from !== '' && $to !== '' && $from > $to) {
 }
 
 $statement = ame_customer_statement($db, $id, $from, $to);
+$linked_supplier_id = function_exists('ame_party_linked_supplier_id')
+    ? ame_party_linked_supplier_id($db, $customer)
+    : 0;
+if ($linked_supplier_id > 0 && function_exists('ame_party_unified_statement')) {
+    $statement = ame_party_unified_statement($db, $id, $linked_supplier_id, $from, $to, 'customer');
+}
 $entries = $statement['rows'];
 $customer['receivable_balance'] = $statement['current_balance'];
 $period_label = 'শুরু থেকে আজ';
@@ -307,6 +313,11 @@ $ame_slip = [
       <?php echo !empty($customer['phone']) ? ' · ' . htmlspecialchars((string) $customer['phone'], ENT_QUOTES, 'UTF-8') : ''; ?>
     </p>
     <p><?php echo ame_pair('সাবেক + চার্জ − পরিশোধ = এই সময়কালের মোট। সর্বশেষ লেনদেন উপরে। ডানদিকে সেই সারির রানিং। বর্তমান লেজার আলাদা।', 'Opening + charges − payments = period total. Newest transaction on top. Running on the right is that row. Live ledger is separate.'); ?></p>
+    <?php if (!empty($linked_supplier_id)): ?>
+    <p><?php echo ame_pair('এই পার্টি কাস্টমার ও সাপ্লায়ার দুই ভূমিকাতেই যুক্ত। বিক্রয়, ক্রয়, পেমেন্ট ও ফেরত একই খাতায় দেখায়।', 'This party is both customer and supplier. Sales, purchases, payments and returns share one book.'); ?>
+      <a href="/modules/suppliers/ledger.php?id=<?php echo (int)$linked_supplier_id; ?>"><?php echo ame_pair('সাপ্লায়ার লেজার', 'Supplier ledger'); ?></a>
+    </p>
+    <?php endif; ?>
   </header>
 
   <div class="cdesk-stats">
@@ -398,7 +409,12 @@ $ame_slip = [
             <?php endif; ?>
           </td>
           <td<?php echo !empty($e['work_lines']) && is_array($e['work_lines']) ? ' class="cdesk-has-work"' : ''; ?>>
-            <?php echo htmlspecialchars($desc !== '' ? $desc : (string) $e['module_type'], ENT_QUOTES, 'UTF-8'); ?>
+            <?php
+              $caption = function_exists('ame_party_ledger_caption')
+                  ? ame_party_ledger_caption($e)
+                  : ($desc !== '' ? $desc : (string) $e['module_type']);
+              echo htmlspecialchars($caption, ENT_QUOTES, 'UTF-8');
+            ?>
             <?php if (!empty($e['work_lines']) && is_array($e['work_lines'])): ?>
               <div class="cdesk-work">
                 <b><?php echo ame_pair('ইঞ্জিনিয়ার ও কাজের বিল', 'Engineer work'); ?></b>

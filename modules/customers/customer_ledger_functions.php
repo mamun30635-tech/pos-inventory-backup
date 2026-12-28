@@ -1745,3 +1745,456 @@ function ame_customer_reverse_payment($db, int $id, string $reason): void
     }
     $upd->close();
 }
+
+function ame_party_norm_ref(string $ref): string
+{
+    $ref = strtoupper(trim($ref));
+    if (str_starts_with($ref, 'PUR-')) {
+        $ref = substr($ref, 4);
+    }
+    if (str_starts_with($ref, 'SPAY-REV-')) {
+        return $ref;
+    }
+    if (str_starts_with($ref, 'SPAY-')) {
+        $ref = substr($ref, 5);
+    }
+    return $ref;
+}
+
+function ame_party_ledger_caption(array $row): string
+{
+    $desc = trim((string)($row['description'] ?? $row['note'] ?? ''));
+    $key = trim((string)($row['module_type'] ?? $row['kind'] ?? ''));
+    if ($desc !== '' && $desc !== $key) {
+        return $desc;
+    }
+    if ($desc !== '' && preg_match('/[A-Za-z]/', $desc) && !preg_match('/\p{Bengali}/u', $desc)) {
+        $key = $desc;
+    } elseif ($desc !== '') {
+        return $desc;
+    }
+    if ($key === '') {
+        return $desc;
+    }
+    $map = [
+        'purchase' => 'ক্রয়',
+        'payment' => 'পরিশোধ',
+        'opening' => 'প্রারম্ভিক',
+        'return' => 'ফেরত',
+        'adjustment' => 'সমন্বয়',
+        'reversal' => 'বাতিল',
+        'sale' => 'বিক্রয়',
+    ];
+    if (isset($map[$key])) {
+        return $map[$key];
+    }
+    if (function_exists('ame_txn_label')) {
+        $label = trim((string)ame_txn_label($key));
+        if ($label !== '') {
+            return $label;
+        }
+    }
+    return $key;
+}
+
+function ame_party_linked_supplier_id($db, array $customer): int
+{
+    if (!($db instanceof mysqli)) {
+        return 0;
+    }
+    if (!function_exists('ame_dual_role_supplier_id') && is_file(dirname(__DIR__, 2) . '/includes/party_dual_role_sync.php')) {
+        require_once dirname(__DIR__, 2) . '/includes/party_dual_role_sync.php';
+    }
+    $linked = (int)($customer['linked_supplier_id'] ?? 0);
+    if ($linked > 0) {
+        return $linked;
+    }
+    if (function_exists('ame_dual_role_supplier_id')) {
+        return (int)ame_dual_role_supplier_id($db, $customer);
+    }
+    return 0;
+}
+
+function ame_party_linked_customer_id($db, int $supplier_id): int
+{
+    if (!($db instanceof mysqli) || $supplier_id <= 0) {
+        return 0;
+    }
+    if (!function_exists('ame_dual_role_customer_id') && is_file(dirname(__DIR__, 2) . '/includes/party_dual_role_sync.php')) {
+        require_once dirname(__DIR__, 2) . '/includes/party_dual_role_sync.php';
+    }
+    if (function_exists('ame_dual_role_customer_id')) {
+        $cid = (int)ame_dual_role_customer_id($db, $supplier_id);
+        if ($cid > 0) {
+            return $cid;
+        }
+    }
+    $phoneSt = @$db->prepare('SELECT phone FROM suppliers WHERE id = ? LIMIT 1');
+    if (!$phoneSt) {
+        return 0;
+    }
+    $phoneSt->bind_param('i', $supplier_id);
+    $phoneSt->execute();
+    $sup = $phoneSt->get_result()->fetch_assoc();
+    $phoneSt->close();
+    $phone = trim((string)($sup['phone'] ?? ''));
+    if ($phone === '') {
+        return 0;
+    }
+    $custSt = @$db->prepare('SELECT id FROM customers WHERE phone = ? ORDER BY id ASC LIMIT 2');
+    if (!$custSt) {
+        return 0;
+    }
+    $custSt->bind_param('s', $phone);
+    $custSt->execute();
+    $res = $custSt->get_result();
+    $ids = [];
+    if ($res) {
+        while ($row = $res->fetch_assoc()) {
+            $ids[] = (int)($row['id'] ?? 0);
+        }
+    }
+    $custSt->close();
+    return count($ids) === 1 ? $ids[0] : 0;
+}
+
+/**
+ * লিংকড পার্টির এক খাতা। কাস্টমার লেজারই মূল সারি;
+ * সাপ্লায়ার খাতায় যে সারি এখনো কাস্টমার লেজারে নেই, শুধু সেগুলো দেখানোর জন্য যোগ হয়।
+ * ডাটাবেজে নতুন পোস্টেড সারি লেখা হয় না।
+ *
+ * @return array<string,mixed>
+ */
+function ame_party_unified_statement($db, int $customer_id, int $supplier_id, string $from = '', string $to = '', string $perspective = 'customer'): array
+{
+    $statement = ame_customer_statement($db, $customer_id, '', '');
+    $chrono = array_reverse($statement['rows']);
+    $pool = [];
+    foreach ($chrono as $idx => $row) {
+        $ref = ame_party_norm_ref((string)($row['ref_no'] ?? ''));
+        $desc = (string)($row['description'] ?? '');
+        if ($ref === '' && preg_match('/মেমো:\s*([^)]+)/u', $desc, $m)) {
+            $ref = ame_party_norm_ref(trim($m[1]));
+        }
+        $pool[] = [
+            'ref' => $ref,
+            'debit' => round((float)($row['debit'] ?? 0), 2),
+            'credit' => round((float)($row['credit'] ?? 0), 2),
+            'desc' => $desc,
+            'used' => false,
+        ];
+        unset($idx);
+    }
+
+    if ($supplier_id > 0) {
+        $purchaseFile = dirname(__DIR__, 2) . '/includes/purchase_functions.php';
+        if (!function_exists('ame_supplier_ledger_rows') && is_file($purchaseFile)) {
+            require_once $purchaseFile;
+        }
+        if (function_exists('ame_supplier_ledger_rows')) {
+            $supplier_rows = array_reverse(ame_supplier_ledger_rows($db, $supplier_id));
+            foreach ($supplier_rows as $srow) {
+                $kind = (string)($srow['kind'] ?? '');
+                if ($kind === 'opening' && $chrono !== []) {
+                    continue;
+                }
+                $ref_raw = trim((string)($srow['ref_no'] ?? $srow['ref'] ?? ''));
+                $ref = ame_party_norm_ref($ref_raw);
+                $plus = round((float)($srow['plus'] ?? $srow['debit'] ?? 0), 2);
+                $minus = round((float)($srow['minus'] ?? $srow['credit'] ?? 0), 2);
+                if ($plus <= 0.009 && $minus <= 0.009) {
+                    $amount = round((float)($srow['amount'] ?? 0), 2);
+                    if (!empty($srow['_plus'])) {
+                        $plus = $amount;
+                    } elseif (!empty($srow['_minus'])) {
+                        $minus = $amount;
+                    }
+                }
+                if ($plus <= 0.009 && $minus <= 0.009) {
+                    continue;
+                }
+                $wantDebit = $minus;
+                $wantCredit = $plus;
+                $note = (string)($srow['note'] ?? '');
+                $matched = false;
+                foreach ($pool as &$slot) {
+                    if (!empty($slot['used'])) {
+                        continue;
+                    }
+                    $sameSide = ($wantDebit > 0.009 && abs($slot['debit'] - $wantDebit) <= 0.02)
+                        || ($wantCredit > 0.009 && abs($slot['credit'] - $wantCredit) <= 0.02);
+                    if (!$sameSide) {
+                        continue;
+                    }
+                    $refHit = $ref !== '' && $slot['ref'] !== '' && $slot['ref'] === $ref;
+                    $noteHit = $note !== '' && $slot['desc'] !== '' && (
+                        str_contains($slot['desc'], $note) || str_contains($note, $slot['desc'])
+                    );
+                    $memoHit = $ref !== '' && $slot['desc'] !== '' && str_contains($slot['desc'], $ref);
+                    if ($refHit || $noteHit || $memoHit) {
+                        $slot['used'] = true;
+                        $matched = true;
+                        break;
+                    }
+                }
+                unset($slot);
+                if ($matched) {
+                    continue;
+                }
+                $when = (string)($srow['created_at'] ?? $srow['date'] ?? '');
+                $day = substr($when, 0, 10);
+                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day)) {
+                    $day = date('Y-m-d');
+                }
+                $chrono[] = [
+                    'id' => 0,
+                    'txn_date' => $day,
+                    'created_at' => $when,
+                    'module_type' => $kind !== '' ? $kind : 'purchase',
+                    'ref_no' => $ref_raw,
+                    'description' => (string)($srow['note'] ?? ''),
+                    'debit' => $minus,
+                    'credit' => $plus,
+                    'user_label' => '',
+                    'memo_href' => [],
+                    'merged_supplier' => true,
+                ];
+            }
+        }
+    }
+
+    usort($chrono, static function (array $a, array $b): int {
+        $da = (string)($a['txn_date'] ?? '');
+        $dbt = (string)($b['txn_date'] ?? '');
+        if ($da !== $dbt) {
+            return $da <=> $dbt;
+        }
+        $ca = (string)($a['created_at'] ?? '');
+        $cb = (string)($b['created_at'] ?? '');
+        if ($ca !== $cb) {
+            return $ca <=> $cb;
+        }
+        return ((int)($a['id'] ?? 0)) <=> ((int)($b['id'] ?? 0));
+    });
+
+    $running = 0.0;
+    $charges = 0.0;
+    $payments = 0.0;
+    $withdrawals = 0.0;
+    $returns = 0.0;
+    $periodDebit = 0.0;
+    $periodCredit = 0.0;
+    $opening = 0.0;
+    $openingSet = false;
+    $periodClosing = 0.0;
+    $hadPeriod = false;
+    $shown = [];
+    foreach ($chrono as $row) {
+        $debit = round((float)($row['debit'] ?? 0), 2);
+        $credit = round((float)($row['credit'] ?? 0), 2);
+        $prev = $running;
+        $running = round($running + $debit - $credit, 2);
+        $day = (string)($row['txn_date'] ?? '');
+        $inPeriod = true;
+        if ($from !== '' && $day !== '' && $day < $from) {
+            $inPeriod = false;
+        }
+        if ($to !== '' && $day !== '' && $day > $to) {
+            $inPeriod = false;
+        }
+        $row['debit'] = $debit;
+        $row['credit'] = $credit;
+        $row['previous'] = $prev;
+        $row['running_balance'] = $running;
+        $row['description'] = ame_party_ledger_caption($row);
+        if (!$inPeriod) {
+            continue;
+        }
+        if (!$openingSet) {
+            $opening = $prev;
+            $openingSet = true;
+        }
+        $hadPeriod = true;
+        $periodClosing = $running;
+        $periodDebit = round($periodDebit + $debit, 2);
+        $periodCredit = round($periodCredit + $credit, 2);
+        if ($debit > 0.009) {
+            $charges = round($charges + $debit, 2);
+        }
+        if ($credit > 0.009) {
+            $payments = round($payments + $credit, 2);
+        }
+        $shown[] = $row;
+    }
+    if (!$hadPeriod) {
+        $opening = round($running, 2);
+        $periodClosing = round($running, 2);
+    }
+    $shown = array_values(array_reverse($shown));
+    $net = round($running, 2);
+
+    if ($perspective === 'supplier') {
+        foreach ($shown as &$row) {
+            $debit = (float)$row['debit'];
+            $row['debit'] = (float)$row['credit'];
+            $row['credit'] = $debit;
+            $row['running_balance'] = round(-1 * (float)$row['running_balance'], 2);
+            $row['previous'] = round(-1 * (float)$row['previous'], 2);
+        }
+        unset($row);
+        $opening = round(-1 * $opening, 2);
+        $periodClosing = round(-1 * $periodClosing, 2);
+        $net = round(-1 * $net, 2);
+        $swap = $periodDebit;
+        $periodDebit = $periodCredit;
+        $periodCredit = $swap;
+        $swap = $charges;
+        $charges = $payments;
+        $payments = $swap;
+    }
+
+    $money = static function (float $n): string {
+        $sign = $n < -0.009 ? '−' : '';
+        return $sign . '৳' . number_format(abs($n), 2);
+    };
+
+    return [
+        'rows' => $shown,
+        'total_charges' => round($charges, 2),
+        'total_payments' => round($payments, 2),
+        'total_withdrawals' => round($withdrawals, 2),
+        'total_returns' => round($returns, 2),
+        'total_adjustments' => 0.0,
+        'period_debit' => round($periodDebit, 2),
+        'period_credit' => round($periodCredit, 2),
+        'opening' => round($opening, 2),
+        'period_closing' => round($periodClosing, 2),
+        'current_due' => $net > 0.009 ? $net : 0.0,
+        'current_balance' => $net,
+        'live_balance' => $net,
+        'held' => $net < -0.009 ? round(abs($net), 2) : 0.0,
+        'remaining_due' => $periodClosing > 0.009 ? $periodClosing : 0.0,
+        'advance' => $periodClosing < -0.009 ? round(abs($periodClosing), 2) : 0.0,
+        'has_user' => false,
+        'formula' => $money($opening) . ' + ' . $money($periodDebit) . ' − ' . $money($periodCredit) . ' = ' . $money($periodClosing),
+        'newest_first' => true,
+        'linked' => true,
+        'customer_id' => $customer_id,
+        'supplier_id' => $supplier_id,
+    ];
+}
+
+/**
+ * শুধু সাপ্লায়ারের নিজস্ব ক্রয়-খাতা, কাস্টমার লেজারের একই সারির আকারে।
+ *
+ * @return array<string,mixed>
+ */
+function ame_supplier_only_statement($db, int $supplier_id, string $from = '', string $to = ''): array
+{
+    $purchaseFile = dirname(__DIR__, 2) . '/includes/purchase_functions.php';
+    if (!function_exists('ame_supplier_ledger_rows') && is_file($purchaseFile)) {
+        require_once $purchaseFile;
+    }
+    $rows = function_exists('ame_supplier_ledger_rows') ? ame_supplier_ledger_rows($db, $supplier_id) : [];
+    $chrono = array_reverse($rows);
+    $running = 0.0;
+    $charges = 0.0;
+    $payments = 0.0;
+    $periodDebit = 0.0;
+    $periodCredit = 0.0;
+    $opening = 0.0;
+    $openingSet = false;
+    $periodClosing = 0.0;
+    $hadPeriod = false;
+    $shown = [];
+    foreach ($chrono as $srow) {
+        $debit = round((float)($srow['debit'] ?? 0), 2);
+        $credit = round((float)($srow['credit'] ?? 0), 2);
+        if ($debit <= 0.009 && $credit <= 0.009) {
+            $amount = round((float)($srow['amount'] ?? 0), 2);
+            if (!empty($srow['_plus']) || in_array((string)($srow['kind'] ?? ''), ['purchase', 'opening', 'reversal'], true)) {
+                $debit = $amount;
+            } else {
+                $credit = $amount;
+            }
+        }
+        $when = (string)($srow['created_at'] ?? '');
+        $day = substr($when, 0, 10);
+        $prev = $running;
+        $running = round($running + $debit - $credit, 2);
+        $inPeriod = true;
+        if ($from !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) && $day < $from) {
+            $inPeriod = false;
+        }
+        if ($to !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) && $day > $to) {
+            $inPeriod = false;
+        }
+        $row = [
+            'txn_date' => $day !== '' ? $day : $when,
+            'created_at' => $when,
+            'module_type' => (string)($srow['kind'] ?? ''),
+            'ref_no' => (string)($srow['ref_no'] ?? $srow['ref'] ?? ''),
+            'description' => ame_party_ledger_caption([
+                'description' => (string)($srow['note'] ?? ''),
+                'module_type' => (string)($srow['kind'] ?? ''),
+            ]),
+            'debit' => $debit,
+            'credit' => $credit,
+            'running_balance' => $running,
+            'previous' => $prev,
+            'memo_href' => [],
+        ];
+        $memo = trim((string)$row['ref_no']);
+        if ($memo !== '' && in_array((string)($srow['kind'] ?? ''), ['purchase', 'payment'], true)) {
+            $view = '/modules/purchase/memo_digital.php?memo=' . rawurlencode($memo);
+            $row['memo_href'] = ['view' => $view, 'print' => $view, 'share' => $view];
+        }
+        if (!$inPeriod) {
+            continue;
+        }
+        if (!$openingSet) {
+            $opening = $prev;
+            $openingSet = true;
+        }
+        $hadPeriod = true;
+        $periodClosing = $running;
+        $periodDebit = round($periodDebit + $debit, 2);
+        $periodCredit = round($periodCredit + $credit, 2);
+        if ($debit > 0.009) {
+            $charges = round($charges + $debit, 2);
+        }
+        if ($credit > 0.009) {
+            $payments = round($payments + $credit, 2);
+        }
+        $shown[] = $row;
+    }
+    if (!$hadPeriod) {
+        $opening = round($running, 2);
+        $periodClosing = round($running, 2);
+    }
+    $shown = array_values(array_reverse($shown));
+    $net = round($running, 2);
+    $money = static function (float $n): string {
+        $sign = $n < -0.009 ? '−' : '';
+        return $sign . '৳' . number_format(abs($n), 2);
+    };
+    return [
+        'rows' => $shown,
+        'total_charges' => round($charges, 2),
+        'total_payments' => round($payments, 2),
+        'total_withdrawals' => 0.0,
+        'total_returns' => 0.0,
+        'period_debit' => round($periodDebit, 2),
+        'period_credit' => round($periodCredit, 2),
+        'opening' => round($opening, 2),
+        'period_closing' => round($periodClosing, 2),
+        'current_balance' => $net,
+        'live_balance' => $net,
+        'held' => $net < -0.009 ? round(abs($net), 2) : 0.0,
+        'remaining_due' => $periodClosing > 0.009 ? $periodClosing : 0.0,
+        'advance' => $periodClosing < -0.009 ? round(abs($periodClosing), 2) : 0.0,
+        'formula' => $money($opening) . ' + ' . $money($periodDebit) . ' − ' . $money($periodCredit) . ' = ' . $money($periodClosing),
+        'newest_first' => true,
+        'linked' => false,
+    ];
+}

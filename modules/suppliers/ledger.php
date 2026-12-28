@@ -329,7 +329,35 @@ $ame_slip = [
               <?php echo htmlspecialchars($ref !== '' ? $ref : '—', ENT_QUOTES, 'UTF-8'); ?>
             <?php endif; ?>
           </td>
-          <td><?php echo htmlspecialchars($desc !== '' ? $desc : '—', ENT_QUOTES, 'UTF-8'); ?></td>
+          <td<?php echo !empty($e['work_lines']) && is_array($e['work_lines']) ? ' class="cdesk-has-work"' : ''; ?>>
+            <?php echo htmlspecialchars($desc !== '' ? $desc : '—', ENT_QUOTES, 'UTF-8'); ?>
+            <?php if (!empty($e['work_lines']) && is_array($e['work_lines'])): ?>
+              <div class="cdesk-work">
+                <b><?php echo ame_pair('ইঞ্জিনিয়ার ও কাজের বিল', 'Engineer work'); ?></b>
+                <table class="cdesk-work-table">
+                  <thead>
+                    <tr>
+                      <th><?php echo ame_pair('কর্মী', 'Worker'); ?></th>
+                      <th><?php echo ame_pair('কাজের বিবরণ', 'Work'); ?></th>
+                      <th class="num"><?php echo ame_pair('টাকা', 'Amount'); ?></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <?php foreach ($e['work_lines'] as $work):
+                        $wname = trim((string)($work['engineer_name'] ?? ''));
+                        $wtype = trim((string)($work['service_type'] ?? ''));
+                    ?>
+                    <tr>
+                      <td><?php echo htmlspecialchars($wname !== '' ? $wname : '—', ENT_QUOTES, 'UTF-8'); ?></td>
+                      <td><?php echo htmlspecialchars($wtype !== '' ? $wtype : 'কাজের বিল', ENT_QUOTES, 'UTF-8'); ?></td>
+                      <td class="num"><?php echo number_format((float)($work['amount'] ?? 0), 2); ?></td>
+                    </tr>
+                    <?php endforeach; ?>
+                  </tbody>
+                </table>
+              </div>
+            <?php endif; ?>
+          </td>
           <td class="num bill cdesk-col-money"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount($debit, '+') : number_format($debit, 2); ?></td>
           <td class="num dep cdesk-col-money"><?php echo function_exists('ame_statement_signed_amount') ? ame_statement_signed_amount($credit, '-') : number_format($credit, 2); ?></td>
           <td class="num cdesk-col-money"><?php echo number_format((float)$e['running_balance'], 2); ?></td>

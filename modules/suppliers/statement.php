@@ -125,15 +125,29 @@ if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
     $supplier_total = round($closing, 2);
     $sheet_all = [];
     foreach (array_reverse($unified['rows']) as $urow) {
+        $note = function_exists('ame_party_ledger_caption')
+            ? ame_party_ledger_caption($urow)
+            : (string)($urow['description'] ?? '');
+        $workLines = is_array($urow['work_lines'] ?? null) ? $urow['work_lines'] : [];
+        foreach ($workLines as $work) {
+            $wname = trim((string)($work['engineer_name'] ?? ''));
+            $wtype = trim((string)($work['service_type'] ?? ''));
+            if ($wtype === '') {
+                $wtype = 'কাজের বিল';
+            }
+            $wamt = round((float)($work['amount'] ?? 0), 2);
+            $note .= ' · ' . ($wname !== '' ? $wname . ' — ' : '') . $wtype;
+            if ($wamt > 0.009) {
+                $note .= ' ৳' . number_format($wamt, 2);
+            }
+        }
         $sheet_all[] = [
             'memo_no' => (string)($urow['ref_no'] ?? ''),
             'txn_at' => (string)($urow['created_at'] ?? $urow['txn_date'] ?? ''),
             'plus' => (float)($urow['debit'] ?? 0),
             'minus' => (float)($urow['credit'] ?? 0),
             'kind' => (string)($urow['module_type'] ?? ''),
-            'note' => function_exists('ame_party_ledger_caption')
-                ? ame_party_ledger_caption($urow)
-                : (string)($urow['description'] ?? ''),
+            'note' => $note,
             'ref_no' => (string)($urow['ref_no'] ?? ''),
             'previous' => (float)($urow['previous'] ?? 0),
             'total' => (float)($urow['running_balance'] ?? 0),
@@ -141,6 +155,7 @@ if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
             'ledger_id' => 0,
             'return_id' => 0,
             'memo_href' => is_array($urow['memo_href'] ?? null) ? $urow['memo_href'] : [],
+            'work_lines' => $workLines,
         ];
     }
 }

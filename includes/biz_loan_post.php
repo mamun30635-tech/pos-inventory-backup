@@ -35,8 +35,12 @@ function ame_biz_loan_handle_post(mysqli $db, int $userId): array
             $redirect = 'room.php?loan=' . $lid . '#blPayBox';
         } elseif ($act === 'topup') {
             $lid = (int)($_POST['loan_id'] ?? 0);
+            $before = ame_biz_loan_row($db, $lid);
+            $wasPaid = $before && ((string)$before['status'] === 'paid' || ame_biz_loan_remaining($before) <= 0.009);
             ame_biz_loan_topup($db, $lid, $_POST, $userId);
-            $flash = 'টপ-আপ ঋণ জমা হয়েছে। মোট আসল ও বাকি বেড়েছে, টাকা নির্বাচিত অ্যাকাউন্টে ঢুকেছে।';
+            $flash = $wasPaid
+                ? 'টপ-আপ ঋণ জমা হয়েছে। মোট আসল ও বাকি বেড়েছে, ঋণ আবার চলমান হয়েছে, টাকা নির্বাচিত অ্যাকাউন্টে ঢুকেছে।'
+                : 'টপ-আপ ঋণ জমা হয়েছে। মোট আসল ও বাকি বেড়েছে, টাকা নির্বাচিত অ্যাকাউন্টে ঢুকেছে।';
             $flashOk = true;
             $redirect = 'room.php?loan=' . $lid . '#blBook';
         } elseif ($act === 'topup_edit') {

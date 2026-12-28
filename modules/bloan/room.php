@@ -95,9 +95,7 @@ $blVer = htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1'
             <h1><?php echo $h($openLoan['lender_name']); ?></h1>
             <p class="bl-room-branch"><?php echo $h($branchLbl); ?> · <?php echo $h(ame_biz_loan_source_label((string)$openLoan['source_type'])); ?></p>
             <p class="bl-room-due">মোট আসল <b><?php echo ame_biz_loan_taka((float)$openLoan['principal']); ?></b> · পরিশোধিত <b><?php echo ame_biz_loan_taka((float)$openLoan['principal_paid']); ?></b> · বাকি আসল <b><?php echo ame_biz_loan_taka($leftNow); ?></b> · জমা সঞ্চয় <b class="bl-sav"><?php echo ame_biz_loan_taka((float)$book['savings']); ?></b></p>
-            <?php if ((string)$openLoan['status'] !== 'paid'): ?>
             <p class="bl-room-acts"><button type="button" class="bl-btn bl-topup-btn" id="blTopupOpen">+ নতুন টাকা নিন</button></p>
-            <?php endif; ?>
         </div>
     </header>
 

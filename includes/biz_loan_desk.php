@@ -832,16 +832,14 @@ function ame_biz_loan_book(array $txns, float $savingsOpening = 0.0): array
 }
 
 /**
- * চলমান ঋণে অতিরিক্ত টাকা নেওয়া। আসল বাড়ে, নির্বাচিত অ্যাকাউন্টে জমা হয়।
+ * চলমান বা সম্পন্ন ঋণে অতিরিক্ত টাকা নেওয়া।
+ * আসল বাড়ে, বাকি আসল শূন্যের বেশি হলে স্ট্যাটাস চলমান হয়, নির্বাচিত অ্যাকাউন্টে জমা হয়।
  */
 function ame_biz_loan_topup(mysqli $db, int $loanId, array $in, int $userId): void
 {
     $loan = ame_biz_loan_row($db, $loanId);
     if (!$loan) {
         throw new InvalidArgumentException('ঋণ পাওয়া যায়নি।');
-    }
-    if ((string)$loan['status'] === 'paid' || ame_biz_loan_remaining($loan) <= 0.009) {
-        throw new InvalidArgumentException('শুধু চলমান ঋণে নতুন টাকা নেওয়া যায়।');
     }
     $date = (string)($in['txn_date'] ?? '');
     $accountId = (int)($in['account_id'] ?? 0);

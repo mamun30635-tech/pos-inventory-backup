@@ -757,10 +757,12 @@ $share_text = implode("\n", $share_lines);
 $np = max(1, count($book_rows));
 $pw = $np <= 2 ? 90 : 72;
 $share_cols = str_repeat('<col style="width:' . $pw . 'px">', count($book_rows));
+$pw_exp = $np <= 2 ? 80 : 68;
+$share_cols_exp = str_repeat('<col style="width:' . $pw_exp . 'px">', count($book_rows));
 $cols = [
     'sales' => '<col style="width:28px"><col style="width:100px"><col style="width:116px"><col><col style="width:52px"><col style="width:98px"><col style="width:86px">' . $share_cols,
     'purchase' => '<col style="width:28px"><col style="width:104px"><col style="width:124px"><col><col style="width:54px"><col style="width:90px"><col style="width:104px">',
-    'expense' => '<col style="width:28px"><col style="width:100px"><col style="width:116px"><col><col style="width:52px"><col style="width:98px"><col style="width:86px">' . $share_cols,
+    'expense' => '<col style="width:26px"><col style="width:84px"><col style="width:96px"><col style="min-width:240px"><col style="width:30px"><col style="width:20px"><col style="width:82px">' . $share_cols_exp,
 ];
 $ncols = ['sales' => 7 + count($book_rows), 'purchase' => 7, 'expense' => 7 + count($book_rows)];
 $pcol = $np <= 2
@@ -825,6 +827,8 @@ include '../../partials/header.php';
         <section class="psp-page pst<?php
             echo $sec === 'summary' ? ' psp-page-summary' : '';
             echo $sec === 'cats' ? ' psp-page-cats' : '';
+            echo $sec === 'expense' ? ' psp-page-expense' : '';
+            echo ($sec === 'sales' || $sec === 'purchase' || $sec === 'expense') ? ' psp-page-detail' : '';
         ?>" data-page="<?php echo $page_no; ?>" data-sec="<?php echo $h($sec); ?>">
             <div class="psp-topbar"></div>
             <header class="psp-head">
@@ -878,7 +882,7 @@ include '../../partials/header.php';
                             <?php elseif ($sec === 'purchase'): ?>
                             <tr><th>নং</th><th>তারিখ<small>মেমো নং</small></th><th>সরবরাহকারী<small>আইডি</small></th><th>পণ্য</th><th class="num">পরিমাণ</th><th class="num">দর</th><th class="num">মোট ক্রয়</th></tr>
                             <?php else: ?>
-                            <tr><th>নং</th><th>তারিখ<small>ভাউচার</small></th><th>প্রাপক<small>খাত</small></th><th>বিবরণ</th><th class="num">লাইন</th><th class="num">—</th><th class="num">খরচ</th><?php foreach ($book_rows as $bi => $br): ?><th class="num psh psh<?php echo ($bi % 4) + 1; ?>">পার্টনার <?php echo $h($bn($bi + 1)); ?><small>খরচের অংশ</small></th><?php endforeach; ?></tr>
+                            <tr><th>নং</th><th>তারিখ<small>ভাউচার</small></th><th>প্রাপক<small>খাত</small></th><th class="pst-col-desc">বিবরণ</th><th class="num">লাইন</th><th class="num pst-col-dash">—</th><th class="num">খরচ</th><?php foreach ($book_rows as $bi => $br): ?><th class="num psh psh<?php echo ($bi % 4) + 1; ?>">পার্টনার <?php echo $h($bn($bi + 1)); ?><small>খরচের অংশ</small></th><?php endforeach; ?></tr>
                             <?php endif; ?>
                         </thead>
                         <tbody>
@@ -926,7 +930,7 @@ include '../../partials/header.php';
                             <tr class="pst-cat-end pst-cat-end-exp">
                                 <td colspan="4" class="pst-sum-lbl"><b>খাত মোট</b><small><?php echo $h($it['name']); ?></small></td>
                                 <td class="num c-qty"><span class="pst-sum-k">লাইন</span><b><?php echo $h($bn((int)($cs['n'] ?? 0))); ?></b></td>
-                                <td class="num c-amt"><span class="pst-sum-k">—</span>—</td>
+                                <td class="num c-amt pst-col-dash"><span class="pst-sum-k">—</span>—</td>
                                 <td class="num neg"><span class="pst-sum-k">খরচ</span><b><?php echo $h($mny_bn($ca)); ?></b></td>
                                 <?php foreach ($book_rows as $bi => $br):
                                     $cv = (float)($cs['shares'][(int)$br['p']['id']] ?? 0); ?>
@@ -971,7 +975,7 @@ include '../../partials/header.php';
                                 <td class="c-two c-cus"><span class="cut nm"><?php echo $h($exp_payee !== '' ? $exp_payee : '—'); ?></span><span class="cut cid"><?php echo $h($exp_cat_lbl); ?></span></td>
                                 <td class="c-prod psp-exp-desc<?php echo $exp_edit_row ? ' psp-exp-editable' : ''; ?>"<?php echo $exp_edit_row ? ' tabindex="0" role="button" title="বিবরণ সম্পাদনা"' : ''; ?>><span class="pcl"><?php echo $h($exp_desc !== '' ? $exp_desc : '—'); ?></span></td>
                                 <td class="num c-qty">১</td>
-                                <td class="num c-amt">—</td>
+                                <td class="num c-amt pst-col-dash">—</td>
                                 <td class="num neg psp-exp-amt<?php echo $exp_edit_row ? ' psp-exp-editable' : ''; ?>"<?php echo $exp_edit_row ? ' tabindex="0" role="button" title="খরচের টাকা সম্পাদনা"' : ''; ?>><?php echo $h($mny($r['amount'])); ?></td>
                                 <?php foreach ($book_rows as $bi => $br): ?><td class="num psh psh<?php echo ($bi % 4) + 1; ?>" data-partner-id="<?php echo (int)$br['p']['id']; ?>"><?php echo $h($sgn($r['shares'][(int)$br['p']['id']] ?? 0, '-')); ?></td><?php endforeach; ?>
                             </tr>
@@ -1057,7 +1061,7 @@ include '../../partials/header.php';
                             <tr class="pst-ptrow">
                                 <td colspan="4"><b>এই পাতার মোট</b></td>
                                 <td class="num c-qty"><b><?php echo $h($bn($page_exp_n)); ?></b></td>
-                                <td class="num c-amt">—</td>
+                                <td class="num c-amt pst-col-dash">—</td>
                                 <td class="num neg"><b><?php echo $h($mny_bn($page_exp)); ?></b></td>
                                 <?php foreach ($book_rows as $bi => $br):
                                     $psum = (float)($page_exp_sh[(int)$br['p']['id']] ?? 0); ?>
@@ -1068,7 +1072,7 @@ include '../../partials/header.php';
                             <tr class="pst-trow">
                                 <td colspan="4" class="pst-trow-lbl"><b>সর্বমোট</b> <span class="pst-trow-meta"><?php echo $h($bn(count($expenses))); ?>টি ভাউচার</span></td>
                                 <td class="num c-qty"><span class="pst-sum-k">লাইন</span><b><?php echo $h($bn(count($expenses))); ?></b></td>
-                                <td class="num c-amt"><span class="pst-sum-k">—</span>—</td>
+                                <td class="num c-amt pst-col-dash"><span class="pst-sum-k">—</span>—</td>
                                 <td class="num neg"><span class="pst-sum-k">খরচ</span><b><?php echo $h($mny_bn($total_exp)); ?></b></td>
                                 <?php foreach ($book_rows as $bi => $br):
                                     $psum = (float)($exp_share_sum[(int)$br['p']['id']] ?? 0); ?>

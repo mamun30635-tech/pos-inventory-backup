@@ -194,33 +194,33 @@
     var clones = Array.prototype.slice.call(holder.querySelectorAll('.psp-page'));
     function prepareCaptureFooters(el) {
       Array.prototype.forEach.call(el.querySelectorAll('.psp-foot'), function (ft) {
-        ft.style.position = 'static';
-        ft.style.left = 'auto';
-        ft.style.right = 'auto';
-        ft.style.bottom = 'auto';
-        ft.style.marginTop = '18px';
-        ft.style.width = 'auto';
+        ft.style.setProperty('position', 'static', 'important');
+        ft.style.setProperty('left', 'auto', 'important');
+        ft.style.setProperty('right', 'auto', 'important');
+        ft.style.setProperty('bottom', 'auto', 'important');
+        ft.style.setProperty('margin-top', '18px', 'important');
+        ft.style.setProperty('width', 'auto', 'important');
       });
     }
     function captureHeight(el) {
       el.classList.add('psp-cap-snap');
       prepareCaptureFooters(el);
       el.style.width = PAGE_W + 'px';
-      el.style.height = 'auto';
-      el.style.minHeight = PAGE_H + 'px';
-      el.style.overflow = 'visible';
-      el.style.position = 'relative';
+      el.style.setProperty('height', 'auto', 'important');
+      el.style.setProperty('min-height', PAGE_H + 'px', 'important');
+      el.style.setProperty('overflow', 'visible', 'important');
+      el.style.setProperty('position', 'relative', 'important');
       el.style.boxSizing = 'border-box';
-      var extra = 16;
-      if (el.querySelector('.psp-sign')) extra = 52;
-      else if (el.classList.contains('psp-page-summary') || el.classList.contains('psp-page-cats')) extra = 40;
+      var extra = 48;
+      if (el.querySelector('.psp-sign')) extra = 56;
+      else if (el.classList.contains('psp-page-summary') || el.classList.contains('psp-page-cats') || el.classList.contains('psp-page-expense') || el.classList.contains('psp-page-detail')) extra = 48;
       void el.offsetHeight;
       var h = Math.max(PAGE_H, Math.ceil(el.scrollHeight) + extra);
-      el.style.height = h + 'px';
-      el.style.overflow = 'hidden';
+      el.style.setProperty('height', h + 'px', 'important');
+      el.style.setProperty('overflow', 'hidden', 'important');
       void el.offsetHeight;
       h = Math.max(PAGE_H, el.offsetHeight);
-      el.style.height = h + 'px';
+      el.style.setProperty('height', h + 'px', 'important');
       return h;
     }
     var out = [];

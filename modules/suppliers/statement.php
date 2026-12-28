@@ -120,44 +120,12 @@ $linked_customer_id = function_exists('ame_party_linked_customer_id')
     : 0;
 $unified = null;
 if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
-    $unified = ame_party_unified_statement($db, $linked_customer_id, $sup_id, $from, $to, 'customer');
+    $unified = ame_party_unified_statement($db, $linked_customer_id, $sup_id, '', '', 'customer');
     $closing = (float)$unified['live_balance'];
     $supplier_total = round($closing, 2);
-    $sheet_all = [];
-    foreach (array_reverse($unified['rows']) as $urow) {
-        $note = function_exists('ame_party_ledger_caption')
-            ? ame_party_ledger_caption($urow)
-            : (string)($urow['description'] ?? '');
-        $workLines = is_array($urow['work_lines'] ?? null) ? $urow['work_lines'] : [];
-        foreach ($workLines as $work) {
-            $wname = trim((string)($work['engineer_name'] ?? ''));
-            $wtype = trim((string)($work['service_type'] ?? ''));
-            if ($wtype === '') {
-                $wtype = 'কাজের বিল';
-            }
-            $wamt = round((float)($work['amount'] ?? 0), 2);
-            $note .= ' · ' . ($wname !== '' ? $wname . ' — ' : '') . $wtype;
-            if ($wamt > 0.009) {
-                $note .= ' ৳' . number_format($wamt, 2);
-            }
-        }
-        $sheet_all[] = [
-            'memo_no' => (string)($urow['ref_no'] ?? ''),
-            'txn_at' => (string)($urow['created_at'] ?? $urow['txn_date'] ?? ''),
-            'plus' => (float)($urow['debit'] ?? 0),
-            'minus' => (float)($urow['credit'] ?? 0),
-            'kind' => (string)($urow['module_type'] ?? ''),
-            'note' => $note,
-            'ref_no' => (string)($urow['ref_no'] ?? ''),
-            'previous' => (float)($urow['previous'] ?? 0),
-            'total' => (float)($urow['running_balance'] ?? 0),
-            'settlement_id' => 0,
-            'ledger_id' => 0,
-            'return_id' => 0,
-            'memo_href' => is_array($urow['memo_href'] ?? null) ? $urow['memo_href'] : [],
-            'work_lines' => $workLines,
-        ];
-    }
+    $sheet_all = function_exists('ame_party_unified_sheet')
+        ? ame_party_unified_sheet($unified)
+        : [];
 }
 
 $rows = [];
@@ -246,7 +214,16 @@ $kind_label = [
     'return' => 'ফেরত',
     'adjustment' => 'সমন্বয়',
     'reversal' => 'বাতিল',
+    'sales' => 'বিক্রয়',
+    'sale' => 'বিক্রয়',
+    'বিক্রয়' => 'বিক্রয়',
+    'সার্ভিসিং' => 'সার্ভিসিং',
 ];
+$statement_heading = function_exists('ame_party_statement_heading')
+    ? ame_party_statement_heading($linked_customer_id > 0, 'supplier')
+    : ($linked_customer_id > 0
+        ? ['কাস্টমার + সাপ্লায়ার স্টেটমেন্ট', 'Customer + supplier statement']
+        : ['সাপ্লায়ার স্টেটমেন্ট', 'Supplier statement']);
 
 $close_class = 'closing';
 if ($supplier_total > 0.009) {
@@ -264,10 +241,10 @@ $period_differs = abs($supplier_total - $closing_show) > 0.009;
 $ame_slip = [
     'target' => '#ame-slip',
     'file' => 'supplier-statement-' . $acct_no,
-    'title' => $shop_name . ' · সাপ্লায়ার স্টেটমেন্ট · ' . (string)($sup_info['name'] ?? ''),
+    'title' => $shop_name . ' · ' . $statement_heading[0] . ' · ' . (string)($sup_info['name'] ?? ''),
     'text' => implode("\n", array_filter([
         $shop_name,
-        'সাপ্লায়ার স্টেটমেন্ট',
+        $statement_heading[0],
         (string)($sup_info['name'] ?? ''),
         'অ্যাকাউন্ট: ' . $acct_no,
         'সময়কাল: ' . $period_label,
@@ -289,6 +266,7 @@ include '../../partials/header.php';
 .sst-work-table { width: 100%; border-collapse: collapse; }
 .sst-work-table th, .sst-work-table td { padding: 2px 6px; border: 1px solid #dbe3f0; }
 .sst-work-table th { text-align: left; background: #f1f5fb; }
+.sst-kind.sales, .sst-kind.sale { background: #7c2d12; }
 </style>
 <div class="sst-page">
     <div class="sst-toolbar no-print">
@@ -320,8 +298,8 @@ include '../../partials/header.php';
         <div class="sst-bank-bar"></div>
         <div class="sst-total-hero <?php echo $close_class; ?>">
             <div>
-                <div class="lbl">সাপ্লায়ারের মোট টাকা</div>
-                <div class="sub"><?php echo htmlspecialchars($supplier_total_word, ENT_QUOTES, 'UTF-8'); ?> · তালিকার বকেয়ার সাথে একই<?php echo $period_differs ? ' · তারিখ ফিল্টার এই অঙ্ক কাটে না' : ''; ?></div>
+                <div class="lbl"><?php echo $linked_customer_id > 0 ? 'পার্টির মোট টাকা' : 'সাপ্লায়ারের মোট টাকা'; ?></div>
+                <div class="sub"><?php echo htmlspecialchars($supplier_total_word, ENT_QUOTES, 'UTF-8'); ?> · <?php echo $linked_customer_id > 0 ? 'কাস্টমার তালিকার নেট ব্যালেন্সের সাথে একই' : 'তালিকার বকেয়ার সাথে একই'; ?><?php echo $period_differs ? ' · তারিখ ফিল্টার এই অঙ্ক কাটে না' : ''; ?></div>
             </div>
             <div class="v"><?php echo $ame_stmt_taka($supplier_total); ?></div>
         </div>
@@ -335,8 +313,8 @@ include '../../partials/header.php';
                 </div>
             </div>
             <div class="sst-doc">
-                <div class="kicker">Account statement</div>
-                <h2>হিসাব বিবরণী</h2>
+                <div class="kicker"><?php echo htmlspecialchars($statement_heading[1], ENT_QUOTES, 'UTF-8'); ?></div>
+                <h2><?php echo htmlspecialchars($statement_heading[0], ENT_QUOTES, 'UTF-8'); ?></h2>
                 <table>
                     <tr><td>স্টেটমেন্ট নং</td><td><?php echo htmlspecialchars($acct_no . '-' . date('Ymd'), ENT_QUOTES, 'UTF-8'); ?></td></tr>
                     <tr><td>ইস্যুর তারিখ</td><td><?php echo date('d-m-Y h:i A'); ?></td></tr>
@@ -501,20 +479,33 @@ include '../../partials/header.php';
                             $print_href = $view_href . '&do=print';
                             $share_href = $view_href . '&do=share';
                         }
-                        $kind_bn = function_exists('ame_party_ledger_caption')
-                            ? ame_party_ledger_caption([
-                                'module_type' => $kind,
-                                'description' => '',
-                            ])
-                            : ($kind_label[$kind] ?? '');
-                        if ($kind_bn === $kind || $kind_bn === 'লেনদেন' || !preg_match('/\p{Bengali}/u', $kind_bn)) {
-                            $kind_bn = $kind_label[strtolower($kind)] ?? ($kind_label[$kind] ?? $kind_bn);
+                        $party_kind = (string)($row['party_kind'] ?? '');
+                        if ($party_kind === '' && function_exists('ame_party_ledger_kind')) {
+                            $party_kind = ame_party_ledger_kind($row);
                         }
+                        $workLines = is_array($row['work_lines'] ?? null) ? $row['work_lines'] : [];
+                        if ($workLines) {
+                            $kind_bn = 'সার্ভিসিং';
+                            $party_kind = $party_kind !== '' ? $party_kind : 'sales';
+                        } else {
+                            $kind_bn = $kind_label[$party_kind] ?? $kind_label[strtolower($kind)] ?? ($kind_label[$kind] ?? '');
+                            if ($kind_bn === '' && function_exists('ame_party_ledger_caption')) {
+                                $kind_bn = ame_party_ledger_caption([
+                                    'module_type' => $kind,
+                                    'ref_no' => $ref_no !== '' ? $ref_no : $memo,
+                                    'description' => '',
+                                ]);
+                            }
+                            if ($kind_bn === $kind || $kind_bn === 'লেনদেন' || ($kind_bn !== '' && !preg_match('/\p{Bengali}/u', $kind_bn))) {
+                                $kind_bn = $kind_label[strtolower($kind)] ?? ($kind_label[$kind] ?? $kind_bn);
+                            }
+                        }
+                        $kind_css = preg_match('/^[a-z_]+$/', $party_kind) ? $party_kind : strtolower($kind);
                     ?>
                     <tr class="sst-row<?php echo $view_href !== '' ? ' sst-row-open' : ''; ?><?php echo $idx === 0 ? ' sst-newest' : ''; ?>"<?php if ($view_href !== ''): ?> data-href="<?php echo htmlspecialchars($view_href, ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>>
                         <td class="memo">
                             <?php if ($kind_bn !== ''): ?>
-                                <span class="sst-kind <?php echo htmlspecialchars($kind, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($kind_bn, ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="sst-kind <?php echo htmlspecialchars($kind_css !== '' ? $kind_css : $kind, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($kind_bn, ENT_QUOTES, 'UTF-8'); ?></span>
                             <?php endif; ?>
                             <?php if ($view_href !== ''): ?>
                                 <a href="<?php echo htmlspecialchars($view_href, ENT_QUOTES, 'UTF-8'); ?>">#<?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></a>
@@ -540,7 +531,6 @@ include '../../partials/header.php';
                                 <?php endif; ?>
                             <?php endif; ?>
                             <?php
-                            $workLines = is_array($row['work_lines'] ?? null) ? $row['work_lines'] : [];
                             if ($workLines):
                             ?>
                               <div class="sst-work">

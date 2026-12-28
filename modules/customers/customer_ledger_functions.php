@@ -1853,10 +1853,48 @@ function ame_party_ids_by_phone($db, string $table, string $phone, int $limit = 
     return array_values(array_unique($ids));
 }
 
+function ame_party_is_sale_bill_ref(string $ref): bool
+{
+    return (bool)preg_match('/^SALE-\d+$/i', trim($ref));
+}
+
+/**
+ * লেজার/স্টেটমেন্টের কিকার — কাস্টমার ও সাপ্লায়ার মডিউল একই নামকরণ।
+ *
+ * @return array{0:string,1:string}
+ */
+function ame_party_ledger_heading(bool $linked, string $side = 'customer'): array
+{
+    if ($linked) {
+        return ['কাস্টমার + সাপ্লায়ার লেজার', 'Customer + supplier ledger'];
+    }
+    if ($side === 'supplier') {
+        return ['সাপ্লায়ার লেজার', 'Supplier ledger'];
+    }
+    return ['কাস্টমার লেজার', 'Customer ledger'];
+}
+
+/**
+ * @return array{0:string,1:string}
+ */
+function ame_party_statement_heading(bool $linked, string $side = 'customer'): array
+{
+    if ($linked) {
+        return ['কাস্টমার + সাপ্লায়ার স্টেটমেন্ট', 'Customer + supplier statement'];
+    }
+    if ($side === 'supplier') {
+        return ['সাপ্লায়ার স্টেটমেন্ট', 'Supplier statement'];
+    }
+    return ['কাস্টমার স্টেটমেন্ট', 'Customer statement'];
+}
+
 function ame_party_ledger_caption(array $row): string
 {
     $desc = trim((string)($row['description'] ?? $row['note'] ?? ''));
     $key = trim((string)($row['module_type'] ?? $row['kind'] ?? ''));
+    $ref = trim((string)($row['ref_no'] ?? $row['memo_no'] ?? ''));
+    $work = $row['work_lines'] ?? [];
+    $hasWork = is_array($work) && $work !== [];
     $map = [
         'purchase' => 'ক্রয়',
         'payment' => 'পেমেন্ট',
@@ -1867,30 +1905,46 @@ function ame_party_ledger_caption(array $row): string
         'reversal' => 'বাতিল',
         'sale' => 'বিক্রয়',
         'sales' => 'বিক্রয়',
+        'বিক্রয়' => 'বিক্রয়',
+        'বাকি বিক্রি' => 'বিক্রয়',
+        'সার্ভিসিং' => 'সার্ভিসিং / কাজের বিল',
+        'কাজের বিল' => 'সার্ভিসিং / কাজের বিল',
         'netting' => 'সমন্বয়',
         'withdraw' => 'উত্তোলন',
         'withdrawal' => 'উত্তোলন',
         'rental' => 'ভাড়া',
         'deposit' => 'জামানত',
+        'ক্রয়' => 'ক্রয়',
+        'পরিশোধ' => 'পরিশোধ',
+        'পেমেন্ট' => 'পেমেন্ট',
     ];
-    $mapped = $map[strtolower($key)] ?? '';
+    $mapped = $map[strtolower($key)] ?? ($map[$key] ?? '');
     if ($mapped === '' && $key !== '' && function_exists('ame_txn_label')) {
         $label = trim((string)ame_txn_label($key));
         if ($label !== '' && strcasecmp($label, $key) !== 0) {
             $mapped = $label;
         }
     }
-    $descIsKey = $desc === '' || strcasecmp($desc, $key) === 0 || isset($map[strtolower($desc)]);
+    $descIsKey = $desc === '' || strcasecmp($desc, $key) === 0 || isset($map[strtolower($desc)]) || isset($map[$desc]);
+    $core = '';
     if ($desc !== '' && !$descIsKey) {
-        return $desc;
+        $core = $desc;
+    } elseif ($mapped !== '') {
+        $core = $mapped;
+    } elseif ($desc !== '' && preg_match('/\p{Bengali}/u', $desc)) {
+        $core = $desc;
+    } elseif (ame_party_is_sale_bill_ref($ref)) {
+        $core = 'বিক্রয় ইনভয়েস';
+    } else {
+        $core = 'লেনদেন';
     }
-    if ($mapped !== '') {
-        return $mapped;
+    if ($hasWork) {
+        if (str_contains($core, 'সার্ভিসিং') || str_contains($core, 'কাজের বিল')) {
+            return $core;
+        }
+        return 'সার্ভিসিং / কাজের বিল' . ($core !== '' && $core !== 'লেনদেন' ? ' · ' . $core : '');
     }
-    if ($desc !== '' && preg_match('/\p{Bengali}/u', $desc)) {
-        return $desc;
-    }
-    return 'লেনদেন';
+    return $core;
 }
 
 function ame_party_ledger_kind(array $entry): string
@@ -2230,6 +2284,9 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
                     if (!empty($slot['used'])) {
                         continue;
                     }
+                    if (ame_party_is_sale_bill_ref((string)($slot['ref'] ?? ''))) {
+                        continue;
+                    }
                     $sameSide = ($wantDebit > 0.009 && abs($slot['debit'] - $wantDebit) <= 0.02)
                         || ($wantCredit > 0.009 && abs($slot['credit'] - $wantCredit) <= 0.02);
                     if (!$sameSide) {
@@ -2354,6 +2411,11 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
     }
     $shown = array_values(array_reverse($shown));
     $shown = ame_statement_attach_sale_work($db, $shown);
+    foreach ($shown as &$shownRow) {
+        $shownRow['description'] = ame_party_ledger_caption($shownRow);
+        $shownRow['memo_href'] = ame_party_row_memo_href($shownRow);
+    }
+    unset($shownRow);
     $net = round($running, 2);
 
     $money = static function (float $n): string {
@@ -2386,6 +2448,37 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
         'supplier_id' => $supplier_id,
         'perspective' => $perspective === 'supplier' ? 'supplier' : 'customer',
     ];
+}
+
+/**
+ * ইউনিফায়েড লেজার সারি → স্টেটমেন্ট শিট (সাবেক / ডেবিট / ক্রেডিট / মোট)।
+ *
+ * @return list<array<string,mixed>>
+ */
+function ame_party_unified_sheet(array $unified): array
+{
+    $sheet = [];
+    foreach (array_reverse($unified['rows'] ?? []) as $urow) {
+        $workLines = is_array($urow['work_lines'] ?? null) ? $urow['work_lines'] : [];
+        $sheet[] = [
+            'memo_no' => (string)($urow['ref_no'] ?? ''),
+            'txn_at' => (string)($urow['created_at'] ?? $urow['txn_date'] ?? ''),
+            'plus' => (float)($urow['debit'] ?? 0),
+            'minus' => (float)($urow['credit'] ?? 0),
+            'kind' => (string)($urow['module_type'] ?? ''),
+            'party_kind' => ame_party_ledger_kind($urow),
+            'note' => ame_party_ledger_caption($urow),
+            'ref_no' => (string)($urow['ref_no'] ?? ''),
+            'previous' => (float)($urow['previous'] ?? 0),
+            'total' => (float)($urow['running_balance'] ?? 0),
+            'settlement_id' => 0,
+            'ledger_id' => 0,
+            'return_id' => 0,
+            'memo_href' => ame_party_row_memo_href($urow),
+            'work_lines' => $workLines,
+        ];
+    }
+    return $sheet;
 }
 
 /**

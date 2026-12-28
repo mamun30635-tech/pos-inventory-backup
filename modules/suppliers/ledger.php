@@ -33,7 +33,7 @@ if ($sup_id <= 0) {
 <link rel="stylesheet" href="/assets/css/cust-desk.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.64', ENT_QUOTES, 'UTF-8'); ?>">
 <div class="cdesk-wrap">
   <header class="cdesk-mast">
-    <p class="cdesk-kicker"><?php echo ame_pair('সম্পূর্ণ স্টেটমেন্ট', 'Full statement'); ?></p>
+    <p class="cdesk-kicker"><?php echo ame_pair('সাপ্লায়ার লেজার', 'Supplier ledger'); ?></p>
     <h1><?php echo ame_pair('সাপ্লায়ার বাছুন', 'Choose a supplier'); ?></h1>
     <p><?php echo ame_pair('লেজারে তারিখ, রেফারেন্স, বিবরণ, ডেবিট, ক্রেডিট ও রানিং ব্যালেন্স থাকে।', 'The ledger shows date, reference, description, debit, credit and running balance.'); ?></p>
   </header>
@@ -167,13 +167,21 @@ $ame_taka = static function (float $n): string {
 };
 $remain_label = $held > 0 ? 'বর্তমান অগ্রিম / Live advance' : ($due > 0 ? 'বর্তমান দেনা / Live payable' : 'বর্তমান ব্যালেন্স / Live balance');
 $remain_amt = $held > 0 ? $held : $due;
+$ledger_heading = function_exists('ame_party_ledger_heading')
+    ? ame_party_ledger_heading($linked_customer_id > 0, 'supplier')
+    : ($linked_customer_id > 0
+        ? ['কাস্টমার + সাপ্লায়ার লেজার', 'Customer + supplier ledger']
+        : ['সাপ্লায়ার লেজার', 'Supplier ledger']);
+$stmt_qs = 'id=' . (int)$sup_id
+    . ($from !== '' ? '&from=' . rawurlencode($from) : '')
+    . ($to !== '' ? '&to=' . rawurlencode($to) : '');
 $ame_slip = [
     'target' => '#ame-slip',
     'file' => 'supplier-ledger-' . $sup_id . '-' . $from . '-to-' . $to,
     'title' => $shop . ' · ' . $name,
     'text' => implode("\n", array_filter([
         $shop,
-        'সাপ্লায়ার লেজার / Supplier ledger',
+        $ledger_heading[0] . ' / ' . $ledger_heading[1],
         $name,
         $phone !== '' ? $phone : null,
         $period_label,
@@ -227,6 +235,7 @@ $ame_slip = [
     ?>
       <a class="cdesk-btn" href="<?php echo htmlspecialchars($href, ENT_QUOTES, 'UTF-8'); ?>" style="<?php echo $type === $key ? 'background:#003F8F;color:#fff;' : ''; ?>"><?php echo $lab; ?></a>
     <?php endforeach; ?>
+    <a class="cdesk-btn" href="statement.php?<?php echo htmlspecialchars($stmt_qs, ENT_QUOTES, 'UTF-8'); ?>"><?php echo ame_pair('স্টেটমেন্ট', 'Statement'); ?></a>
   </nav>
 
   <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>
@@ -237,7 +246,7 @@ $ame_slip = [
     <?php if ($shop_ph !== ''): ?><p style="margin:2px 0 0;font-size:12px;color:#555;"><?php echo ame_pair('ফোন', 'Phone'); ?>: <?php echo htmlspecialchars($shop_ph, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
   </div>
   <header class="cdesk-mast">
-    <p class="cdesk-kicker"><?php echo ame_pair('সম্পূর্ণ স্টেটমেন্ট', 'Full statement'); ?></p>
+    <p class="cdesk-kicker"><?php echo ame_pair($ledger_heading[0], $ledger_heading[1]); ?></p>
     <h1><?php echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?></h1>
     <p><?php echo htmlspecialchars($period_label, ENT_QUOTES, 'UTF-8'); ?></p>
     <p><?php echo $phone !== '' ? htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') : ''; ?></p>

@@ -797,6 +797,17 @@ function ame_spay_post_cash(mysqli $db, int $id): void
     }
     ame_spay_replace_lines($db, $id, $again['lines']);
     $newDue = round($due - $amount, 2);
+    if (function_exists('ame_dual_role_mirror_supplier_cash')) {
+        ame_dual_role_mirror_supplier_cash(
+            $db,
+            $sid,
+            'SPAY-' . (string)$pay['payment_no'],
+            $amount,
+            true,
+            'সাপ্লায়ার পেমেন্ট ' . (string)$pay['payment_no'],
+            date('Y-m-d')
+        );
+    }
     $upd = $db->prepare('UPDATE suppliers SET total_due = ? WHERE id = ?');
     $upd->bind_param('di', $newDue, $sid);
     $upd->execute();
@@ -1122,6 +1133,17 @@ function ame_spay_reverse(mysqli $db, int $id, string $reason): void
             throw new RuntimeException(ame_spay_t('সাপ্লায়ার খুঁজে পাওয়া যায়নি।', 'Supplier was not found.'));
         }
         $newDue = round((float)$sup['total_due'] + $amount, 2);
+        if (function_exists('ame_dual_role_mirror_supplier_cash')) {
+            ame_dual_role_mirror_supplier_cash(
+                $db,
+                $sid,
+                'SPAY-REV-' . (int)$id,
+                $amount,
+                false,
+                'সাপ্লায়ার পেমেন্ট বাতিল ' . (string)$pay['payment_no'],
+                date('Y-m-d')
+            );
+        }
         $upd = $db->prepare('UPDATE suppliers SET total_due = ? WHERE id = ?');
         $upd->bind_param('di', $newDue, $sid);
         $upd->execute();

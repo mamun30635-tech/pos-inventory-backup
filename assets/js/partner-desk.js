@@ -20,7 +20,7 @@
   });
 
   var start = page.querySelector('.pa-start');
-  if (start && start.parentNode === page) page.appendChild(start);
+  if (start && start.parentNode === page && start.tagName !== 'DETAILS') page.appendChild(start);
 
   function tidyName(text) {
     return String(text || '').replace(/\s+/g, ' ').trim();

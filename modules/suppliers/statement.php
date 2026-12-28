@@ -462,6 +462,9 @@ include '../../partials/header.php';
                         $view_href = '';
                         $share_href = '';
                         $memo_href = is_array($row['memo_href'] ?? null) ? $row['memo_href'] : [];
+                        if ($memo_href === [] && function_exists('ame_party_row_memo_href')) {
+                            $memo_href = ame_party_row_memo_href($row);
+                        }
                         if (!empty($memo_href['view'])) {
                             $view_href = (string)$memo_href['view'];
                             $print_href = (string)($memo_href['print'] ?? $view_href);

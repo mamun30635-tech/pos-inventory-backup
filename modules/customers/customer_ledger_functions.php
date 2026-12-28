@@ -1037,18 +1037,26 @@ function ame_ledger_is_payment(string $module): bool
 
 /**
  * Statement / print / share target for one customer ledger row.
+ * SALE-* → invoice, PAY-* → payment receipt, WD-* → withdrawal receipt.
  *
  * @return array{view?:string,print?:string,share?:string}
  */
 function ame_customer_row_memo_href(array $row): array
 {
     $ref = trim((string) ($row['ref_no'] ?? ''));
+    if ($ref === '') {
+        $ref = trim((string) ($row['memo_no'] ?? ''));
+    }
     if (preg_match('/^SALE-(\d+)$/i', $ref, $m)) {
         $view = '/modules/sales/invoice.php?id=' . (int) $m[1];
         return ['view' => $view, 'print' => $view . '&print=1', 'share' => $view . '&share=1'];
     }
     if (preg_match('/^PAY-0*(\d+)$/i', $ref, $m)) {
         $view = '/modules/customers/receipt.php?payment_id=' . (int) $m[1];
+        return ['view' => $view, 'print' => $view . '&print=1', 'share' => $view . '&share=1'];
+    }
+    if (preg_match('/^WD-0*(\d+)$/i', $ref, $m)) {
+        $view = '/modules/customers/withdraw_receipt.php?id=' . (int) $m[1];
         return ['view' => $view, 'print' => $view . '&print=1', 'share' => $view . '&share=1'];
     }
     return [];
@@ -2047,9 +2055,16 @@ function ame_party_row_memo_href(array $row): array
         }
     }
     $ref = trim((string)($row['ref_no'] ?? ''));
+    if ($ref === '') {
+        $ref = trim((string)($row['memo_no'] ?? ''));
+    }
     if ($ref !== '' && preg_match('/^PUR-/i', $ref)) {
         $view = '/modules/purchase/memo_digital.php?memo=' . rawurlencode($ref);
         return ['view' => $view, 'print' => $view . '&do=print', 'share' => $view . '&do=share'];
+    }
+    if ($ref !== '' && preg_match('/^WD-0*(\d+)$/i', $ref, $m)) {
+        $view = '/modules/customers/withdraw_receipt.php?id=' . (int)$m[1];
+        return ['view' => $view, 'print' => $view . '&print=1', 'share' => $view . '&share=1'];
     }
     return [];
 }

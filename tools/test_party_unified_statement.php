@@ -59,6 +59,32 @@ $ok(
     'SALE-63700 kind is sales',
     ame_party_ledger_kind(['ref_no' => 'SALE-63700', 'module_type' => 'বিক্রয়', 'debit' => 150, 'credit' => 0]) === 'sales'
 );
+$payHref = ame_customer_row_memo_href(['ref_no' => 'PAY-009999']);
+$ok(
+    'PAY-009999 has receipt share/print',
+    ($payHref['view'] ?? '') === '/modules/customers/receipt.php?payment_id=9999'
+        && str_ends_with((string)($payHref['print'] ?? ''), 'print=1')
+        && str_ends_with((string)($payHref['share'] ?? ''), 'share=1')
+);
+$wdHref = ame_customer_row_memo_href(['ref_no' => 'WD-000161']);
+$ok(
+    'WD-000161 has withdrawal receipt share/print',
+    ($wdHref['view'] ?? '') === '/modules/customers/withdraw_receipt.php?id=161'
+        && str_ends_with((string)($wdHref['print'] ?? ''), 'print=1')
+        && str_ends_with((string)($wdHref['share'] ?? ''), 'share=1')
+);
+$wdMemoHref = ame_customer_row_memo_href(['memo_no' => 'WD-000155']);
+$ok(
+    'WD memo_no fallback has withdrawal receipt',
+    ($wdMemoHref['view'] ?? '') === '/modules/customers/withdraw_receipt.php?id=155'
+);
+$wdPartyHref = ame_party_row_memo_href(['ref_no' => 'WD-000157']);
+$ok(
+    'party helper maps WD-* to withdraw_receipt',
+    ($wdPartyHref['view'] ?? '') === '/modules/customers/withdraw_receipt.php?id=157'
+        && str_contains((string)($wdPartyHref['share'] ?? ''), 'share=1')
+);
+$ok('no href for blank ref', ame_customer_row_memo_href(['ref_no' => '']) === []);
 $ok(
     'shadow supplier-customer loses to real customer',
     ame_party_best_customer_id([
@@ -80,7 +106,7 @@ $ok(
 );
 
 $config = (string)file_get_contents($root . '/includes/config.php');
-$ok('asset version bumped', str_contains($config, "define('AME_ASSET_VERSION', '10.98.1443')"));
+$ok('asset version bumped', str_contains($config, "define('AME_ASSET_VERSION', '10.98.1444')"));
 
 $ok(
     'SALE-63700 with work lines is labelled servicing',
@@ -113,5 +139,10 @@ $custLedger = (string)file_get_contents($root . '/modules/customers/ledger.php')
 $ok('customer ledger heading is no longer Full statement', !str_contains($custLedger, "ame_pair('সম্পূর্ণ স্টেটমেন্ট'"));
 $ok('customer ledger links to statement.php', str_contains($custLedger, 'statement.php?'));
 $ok('unified skips matching against SALE bill slots', str_contains($src, 'ame_party_is_sale_bill_ref((string)($slot[\'ref\'] ?? \'\'))'));
+$ok('WD-* mapped in customer memo href helper', str_contains($src, "preg_match('/^WD-0*(\\d+)$/i'"));
+$wdReceipt = (string)file_get_contents($root . '/modules/customers/withdraw_receipt.php');
+$ok('withdraw receipt auto-prints', str_contains($wdReceipt, "params.get('print') === '1'"));
+$ok('withdraw receipt auto-shares', str_contains($wdReceipt, "params.get('share') === '1'"));
+$ok('customer ledger still prints share/print from memo href', str_contains($custLedger, "href['share']") && str_contains($custLedger, "href['print']"));
 
 exit($failures > 0 ? 1 : 0);

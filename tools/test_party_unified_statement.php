@@ -52,7 +52,7 @@ $ok('supplier ledger renders work_lines', str_contains($supLedger, "e['work_line
 $ok('supplier ledger uses unified customer book', str_contains($supLedger, "ame_party_unified_statement(\$db, \$linked_customer_id, \$sup_id, \$from, \$to, 'customer')"));
 
 $supStmt = (string)file_get_contents($root . '/modules/suppliers/statement.php');
-$ok('supplier statement copies work_lines onto the sheet', str_contains($supStmt, "urow['work_lines']"));
+$ok('supplier statement copies work_lines onto the sheet', str_contains($supStmt, 'ame_party_unified_sheet') && str_contains($supStmt, 'work_lines'));
 $ok('supplier statement renders work table', str_contains($supStmt, 'sst-work-table'));
 
 $ok(
@@ -80,6 +80,38 @@ $ok(
 );
 
 $config = (string)file_get_contents($root . '/includes/config.php');
-$ok('asset version bumped', str_contains($config, "define('AME_ASSET_VERSION', '10.98.1442')"));
+$ok('asset version bumped', str_contains($config, "define('AME_ASSET_VERSION', '10.98.1443')"));
+
+$ok(
+    'SALE-63700 with work lines is labelled servicing',
+    str_contains(
+        ame_party_ledger_caption([
+            'ref_no' => 'SALE-63700',
+            'module_type' => 'বিক্রয়',
+            'description' => 'বিক্রয় ইনভয়েস SALE-63700',
+            'debit' => 150,
+            'work_lines' => [['engineer_name' => 'করিম', 'service_type' => 'সার্ভিসিং', 'amount' => 150]],
+        ]),
+        'সার্ভিসিং'
+    )
+);
+$ok(
+    'Bengali sale module without description is বিক্রয় not লেনদেন',
+    ame_party_ledger_caption(['module_type' => 'বিক্রয়', 'ref_no' => 'SALE-63700', 'description' => '']) === 'বিক্রয়'
+);
+$ok('linked customer ledger heading', ame_party_ledger_heading(true, 'customer')[0] === 'কাস্টমার + সাপ্লায়ার লেজার');
+$ok('plain customer ledger heading', ame_party_ledger_heading(false, 'customer')[0] === 'কাস্টমার লেজার');
+$ok('plain supplier ledger heading', ame_party_ledger_heading(false, 'supplier')[0] === 'সাপ্লায়ার লেজার');
+$ok('customer statement heading', ame_party_statement_heading(false, 'customer')[0] === 'কাস্টমার স্টেটমেন্ট');
+$ok('sale bill ref helper', ame_party_is_sale_bill_ref('SALE-63700') && !ame_party_is_sale_bill_ref('SALE-63700-PAY'));
+$ok('unified sheet helper exists', function_exists('ame_party_unified_sheet'));
+$ok(
+    'customer statement.php exists',
+    is_file($root . '/modules/customers/statement.php')
+);
+$custLedger = (string)file_get_contents($root . '/modules/customers/ledger.php');
+$ok('customer ledger heading is no longer Full statement', !str_contains($custLedger, "ame_pair('সম্পূর্ণ স্টেটমেন্ট'"));
+$ok('customer ledger links to statement.php', str_contains($custLedger, 'statement.php?'));
+$ok('unified skips matching against SALE bill slots', str_contains($src, 'ame_party_is_sale_bill_ref((string)($slot[\'ref\'] ?? \'\'))'));
 
 exit($failures > 0 ? 1 : 0);

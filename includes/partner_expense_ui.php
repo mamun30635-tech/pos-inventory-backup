@@ -124,7 +124,7 @@ function pa_expense_table_html($db, array $rows, array $cats, $ym, $locked)
     $sum = 0.0;
     ob_start();
     ?>
-    <div class="pa-table-wrap">
+    <div class="pa-table-wrap pa-exp-table-wrap">
         <table class="pa-table pa-exp-table pa-keep-table" data-ame-no-page="1">
             <thead>
                 <tr><th>ভাউচার</th><th>তারিখ</th><th>খাত</th><th>প্রাপক</th><th>মাধ্যম</th><th>বিবরণ</th><th class="num">টাকা</th><th class="no-print"></th></tr>

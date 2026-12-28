@@ -168,10 +168,16 @@
 .pa-page.pa-dash .acc-share-sheet,
 .pa-page.pa-dash .acc-print-banner,
 .pa-page.pa-dash .pa-slip-share,
+.pa-page.pa-dash .ame-confirm-acts,
+.pa-page.pa-dash #ameConfirmActs,
 .pa-sabek-month .acc-share-wrap,
 .pa-sabek-month .acc-share-bar,
 .pa-sabek-month .acc-share-tile,
-.pa-sabek-month .pa-slip-share {
+.pa-sabek-month .pa-slip-share,
+.pa-sabek-month .ame-confirm-acts,
+.pa-sabek-history .ame-confirm-acts,
+html body:has(.pa-page.pa-dash) .ame-confirm-acts,
+html body:has(.pa-page.pa-dash) #ameConfirmActs {
     display: none !important;
 }
 
@@ -209,8 +215,28 @@
 .pa-sabek-month.locked {
     opacity: 0.92;
 }
-.pa-sabek-month:active {
-    transform: scale(0.99);
+.pa-sabek-month > summary.pa-sabek-month-h {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    cursor: pointer;
+    list-style: none;
+}
+.pa-sabek-month > summary.pa-sabek-month-h::-webkit-details-marker {
+    display: none;
+}
+.pa-sabek-month:not([open]) > summary.pa-sabek-month-h {
+    margin-bottom: 0;
+}
+.pa-sabek-month-net {
+    margin-left: auto;
+    font-size: 15px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: #0f766e;
+    white-space: nowrap;
 }
 .pa-sabek-month-h {
     display: flex;
@@ -1539,4 +1565,66 @@ html body #main-content .pa-page .pa-books-start-hint {
     margin-left: 14px;
     margin-right: 14px;
     padding-bottom: 14px;
+}
+
+/* 10.98.1447 — PEX বিবরণ, compact folds, tab panes */
+.pa-page [data-pa-pane]:not(.is-on) {
+    display: none;
+}
+.pa-page [data-pa-pane].is-on {
+    display: block;
+}
+.pa-exp-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+}
+.pa-exp-table {
+    min-width: 960px;
+    width: max-content;
+    max-width: none;
+}
+.pa-exp-table th:nth-child(6),
+.pa-exp-table td[data-label="বিবরণ"] {
+    min-width: 240px;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+.pa-fold {
+    margin: 12px 0 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #f8fafc;
+}
+.pa-fold > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 14px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+}
+.pa-fold > summary::-webkit-details-marker {
+    display: none;
+}
+.pa-fold > summary::after {
+    content: "+";
+    flex: 0 0 auto;
+    color: #0f766e;
+    font-weight: 900;
+}
+.pa-fold[open] > summary::after {
+    content: "–";
+}
+.pa-fold[open] > summary {
+    border-bottom: 1px dashed #cbd5e1;
+}
+.pa-fold > *:not(summary) {
+    padding: 12px 14px 14px;
 }

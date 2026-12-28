@@ -522,17 +522,24 @@ include '../../partials/header.php';
             <div class="pa-empty">সক্রিয় পার্টনার বা ইতিহাসের মাস নেই।</div>
         <?php else: ?>
         <div class="pa-sabek-stack">
-            <?php foreach ($pa_sabek_history['months'] as $pa_sh):
-                $is_cur = ($pa_sh['ym'] === $ym); ?>
-            <article class="pa-sabek-month<?php echo $is_cur ? ' on' : ''; ?><?php echo !empty($pa_sh['locked']) ? ' locked' : ''; ?>"
+            <?php
+            $pa_sh_idx = 0;
+            foreach ($pa_sabek_history['months'] as $pa_sh):
+                $is_cur = ($pa_sh['ym'] === $ym);
+                $pa_sh_open = ($pa_sh_idx < 2);
+                $pa_sh_idx++;
+            ?>
+            <details class="pa-sabek-month<?php echo $is_cur ? ' on' : ''; ?><?php echo !empty($pa_sh['locked']) ? ' locked' : ''; ?>"
+                <?php echo $pa_sh_open ? 'open' : ''; ?>
                 data-share-text="<?php echo htmlspecialchars((string)($pa_sh['share_text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
                 data-stmt-href="<?php echo htmlspecialchars((string)($pa_sh['stmt_href'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
                 data-print-href="<?php echo htmlspecialchars((string)($pa_sh['print_href'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
-                <div class="pa-sabek-month-h">
+                <summary class="pa-sabek-month-h">
                     <span class="pa-sabek-month-label"><?php echo htmlspecialchars($pa_sh['label']); ?></span>
                     <?php if (!empty($pa_sh['locked'])): ?><span class="pa-sabek-badge">বন্ধ</span><?php endif; ?>
                     <?php if ($is_cur): ?><span class="pa-sabek-badge cur">বাছা মাস</span><?php endif; ?>
-                </div>
+                    <b class="pa-sabek-month-net"><?php echo pa_taka($pa_sh['fund_net']); ?></b>
+                </summary>
                 <div class="pa-sabek-flow">
                     <span class="pa-sabek-line"><span class="k">সাবেক</span><b class="v"><?php echo pa_taka($pa_sh['open']); ?></b></span>
                     <span class="pa-sabek-line plus"><span class="k">+ লাভ</span><b class="v"><?php echo pa_taka($pa_sh['profit']); ?></b></span>
@@ -554,7 +561,7 @@ include '../../partials/header.php';
                     <button type="button" class="pa-btn soft pa-sabek-act" data-pa-sabek-act="copy">কপি</button>
                     <a class="pa-btn primary pa-sabek-act pa-sabek-open" href="<?php echo htmlspecialchars((string)($pa_sh['stmt_href'] ?? '')); ?>">স্টেটমেন্ট খুলুন</a>
                 </div>
-            </article>
+            </details>
             <?php endforeach; ?>
         </div>
         <p class="pa-sabek-foot">খাতার শুরু <?php echo htmlspecialchars($pa_sabek_history['from_ym']); ?> থেকে · সর্বোচ্চ ২৪ মাস · একই হিসাব যেমন সম্পূর্ণ স্টেটমেন্ট।</p>
@@ -1320,8 +1327,10 @@ include '../../partials/header.php';
         <?php echo pa_voided_expense_html($exp_void_rows, $cats); ?>
 
         <?php if (!$locked): ?>
-            <h3 class="pa-exp-h">নতুন খরচ যোগ</h3>
-            <?php echo pa_expense_form_html($db, $ym, $exp_cat_active, 'paExpAdd2'); ?>
+            <details class="pa-fold pa-form-fold no-print">
+                <summary>নতুন খরচ যোগ</summary>
+                <?php echo pa_expense_form_html($db, $ym, $exp_cat_active, 'paExpAdd2'); ?>
+            </details>
         <?php endif; ?>
 
         <h2 style="margin-top:16px;">উত্তোলন</h2>
@@ -1362,27 +1371,30 @@ include '../../partials/header.php';
             </div>
         <?php endif; ?>
         <?php if (!$locked && $dash['partners']): ?>
-        <form class="pa-form no-print" method="POST" action="actions/partner_accounting.php">
-            <?php echo csrf_field(); ?>
-            <input type="hidden" name="action" value="save_capital">
-            <input type="hidden" name="month" value="<?php echo htmlspecialchars($ym); ?>">
-            <div class="pa-partner-picks" role="radiogroup" aria-label="উত্তোলনের পার্টনার">
-                <?php foreach ($dash['partners'] as $p): ?>
-                    <label class="pa-partner-pick">
-                        <input type="radio" name="partner_id" value="<?php echo (int)$p['id']; ?>" required>
-                        <span>
-                            <b><?php echo htmlspecialchars((string)$p['name'], ENT_QUOTES, 'UTF-8'); ?></b>
-                            <small>এই মাসে উত্তোলন <?php echo pa_taka($month_draw[(int)$p['id']] ?? 0); ?></small>
-                        </span>
-                    </label>
-                <?php endforeach; ?>
-            </div>
-            <input type="hidden" name="type" value="capital_withdrawal">
-            <input type="number" step="0.01" min="0.01" name="amount" placeholder="টাকা" required>
-            <input type="date" name="transaction_date" value="<?php echo date('Y-m-d'); ?>" required>
-            <input type="text" name="note" placeholder="নোট (ঐচ্ছিক)" maxlength="255">
-            <button type="submit" class="pa-btn gold">উত্তোলন সেভ</button>
-        </form>
+        <details class="pa-fold pa-form-fold no-print">
+            <summary>উত্তোলন যোগ</summary>
+            <form class="pa-form" method="POST" action="actions/partner_accounting.php">
+                <?php echo csrf_field(); ?>
+                <input type="hidden" name="action" value="save_capital">
+                <input type="hidden" name="month" value="<?php echo htmlspecialchars($ym); ?>">
+                <div class="pa-partner-picks" role="radiogroup" aria-label="উত্তোলনের পার্টনার">
+                    <?php foreach ($dash['partners'] as $p): ?>
+                        <label class="pa-partner-pick">
+                            <input type="radio" name="partner_id" value="<?php echo (int)$p['id']; ?>" required>
+                            <span>
+                                <b><?php echo htmlspecialchars((string)$p['name'], ENT_QUOTES, 'UTF-8'); ?></b>
+                                <small>এই মাসে উত্তোলন <?php echo pa_taka($month_draw[(int)$p['id']] ?? 0); ?></small>
+                            </span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+                <input type="hidden" name="type" value="capital_withdrawal">
+                <input type="number" step="0.01" min="0.01" name="amount" placeholder="টাকা" required>
+                <input type="date" name="transaction_date" value="<?php echo date('Y-m-d'); ?>" required>
+                <input type="text" name="note" placeholder="নোট (ঐচ্ছিক)" maxlength="255">
+                <button type="submit" class="pa-btn gold">উত্তোলন সেভ</button>
+            </form>
+        </details>
         <?php endif; ?>
     </section>
 
@@ -1513,7 +1525,10 @@ include '../../partials/header.php';
         $stmt_books = [];
         foreach ($dash['active'] as $stmt_row) {
             $stmt_pid = (int)$stmt_row['partner']['id'];
-            $stmt_books[] = $pa_books[$stmt_pid] ?? pa_partner_book($db, $stmt_row['partner'], $ym);
+            if ($stmt_pid < 1 || isset($stmt_books[$stmt_pid])) {
+                continue;
+            }
+            $stmt_books[$stmt_pid] = $pa_books[$stmt_pid] ?? pa_partner_book($db, $stmt_row['partner'], $ym);
         }
         ?>
         <?php if (!$stmt_books): ?>

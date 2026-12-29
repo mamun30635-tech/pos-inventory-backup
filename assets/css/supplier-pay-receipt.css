@@ -1,4 +1,4 @@
-/* 10.98.1452 — সাপ্লায়ার পেমেন্ট রসিদ: PAY-010057-এর মতো ২-কালার #166534 + #FFFFFF */
+/* 10.98.1453 — সাপ্লায়ার পেমেন্ট রসিদ: PAY-010057-এর মতো ২-কালার #166534 + #FFFFFF */
 html body.ame-spay-page #main-content#main-content #spayMemo,
 html body.ame-spay-page #main-content#main-content #spayMemo.memo-wrapper,
 html body #ame-memo-capture-clone.spay-memo {
@@ -77,41 +77,28 @@ html body #ame-memo-capture-clone.spay-memo .spay-c-red .val.memo-customer-name 
   -webkit-text-fill-color: #0F172A !important;
 }
 
+/* ইনভয়েস / এই পেমেন্টে ব্রেকডাউন — স্ক্রিন, প্রিন্ট ও শেয়ার ক্যাপচারে বাদ */
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table,
+html body.ame-spay-page #main-content#main-content #spayMemo table.memo-table,
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table thead,
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table tbody,
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table tr,
 html body.ame-spay-page #main-content#main-content #spayMemo .memo-table th,
-html body.ame-spay-page #main-content#main-content #spayMemo .memo-table th *,
-html body.ame-spay-page #main-content#main-content #spayMemo .memo-table th:nth-child(n),
-html body.ame-spay-page #main-content#main-content #spayMemo .memo-table th:nth-child(n) *,
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table td,
+html body #ame-memo-capture-clone.spay-memo .memo-table,
+html body #ame-memo-capture-clone.spay-memo table.memo-table,
+html body #ame-memo-capture-clone.spay-memo .memo-table thead,
+html body #ame-memo-capture-clone.spay-memo .memo-table tbody,
+html body #ame-memo-capture-clone.spay-memo .memo-table tr,
 html body #ame-memo-capture-clone.spay-memo .memo-table th,
-html body #ame-memo-capture-clone.spay-memo .memo-table th *,
-html body #ame-memo-capture-clone.spay-memo .memo-table th:nth-child(n),
-html body #ame-memo-capture-clone.spay-memo .memo-table th:nth-child(n) * {
-  background: #166534 !important;
-  background-color: #166534 !important;
-  color: #FFFFFF !important;
-  -webkit-text-fill-color: #FFFFFF !important;
-  border-color: #166534 !important;
-}
-
-html body.ame-spay-page #main-content#main-content #spayMemo .memo-table tbody td,
-html body.ame-spay-page #main-content#main-content #spayMemo .memo-table td:nth-child(n),
-html body #ame-memo-capture-clone.spay-memo .memo-table tbody td,
-html body #ame-memo-capture-clone.spay-memo .memo-table td:nth-child(n) {
-  background: #FFFFFF !important;
-  color: #0F172A !important;
-  -webkit-text-fill-color: #0F172A !important;
-  border-bottom: 1px solid #E2E8F0 !important;
-}
-
-html body.ame-spay-page #main-content#main-content #spayMemo .memo-table tbody tr:nth-child(even) td,
-html body #ame-memo-capture-clone.spay-memo .memo-table tbody tr:nth-child(even) td {
-  background: #F8FAFC !important;
-}
-
-html body.ame-spay-page #main-content#main-content #spayMemo .memo-table .tr,
-html body #ame-memo-capture-clone.spay-memo .memo-table .tr {
-  color: #15803D !important;
-  -webkit-text-fill-color: #15803D !important;
-  font-variant-numeric: tabular-nums;
+html body #ame-memo-capture-clone.spay-memo .memo-table td {
+  display: none !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
 }
 
 html body.ame-spay-page #main-content#main-content #spayMemo .sabek-box,
@@ -226,4 +213,12 @@ html body.ame-spay-page #main-content#main-content #spReceipt .spay-btn.warn {
   color: #B91C1C !important;
   -webkit-text-fill-color: #B91C1C !important;
   border: 1px solid #B91C1C !important;
+}
+
+@media print {
+  html body.ame-spay-page #spayMemo .memo-table,
+  html body.ame-spay-page #main-content#main-content #spayMemo .memo-table,
+  html body #ame-memo-capture-clone.spay-memo .memo-table {
+    display: none !important;
+  }
 }

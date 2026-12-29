@@ -63,7 +63,7 @@ function ame_spay_memo_view_lines(float $due, float $paid, float $remain, float 
         . '#spayMemo.memo-wrapper .memo-head .ame-print-logo{display:none !important;}'
         . '#spayMemo.memo-wrapper .memo-head::before{content:"";position:absolute;left:50%;top:42px;width:150px;height:190px;transform:translateX(-50%);background:url("/assets/img/memo-mark.png?v=10.98.1385") center/contain no-repeat;opacity:.22;pointer-events:none;z-index:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
         . '#spayMemo.memo-wrapper .memo-head>*{position:relative;z-index:1;}'
-        . '#spayMemo .memo-table tbody td:last-child{color:#008C30 !important;font-weight:800;}'
+        . '#spayMemo .memo-table,#ame-memo-capture-clone.spay-memo .memo-table{display:none !important;}'
         . '</style><div class="ame-sale-account" id="spayLedgerBox">';
     if ($due < -0.009) {
         $html .= $line($h('সাবেক') . ' <span style="color:' . $green . ';font-weight:800;">' . $h('জমা') . '</span>', $money($due), $green);
@@ -193,6 +193,15 @@ function ame_spay_memo_view_filter(string $html, int $phase = 0): string
         return $html;
     }
     $html = ame_spay_memo_view_hide_blank_codes($html);
+    $noInvoice = preg_replace(
+        '/<table\b[^>]*\bclass="[^"]*\bmemo-table\b[^"]*"[^>]*>.*?<\/table>/su',
+        '',
+        $html,
+        1
+    );
+    if (is_string($noInvoice)) {
+        $html = $noInvoice;
+    }
     if (!str_contains($html, 'id="spayLedgerBox"')) {
         return $html;
     }

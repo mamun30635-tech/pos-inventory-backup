@@ -82,6 +82,8 @@ include '../../partials/header.php';
 <link rel="stylesheet" href="/assets/css/supplier-settlement.css?v=<?php echo htmlspecialchars((string)AME_ASSET_VERSION, ENT_QUOTES, 'UTF-8'); ?>">
 <link rel="stylesheet" href="/assets/css/supplier-pay-list.css?v=<?php echo htmlspecialchars((string)AME_ASSET_VERSION, ENT_QUOTES, 'UTF-8'); ?>">
 <div class="spay spay-list">
+    <?php /* confirm_actions.php প্রথম সারির প্রিন্ট বাটনে শেয়ার বক্স ঢোকায় — decoy দিয়ে বন্ধ */ ?>
+    <div id="ameConfirmActs" hidden aria-hidden="true"></div>
     <h1><?php echo te('spay_hist'); ?></h1>
     <form class="spay-card" method="get">
         <div class="spay-grid">

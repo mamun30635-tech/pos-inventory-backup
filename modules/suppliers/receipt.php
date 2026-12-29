@@ -60,9 +60,11 @@ $waUrl = 'https://wa.me/' . $waPhone . '?text=' . rawurlencode($waText);
 $ame_body_class = 'ame-spay-page ame-paper-a4';
 include '../../partials/header.php';
 ame_supplier_due_print_assets();
+$ameSpayVer = htmlspecialchars((string)(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1452'), ENT_QUOTES, 'UTF-8');
 ?>
-<link rel="stylesheet" href="/assets/css/supplier-settlement.css?v=10.98.847">
-<link rel="stylesheet" href="/assets/css/memo-clear.css?v=10.98.847">
+<link rel="stylesheet" href="/assets/css/supplier-settlement.css?v=<?php echo $ameSpayVer; ?>">
+<link rel="stylesheet" href="/assets/css/memo-clear.css?v=<?php echo $ameSpayVer; ?>">
+<link rel="stylesheet" href="/assets/css/supplier-pay-receipt.css?v=<?php echo $ameSpayVer; ?>">
 <div class="spay<?php echo isset($_GET['slip']) ? ' spay-slip' : ''; ?>" id="spReceipt">
     <?php if ($error !== ''): ?><div class="spay-error spay-no-print no-print"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></div><?php endif; ?>
     <nav class="inv-action-bar no-print spay-no-print" id="spayShareBar" aria-label="<?php echo ame_spay_t('পেমেন্ট রসিদ', 'Payment receipt'); ?>">
@@ -221,8 +223,9 @@ ame_supplier_due_print_assets();
     <?php endif; ?>
 </div>
 <?php include '../../partials/footer.php'; ?>
-<link rel="stylesheet" href="/assets/css/supplier-settlement.css?v=10.98.847" id="spayInkLock">
-<link rel="stylesheet" href="/assets/css/memo-clear.css?v=10.98.847">
+<link rel="stylesheet" href="/assets/css/supplier-settlement.css?v=<?php echo $ameSpayVer; ?>" id="spayInkLock">
+<link rel="stylesheet" href="/assets/css/memo-clear.css?v=<?php echo $ameSpayVer; ?>">
+<link rel="stylesheet" href="/assets/css/supplier-pay-receipt.css?v=<?php echo $ameSpayVer; ?>" id="spayPaletteLock">
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var fileBase = <?php echo json_encode($fileBase, JSON_UNESCAPED_UNICODE); ?>;

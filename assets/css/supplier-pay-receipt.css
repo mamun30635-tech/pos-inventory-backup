@@ -1,0 +1,229 @@
+/* 10.98.1452 — সাপ্লায়ার পেমেন্ট রসিদ: PAY-010057-এর মতো ২-কালার #166534 + #FFFFFF */
+html body.ame-spay-page #main-content#main-content #spayMemo,
+html body.ame-spay-page #main-content#main-content #spayMemo.memo-wrapper,
+html body #ame-memo-capture-clone.spay-memo {
+  --spay-ink: #166534;
+  --spay-card: #FFFFFF;
+  --spay-row: #F8FAFC;
+  --spay-line: #E2E8F0;
+  --spay-text: #0F172A;
+  --spay-ok: #15803D;
+  --spay-void: #B91C1C;
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  -webkit-text-fill-color: #0F172A !important;
+  border: 1px solid #E2E8F0 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-head,
+html body #ame-memo-capture-clone.spay-memo .memo-head {
+  border-bottom: 2px dashed #166534 !important;
+}
+
+html body.ame-spay-page:not(.ame-sales-pro):not(.ame-pos-terminal-page) #main-content#main-content #spayMemo h1.memo-shop-name,
+html body.ame-spay-page #main-content#main-content #spayMemo h1.memo-shop-name,
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-shop-name,
+html body #ame-memo-capture-clone.spay-memo h1.memo-shop-name,
+html body #ame-memo-capture-clone.spay-memo .memo-shop-name {
+  color: #166534 !important;
+  -webkit-text-fill-color: #166534 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-shop-desc,
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-shop-phone,
+html body #ame-memo-capture-clone.spay-memo .memo-shop-desc,
+html body #ame-memo-capture-clone.spay-memo .memo-shop-phone {
+  color: #0F172A !important;
+  -webkit-text-fill-color: #0F172A !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-badge,
+html body #ame-memo-capture-clone.spay-memo .memo-badge {
+  background: #166534 !important;
+  background-color: #166534 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-meta-grid,
+html body #ame-memo-capture-clone.spay-memo .memo-meta-grid {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-meta-item .lbl,
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-meta-item:nth-child(n) .lbl,
+html body #ame-memo-capture-clone.spay-memo .memo-meta-item .lbl,
+html body #ame-memo-capture-clone.spay-memo .memo-meta-item:nth-child(n) .lbl {
+  color: #166534 !important;
+  -webkit-text-fill-color: #166534 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-meta-item .val,
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-c-navy .val,
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-c-blue .val,
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-c-green .val,
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-c-ink .val,
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-c-red .val,
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-c-red .val.memo-customer-name,
+html body #ame-memo-capture-clone.spay-memo .memo-meta-item .val,
+html body #ame-memo-capture-clone.spay-memo .spay-c-navy .val,
+html body #ame-memo-capture-clone.spay-memo .spay-c-blue .val,
+html body #ame-memo-capture-clone.spay-memo .spay-c-green .val,
+html body #ame-memo-capture-clone.spay-memo .spay-c-ink .val,
+html body #ame-memo-capture-clone.spay-memo .spay-c-red .val,
+html body #ame-memo-capture-clone.spay-memo .spay-c-red .val.memo-customer-name {
+  color: #0F172A !important;
+  -webkit-text-fill-color: #0F172A !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table th,
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table th *,
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table th:nth-child(n),
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table th:nth-child(n) *,
+html body #ame-memo-capture-clone.spay-memo .memo-table th,
+html body #ame-memo-capture-clone.spay-memo .memo-table th *,
+html body #ame-memo-capture-clone.spay-memo .memo-table th:nth-child(n),
+html body #ame-memo-capture-clone.spay-memo .memo-table th:nth-child(n) * {
+  background: #166534 !important;
+  background-color: #166534 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-color: #166534 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table tbody td,
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table td:nth-child(n),
+html body #ame-memo-capture-clone.spay-memo .memo-table tbody td,
+html body #ame-memo-capture-clone.spay-memo .memo-table td:nth-child(n) {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  -webkit-text-fill-color: #0F172A !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table tbody tr:nth-child(even) td,
+html body #ame-memo-capture-clone.spay-memo .memo-table tbody tr:nth-child(even) td {
+  background: #F8FAFC !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-table .tr,
+html body #ame-memo-capture-clone.spay-memo .memo-table .tr {
+  color: #15803D !important;
+  -webkit-text-fill-color: #15803D !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .sabek-box,
+html body #ame-memo-capture-clone.spay-memo .sabek-box {
+  background: #F8FAFC !important;
+  border: 1px solid #E2E8F0 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-row-due td,
+html body #ame-memo-capture-clone.spay-memo .spay-row-due td {
+  background: transparent !important;
+  color: #0F172A !important;
+  -webkit-text-fill-color: #0F172A !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-row-paid td,
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-money-paid,
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-money-adv,
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-row-adv td,
+html body #ame-memo-capture-clone.spay-memo .spay-row-paid td,
+html body #ame-memo-capture-clone.spay-memo .spay-money-paid,
+html body #ame-memo-capture-clone.spay-memo .spay-money-adv,
+html body #ame-memo-capture-clone.spay-memo .spay-row-adv td {
+  background: transparent !important;
+  color: #15803D !important;
+  -webkit-text-fill-color: #15803D !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-row-left td,
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-money-left,
+html body #ame-memo-capture-clone.spay-memo .spay-row-left td,
+html body #ame-memo-capture-clone.spay-memo .spay-money-left {
+  background: transparent !important;
+  color: #B91C1C !important;
+  -webkit-text-fill-color: #B91C1C !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-total-line,
+html body #ame-memo-capture-clone.spay-memo .spay-total-line {
+  border-top: 1px solid #166534 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spayMemo .spay-ledger-proof,
+html body.ame-spay-page #main-content#main-content #spayMemo .memo-foot,
+html body.ame-spay-page #main-content#main-content #spayMemo .ame-op-stamp,
+html body.ame-spay-page #main-content#main-content #spayMemo .ame-op-stamp p,
+html body #ame-memo-capture-clone.spay-memo .spay-ledger-proof,
+html body #ame-memo-capture-clone.spay-memo .memo-foot,
+html body #ame-memo-capture-clone.spay-memo .ame-op-stamp,
+html body #ame-memo-capture-clone.spay-memo .ame-op-stamp p {
+  color: #166534 !important;
+  -webkit-text-fill-color: #166534 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spReceipt .inv-btn,
+html body.ame-spay-page #main-content#main-content #spReceipt .inv-btn-back {
+  background: #FFFFFF !important;
+  color: #166534 !important;
+  -webkit-text-fill-color: #166534 !important;
+  border: 1px solid #166534 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spReceipt .inv-btn-print,
+html body.ame-spay-page #main-content#main-content #spReceipt .inv-btn-pdf,
+html body.ame-spay-page #main-content#main-content #spReceipt .inv-btn-img,
+html body.ame-spay-page #main-content#main-content #spReceipt .inv-btn-share {
+  background: #166534 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-color: #166534 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spReceipt .inv-btn-wa {
+  background: #15803D !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-color: #15803D !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spReceipt .inv-btn-tg {
+  background: #166534 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-color: #166534 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spReceipt .inv-btn-home {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-color: #0F172A !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spReceipt #nxPayHint {
+  color: #166534 !important;
+  -webkit-text-fill-color: #166534 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spReceipt .spay-card h2 {
+  color: #166534 !important;
+  -webkit-text-fill-color: #166534 !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spReceipt .spay-error {
+  color: #B91C1C !important;
+  -webkit-text-fill-color: #B91C1C !important;
+  border-color: #B91C1C !important;
+}
+
+html body.ame-spay-page #main-content#main-content #spReceipt .spay-btn.warn {
+  background: #FFFFFF !important;
+  color: #B91C1C !important;
+  -webkit-text-fill-color: #B91C1C !important;
+  border: 1px solid #B91C1C !important;
+}

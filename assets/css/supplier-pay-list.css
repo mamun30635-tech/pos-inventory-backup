@@ -1,4 +1,4 @@
-/* 10.98.1452 — সাপ্লায়ার পেমেন্ট ইতিহাস: কমপ্যাক্ট টেবিল, ২-কালার #166534 + #FFFFFF */
+/* 10.98.1454 — সাপ্লায়ার পেমেন্ট ইতিহাস: নো-স্ক্রল কমপ্যাক্ট টেবিল, ২-কালার #166534 + #FFFFFF */
 html body.ame-spay-page #main-content#main-content .spay.spay-list,
 html body.ame-spay-page .spay.spay-list {
   --spay-ink: #166534;
@@ -90,10 +90,12 @@ html body.ame-spay-page #main-content#main-content .spay.spay-list a.spay-btn:no
 }
 
 html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-table-wrap {
-  overflow-x: auto !important;
+  overflow: visible !important;
   width: 100% !important;
   max-width: 100% !important;
+  min-width: 0 !important;
   padding: 0 !important;
+  box-sizing: border-box !important;
 }
 
 html body.ame-spay-page #main-content#main-content .spay.spay-list table,
@@ -101,10 +103,22 @@ html body.ame-spay-page #main-content#main-content .spay.spay-list table.spay-de
 html body.ame-spay-page #main-content#main-content .spay.spay-list table.spay-hist-table {
   display: table !important;
   width: 100% !important;
-  min-width: 1080px;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
   border-collapse: collapse !important;
-  font-size: 13px;
+  font-size: 12px;
+  box-sizing: border-box !important;
 }
+
+html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(1),
+html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(1) { width: 12%; }
+html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(2),
+html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(2) { width: 10%; }
+html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(4),
+html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(4) { width: 9%; }
+html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(10),
+html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(10) { width: 22%; }
 
 html body.ame-spay-page #main-content#main-content .spay.spay-list thead,
 html body.ame-spay-page #main-content#main-content .spay.spay-list table.spay-desk-table > thead {
@@ -134,11 +148,18 @@ html body.ame-spay-page #main-content#main-content .spay.spay-list table.spay-de
 html body.ame-spay-page #main-content#main-content .spay.spay-list table.spay-desk-table td {
   display: table-cell !important;
   width: auto !important;
+  max-width: 100% !important;
   border: 0 !important;
   border-bottom: 1px solid #E2E8F0 !important;
   vertical-align: middle !important;
   text-align: left !important;
-  padding: 8px 10px !important;
+  padding: 4px 5px !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  font-size: 12px !important;
+  line-height: 1.3;
+  overflow: hidden;
 }
 
 html body.ame-spay-page #main-content#main-content .spay.spay-list td::before,
@@ -156,8 +177,10 @@ html body.ame-spay-page #main-content#main-content .spay.spay-list table thead t
   -webkit-text-fill-color: #FFFFFF !important;
   border-bottom: 1px solid #166534 !important;
   font-weight: 800 !important;
-  white-space: nowrap !important;
-  font-size: 12px !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  font-size: 11px !important;
 }
 
 html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td,
@@ -174,14 +197,13 @@ html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody t
 }
 
 html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-nowrap,
-html body.ame-spay-page #main-content#main-content .spay.spay-list td.spay-nowrap,
-html body.ame-spay-page #main-content#main-content .spay.spay-list td.spay-amt,
-html body.ame-spay-page #main-content#main-content .spay.spay-list td.spay-num {
-  white-space: nowrap !important;
+html body.ame-spay-page #main-content#main-content .spay.spay-list td.spay-nowrap {
+  white-space: normal !important;
+  word-break: break-word !important;
 }
 
-html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-num,
-html body.ame-spay-page #main-content#main-content .spay.spay-list td.spay-amt {
+html body.ame-spay-page #main-content#main-content .spay.spay-list td.spay-amt,
+html body.ame-spay-page #main-content#main-content .spay.spay-list td.spay-num {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
@@ -202,8 +224,10 @@ html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-muted {
 }
 
 html body.ame-spay-page #main-content#main-content .spay.spay-list td.spay-inv {
-  max-width: 280px;
-  white-space: nowrap !important;
+  max-width: none;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow: visible;
 }
 
 html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-inv-chip {
@@ -307,18 +331,27 @@ html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-st.is-w
 html body.ame-spay-page #main-content#main-content .spay.spay-list td.spay-hist-acts,
 html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-hist-acts {
   display: table-cell !important;
-  white-space: nowrap !important;
+  white-space: normal !important;
+  word-break: break-word !important;
   vertical-align: middle !important;
+}
+
+html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-hist-acts > :not(.spay-act),
+html body.ame-spay-page #main-content#main-content .spay.spay-list table .ame-confirm-acts,
+html body.ame-spay-page #main-content#main-content .spay.spay-list table #ameConfirmActs,
+html body.ame-spay-page .ame-confirm-acts,
+html body.ame-spay-page #ameConfirmActs {
+  display: none !important;
 }
 
 html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-hist-acts .spay-act {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  min-height: 28px;
-  padding: 3px 8px;
-  margin: 0 3px 0 0;
-  border-radius: 7px;
+  min-height: 0;
+  padding: 2px 5px;
+  margin: 1px 2px 1px 0;
+  border-radius: 6px;
   border: 1px solid #166534;
   background: #FFFFFF !important;
   color: #166534 !important;
@@ -327,6 +360,7 @@ html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-hist-ac
   font-weight: 800;
   text-decoration: none !important;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-hist-acts .spay-act-print,
@@ -355,6 +389,55 @@ html body.ame-spay-page #main-content#main-content .spay.spay-list tr.spay-empty
 @media (max-width: 900px) {
   html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table,
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table.spay-desk-table,
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table.spay-hist-table {
+    table-layout: fixed !important;
+    font-size: 11px;
+  }
+
+  html body.ame-spay-page #main-content#main-content .spay.spay-list th,
+  html body.ame-spay-page #main-content#main-content .spay.spay-list td,
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table.spay-desk-table th,
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table.spay-desk-table td {
+    font-size: 11px !important;
+    padding: 4px 3px !important;
+  }
+
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(1),
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(1) { width: 12%; }
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(2),
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(2) { width: 10%; }
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(3),
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(3) { width: 9%; }
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(4),
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(4) { width: 10%; }
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(5),
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(5) { width: 7%; }
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(6),
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(6) { width: 6%; }
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(7),
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(7) { width: 12%; }
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(8),
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(8) { width: 8%; }
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(9),
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(9) { width: 12%; }
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table thead th:nth-child(10),
+  html body.ame-spay-page #main-content#main-content .spay.spay-list table tbody td:nth-child(10) { width: 16%; }
+
+  html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-st {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html body.ame-spay-page #main-content#main-content .spay.spay-list .spay-hist-acts .spay-act {
+    display: flex !important;
+    width: calc(100% - 2px);
+    margin: 1px 0;
+    justify-content: center;
   }
 }
 

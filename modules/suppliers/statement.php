@@ -27,6 +27,15 @@ $supplier_theme = <<<'CSS'
 .sst-work-table { width:100%; border-collapse:collapse; }
 .sst-work-table th, .sst-work-table td { padding:2px 6px; border:1px solid #15803d; }
 .sst-work-table th { text-align:left; background:#f0fdf4; }
+body.ame-supplier-statement :is(.sst-page,.sst-pick) :is(.sst-btn,button,a[role="button"],a[download],a[class*="btn"],a[class*="share"],a[class*="download"]) {
+    background:#15803d !important; background-image:none !important; border-color:#0f5132 !important; color:#fff !important;
+}
+body.ame-supplier-statement :is(.sst-page,.sst-pick) :is(.sst-btn,button,a[role="button"],a[download],a[class*="btn"],a[class*="share"],a[class*="download"]) * { color:#fff !important; }
+body.ame-supplier-statement :is(.sst-page,.sst-pick) :is(h1,h2,h3,h4,h5,h6,label,.lbl,.sub) { color:#111827 !important; }
+body.ame-supplier-statement .sst-page .sst-total-hero { background:#f0fdf4 !important; background-image:none !important; border-color:#15803d !important; }
+body.ame-supplier-statement :is(.sst-page,.sst-pick) :is(.sst-bank-bar,thead th) { background:#15803d !important; background-image:none !important; border-color:#0f5132 !important; }
+body.ame-supplier-statement :is(.sst-page,.sst-pick) thead th { color:#fff !important; }
+body.ame-supplier-statement :is(.sst-page,.sst-pick) :is(.owe,.sst-plus,.debit .v,.closing:not(.ok):not(.zero) .v,.supplier-warning) { color:#b91c1c !important; }
 @media print { .supplier-actions { display:none !important; } }
 </style>
 CSS;

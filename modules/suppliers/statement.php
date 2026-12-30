@@ -10,6 +10,26 @@ ensure_purchase_schema($db);
 
 $sup_id = (int)($_GET['id'] ?? 0);
 $ame_body_class = 'ame-supplier-statement';
+$supplier_theme = <<<'CSS'
+<style>
+:is(.sst-page,.sst-pick) { color:#111827; }
+:is(.sst-page,.sst-pick) :is(.card,.sst-paper,.sst-box,.sst-kpi,.sst-filter,.sst-total-hero,.sst-table-wrap,.sst-formula,input,.sst-return-report) { background:#f0fdf4 !important; border-color:#15803d !important; color:#111827 !important; }
+:is(.sst-page,.sst-pick) :is(h1,h2,h3,p,label,small,th,td,.lbl,.sub,.v,.sst-minus,.advance,.zero) { color:#111827 !important; border-color:#15803d; }
+:is(.sst-page,.sst-pick) a { color:#0f5132; }
+:is(.sst-page,.sst-pick) :is(.sst-btn,button,.sst-kind,.sst-new-chip) { background:#15803d !important; border-color:#0f5132 !important; color:#fff !important; }
+:is(.sst-page,.sst-pick) :is(.owe,.sst-plus,.debit .v,.closing:not(.ok):not(.zero) .v,.supplier-warning) { color:#b91c1c !important; }
+.sst-page .supplier-warning { border:1px solid #b91c1c; background:#f0fdf4; padding:8px; margin:0 0 12px; }
+.sst-page tr.supplier-duplicate > td { box-shadow:inset 0 2px #b91c1c; }
+.sst-page .supplier-actions { display:inline-flex; gap:4px; margin:3px; }
+.sst-page .supplier-actions button { padding:2px 6px; font-size:11px; cursor:pointer; }
+.sst-work { margin-top:8px; font-size:12px; }
+.sst-work > b { display:block; margin-bottom:4px; }
+.sst-work-table { width:100%; border-collapse:collapse; }
+.sst-work-table th, .sst-work-table td { padding:2px 6px; border:1px solid #15803d; }
+.sst-work-table th { text-align:left; background:#f0fdf4; }
+@media print { .supplier-actions { display:none !important; } }
+</style>
+CSS;
 $from = trim((string)($_GET['from'] ?? ''));
 $to = trim((string)($_GET['to'] ?? ''));
 if ($from !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) {
@@ -17,6 +37,9 @@ if ($from !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) {
 }
 if ($to !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
     $to = '';
+}
+if ($from !== '' && $to !== '' && $from > $to) {
+    [$from, $to] = [$to, $from];
 }
 
 $ame_stmt_taka = static function (float $n): string {
@@ -35,6 +58,7 @@ if ($sup_id <= 0) {
     include '../../partials/header.php';
     ?>
     <link rel="stylesheet" href="/assets/css/supplier-statement.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8'); ?>">
+    <?php echo $supplier_theme; ?>
     <div class="sst-pick">
         <div class="card">
             <p class="sst-kicker">সাপ্লায়ার</p>
@@ -128,18 +152,16 @@ if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
 }
 
 $supplier_total = round((float)($sup_info['total_due'] ?? $closing), 2);
-if ($sheet_all !== [] && isset($sheet_all[0]['total'])) {
-    $balance_offset = $supplier_total - (float)$sheet_all[0]['total'];
-    foreach ($sheet_all as &$row) {
-        if (isset($row['previous'])) {
-            $row['previous'] = (float)$row['previous'] + $balance_offset;
-        }
-        if (isset($row['total'])) {
-            $row['total'] = (float)$row['total'] + $balance_offset;
-        }
+$balance_offset = $supplier_total - $closing;
+foreach ($sheet_all as &$row) {
+    if (isset($row['previous'])) {
+        $row['previous'] = (float)$row['previous'] + $balance_offset;
     }
-    unset($row);
+    if (isset($row['total'])) {
+        $row['total'] = (float)$row['total'] + $balance_offset;
+    }
 }
+unset($row);
 $closing = $supplier_total;
 
 $rows = [];
@@ -154,10 +176,16 @@ foreach ($sheet_all as $row) {
     $rows[] = $row;
 }
 
-$opening_show = $rows !== []
-    ? (float)$rows[count($rows) - 1]['previous']
-    : (float)(is_array($unified) ? ($unified['opening'] ?? $closing) : $book['opening']);
-$closing_show = $rows !== [] ? (float)$rows[0]['total'] : $closing;
+$empty_period_balance = (float)(is_array($unified) ? ($unified['opening'] ?? 0) : ($book['opening'] ?? 0)) + $balance_offset;
+foreach ($sheet_all as $row) {
+    $day = substr((string)($row['txn_at'] ?? $row['created_at'] ?? ''), 0, 10);
+    if (($to === '' || $day === '' || $day <= $to) && isset($row['total'])) {
+        $empty_period_balance = (float)$row['total'];
+        break;
+    }
+}
+$opening_show = $rows !== [] ? (float)$rows[count($rows) - 1]['previous'] : $empty_period_balance;
+$closing_show = $rows !== [] ? (float)$rows[0]['total'] : $empty_period_balance;
 $purch_show = 0.0;
 $pay_show = 0.0;
 $ret_show = 0.0;
@@ -196,11 +224,18 @@ if ($from !== '' && $to !== '') {
     }
 }
 
-$rows = array_values(array_reverse($rows));
-
 $sst_error = (string) ($_SESSION['spay_error'] ?? '');
 $sst_ok = (string) ($_SESSION['spay_ok'] ?? '');
 unset($_SESSION['spay_error'], $_SESSION['spay_ok']);
+$duplicate_counts = [];
+foreach ($rows as $row) {
+    $day = substr((string)($row['txn_at'] ?? $row['created_at'] ?? ''), 0, 10);
+    $amount = max(abs((float)($row['plus'] ?? $row['debit'] ?? 0)), abs((float)($row['minus'] ?? $row['credit'] ?? 0)));
+    if ($day !== '' && $amount > 0.009) {
+        $key = $day . '|' . number_format($amount, 2, '.', '');
+        $duplicate_counts[$key] = ($duplicate_counts[$key] ?? 0) + 1;
+    }
+}
 $dup_groups = [];
 foreach ($rows as $row) {
     if ((string) ($row['kind'] ?? '') !== 'payment') {
@@ -274,15 +309,11 @@ $ame_slip = [
 include '../../partials/header.php';
 ?>
 <link rel="stylesheet" href="/assets/css/supplier-statement.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '1', ENT_QUOTES, 'UTF-8'); ?>">
-<style>
-.sst-work { margin-top: 8px; font-size: 12px; }
-.sst-work > b { display: block; margin-bottom: 4px; }
-.sst-work-table { width: 100%; border-collapse: collapse; }
-.sst-work-table th, .sst-work-table td { padding: 2px 6px; border: 1px solid #dbe3f0; }
-.sst-work-table th { text-align: left; background: #f1f5fb; }
-.sst-kind.sales, .sst-kind.sale { background: #7c2d12; }
-</style>
+<?php echo $supplier_theme; ?>
 <div class="sst-page">
+    <?php if ($linked_customer_id > 0): ?>
+    <div class="supplier-warning">লিংকড কাস্টমার + সাপ্লায়ার প্রোফাইল — উভয় মডিউলের লেনদেন এখানে একত্রে দেখায়, তাই একই এন্ট্রি দুইবার করবেন না।</div>
+    <?php endif; ?>
     <div class="sst-toolbar no-print">
         <a href="list.php" class="sst-btn back">তালিকায় ফিরুন</a>
         <div class="sst-toolbar-actions">
@@ -517,18 +548,29 @@ include '../../partials/header.php';
                                 $kind_bn = $kind_label[strtolower($kind)] ?? ($kind_label[$kind] ?? $kind_bn);
                             }
                         }
-                        $kind_css = preg_match('/^[a-z_]+$/', $party_kind) ? $party_kind : strtolower($kind);
+                        $source = strtolower($party_kind . ' ' . $kind . ' ' . (string)($row['module_type'] ?? '') . ' ' . $ref_no . ' ' . $memo);
+                        if (str_contains($source, 'spay') || str_starts_with(strtoupper($ref_no !== '' ? $ref_no : $memo), 'SP-') || str_contains($source, 'supplier_payment')) {
+                            $source_label = 'সাপ্লায়ার পেমেন্ট';
+                        } elseif (str_contains($source, 'customer_payment')) {
+                            $source_label = 'কাস্টমার পেমেন্ট';
+                        } elseif (str_contains($source, 'payment')) {
+                            $source_label = $linked_customer_id > 0 && $plus <= 0 ? 'কাস্টমার পেমেন্ট' : 'সাপ্লায়ার পেমেন্ট';
+                        } elseif (str_contains($source, 'sale')) {
+                            $source_label = 'বিক্রয়';
+                        } elseif (str_contains($source, 'purchase') || str_contains($source, 'return')) {
+                            $source_label = 'ক্রয়';
+                        } else {
+                            $source_label = $kind_bn !== '' ? $kind_bn : 'লেনদেন';
+                        }
+                        $dup_key = substr($when, 0, 10) . '|' . number_format(max(abs($plus), abs($minus)), 2, '.', '');
+                        $row_text = implode("\n", [$shop_name, (string)($sup_info['name'] ?? ''), $when, $source_label . ': ' . $label, 'সাবেক: ' . $ame_stmt_taka($prev), 'ডেবিট: ' . $ame_stmt_taka($plus), 'ক্রেডিট: ' . $ame_stmt_taka($minus), 'মোট: ' . $ame_stmt_taka($total)]);
                     ?>
-                    <tr class="sst-row<?php echo $view_href !== '' ? ' sst-row-open' : ''; ?><?php echo $idx === 0 ? ' sst-newest' : ''; ?>"<?php if ($view_href !== ''): ?> data-href="<?php echo htmlspecialchars($view_href, ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>>
+                    <tr class="sst-row<?php echo $view_href !== '' ? ' sst-row-open' : ''; ?><?php echo $idx === 0 ? ' sst-newest' : ''; ?><?php echo ($duplicate_counts[$dup_key] ?? 0) > 1 ? ' supplier-duplicate' : ''; ?>"<?php if ($view_href !== ''): ?> data-href="<?php echo htmlspecialchars($view_href, ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>>
                         <td class="memo">
-                            <?php if ($kind_bn !== ''): ?>
-                                <span class="sst-kind <?php echo htmlspecialchars($kind_css !== '' ? $kind_css : $kind, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($kind_bn, ENT_QUOTES, 'UTF-8'); ?></span>
-                            <?php endif; ?>
+                            <span class="sst-kind"><?php echo htmlspecialchars($source_label, ENT_QUOTES, 'UTF-8'); ?></span>
                             <?php if ($view_href !== ''): ?>
                                 <a href="<?php echo htmlspecialchars($view_href, ENT_QUOTES, 'UTF-8'); ?>">#<?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></a>
                                 <span class="sst-memo-acts no-print">
-                                    <a class="sst-memo-share" href="<?php echo htmlspecialchars($share_href, ENT_QUOTES, 'UTF-8'); ?>">শেয়ার</a>
-                                    <a class="sst-memo-print" href="<?php echo htmlspecialchars($print_href, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener">প্রিন্ট</a>
                                     <?php if ($kind === 'payment' && $pay_id > 0): ?>
                                     <a class="sst-memo-void" href="<?php echo htmlspecialchars($view_href . '#spReverse', ENT_QUOTES, 'UTF-8'); ?>">বাতিল</a>
                                     <?php elseif ($kind === 'payment' && $dup_groups): ?>
@@ -547,6 +589,9 @@ include '../../partials/header.php';
                                 </span>
                                 <?php endif; ?>
                             <?php endif; ?>
+                            <span class="supplier-actions no-print" data-text="<?php echo htmlspecialchars($row_text, ENT_QUOTES, 'UTF-8'); ?>">
+                                <button type="button" data-action="share">শেয়ার</button><button type="button" data-action="print">প্রিন্ট</button>
+                            </span>
                             <?php
                             if ($workLines):
                             ?>
@@ -584,10 +629,10 @@ include '../../partials/header.php';
                     </tr>
                     <?php endforeach; endif; ?>
                     <tr class="sst-foot-row">
-                        <td colspan="3">সাপ্লায়ারের মোট টাকা</td>
+                        <td colspan="3"><?php echo $period_differs ? 'এই সময়কালের মোট' : 'সাপ্লায়ারের মোট টাকা'; ?></td>
                         <td class="r"><?php echo ame_statement_signed_amount($purch_show, '+'); ?></td>
-                        <td class="r"><?php echo ame_statement_signed_amount($pay_show, '-'); ?></td>
-                        <td class="r"><?php echo number_format($supplier_total, 2); ?></td>
+                        <td class="r"><?php echo ame_statement_signed_amount($pay_show + $ret_show, '-'); ?></td>
+                        <td class="r"><?php echo number_format($closing_show, 2); ?></td>
                     </tr>
                 </tbody>
             </table>
@@ -606,6 +651,30 @@ include '../../partials/header.php';
     </div>
 </div>
 <script>
+document.querySelectorAll('.supplier-actions').forEach(function (actions) {
+    actions.addEventListener('click', async function (event) {
+        var action = event.target.getAttribute('data-action');
+        var text = actions.getAttribute('data-text');
+        if (action === 'share') {
+            try {
+                if (navigator.share) await navigator.share({text: text});
+                else if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); alert('লেনদেনের তথ্য কপি হয়েছে।'); }
+                else window.prompt('লেনদেনের তথ্য কপি করুন:', text);
+            } catch (error) {
+                if (error.name !== 'AbortError') window.prompt('লেনদেনের তথ্য কপি করুন:', text);
+            }
+        } else if (action === 'print') {
+            var printWindow = window.open('', '_blank');
+            if (!printWindow) { alert('প্রিন্ট উইন্ডো খুলতে পপ-আপ অনুমতি দিন।'); return; }
+            var content = printWindow.document.createElement('pre');
+            content.style.whiteSpace = 'pre-wrap';
+            content.textContent = text;
+            printWindow.document.body.appendChild(content);
+            printWindow.focus();
+            printWindow.print();
+        }
+    });
+});
 document.querySelectorAll('tr.sst-row-open[data-href]').forEach(function (tr) {
     tr.addEventListener('click', function (e) {
         if (e.target.closest('a, button')) {

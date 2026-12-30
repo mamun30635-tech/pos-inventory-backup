@@ -239,10 +239,6 @@ function ame_purchase_memo_render_sheet($db, array $memo): void
         <?php endif; ?>
 
         <div class="memo-summary">
-            <div class="memo-sum-row">
-                <span>পণ্য মোট:</span>
-                <span class="ame-pur-money"><?php echo function_exists('ame_purchase_format_money') ? ame_purchase_format_money($goods) : ('৳' . number_format($goods, 2)); ?></span>
-            </div>
             <?php
             $disc = (float) ($adj['discount_amount'] ?? 0);
             $round = (float) ($adj['rounding'] ?? 0);
@@ -265,14 +261,6 @@ function ame_purchase_memo_render_sheet($db, array $memo): void
                 <span>−৳<?php echo number_format(abs($special), 2); ?></span>
             </div>
             <?php endif; ?>
-            <div class="memo-sum-row bold" style="font-size:13px;color:#003F8F;border-top:1px solid #E2E8F0;padding-top:4px;">
-                <span>ইনভয়েস মোট:</span>
-                <span class="ame-pur-money"><?php echo function_exists('ame_purchase_format_money') ? ame_purchase_format_money($bill) : ('৳' . number_format($bill, 2)); ?></span>
-            </div>
-            <div class="memo-sum-row highlight">
-                <span>পরিশোধিত টাকা:</span>
-                <span class="ame-pur-money"><?php echo function_exists('ame_purchase_format_money') ? ame_purchase_format_money($paid) : ('৳' . number_format($paid, 2)); ?></span>
-            </div>
             <?php echo ame_memo_paper_rows_html($book); ?>
         </div>
 

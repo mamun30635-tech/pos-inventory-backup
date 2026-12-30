@@ -119,6 +119,18 @@ if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
 } else {
     $statement = ame_supplier_only_statement($db, $sup_id, $from, $to);
 }
+$profile_balance = (float)($sup_info['total_due'] ?? $statement['live_balance'] ?? $statement['current_balance'] ?? 0);
+$balance_offset = $profile_balance - (float)($statement['live_balance'] ?? $statement['current_balance'] ?? 0);
+foreach ($statement['rows'] as &$row) {
+    if (isset($row['running_balance'])) {
+        $row['running_balance'] = (float)$row['running_balance'] + $balance_offset;
+    }
+}
+unset($row);
+$statement['opening'] = (float)($statement['opening'] ?? 0) + $balance_offset;
+$statement['period_closing'] = (float)($statement['period_closing'] ?? $statement['current_balance'] ?? 0) + $balance_offset;
+$statement['current_balance'] = $profile_balance;
+$statement['live_balance'] = $profile_balance;
 $entries = $statement['rows'];
 $type = trim((string)($_GET['type'] ?? 'all'));
 $hire_types = array_keys(function_exists('ame_party_ledger_filter_labels') ? ame_party_ledger_filter_labels() : ['all' => []]);
@@ -150,8 +162,8 @@ $total_bill = (float)$statement['total_charges'];
 $total_dep = (float)$statement['total_payments'];
 $opening = (float)($statement['opening'] ?? 0);
 $period_close = (float)($statement['period_closing'] ?? $statement['current_balance']);
-$live_bal = (float)($statement['live_balance'] ?? $statement['current_balance']);
-$held = (float)($statement['held'] ?? 0);
+$live_bal = $profile_balance;
+$held = $live_bal < -0.009 ? abs($live_bal) : 0.0;
 $due = $live_bal > 0.009 ? $live_bal : 0.0;
 $period_due = (float)($statement['remaining_due'] ?? 0);
 $period_adv = (float)($statement['advance'] ?? 0);

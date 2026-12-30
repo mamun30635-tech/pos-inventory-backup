@@ -122,11 +122,25 @@ $unified = null;
 if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
     $unified = ame_party_unified_statement($db, $linked_customer_id, $sup_id, '', '', 'customer');
     $closing = (float)$unified['live_balance'];
-    $supplier_total = round($closing, 2);
     $sheet_all = function_exists('ame_party_unified_sheet')
         ? ame_party_unified_sheet($unified)
         : [];
 }
+
+$supplier_total = round((float)($sup_info['total_due'] ?? $closing), 2);
+if ($sheet_all !== [] && isset($sheet_all[0]['total'])) {
+    $balance_offset = $supplier_total - (float)$sheet_all[0]['total'];
+    foreach ($sheet_all as &$row) {
+        if (isset($row['previous'])) {
+            $row['previous'] = (float)$row['previous'] + $balance_offset;
+        }
+        if (isset($row['total'])) {
+            $row['total'] = (float)$row['total'] + $balance_offset;
+        }
+    }
+    unset($row);
+}
+$closing = $supplier_total;
 
 $rows = [];
 foreach ($sheet_all as $row) {
@@ -141,9 +155,9 @@ foreach ($sheet_all as $row) {
 }
 
 $opening_show = $rows !== []
-    ? (float)$rows[0]['previous']
+    ? (float)$rows[count($rows) - 1]['previous']
     : (float)(is_array($unified) ? ($unified['opening'] ?? $closing) : $book['opening']);
-$closing_show = $rows !== [] ? (float)$rows[count($rows) - 1]['total'] : $closing;
+$closing_show = $rows !== [] ? (float)$rows[0]['total'] : $closing;
 $purch_show = 0.0;
 $pay_show = 0.0;
 $ret_show = 0.0;

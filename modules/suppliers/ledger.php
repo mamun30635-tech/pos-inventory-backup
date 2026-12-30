@@ -31,7 +31,7 @@ $supplier_theme = <<<'CSS'
 .cdesk-wrap .supplier-warning { border:1px solid #b91c1c; background:#f0fdf4; padding:8px; margin:0 0 12px; }
 .cdesk-wrap .supplier-source { display:inline-block; padding:1px 5px; margin-right:4px; border:1px solid #15803d; border-radius:4px; color:#0f5132; font-size:11px; }
 .cdesk-wrap tr.supplier-duplicate > td { box-shadow:inset 0 2px #b91c1c; }
-.cdesk-wrap .supplier-actions { display:inline-flex; gap:4px; margin:3px; }
+.cdesk-wrap .supplier-actions { display:inline-flex; gap:4px; margin:3px; position:relative; z-index:2; pointer-events:auto; }
 .cdesk-wrap .supplier-actions button { padding:2px 6px; font-size:11px; cursor:pointer; }
 body.ame-supplier-ledger .cdesk-wrap :is(.cdesk-btn,button,a[role="button"],a[download],a[class*="btn"],a[class*="share"],a[class*="download"]) {
     background:#15803d !important; background-image:none !important; border-color:#0f5132 !important; color:#fff !important;
@@ -511,60 +511,91 @@ function supplierReceipt(data) {
         '<div class="footer"><div class="thanks">ধন্যবাদ, আবার আসবেন!</div><div>ইউজার: ' + esc(data.user) + '</div></div></div>';
     return {css: css, html: html};
 }
-async function shareSupplierReceipt(receipt) {
-    var host = document.createElement('div');
-    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px';
-    var shadow = host.attachShadow({mode:'open'});
-    shadow.innerHTML = '<style>' + receipt.css + '</style>' + receipt.html;
-    document.body.appendChild(host);
-    var height = Math.ceil(shadow.querySelector('.receipt').getBoundingClientRect().height);
-    host.remove();
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="' + height + '">' +
-        '<foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>' +
-        receipt.css + '</style>' + receipt.html + '</div></foreignObject></svg>';
-    var url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml;charset=utf-8'}));
-    try {
-        var image = new Image();
-        await new Promise(function (resolve, reject) { image.onload = resolve; image.onerror = reject; image.src = url; });
-        var canvas = document.createElement('canvas');
-        canvas.width = 800; canvas.height = height;
-        canvas.getContext('2d').drawImage(image, 0, 0);
-        var blob = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/png'); });
-        if (!blob) throw new Error('Receipt image could not be created');
-        var file = new File([blob], 'receipt.png', {type:'image/png'});
-        if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
-            await navigator.share({files:[file], title:'লেনদেনের রসিদ'});
-        } else {
-            var download = document.createElement('a');
-            var imageUrl = URL.createObjectURL(blob);
-            download.href = imageUrl; download.download = 'receipt.png'; download.click();
-            setTimeout(function () { URL.revokeObjectURL(imageUrl); }, 1000);
-            alert('শেয়ার সমর্থিত নয়। রসিদের ছবি ডাউনলোড হয়েছে।');
+function supplierReceiptText(data) {
+    var lines = [data.shop, data.address, data.phone, data.type,
+        'ইনভয়েস/মেমো: ' + data.reference, 'তারিখ: ' + data.date,
+        'পার্টি: ' + data.party, 'মোবাইল: ' + data.mobile,
+        'ডেবিট (+): ' + data.debit, 'ক্রেডিট (−): ' + data.credit];
+    (data.work || []).forEach(function (work) {
+        lines.push(work.name + ' · ' + work.description + ': ' + work.amount);
+    });
+    lines.push('সাবেক বাকি: ' + data.previous, 'মোট টাকা: ' + data.amount, 'অবশিষ্ট বকেয়া: ' + data.balance,
+        'ধন্যবাদ, আবার আসবেন!', 'ইউজার: ' + data.user);
+    return lines.filter(Boolean).join('\n');
+}
+// On-page preview, so it works where pop-ups are blocked.
+function supplierReceiptModal(receipt, autoPrint) {
+    var old = document.getElementById('ame-receipt-modal');
+    if (old) old.remove();
+    var modal = document.createElement('div');
+    modal.id = 'ame-receipt-modal';
+    modal.className = 'no-print';
+    modal.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:rgba(17,24,39,.75);display:flex;flex-direction:column;align-items:center;padding:10px;box-sizing:border-box';
+    var bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;gap:8px;margin-bottom:8px';
+    var frame = document.createElement('iframe');
+    frame.title = 'রসিদ';
+    frame.style.cssText = 'flex:1;width:100%;max-width:800px;min-height:0;border:0;background:#fff';
+    function printFrame() {
+        try {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+        } catch (error) {
+            alert('এই ব্রাউজারে প্রিন্ট করা যাচ্ছে না। Chrome-এ পেজটি খুলুন।');
         }
-    } finally {
-        URL.revokeObjectURL(url);
+    }
+    [['প্রিন্ট', printFrame], ['বন্ধ করুন', function () { modal.remove(); }]].forEach(function (item) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = item[0];
+        button.style.cssText = 'background:#15803d;color:#fff;border:1px solid #fff;border-radius:6px;padding:8px 18px;cursor:pointer';
+        button.addEventListener('click', item[1]);
+        bar.appendChild(button);
+    });
+    if (autoPrint) frame.onload = printFrame;
+    frame.srcdoc = '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রসিদ</title><style>' + receipt.css + '</style></head><body>' + receipt.html + '</body></html>';
+    modal.appendChild(bar);
+    modal.appendChild(frame);
+    document.body.appendChild(modal);
+}
+function supplierShareFallback(receipt, text) {
+    supplierReceiptModal(receipt, false);
+    function manual() { window.prompt('রসিদের লেখা কপি করুন:', text); }
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { alert('রসিদের লেখা কপি হয়েছে।'); }, manual);
+    } else {
+        manual();
     }
 }
-document.querySelectorAll('.supplier-actions').forEach(function (actions) {
-  actions.addEventListener('click', async function (event) {
-    var action = event.target.getAttribute('data-action');
-    if (action !== 'share' && action !== 'print') return;
-    var receipt = supplierReceipt(JSON.parse(actions.getAttribute('data-receipt')));
-    if (action === 'share') {
-      try {
-        await shareSupplierReceipt(receipt);
-      } catch (error) {
-        if (error.name !== 'AbortError') alert('রসিদ শেয়ার করা যায়নি। আবার চেষ্টা করুন।');
-      }
-    } else if (action === 'print') {
-      var printWindow = window.open('', '_blank');
-      if (!printWindow) { alert('প্রিন্ট উইন্ডো খুলতে পপ-আপ অনুমতি দিন।'); return; }
-      printWindow.document.open();
-      printWindow.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রসিদ</title><style>' + receipt.css + '</style></head><body>' + receipt.html + '</body></html>');
-      printWindow.document.close();
-      printWindow.document.fonts.ready.then(function () { printWindow.focus(); printWindow.print(); });
-    }
-  });
-});
+// Delegated capture listener: row or page handlers cannot swallow the tap.
+if (!window.ameSupplierReceiptBound) {
+    window.ameSupplierReceiptBound = true;
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest && event.target.closest('.supplier-actions button[data-action]');
+        if (!button) return;
+        event.preventDefault();
+        event.stopPropagation();
+        try {
+            var data = JSON.parse(button.closest('.supplier-actions').getAttribute('data-receipt'));
+            var receipt = supplierReceipt(data);
+            if (button.getAttribute('data-action') === 'print') {
+                supplierReceiptModal(receipt, true);
+                return;
+            }
+            var text = supplierReceiptText(data);
+            if (!navigator.share) {
+                supplierShareFallback(receipt, text);
+                return;
+            }
+            // Called directly from the tap, as navigator.share() requires.
+            navigator.share({title: 'লেনদেনের রসিদ', text: text}).catch(function (error) {
+                if (error.name !== 'AbortError') supplierShareFallback(receipt, text);
+            });
+        } catch (error) {
+            console.error(error);
+            alert('রসিদ খোলা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+        }
+    }, true);
+}
 </script>
 <?php include '../../partials/footer.php'; ?>

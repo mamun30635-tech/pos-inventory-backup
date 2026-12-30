@@ -805,7 +805,7 @@ function ame_spay_post_cash(mysqli $db, int $id): void
             $amount,
             true,
             'সাপ্লায়ার পেমেন্ট ' . (string)$pay['payment_no'],
-            date('Y-m-d')
+            (string)$pay['payment_date']
         );
     }
     $upd = $db->prepare('UPDATE suppliers SET total_due = ? WHERE id = ?');

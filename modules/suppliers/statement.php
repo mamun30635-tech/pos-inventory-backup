@@ -162,16 +162,40 @@ if ($linked_customer_id > 0 && function_exists('ame_party_unified_statement')) {
 
 $supplier_total = round((float)($sup_info['total_due'] ?? $closing), 2);
 $balance_offset = $supplier_total - $closing;
+$closing = $supplier_total;
+
+// Normalize the sheet before calculating running balances and period totals.
+if (count($sheet_all) > 1) {
+    $first = $sheet_all[0];
+    $last = $sheet_all[count($sheet_all) - 1];
+    $first_date = (string)($first['txn_at'] ?? $first['created_at'] ?? '');
+    $last_date = (string)($last['txn_at'] ?? $last['created_at'] ?? '');
+    $reverse = $first_date > $last_date;
+    if ($first_date === $last_date) {
+        $next = $sheet_all[1];
+        $reverse = abs((float)($first['previous'] ?? 0) - (float)($next['total'] ?? 0))
+            < abs((float)($first['total'] ?? 0) - (float)($next['previous'] ?? 0));
+    }
+    if ($reverse) {
+        $sheet_all = array_reverse($sheet_all);
+    }
+    usort($sheet_all, static function (array $a, array $b): int {
+        return strcmp(
+            (string)($a['txn_at'] ?? $a['created_at'] ?? ''),
+            (string)($b['txn_at'] ?? $b['created_at'] ?? '')
+        );
+    });
+}
+$running = $closing;
+foreach ($sheet_all as $row) {
+    $running -= (float)($row['plus'] ?? $row['debit'] ?? 0) - (float)($row['minus'] ?? $row['credit'] ?? 0);
+}
 foreach ($sheet_all as &$row) {
-    if (isset($row['previous'])) {
-        $row['previous'] = (float)$row['previous'] + $balance_offset;
-    }
-    if (isset($row['total'])) {
-        $row['total'] = (float)$row['total'] + $balance_offset;
-    }
+    $row['previous'] = $running;
+    $running += (float)($row['plus'] ?? $row['debit'] ?? 0) - (float)($row['minus'] ?? $row['credit'] ?? 0);
+    $row['total'] = $running;
 }
 unset($row);
-$closing = $supplier_total;
 
 $rows = [];
 foreach ($sheet_all as $row) {
@@ -190,11 +214,10 @@ foreach ($sheet_all as $row) {
     $day = substr((string)($row['txn_at'] ?? $row['created_at'] ?? ''), 0, 10);
     if (($to === '' || $day === '' || $day <= $to) && isset($row['total'])) {
         $empty_period_balance = (float)$row['total'];
-        break;
     }
 }
-$opening_show = $rows !== [] ? (float)$rows[count($rows) - 1]['previous'] : $empty_period_balance;
-$closing_show = $rows !== [] ? (float)$rows[0]['total'] : $empty_period_balance;
+$opening_show = $rows !== [] ? (float)$rows[0]['previous'] : $empty_period_balance;
+$closing_show = $rows !== [] ? (float)$rows[count($rows) - 1]['total'] : $empty_period_balance;
 $purch_show = 0.0;
 $pay_show = 0.0;
 $ret_show = 0.0;
@@ -232,6 +255,7 @@ if ($from !== '' && $to !== '') {
         $period_label = date('d-m-Y', strtotime($first_day)) . ' — ' . date('d-m-Y', strtotime($last_day ?: 'now'));
     }
 }
+$rows = array_reverse($rows);
 
 $sst_error = (string) ($_SESSION['spay_error'] ?? '');
 $sst_ok = (string) ($_SESSION['spay_ok'] ?? '');
@@ -566,13 +590,31 @@ include '../../partials/header.php';
                             $source_label = $linked_customer_id > 0 && $plus <= 0 ? 'কাস্টমার পেমেন্ট' : 'সাপ্লায়ার পেমেন্ট';
                         } elseif (str_contains($source, 'sale')) {
                             $source_label = 'বিক্রয়';
-                        } elseif (str_contains($source, 'purchase') || str_contains($source, 'return')) {
+                        } elseif (str_contains($source, 'return')) {
+                            $source_label = 'ফেরত';
+                        } elseif (str_contains($source, 'purchase')) {
                             $source_label = 'ক্রয়';
                         } else {
                             $source_label = $kind_bn !== '' ? $kind_bn : 'লেনদেন';
                         }
                         $dup_key = substr($when, 0, 10) . '|' . number_format(max(abs($plus), abs($minus)), 2, '.', '');
-                        $row_text = implode("\n", [$shop_name, (string)($sup_info['name'] ?? ''), $when, $source_label . ': ' . $label, 'সাবেক: ' . $ame_stmt_taka($prev), 'ডেবিট: ' . $ame_stmt_taka($plus), 'ক্রেডিট: ' . $ame_stmt_taka($minus), 'মোট: ' . $ame_stmt_taka($total)]);
+                        $receipt = [
+                            'shop' => $shop_name, 'address' => $shop_addr, 'phone' => $shop_ph,
+                            'type' => $source_label === 'বিক্রয়' ? 'বিক্রয় ইনভয়েস' : ($source_label === 'ক্রয়' ? 'ক্রয় মেমো' : $source_label),
+                            'reference' => $label, 'date' => $ts ? date('d-m-Y', $ts) : $when,
+                            'party' => (string)($sup_info['name'] ?? ''), 'mobile' => (string)($sup_info['phone'] ?? ''),
+                            'previous' => $ame_stmt_taka($prev), 'debit' => $ame_stmt_taka($plus),
+                            'credit' => $ame_stmt_taka($minus), 'amount' => $ame_stmt_taka($plus - $minus),
+                            'balance' => $ame_stmt_taka($total),
+                            'user' => (string)($_SESSION['full_name'] ?? $_SESSION['username'] ?? 'APONSHOP'),
+                            'work' => array_map(static function (array $work): array {
+                                return [
+                                    'name' => (string)($work['engineer_name'] ?? ''),
+                                    'description' => (string)($work['service_type'] ?? ''),
+                                    'amount' => number_format((float)($work['amount'] ?? 0), 2),
+                                ];
+                            }, $workLines),
+                        ];
                     ?>
                     <tr class="sst-row<?php echo $view_href !== '' ? ' sst-row-open' : ''; ?><?php echo $idx === 0 ? ' sst-newest' : ''; ?><?php echo ($duplicate_counts[$dup_key] ?? 0) > 1 ? ' supplier-duplicate' : ''; ?>"<?php if ($view_href !== ''): ?> data-href="<?php echo htmlspecialchars($view_href, ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>>
                         <td class="memo">
@@ -598,7 +640,7 @@ include '../../partials/header.php';
                                 </span>
                                 <?php endif; ?>
                             <?php endif; ?>
-                            <span class="supplier-actions no-print" data-text="<?php echo htmlspecialchars($row_text, ENT_QUOTES, 'UTF-8'); ?>">
+                            <span class="supplier-actions no-print" data-receipt="<?php echo htmlspecialchars((string)json_encode($receipt, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES, 'UTF-8'); ?>">
                                 <button type="button" data-action="share">শেয়ার</button><button type="button" data-action="print">প্রিন্ট</button>
                             </span>
                             <?php
@@ -660,27 +702,95 @@ include '../../partials/header.php';
     </div>
 </div>
 <script>
+function supplierReceipt(data) {
+    function esc(value) {
+        return String(value || '—').replace(/[&<>"']/g, function (c) {
+            return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c];
+        });
+    }
+    var css = 'body{margin:0;background:white;color:#111827;font-family:Arial,sans-serif}' +
+        '.receipt{box-sizing:border-box;width:100%;padding:24px;border:1px solid #15803d;background:white;color:#111827;font-family:Arial,sans-serif}' +
+        '.head{text-align:center;color:#15803d;border-bottom:2px dashed #15803d;padding-bottom:14px}' +
+        '.head h1{font-size:24px;margin:0 0 6px}.head p{margin:4px 0}.banner{font-weight:bold;font-size:13px}' +
+        '.badge{display:inline-block;background:#15803d;color:white;border-radius:20px;padding:4px 16px;margin-top:8px;font-weight:bold}' +
+        '.info,.summary{margin-top:16px}.pair{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #15803d}' +
+        '.pair span:last-child{text-align:right;font-weight:bold;overflow-wrap:anywhere}' +
+        'table{width:100%;border-collapse:collapse;margin-top:16px}th,td{padding:9px 4px;border-bottom:1px solid #15803d;text-align:left}th:last-child,td:last-child{text-align:right}' +
+        '.due{color:#b91c1c}.footer{text-align:center;border-top:1px dashed #15803d;margin-top:20px;padding-top:14px}.thanks{color:#15803d;font-weight:bold}';
+    var workTable = '';
+    if (data.work && data.work.length) {
+        workTable = '<table><thead><tr><th>ইঞ্জিনিয়ার</th><th>কাজের বিবরণ</th><th>টাকা</th></tr></thead><tbody>' +
+            data.work.map(function (work) {
+                return '<tr><td>' + esc(work.name) + '</td><td>' + esc(work.description) + '</td><td>' + esc(work.amount) + '</td></tr>';
+            }).join('') + '</tbody></table>';
+    }
+    var html = '<div class="receipt"><div class="head"><h1>' + esc(data.shop) + '</h1>' +
+        '<p class="banner">প্রতি আরবি মাসের ১২ তারিখ মাগরিব থেকে ২৪ ঘণ্টা ১২% বিশেষ ডিসকাউন্ট সমস্ত পণ্য ও সেবার উপর</p>' +
+        '<p>' + esc(data.address) + '</p><p>ফোন: ' + esc(data.phone) + '</p><span class="badge">' + esc(data.type) + '</span></div>' +
+        '<div class="info"><div class="pair"><span>ইনভয়েস/মেমো</span><span>' + esc(data.reference) + '</span></div>' +
+        '<div class="pair"><span>তারিখ</span><span>' + esc(data.date) + '</span></div>' +
+        '<div class="pair"><span>পার্টি</span><span>' + esc(data.party) + '</span></div>' +
+        '<div class="pair"><span>মোবাইল</span><span>' + esc(data.mobile) + '</span></div></div>' +
+        '<table><thead><tr><th>বিবরণ</th><th>টাকা</th></tr></thead><tbody>' +
+        '<tr><td>ডেবিট (+)</td><td>' + esc(data.debit) + '</td></tr><tr><td>ক্রেডিট (−)</td><td>' + esc(data.credit) + '</td></tr></tbody></table>' + workTable +
+        '<div class="summary"><div class="pair"><span>সাবেক বাকি</span><span class="due">' + esc(data.previous) + '</span></div>' +
+        '<div class="pair"><span>মোট টাকা</span><span>' + esc(data.amount) + '</span></div>' +
+        '<div class="pair"><span>অবশিষ্ট বকেয়া</span><span class="due">' + esc(data.balance) + '</span></div></div>' +
+        '<div class="footer"><div class="thanks">ধন্যবাদ, আবার আসবেন!</div><div>ইউজার: ' + esc(data.user) + '</div></div></div>';
+    return {css: css, html: html};
+}
+async function shareSupplierReceipt(receipt) {
+    var host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px';
+    var shadow = host.attachShadow({mode:'open'});
+    shadow.innerHTML = '<style>' + receipt.css + '</style>' + receipt.html;
+    document.body.appendChild(host);
+    var height = Math.ceil(shadow.querySelector('.receipt').getBoundingClientRect().height);
+    host.remove();
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="' + height + '">' +
+        '<foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>' +
+        receipt.css + '</style>' + receipt.html + '</div></foreignObject></svg>';
+    var url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml;charset=utf-8'}));
+    try {
+        var image = new Image();
+        await new Promise(function (resolve, reject) { image.onload = resolve; image.onerror = reject; image.src = url; });
+        var canvas = document.createElement('canvas');
+        canvas.width = 800; canvas.height = height;
+        canvas.getContext('2d').drawImage(image, 0, 0);
+        var blob = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/png'); });
+        if (!blob) throw new Error('Receipt image could not be created');
+        var file = new File([blob], 'receipt.png', {type:'image/png'});
+        if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+            await navigator.share({files:[file], title:'লেনদেনের রসিদ'});
+        } else {
+            var download = document.createElement('a');
+            var imageUrl = URL.createObjectURL(blob);
+            download.href = imageUrl; download.download = 'receipt.png'; download.click();
+            setTimeout(function () { URL.revokeObjectURL(imageUrl); }, 1000);
+            alert('শেয়ার সমর্থিত নয়। রসিদের ছবি ডাউনলোড হয়েছে।');
+        }
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
 document.querySelectorAll('.supplier-actions').forEach(function (actions) {
     actions.addEventListener('click', async function (event) {
         var action = event.target.getAttribute('data-action');
-        var text = actions.getAttribute('data-text');
+        if (action !== 'share' && action !== 'print') return;
+        var receipt = supplierReceipt(JSON.parse(actions.getAttribute('data-receipt')));
         if (action === 'share') {
             try {
-                if (navigator.share) await navigator.share({text: text});
-                else if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); alert('লেনদেনের তথ্য কপি হয়েছে।'); }
-                else window.prompt('লেনদেনের তথ্য কপি করুন:', text);
+                await shareSupplierReceipt(receipt);
             } catch (error) {
-                if (error.name !== 'AbortError') window.prompt('লেনদেনের তথ্য কপি করুন:', text);
+                if (error.name !== 'AbortError') alert('রসিদ শেয়ার করা যায়নি। আবার চেষ্টা করুন।');
             }
         } else if (action === 'print') {
             var printWindow = window.open('', '_blank');
             if (!printWindow) { alert('প্রিন্ট উইন্ডো খুলতে পপ-আপ অনুমতি দিন।'); return; }
-            var content = printWindow.document.createElement('pre');
-            content.style.whiteSpace = 'pre-wrap';
-            content.textContent = text;
-            printWindow.document.body.appendChild(content);
-            printWindow.focus();
-            printWindow.print();
+            printWindow.document.open();
+            printWindow.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রসিদ</title><style>' + receipt.css + '</style></head><body>' + receipt.html + '</body></html>');
+            printWindow.document.close();
+            printWindow.document.fonts.ready.then(function () { printWindow.focus(); printWindow.print(); });
         }
     });
 });

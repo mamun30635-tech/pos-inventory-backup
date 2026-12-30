@@ -480,35 +480,44 @@ function supplierReceipt(data) {
             return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c];
         });
     }
-    var css = 'body{margin:0;background:white;color:#111827;font-family:Arial,sans-serif}' +
-        '.receipt{box-sizing:border-box;width:100%;padding:24px;border:1px solid #15803d;background:white;color:#111827;font-family:Arial,sans-serif}' +
-        '.head{text-align:center;color:#15803d;border-bottom:2px dashed #15803d;padding-bottom:14px}' +
-        '.head h1{font-size:24px;margin:0 0 6px}.head p{margin:4px 0}.banner{font-weight:bold;font-size:13px}' +
-        '.badge{display:inline-block;background:#15803d;color:white;border-radius:20px;padding:4px 16px;margin-top:8px;font-weight:bold}' +
-        '.info,.summary{margin-top:16px}.pair{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #15803d}' +
-        '.pair span:last-child{text-align:right;font-weight:bold;overflow-wrap:anywhere}' +
-        'table{width:100%;border-collapse:collapse;margin-top:16px}th,td{padding:9px 4px;border-bottom:1px solid #15803d;text-align:left}th:last-child,td:last-child{text-align:right}' +
-        '.due{color:#b91c1c}.footer{text-align:center;border-top:1px dashed #15803d;margin-top:20px;padding-top:14px}.thanks{color:#15803d;font-weight:bold}';
+    var css = 'body{margin:0;background:#fff;color:#111827;font-family:Arial,sans-serif}' +
+        '.receipt{box-sizing:border-box;width:100%;padding:24px;border:1px solid #e5e7eb;border-radius:16px;background:#fff;color:#111827;font-family:Arial,sans-serif}' +
+        '.head{text-align:center;padding-bottom:14px;border-bottom:2px dashed #15803d}' +
+        '.head h1{margin:0 0 6px;color:#15803d;font-size:28px;font-weight:bold}.discount{margin:0 0 12px;color:#15803d;font-size:13px;font-weight:bold}' +
+        '.shop{margin:4px 0;color:#111827;font-weight:bold}.badge{display:inline-block;margin-top:8px;padding:3px 16px;border-radius:999px;background:#15803d;color:#fff;font-weight:bold}' +
+        '.info,.summary{margin-top:16px}.pair{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #e5e7eb}' +
+        '.pair span:last-child{text-align:right;font-weight:bold;overflow-wrap:anywhere}.items,.work-table{width:100%;margin-top:16px;border-collapse:collapse}' +
+        '.items th,.items td,.work-table th,.work-table td{padding:9px 6px;border-bottom:1px solid #e5e7eb;text-align:left}' +
+        '.items thead,.work-table thead{background:#f9fafb;color:#111827;font-weight:bold}' +
+        '.items th:nth-child(n+3),.items td:nth-child(n+3),.work-table th:last-child,.work-table td:last-child{text-align:right}' +
+        '.items td:last-child,.work-table td:last-child,.summary .pair span:last-child{color:#b91c1c;font-weight:bold}' +
+        '.footer{text-align:center;margin-top:20px;padding-top:14px;border-top:1px dashed #e5e7eb}.thanks{color:#15803d;font-weight:bold}.footer-user{color:#111827;font-weight:bold}';
+    var transactionRows = [
+        {label: 'ডেবিট (+)', value: data.debit},
+        {label: 'ক্রেডিট (−)', value: data.credit}
+    ].map(function (item, index) {
+        return '<tr><td>' + (index + 1) + '</td><td>' + esc(item.label) + '</td><td>—</td><td>—</td><td>' + esc(item.value) + '</td></tr>';
+    }).join('');
     var workTable = '';
     if (data.work && data.work.length) {
-        workTable = '<table><thead><tr><th>ইঞ্জিনিয়ার</th><th>কাজের বিবরণ</th><th>টাকা</th></tr></thead><tbody>' +
-            data.work.map(function (work) {
-                return '<tr><td>' + esc(work.name) + '</td><td>' + esc(work.description) + '</td><td>' + esc(work.amount) + '</td></tr>';
+        workTable = '<table class="work-table"><thead><tr><th>নং</th><th>ইঞ্জিনিয়ার</th><th>কাজের বিবরণ</th><th>টাকা</th></tr></thead><tbody>' +
+            data.work.map(function (work, index) {
+                return '<tr><td>' + (index + 1) + '</td><td>' + esc(work.name) + '</td><td>' + esc(work.description) + '</td><td>' + esc(work.amount) + '</td></tr>';
             }).join('') + '</tbody></table>';
     }
-    var html = '<div class="receipt"><div class="head"><h1>' + esc(data.shop) + '</h1>' +
-        '<p class="banner">প্রতি আরবি মাসের ১২ তারিখ মাগরিব থেকে ২৪ ঘণ্টা ১২% বিশেষ ডিসকাউন্ট সমস্ত পণ্য ও সেবার উপর</p>' +
-        '<p>' + esc(data.address) + '</p><p>ফোন: ' + esc(data.phone) + '</p><span class="badge">' + esc(data.type) + '</span></div>' +
+    var html = '<div class="receipt"><div class="head"><h1>&gt;সাইয়্যিদিল আ\'ইয়াদ শরীফ মোবারক হো</h1>' +
+        '<p class="discount">প্রতি আরবি মাসের ১২ তারিখ মাগরিব থেকে ২৪ ঘণ্টা ১২% বিশেষ ডিসকাউন্ট সমস্ত পণ্য ও সেবার উপর</p>' +
+        '<p class="shop">মা ইঞ্জিনিয়ারিং ওয়ার্কশপ এন্ড মামুন ট্রেডার্স</p><p class="shop">২ নং ব্রিজ রোড পাসপোর্ট অফিস সংলগ্ন</p><p class="shop">' + esc(data.phone) + '</p>' +
+        '<span class="badge">' + esc(data.type) + '</span></div>' +
         '<div class="info"><div class="pair"><span>ইনভয়েস/মেমো</span><span>' + esc(data.reference) + '</span></div>' +
         '<div class="pair"><span>তারিখ</span><span>' + esc(data.date) + '</span></div>' +
-        '<div class="pair"><span>পার্টি</span><span>' + esc(data.party) + '</span></div>' +
+        '<div class="pair"><span>ক্রেতা/সাপ্লায়ার</span><span>' + esc(data.party) + '</span></div>' +
         '<div class="pair"><span>মোবাইল</span><span>' + esc(data.mobile) + '</span></div></div>' +
-        '<table><thead><tr><th>বিবরণ</th><th>টাকা</th></tr></thead><tbody>' +
-        '<tr><td>ডেবিট (+)</td><td>' + esc(data.debit) + '</td></tr><tr><td>ক্রেডিট (−)</td><td>' + esc(data.credit) + '</td></tr></tbody></table>' + workTable +
-        '<div class="summary"><div class="pair"><span>সাবেক বাকি</span><span class="due">' + esc(data.previous) + '</span></div>' +
+        '<table class="items"><thead><tr><th>নং</th><th>বিবরণ</th><th>পরিমাণ</th><th>দর</th><th>মোট</th></tr></thead><tbody>' + transactionRows + '</tbody></table>' + workTable +
+        '<div class="summary"><div class="pair"><span>সাবেক বাকি</span><span>' + esc(data.previous) + '</span></div>' +
         '<div class="pair"><span>মোট টাকা</span><span>' + esc(data.amount) + '</span></div>' +
-        '<div class="pair"><span>অবশিষ্ট বকেয়া</span><span class="due">' + esc(data.balance) + '</span></div></div>' +
-        '<div class="footer"><div class="thanks">ধন্যবাদ, আবার আসবেন!</div><div>ইউজার: ' + esc(data.user) + '</div></div></div>';
+        '<div class="pair"><span>দোকান পাবে / অবশিষ্ট বকেয়া</span><span>' + esc(data.balance) + '</span></div></div>' +
+        '<div class="footer"><div class="thanks">ধন্যবাদ, আবার আসবেন!</div><div class="footer-user">ইউজার: ' + esc(data.user) + '</div></div></div>';
     return {css: css, html: html};
 }
 function supplierReceiptText(data) {

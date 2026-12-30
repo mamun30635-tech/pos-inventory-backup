@@ -384,13 +384,32 @@ $ame_slip = [
                 $source_label = $linked_customer_id > 0 && $debit > 0 ? 'সাপ্লায়ার পেমেন্ট' : ($linked_customer_id > 0 ? 'কাস্টমার পেমেন্ট' : 'সাপ্লায়ার পেমেন্ট');
             } elseif (str_contains($source, 'sale')) {
                 $source_label = 'বিক্রয়';
-            } elseif (str_contains($source, 'purchase') || str_contains($source, 'return')) {
+            } elseif (str_contains($source, 'return')) {
+                $source_label = 'ফেরত';
+            } elseif (str_contains($source, 'purchase')) {
                 $source_label = 'ক্রয়';
             } else {
                 $source_label = 'লেনদেন';
             }
             $dup_key = substr((string)($e['txn_date'] ?? $e['created_at'] ?? ''), 0, 10) . '|' . number_format(max(abs($debit), abs($credit)), 2, '.', '');
-            $row_text = implode("\n", [$shop, $name, $when, $source_label . ': ' . ($ref !== '' ? $ref : $desc), 'ডেবিট: ' . $ame_taka($debit), 'ক্রেডিট: ' . $ame_taka($credit), 'ব্যালেন্স: ' . $ame_taka((float)($e['running_balance'] ?? 0))]);
+            $running = (float)($e['running_balance'] ?? 0);
+            $receipt = [
+                'shop' => $shop, 'address' => $shop_addr, 'phone' => $shop_ph,
+                'type' => $source_label === 'বিক্রয়' ? 'বিক্রয় ইনভয়েস' : ($source_label === 'ক্রয়' ? 'ক্রয় মেমো' : $source_label),
+                'reference' => $ref !== '' ? $ref : $desc, 'date' => $when,
+                'party' => $name, 'mobile' => $phone,
+                'previous' => $ame_taka($running - $debit + $credit), 'debit' => $ame_taka($debit),
+                'credit' => $ame_taka($credit), 'amount' => $ame_taka($debit - $credit),
+                'balance' => $ame_taka($running),
+                'user' => (string)($_SESSION['full_name'] ?? $_SESSION['username'] ?? 'APONSHOP'),
+                'work' => array_map(static function (array $work): array {
+                    return [
+                        'name' => (string)($work['engineer_name'] ?? ''),
+                        'description' => (string)($work['service_type'] ?? ''),
+                        'amount' => number_format((float)($work['amount'] ?? 0), 2),
+                    ];
+                }, is_array($e['work_lines'] ?? null) ? $e['work_lines'] : []),
+            ];
         ?>
         <tr<?php echo ($duplicate_counts[$dup_key] ?? 0) > 1 ? ' class="supplier-duplicate"' : ''; ?>>
           <td class="cdesk-col-when"><?php echo htmlspecialchars($when, ENT_QUOTES, 'UTF-8'); ?></td>
@@ -400,7 +419,7 @@ $ame_slip = [
             <?php else: ?>
               <?php echo htmlspecialchars($ref !== '' ? $ref : '—', ENT_QUOTES, 'UTF-8'); ?>
             <?php endif; ?>
-            <span class="supplier-actions no-print" data-text="<?php echo htmlspecialchars($row_text, ENT_QUOTES, 'UTF-8'); ?>">
+            <span class="supplier-actions no-print" data-receipt="<?php echo htmlspecialchars((string)json_encode($receipt, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES, 'UTF-8'); ?>">
               <button type="button" data-action="share">শেয়ার</button><button type="button" data-action="print">প্রিন্ট</button>
             </span>
           </td>
@@ -455,27 +474,95 @@ $ame_slip = [
   </div>
 </div>
 <script>
+function supplierReceipt(data) {
+    function esc(value) {
+        return String(value || '—').replace(/[&<>"']/g, function (c) {
+            return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c];
+        });
+    }
+    var css = 'body{margin:0;background:white;color:#111827;font-family:Arial,sans-serif}' +
+        '.receipt{box-sizing:border-box;width:100%;padding:24px;border:1px solid #15803d;background:white;color:#111827;font-family:Arial,sans-serif}' +
+        '.head{text-align:center;color:#15803d;border-bottom:2px dashed #15803d;padding-bottom:14px}' +
+        '.head h1{font-size:24px;margin:0 0 6px}.head p{margin:4px 0}.banner{font-weight:bold;font-size:13px}' +
+        '.badge{display:inline-block;background:#15803d;color:white;border-radius:20px;padding:4px 16px;margin-top:8px;font-weight:bold}' +
+        '.info,.summary{margin-top:16px}.pair{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #15803d}' +
+        '.pair span:last-child{text-align:right;font-weight:bold;overflow-wrap:anywhere}' +
+        'table{width:100%;border-collapse:collapse;margin-top:16px}th,td{padding:9px 4px;border-bottom:1px solid #15803d;text-align:left}th:last-child,td:last-child{text-align:right}' +
+        '.due{color:#b91c1c}.footer{text-align:center;border-top:1px dashed #15803d;margin-top:20px;padding-top:14px}.thanks{color:#15803d;font-weight:bold}';
+    var workTable = '';
+    if (data.work && data.work.length) {
+        workTable = '<table><thead><tr><th>ইঞ্জিনিয়ার</th><th>কাজের বিবরণ</th><th>টাকা</th></tr></thead><tbody>' +
+            data.work.map(function (work) {
+                return '<tr><td>' + esc(work.name) + '</td><td>' + esc(work.description) + '</td><td>' + esc(work.amount) + '</td></tr>';
+            }).join('') + '</tbody></table>';
+    }
+    var html = '<div class="receipt"><div class="head"><h1>' + esc(data.shop) + '</h1>' +
+        '<p class="banner">প্রতি আরবি মাসের ১২ তারিখ মাগরিব থেকে ২৪ ঘণ্টা ১২% বিশেষ ডিসকাউন্ট সমস্ত পণ্য ও সেবার উপর</p>' +
+        '<p>' + esc(data.address) + '</p><p>ফোন: ' + esc(data.phone) + '</p><span class="badge">' + esc(data.type) + '</span></div>' +
+        '<div class="info"><div class="pair"><span>ইনভয়েস/মেমো</span><span>' + esc(data.reference) + '</span></div>' +
+        '<div class="pair"><span>তারিখ</span><span>' + esc(data.date) + '</span></div>' +
+        '<div class="pair"><span>পার্টি</span><span>' + esc(data.party) + '</span></div>' +
+        '<div class="pair"><span>মোবাইল</span><span>' + esc(data.mobile) + '</span></div></div>' +
+        '<table><thead><tr><th>বিবরণ</th><th>টাকা</th></tr></thead><tbody>' +
+        '<tr><td>ডেবিট (+)</td><td>' + esc(data.debit) + '</td></tr><tr><td>ক্রেডিট (−)</td><td>' + esc(data.credit) + '</td></tr></tbody></table>' + workTable +
+        '<div class="summary"><div class="pair"><span>সাবেক বাকি</span><span class="due">' + esc(data.previous) + '</span></div>' +
+        '<div class="pair"><span>মোট টাকা</span><span>' + esc(data.amount) + '</span></div>' +
+        '<div class="pair"><span>অবশিষ্ট বকেয়া</span><span class="due">' + esc(data.balance) + '</span></div></div>' +
+        '<div class="footer"><div class="thanks">ধন্যবাদ, আবার আসবেন!</div><div>ইউজার: ' + esc(data.user) + '</div></div></div>';
+    return {css: css, html: html};
+}
+async function shareSupplierReceipt(receipt) {
+    var host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px';
+    var shadow = host.attachShadow({mode:'open'});
+    shadow.innerHTML = '<style>' + receipt.css + '</style>' + receipt.html;
+    document.body.appendChild(host);
+    var height = Math.ceil(shadow.querySelector('.receipt').getBoundingClientRect().height);
+    host.remove();
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="' + height + '">' +
+        '<foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>' +
+        receipt.css + '</style>' + receipt.html + '</div></foreignObject></svg>';
+    var url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml;charset=utf-8'}));
+    try {
+        var image = new Image();
+        await new Promise(function (resolve, reject) { image.onload = resolve; image.onerror = reject; image.src = url; });
+        var canvas = document.createElement('canvas');
+        canvas.width = 800; canvas.height = height;
+        canvas.getContext('2d').drawImage(image, 0, 0);
+        var blob = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/png'); });
+        if (!blob) throw new Error('Receipt image could not be created');
+        var file = new File([blob], 'receipt.png', {type:'image/png'});
+        if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+            await navigator.share({files:[file], title:'লেনদেনের রসিদ'});
+        } else {
+            var download = document.createElement('a');
+            var imageUrl = URL.createObjectURL(blob);
+            download.href = imageUrl; download.download = 'receipt.png'; download.click();
+            setTimeout(function () { URL.revokeObjectURL(imageUrl); }, 1000);
+            alert('শেয়ার সমর্থিত নয়। রসিদের ছবি ডাউনলোড হয়েছে।');
+        }
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
 document.querySelectorAll('.supplier-actions').forEach(function (actions) {
   actions.addEventListener('click', async function (event) {
     var action = event.target.getAttribute('data-action');
-    var text = actions.getAttribute('data-text');
+    if (action !== 'share' && action !== 'print') return;
+    var receipt = supplierReceipt(JSON.parse(actions.getAttribute('data-receipt')));
     if (action === 'share') {
       try {
-        if (navigator.share) await navigator.share({text: text});
-        else if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); alert('লেনদেনের তথ্য কপি হয়েছে।'); }
-        else window.prompt('লেনদেনের তথ্য কপি করুন:', text);
+        await shareSupplierReceipt(receipt);
       } catch (error) {
-        if (error.name !== 'AbortError') window.prompt('লেনদেনের তথ্য কপি করুন:', text);
+        if (error.name !== 'AbortError') alert('রসিদ শেয়ার করা যায়নি। আবার চেষ্টা করুন।');
       }
     } else if (action === 'print') {
       var printWindow = window.open('', '_blank');
       if (!printWindow) { alert('প্রিন্ট উইন্ডো খুলতে পপ-আপ অনুমতি দিন।'); return; }
-      var content = printWindow.document.createElement('pre');
-      content.style.whiteSpace = 'pre-wrap';
-      content.textContent = text;
-      printWindow.document.body.appendChild(content);
-      printWindow.focus();
-      printWindow.print();
+      printWindow.document.open();
+      printWindow.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রসিদ</title><style>' + receipt.css + '</style></head><body>' + receipt.html + '</body></html>');
+      printWindow.document.close();
+      printWindow.document.fonts.ready.then(function () { printWindow.focus(); printWindow.print(); });
     }
   });
 });

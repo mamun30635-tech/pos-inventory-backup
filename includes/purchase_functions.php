@@ -1803,29 +1803,19 @@ function ame_purchase_supplier_memo_ledger_due($db, int $supplier_id, string $me
     $paid = function_exists('ame_purchase_canonical_paid')
         ? ame_purchase_canonical_paid($bill, $paid)
         : round(max(0, $paid), 2);
-    $live = null;
-    $memo_no = trim($memo_no);
-    if ($db instanceof mysqli && $supplier_id > 0 && function_exists('ame_supplier_account_book')) {
-        $sbook = ame_supplier_account_book($db, $supplier_id);
-        $live = round((float) ($sbook['closing'] ?? 0), 2);
-        foreach ($sbook['memos'] as $row) {
-            if ((string) ($row['memo_no'] ?? '') !== $memo_no) {
-                continue;
-            }
-            $row_bill = round((float) ($row['bill'] ?? 0), 2);
-            $row_paid = round((float) ($row['paid'] ?? 0), 2);
-            if ($row_bill > 0.009) {
-                $bill = $row_bill;
-            }
-            $paid = $row_paid;
-            $previous = round((float)($row['previous_due'] ?? 0), 2);
-            $after = round((float)($row['due_after'] ?? ($previous + $bill - $paid)), 2);
-            return ame_balance_book('purchase_supplier', $previous, $bill, $paid, $after);
-        }
+    $live_stmt = $db->prepare('SELECT total_due FROM suppliers WHERE id = ? LIMIT 1');
+    if (!$live_stmt) {
+        throw new RuntimeException('সাপ্লায়ারের বর্তমান বকেয়া পড়া যায়নি।');
     }
-    $previous = $live !== null
-        ? ame_balance_book_previous_amount('purchase_supplier', $live, $bill, $paid)
-        : 0.0;
+    $live_stmt->bind_param('i', $supplier_id);
+    $live_stmt->execute();
+    $live_row = $live_stmt->get_result()->fetch_assoc();
+    $live_stmt->close();
+    if (!$live_row) {
+        throw new RuntimeException('সাপ্লায়ার খুঁজে পাওয়া যায়নি।');
+    }
+    $live = round((float)($live_row['total_due'] ?? 0), 2);
+    $previous = ame_balance_book_previous_amount('purchase_supplier', $live, $bill, $paid);
     return ame_balance_book('purchase_supplier', $previous, $bill, $paid, $live);
 }
 

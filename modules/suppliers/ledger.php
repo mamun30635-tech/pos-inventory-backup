@@ -19,6 +19,23 @@ if (!function_exists('ame_pair')) {
 
 $sup_id = (int)($_GET['id'] ?? 0);
 $ame_body_class = 'ame-customer-ledger ame-supplier-ledger';
+$supplier_theme = <<<'CSS'
+<style>
+.cdesk-wrap { color:#111827; }
+.cdesk-wrap :is(.cdesk-card,.cdesk-mast,.cdesk-stats article,.cdesk-table-wrap,.cdesk-formula,.cdesk-search,.cdesk-field input) { background:#f0fdf4 !important; border-color:#15803d !important; color:#111827 !important; }
+.cdesk-wrap :is(h1,h2,h3,p,label,small,th,td,em,strong,b,.cdesk-kicker,.cdesk-held,.dep) { color:#111827 !important; border-color:#15803d; }
+.cdesk-wrap :is(a,.cdesk-linked-badge) { color:#0f5132; }
+.cdesk-wrap :is(.cdesk-btn,button) { background:#15803d !important; border:1px solid #0f5132 !important; color:#fff !important; }
+.cdesk-wrap :is(.cdesk-btn,button) :is(strong,em) { color:#fff !important; }
+.cdesk-wrap :is(.cdesk-due,.bill,.is-due b,.is-out b,.supplier-warning) { color:#b91c1c !important; }
+.cdesk-wrap .supplier-warning { border:1px solid #b91c1c; background:#f0fdf4; padding:8px; margin:0 0 12px; }
+.cdesk-wrap .supplier-source { display:inline-block; padding:1px 5px; margin-right:4px; border:1px solid #15803d; border-radius:4px; color:#0f5132; font-size:11px; }
+.cdesk-wrap tr.supplier-duplicate > td { box-shadow:inset 0 2px #b91c1c; }
+.cdesk-wrap .supplier-actions { display:inline-flex; gap:4px; margin:3px; }
+.cdesk-wrap .supplier-actions button { padding:2px 6px; font-size:11px; cursor:pointer; }
+@media print { .supplier-actions { display:none !important; } }
+</style>
+CSS;
 
 if ($sup_id <= 0) {
     if (!function_exists('ame_supplier_live_sql')) {
@@ -31,6 +48,7 @@ if ($sup_id <= 0) {
     include '../../partials/header.php';
     ?>
 <link rel="stylesheet" href="/assets/css/cust-desk.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.64', ENT_QUOTES, 'UTF-8'); ?>">
+<?php echo $supplier_theme; ?>
 <div class="cdesk-wrap">
   <header class="cdesk-mast">
     <p class="cdesk-kicker"><?php echo ame_pair('সাপ্লায়ার লেজার', 'Supplier ledger'); ?></p>
@@ -165,9 +183,19 @@ $period_close = (float)($statement['period_closing'] ?? $statement['current_bala
 $live_bal = $profile_balance;
 $held = $live_bal < -0.009 ? abs($live_bal) : 0.0;
 $due = $live_bal > 0.009 ? $live_bal : 0.0;
-$period_due = (float)($statement['remaining_due'] ?? 0);
-$period_adv = (float)($statement['advance'] ?? 0);
-$formula = (string)($statement['formula'] ?? '');
+$period_due = max(0, $period_close);
+$period_adv = max(0, -$period_close);
+$formula = 'সাবেক ' . number_format($opening, 2) . ' + ডেবিট ' . number_format($total_bill, 2)
+    . ' − ক্রেডিট ' . number_format($total_dep, 2) . ' = অবশিষ্ট বকেয়া ' . number_format($period_close, 2);
+$duplicate_counts = [];
+foreach ($entries as $entry) {
+    $day = substr((string)($entry['txn_date'] ?? $entry['created_at'] ?? ''), 0, 10);
+    $amount = max(abs((float)($entry['debit'] ?? 0)), abs((float)($entry['credit'] ?? 0)));
+    if ($day !== '' && $amount > 0.009) {
+        $key = $day . '|' . number_format($amount, 2, '.', '');
+        $duplicate_counts[$key] = ($duplicate_counts[$key] ?? 0) + 1;
+    }
+}
 $name = function_exists('ame_clean_display_text') ? ame_clean_display_text((string)($sup_info['name'] ?? '')) : (string)($sup_info['name'] ?? '');
 $shop = function_exists('shop_name') ? shop_name() : 'APONSHOP';
 $phone = trim((string)($sup_info['phone'] ?? ''));
@@ -221,7 +249,11 @@ $ame_slip = [
 ];
 ?>
 <link rel="stylesheet" href="/assets/css/cust-desk.css?v=<?php echo htmlspecialchars(defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.64', ENT_QUOTES, 'UTF-8'); ?>">
+<?php echo $supplier_theme; ?>
 <div class="cdesk-wrap">
+  <?php if ($linked_customer_id > 0): ?>
+  <div class="supplier-warning">লিংকড কাস্টমার + সাপ্লায়ার প্রোফাইল — উভয় মডিউলের লেনদেন এখানে একত্রে দেখায়, তাই একই এন্ট্রি দুইবার করবেন না।</div>
+  <?php endif; ?>
   <form class="cdesk-card no-print" method="get" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
     <input type="hidden" name="id" value="<?php echo (int)$sup_id; ?>">
     <input type="hidden" name="type" value="<?php echo htmlspecialchars($type, ENT_QUOTES, 'UTF-8'); ?>">
@@ -245,7 +277,7 @@ $ame_slip = [
     <?php foreach ($hire_filter_labels as $key => $lab):
         $href = 'ledger.php?id=' . (int)$sup_id . '&from=' . rawurlencode($from) . '&to=' . rawurlencode($to) . '&type=' . rawurlencode($key);
     ?>
-      <a class="cdesk-btn" href="<?php echo htmlspecialchars($href, ENT_QUOTES, 'UTF-8'); ?>" style="<?php echo $type === $key ? 'background:#003F8F;color:#fff;' : ''; ?>"><?php echo $lab; ?></a>
+      <a class="cdesk-btn" href="<?php echo htmlspecialchars($href, ENT_QUOTES, 'UTF-8'); ?>"<?php echo $type === $key ? ' aria-current="page"' : ''; ?>><?php echo $lab; ?></a>
     <?php endforeach; ?>
     <a class="cdesk-btn" href="statement.php?<?php echo htmlspecialchars($stmt_qs, ENT_QUOTES, 'UTF-8'); ?>"><?php echo ame_pair('স্টেটমেন্ট', 'Statement'); ?></a>
   </nav>
@@ -253,9 +285,9 @@ $ame_slip = [
   <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>
   <div class="ame-slip-statement" id="ame-slip">
   <div class="wdr-shop-head" style="text-align:center;">
-    <p style="margin:0;font-size:18px;font-weight:800;color:#0B1E4D;"><?php echo htmlspecialchars($shop, ENT_QUOTES, 'UTF-8'); ?></p>
-    <?php if ($shop_addr !== ''): ?><p style="margin:2px 0 0;font-size:12px;color:#555;"><?php echo htmlspecialchars($shop_addr, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
-    <?php if ($shop_ph !== ''): ?><p style="margin:2px 0 0;font-size:12px;color:#555;"><?php echo ame_pair('ফোন', 'Phone'); ?>: <?php echo htmlspecialchars($shop_ph, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
+    <p style="margin:0;font-size:18px;font-weight:800;color:#111827;"><?php echo htmlspecialchars($shop, ENT_QUOTES, 'UTF-8'); ?></p>
+    <?php if ($shop_addr !== ''): ?><p style="margin:2px 0 0;font-size:12px;color:#111827;"><?php echo htmlspecialchars($shop_addr, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
+    <?php if ($shop_ph !== ''): ?><p style="margin:2px 0 0;font-size:12px;color:#111827;"><?php echo ame_pair('ফোন', 'Phone'); ?>: <?php echo htmlspecialchars($shop_ph, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
   </div>
   <header class="cdesk-mast">
     <p class="cdesk-kicker"><?php echo ame_pair($ledger_heading[0], $ledger_heading[1]); ?></p>
@@ -332,25 +364,38 @@ $ame_slip = [
             if ($href === [] && function_exists('ame_party_row_memo_href')) {
                 $href = ame_party_row_memo_href($e);
             }
+            $kind = function_exists('ame_party_ledger_kind') ? (string)ame_party_ledger_kind($e) : (string)($e['kind'] ?? $e['module_type'] ?? '');
+            $source = strtolower($kind . ' ' . (string)($e['module_type'] ?? '') . ' ' . $ref);
+            if (str_contains($source, 'spay') || str_starts_with(strtoupper($ref), 'SP-') || str_contains($source, 'supplier_payment')) {
+                $source_label = 'সাপ্লায়ার পেমেন্ট';
+            } elseif (str_contains($source, 'customer_payment')) {
+                $source_label = 'কাস্টমার পেমেন্ট';
+            } elseif (str_contains($source, 'payment')) {
+                $source_label = $linked_customer_id > 0 && $debit > 0 ? 'সাপ্লায়ার পেমেন্ট' : ($linked_customer_id > 0 ? 'কাস্টমার পেমেন্ট' : 'সাপ্লায়ার পেমেন্ট');
+            } elseif (str_contains($source, 'sale')) {
+                $source_label = 'বিক্রয়';
+            } elseif (str_contains($source, 'purchase') || str_contains($source, 'return')) {
+                $source_label = 'ক্রয়';
+            } else {
+                $source_label = 'লেনদেন';
+            }
+            $dup_key = substr((string)($e['txn_date'] ?? $e['created_at'] ?? ''), 0, 10) . '|' . number_format(max(abs($debit), abs($credit)), 2, '.', '');
+            $row_text = implode("\n", [$shop, $name, $when, $source_label . ': ' . ($ref !== '' ? $ref : $desc), 'ডেবিট: ' . $ame_taka($debit), 'ক্রেডিট: ' . $ame_taka($credit), 'ব্যালেন্স: ' . $ame_taka((float)($e['running_balance'] ?? 0))]);
         ?>
-        <tr>
+        <tr<?php echo ($duplicate_counts[$dup_key] ?? 0) > 1 ? ' class="supplier-duplicate"' : ''; ?>>
           <td class="cdesk-col-when"><?php echo htmlspecialchars($when, ENT_QUOTES, 'UTF-8'); ?></td>
           <td>
             <?php if (!empty($href['view'])): ?>
               <a href="<?php echo htmlspecialchars((string)$href['view'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($ref !== '' ? $ref : 'মেমো', ENT_QUOTES, 'UTF-8'); ?></a>
-              <span class="cdesk-memo-acts no-print">
-                <?php if (!empty($href['share'])): ?>
-                <a href="<?php echo htmlspecialchars((string)$href['share'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo ame_pair('শেয়ার', 'Share'); ?></a>
-                <?php endif; ?>
-                <?php if (!empty($href['print'])): ?>
-                <a href="<?php echo htmlspecialchars((string)$href['print'], ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><?php echo ame_pair('প্রিন্ট', 'Print'); ?></a>
-                <?php endif; ?>
-              </span>
             <?php else: ?>
               <?php echo htmlspecialchars($ref !== '' ? $ref : '—', ENT_QUOTES, 'UTF-8'); ?>
             <?php endif; ?>
+            <span class="supplier-actions no-print" data-text="<?php echo htmlspecialchars($row_text, ENT_QUOTES, 'UTF-8'); ?>">
+              <button type="button" data-action="share">শেয়ার</button><button type="button" data-action="print">প্রিন্ট</button>
+            </span>
           </td>
           <td<?php echo !empty($e['work_lines']) && is_array($e['work_lines']) ? ' class="cdesk-has-work"' : ''; ?>>
+            <span class="supplier-source"><?php echo htmlspecialchars($source_label, ENT_QUOTES, 'UTF-8'); ?></span>
             <?php echo htmlspecialchars($desc !== '' ? $desc : '—', ENT_QUOTES, 'UTF-8'); ?>
             <?php if (!empty($e['work_lines']) && is_array($e['work_lines'])): ?>
               <div class="cdesk-work">
@@ -399,4 +444,30 @@ $ame_slip = [
   </div>
   </div>
 </div>
+<script>
+document.querySelectorAll('.supplier-actions').forEach(function (actions) {
+  actions.addEventListener('click', async function (event) {
+    var action = event.target.getAttribute('data-action');
+    var text = actions.getAttribute('data-text');
+    if (action === 'share') {
+      try {
+        if (navigator.share) await navigator.share({text: text});
+        else if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); alert('লেনদেনের তথ্য কপি হয়েছে।'); }
+        else window.prompt('লেনদেনের তথ্য কপি করুন:', text);
+      } catch (error) {
+        if (error.name !== 'AbortError') window.prompt('লেনদেনের তথ্য কপি করুন:', text);
+      }
+    } else if (action === 'print') {
+      var printWindow = window.open('', '_blank');
+      if (!printWindow) { alert('প্রিন্ট উইন্ডো খুলতে পপ-আপ অনুমতি দিন।'); return; }
+      var content = printWindow.document.createElement('pre');
+      content.style.whiteSpace = 'pre-wrap';
+      content.textContent = text;
+      printWindow.document.body.appendChild(content);
+      printWindow.focus();
+      printWindow.print();
+    }
+  });
+});
+</script>
 <?php include '../../partials/footer.php'; ?>

@@ -33,6 +33,16 @@ $supplier_theme = <<<'CSS'
 .cdesk-wrap tr.supplier-duplicate > td { box-shadow:inset 0 2px #b91c1c; }
 .cdesk-wrap .supplier-actions { display:inline-flex; gap:4px; margin:3px; }
 .cdesk-wrap .supplier-actions button { padding:2px 6px; font-size:11px; cursor:pointer; }
+body.ame-supplier-ledger .cdesk-wrap :is(.cdesk-btn,button,a[role="button"],a[download],a[class*="btn"],a[class*="share"],a[class*="download"]) {
+    background:#15803d !important; background-image:none !important; border-color:#0f5132 !important; color:#fff !important;
+}
+body.ame-supplier-ledger .cdesk-wrap :is(.cdesk-btn,button,a[role="button"],a[download],a[class*="btn"],a[class*="share"],a[class*="download"]) * { color:#fff !important; }
+body.ame-supplier-ledger .cdesk-wrap :is(h1,h2,h3,h4,h5,h6,label,.cdesk-kicker) { color:#111827 !important; }
+body.ame-supplier-ledger .cdesk-wrap :is(h1,h2,h3,h4,h5,h6,label,.cdesk-kicker) :is(strong,em) { color:#111827 !important; }
+body.ame-supplier-ledger .cdesk-wrap thead th { background:#15803d !important; background-image:none !important; border-color:#0f5132 !important; color:#fff !important; }
+body.ame-supplier-ledger .cdesk-wrap thead th :is(strong,em) { color:#fff !important; }
+body.ame-supplier-ledger .cdesk-wrap :is(.cdesk-due,.bill,.is-due b,.is-out b,.supplier-warning),
+body.ame-supplier-ledger .cdesk-wrap .cdesk-due :is(strong,em) { color:#b91c1c !important; }
 @media print { .supplier-actions { display:none !important; } }
 </style>
 CSS;

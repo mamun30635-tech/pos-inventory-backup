@@ -2346,14 +2346,8 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
         }
     }
 
-    $unmatchedNet = 0.0;
     foreach ($extras as $extra) {
-        $unmatchedNet = round($unmatchedNet + (float)$extra['debit'] - (float)$extra['credit'], 2);
-    }
-    if (ame_party_unmatched_supplier_rows_fit($customerNet, $unmatchedNet, $anchor, $chrono !== [])) {
-        foreach ($extras as $extra) {
-            $chrono[] = $extra;
-        }
+        $chrono[] = $extra;
     }
 
     usort($chrono, static function (array $a, array $b): int {
@@ -2370,7 +2364,14 @@ function ame_party_unified_statement($db, int $customer_id, int $supplier_id, st
         return ((int)($a['id'] ?? 0)) <=> ((int)($b['id'] ?? 0));
     });
 
-    $running = 0.0;
+    $combinedNet = 0.0;
+    foreach ($chrono as $row) {
+        $combinedNet = round(
+            $combinedNet + (float)($row['debit'] ?? 0) - (float)($row['credit'] ?? 0),
+            2
+        );
+    }
+    $running = round($anchor - $combinedNet, 2);
     $charges = 0.0;
     $payments = 0.0;
     $withdrawals = 0.0;

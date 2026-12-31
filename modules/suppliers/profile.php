@@ -145,6 +145,153 @@ if (!$is_new) {
     .sup-tab-btn { flex: 1 1 auto; }
 }
 
+html body #main-content .sup-profile-wrap .sup-profile-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0;
+}
+html body #main-content .sup-profile-wrap .sup-profile-actions > .sup-back-link {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+    color: #15803d !important;
+    background: #ffffff !important;
+    border: 1px solid #15803d !important;
+}
+html body #main-content .sup-profile-wrap .sup-profile-actions > .sup-back-link:hover {
+    color: #166534 !important;
+    background: #f8fafc !important;
+}
+html body #main-content .sup-profile-wrap .sup-profile-actions > a {
+    width: auto !important;
+}
+html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn {
+    flex: 0 0 auto !important;
+    color: #0f172a !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+}
+html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn:hover:not(:disabled) {
+    color: #0f172a !important;
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+}
+html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn.is-active,
+html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn.is-active:hover {
+    color: #ffffff !important;
+    background: #15803d !important;
+    border-color: #15803d !important;
+}
+html body #main-content .sup-profile-wrap .sup-footer-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+html body #main-content .sup-profile-wrap .sup-footer-actions > .btn-success,
+html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn,
+html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn {
+    display: inline-flex !important;
+    flex: 0 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+    padding: 9px 16px !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+html body #main-content .sup-profile-wrap .sup-footer-actions > .btn-success {
+    color: #ffffff !important;
+    background: #15803d !important;
+    border: 1px solid #15803d !important;
+}
+html body #main-content .sup-profile-wrap .sup-footer-actions > .btn-success:hover {
+    color: #ffffff !important;
+    background: #166534 !important;
+    border-color: #166534 !important;
+    filter: none !important;
+}
+html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn {
+    color: #ffffff !important;
+    background: #0f172a !important;
+    border: 1px solid #0f172a !important;
+}
+html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn:hover {
+    color: #ffffff !important;
+    background: #1e293b !important;
+    border-color: #1e293b !important;
+}
+html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn {
+    color: #b91c1c !important;
+    background: #ffffff !important;
+    border: 1px solid #b91c1c !important;
+}
+html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn:hover {
+    color: #b91c1c !important;
+    background: #fef2f2 !important;
+    border-color: #b91c1c !important;
+}
+html body #main-content .sup-profile-wrap .sup-field input:focus,
+html body #main-content .sup-profile-wrap .sup-field select:focus,
+html body #main-content .sup-profile-wrap .sup-field textarea:focus,
+html body #main-content .sup-profile-wrap .sup-doc-upload-form input:focus {
+    border-color: #15803d !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12) !important;
+}
+html body #main-content .sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]):not(:focus),
+html body #main-content .sup-profile-wrap .sup-field select:not(:focus),
+html body #main-content .sup-profile-wrap .sup-field textarea:not(:focus),
+html body #main-content .sup-profile-wrap .sup-doc-upload-form input:not(:focus) {
+    color: #0f172a !important;
+    border-color: #e2e8f0 !important;
+}
+html body #main-content .sup-profile-wrap .sup-field input::placeholder,
+html body #main-content .sup-profile-wrap .sup-field textarea::placeholder,
+html body #main-content .sup-profile-wrap .sup-doc-upload-form input::placeholder {
+    color: #334155 !important;
+}
+html body #main-content .sup-profile-wrap .btn-success {
+    width: auto !important;
+    color: #ffffff !important;
+    background: #15803d !important;
+    border: 1px solid #15803d !important;
+    box-shadow: none !important;
+    filter: none !important;
+}
+html body #main-content .sup-profile-wrap .btn-success:hover {
+    color: #ffffff !important;
+    background: #166534 !important;
+    border-color: #166534 !important;
+    box-shadow: none !important;
+    filter: none !important;
+    transform: none !important;
+}
+@media (max-width: 600px) {
+    html body #main-content .sup-profile-wrap .sup-footer-actions > .btn-success,
+    html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn,
+    html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn {
+        flex: 1 1 120px !important;
+    }
+}
+
 /* স্মরণিকা নীতি ২: এই পেজের লোডিং/স্পিনার (সাধারণ ঘোরানো রিং) সরিয়ে দোকানের লোগো ব্যবহার হচ্ছে */
 .sup-profile-wrap .ame-wait-spin i {
     width: 30px !important; height: 30px !important;

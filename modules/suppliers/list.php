@@ -52,45 +52,92 @@ include '../../partials/header.php';
 ?>
 <link rel="stylesheet" href="/assets/css/ame-logo-spinner.css">
 <style>
-.sup-page-wrap { padding: 15px; }
+.sup-page-wrap { width: 100%; max-width: none; padding: 12px; box-sizing: border-box; }
+.sup-page-wrap > .card {
+    width: 100%; max-width: none; border: 1px solid #e2e8f0; border-radius: 12px;
+    background: #fff; box-shadow: 0 4px 16px rgba(15, 23, 42, .06);
+}
+.sup-page-head { padding: 16px 16px 0 !important; }
+.sup-page-head h3 { margin: 0 0 12px; color: #0f172a !important; }
+.sup-page-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sup-page-links a {
+    display: inline-flex; align-items: center; padding: 7px 11px; border: 1px solid #15803d;
+    border-radius: 999px; color: #15803d !important; text-decoration: none; font-size: 12.5px;
+    font-weight: 700; white-space: nowrap;
+}
+.sup-page-links a:hover { background: #f0fdf4; color: #166534 !important; border-color: #166534; }
+.sup-page-note { margin: 0 0 12px; font-size: 13px; color: #475569; }
 .sup-toolbar {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-    margin-bottom: 16px;
+    display: grid; grid-template-columns: minmax(200px, 2fr) minmax(135px, .9fr) minmax(160px, 1fr) auto auto;
+    gap: 8px; align-items: center; margin: 0 0 14px;
 }
 .sup-toolbar input, .sup-toolbar select {
-    padding: 10px 12px; border: 1.5px solid var(--brand-border); border-radius: 8px;
-    font-size: 13.5px; background: var(--brand-white);
+    width: 100%; min-width: 0; box-sizing: border-box; padding: 9px 11px;
+    border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;
+    color: #0f172a; background: #fff;
 }
-.sup-toolbar input[type="text"] { flex: 1; min-width: 180px; }
+.sup-toolbar input[type="text"] { min-width: 0; }
+.sup-front { grid-column: 1 / -1; }
 .sup-add-btn {
     display: inline-flex; align-items: center; gap: 6px;
-    background: var(--brand-gradient); color: var(--brand-white) !important;
-    padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13.5px;
-    white-space: nowrap;
+    justify-content: center; background: #15803d; color: #fff !important;
+    padding: 9px 13px; border: 1px solid #15803d; border-radius: 8px; text-decoration: none;
+    font-weight: 700; font-size: 12.5px; white-space: nowrap; cursor: pointer;
 }
-.sup-table-wrap { overflow-x: auto; }
+.sup-add-btn:hover { background: #166534; border-color: #166534; }
+.sup-toolbar .sup-search-btn {
+    background: #fff !important; color: #15803d !important; border: 1px solid #15803d !important;
+}
+.sup-toolbar .sup-search-btn:hover { background: #f0fdf4 !important; color: #166534 !important; }
+.sup-table-wrap { width: 100%; overflow-x: auto; overflow-y: visible; }
 .sup-table { width: 100%; border-collapse: collapse; text-align: left; }
-.sup-table thead tr { background: var(--brand-navy); color: var(--brand-white); }
-.sup-table th { padding: 12px; font-size: 13px; }
-.sup-table td { padding: 12px; border-bottom: 1px solid var(--brand-border); font-size: 13.5px; }
-.sup-name { font-weight: 700; color: var(--brand-navy); }
-.sup-sub { color: var(--brand-muted); font-size: 12px; }
-.sup-due { color: var(--brand-danger); font-weight: 700; text-align: right; }
-.sup-status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-.sup-status.on { background: var(--brand-success-soft); color: var(--brand-success); }
-.sup-status.off { background: var(--brand-danger-soft); color: var(--brand-danger); }
+.sup-table thead tr { background: #15803d; color: #fff; }
+.sup-table th { padding: 10px 11px; font-size: 12px; white-space: nowrap; }
+.sup-table td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #0f172a; }
+.sup-table tbody tr:nth-child(even) { background: #f8fafc; }
+.sup-table tbody tr:hover { background: #f0fdf4; }
+.sup-table td:first-child, .sup-table td:nth-child(4) { font-weight: 700; color: #0f172a; }
+.sup-name { font-weight: 700; color: #0f172a !important; }
+.sup-sub { color: #475569; font-size: 11.5px; }
+.sup-due { color: #b91c1c; font-weight: 800; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sup-due.sup-due-credit { color: #15803d; }
+.sup-status { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.sup-status.on { background: #dcfce7; color: #15803d; }
+.sup-status.off { background: #f1f5f9; color: #64748b; }
+.sup-actions {
+    display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center;
+    white-space: normal !important; min-width: 210px;
+}
 .sup-actions a {
-    display: inline-block; text-decoration: none; border: 1px solid var(--brand-border);
-    padding: 4px 9px; border-radius: 6px; font-size: 12px; margin: 2px; color: var(--brand-accent);
+    display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+    border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 999px; font-size: 11px;
+    line-height: 1.25; color: #334155; background: #fff; white-space: nowrap;
 }
-.sup-actions a.sup-act-pay { color: var(--brand-success); }
-.sup-actions a.sup-act-view { color: var(--brand-gold); }
+.sup-actions a.sup-act-pay, .sup-actions a.sup-act-ledger {
+    color: #15803d; border-color: #bbf7d0; background: #f0fdf4;
+}
+.sup-actions a.sup-act-view { color: #166534; border-color: #bbf7d0; background: #fff; }
+.sup-actions a.sup-act-stmt { color: #334155; }
 .sup-actions button.sup-act-del {
-    display: inline-block; border: 1px solid var(--brand-danger); background: var(--brand-white);
-    padding: 4px 9px; border-radius: 6px; font-size: 12px; margin: 2px; color: var(--brand-danger);
-    cursor: pointer; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; border: 1px solid #b91c1c;
+    background: #fff; padding: 4px 8px; border-radius: 999px; font-size: 11px; margin: 0;
+    color: #b91c1c; cursor: pointer; font-weight: 700; line-height: 1.25; white-space: nowrap;
 }
-.sup-empty { text-align: center; padding: 30px 0; color: var(--brand-muted); }
+.sup-empty { text-align: center; padding: 30px 0; color: #64748b; }
+
+@media (max-width: 900px) {
+    .sup-toolbar { grid-template-columns: minmax(160px, 1fr) minmax(125px, 1fr) minmax(150px, 1fr); }
+    .sup-toolbar .sup-search-btn, .sup-toolbar > .sup-add-btn { grid-column: auto; }
+}
+@media (max-width: 600px) {
+    .sup-page-wrap { padding: 8px; }
+    .sup-page-head { padding: 13px 12px 0 !important; }
+    .sup-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .sup-toolbar input[type="text"] { grid-column: 1 / -1; }
+    .sup-toolbar .sup-search-btn, .sup-toolbar > .sup-add-btn { width: 100%; }
+    .sup-table { min-width: 760px; }
+    .sup-actions { min-width: 190px; }
+}
 
 /* স্মরণিকা নীতি ২: এই পেজের লোডিং/স্পিনার এখন সাধারণ ঘোরানো রিং নয়,
    দোকানের লোগো ঘুরিয়ে দেখানো হয় — সাইটজুড়ে ফর্ম সাবমিটে অটো-লাগা
@@ -105,15 +152,15 @@ include '../../partials/header.php';
 </style>
 <div class="sup-page-wrap">
     <div class="card" style="padding:0; overflow:visible;">
-        <div style="padding:18px 18px 0;">
-            <h3 style="color: var(--dark-blue); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div class="sup-page-head">
+            <h3 style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
                 <span>📋 সাপ্লায়ার তালিকা</span>
-                <span style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-                    <a href="statement.php" style="font-size:13px; color:var(--brand-accent); font-weight:600;">🏦 স্টেটমেন্ট →</a>
-                    <a href="dashboard.php" style="font-size:13px; color:var(--brand-accent); font-weight:600;">📊 ড্যাশবোর্ড দেখুন →</a>
+                <span class="sup-page-links">
+                    <a href="statement.php">🏦 স্টেটমেন্ট →</a>
+                    <a href="dashboard.php">📊 ড্যাশবোর্ড দেখুন →</a>
                 </span>
             </h3>
-            <p style="margin:0 0 12px;font-size:13px;color:var(--brand-muted);">মোট বকেয়া = সাবেক + ক্রয় − পরিশোধ। চিরতরে মুছলে ক্রয়-লেজার থাকে; পরে নতুন নাম্বার দিয়ে আবার যোগ করা যায়।</p>
+            <p class="sup-page-note">মোট বকেয়া = সাবেক + ক্রয় − পরিশোধ। চিরতরে মুছলে ক্রয়-লেজার থাকে; পরে নতুন নাম্বার দিয়ে আবার যোগ করা যায়।</p>
             <?php if ((string)($_GET['purged'] ?? '') === '1'): ?>
             <p style="padding:10px 14px;border-radius:8px;background:var(--brand-success-soft);color:var(--brand-success);font-weight:700;">সাপ্লায়ার তালিকা থেকে সরানো হয়েছে। পুরনো ক্রয় ও লেজার আছে।</p>
             <?php endif; ?>
@@ -132,7 +179,7 @@ include '../../partials/header.php';
                     <option value="<?php echo htmlspecialchars($k, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $btype === $k ? 'selected' : ''; ?>><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></option>
                     <?php endforeach; ?>
                 </select>
-                <button type="submit" class="sup-add-btn" style="background:var(--brand-bg-soft); color:var(--brand-navy) !important; border:1.5px solid var(--brand-border);">🔍 খুঁজুন</button>
+                <button type="submit" class="sup-add-btn sup-search-btn">🔍 খুঁজুন</button>
                 <a href="profile.php?id=0" class="sup-add-btn">➕ নতুন সাপ্লায়ার</a>
             </form>
         </div>
@@ -173,7 +220,7 @@ include '../../partials/header.php';
                         </td>
                         <td><?php echo htmlspecialchars(ame_supplier_business_type_label($s['business_type'] ?? null)); ?></td>
                         <td><?php echo htmlspecialchars($s['phone'] ?? ''); ?></td>
-                        <td class="sup-due"><?php echo number_format((float)($s['total_due'] ?? 0), 2); ?> ৳</td>
+                        <td class="sup-due<?php echo (float)($s['total_due'] ?? 0) < 0 ? ' sup-due-credit' : ''; ?>"><?php echo number_format((float)($s['total_due'] ?? 0), 2); ?> ৳</td>
                         <td style="text-align:center;">
                             <?php if ($purged): ?>
                             <span class="sup-status off">মুছে যাওয়া</span>
@@ -184,11 +231,11 @@ include '../../partials/header.php';
                             </span>
                             <?php endif; ?>
                         </td>
-                        <td class="sup-actions" style="text-align:center; white-space:nowrap;">
+                        <td class="sup-actions">
                             <a href="profile.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-view">প্রোফাইল</a>
                             <a href="pay.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-pay">পেমেন্ট</a>
-                            <a href="ledger.php?id=<?php echo (int)$s['id']; ?>">লেজার</a>
-                            <a href="statement.php?id=<?php echo (int)$s['id']; ?>">স্টেটমেন্ট</a>
+                            <a href="ledger.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-ledger">লেজার</a>
+                            <a href="statement.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-stmt">স্টেটমেন্ট</a>
                             <?php if (!$purged && $can_party_purge): ?>
                             <button type="button" class="sup-act-del" data-ame-party-purge="supplier" data-id="<?php echo (int)$s['id']; ?>" data-name="<?php echo htmlspecialchars((string)($s['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" data-action="process_purge.php">চিরতরে মুছুন</button>
                             <?php endif; ?>

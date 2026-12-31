@@ -249,6 +249,53 @@ if (function_exists('ame_global_responsive_tier_script_echo')) {
         <?php if ($account !== '' && !empty($inv['show_payment_method'])): ?>
         <p style="margin:0 0 3px;"><?php echo htmlspecialchars(ame_l('মাধ্যম', 'Method'), ENT_QUOTES, 'UTF-8'); ?>: <b><?php echo htmlspecialchars($account, ENT_QUOTES, 'UTF-8'); ?></b></p>
         <?php endif; ?>
+            <?php
+            $ame_shop_qr_name = (string) $shop_name;
+            $ame_shop_qr_addr = function_exists('shop_address') ? (string) shop_address() : (string) $shop_address;
+            $ame_shop_qr_phone = function_exists('shop_phone') ? (string) shop_phone() : (string) $shop_phone;
+            $ame_shop_qr_parts = [];
+            foreach ([$ame_shop_qr_name, $ame_shop_qr_addr, $ame_shop_qr_phone] as $ame_shop_qr_part) {
+                $ame_shop_qr_part = trim((string) $ame_shop_qr_part);
+                if ($ame_shop_qr_part !== '') {
+                    $ame_shop_qr_parts[] = $ame_shop_qr_part;
+                }
+            }
+            $ame_shop_qr_text = $ame_shop_qr_parts !== [] ? implode("\n", $ame_shop_qr_parts) : $ame_shop_qr_name;
+            $ame_shop_qr_src = 'https://api.qrserver.com/v1/create-qr-code/?size=148x148&margin=1&ecc=M&color=0f172a&bgcolor=ffffff&data=' . rawurlencode($ame_shop_qr_text);
+            $ame_shop_qr_h = static function ($value): string {
+                return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+            };
+            ?>
+            <style>
+                .ame-memo-verify{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:flex-end;justify-content:space-between;gap:12px;width:100%;margin:8px 0 10px;box-sizing:border-box;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+                @media print {
+                    .ame-memo-verify{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;}
+                }
+            </style>
+            <div class="ame-memo-verify">
+                <div style="flex:0 0 auto;width:76px;text-align:center;">
+                    <div style="width:72px;height:72px;margin:0 auto;padding:2px;box-sizing:border-box;border:1px solid #15803d;background:#ffffff;display:flex;align-items:center;justify-content:center;">
+                        <img src="<?php echo $ame_shop_qr_h($ame_shop_qr_src); ?>" width="68" height="68" alt="" crossorigin="anonymous" style="width:68px;height:68px;display:block;image-rendering:pixelated;">
+                    </div>
+                    <div style="margin-top:4px;font-size:9px;line-height:1.25;font-weight:600;color:#0f172a;">স্ক্যান করে দোকানের তথ্য দেখুন</div>
+                </div>
+                <div style="flex:1 1 auto;min-width:0;text-align:right;">
+                    <div style="display:inline-block;text-align:center;min-width:128px;max-width:100%;">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 36" width="152" height="36" role="img" aria-label="Mamun" style="max-height:36px;width:auto;display:block;margin:0 auto;">
+                            <g fill="none" stroke="#0f172a" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 29C6 11 9 5 13 9c2 8 3.2 14 4.5 20C19.5 12 23 4 28 8c2 7 3 14 4.5 21"/>
+                                <path d="M43 21c-.8-5.5-7.5-6.5-10.5-1.8-3 4.8.2 10.2 6 9.6 4.6-.5 7.6-4.2 7.2-8.6-.4-3.6-3.2-6.2-6.6-5.4 4.2.8 8 4 8.8 9.6v4.4"/>
+                                <path d="M54 29V16.5c3.2-5.8 9.2-5.2 10.2 2.2V29m0-10.3c3.2-5.8 9.4-5 10.4 2.4V29"/>
+                                <path d="M80 16.2c.2 10.4 1.4 14.2 6.2 14.2s6.2-3.8 6.2-14.2"/>
+                                <path d="M98 29V16.2c4.2-5.8 11.2-4.2 12.2 4.6V29m0-8.4c5.4-6.2 14.5-2.2 21.5 6"/>
+                            </g>
+                        </svg>
+                        <div style="border-top:1px solid #0f172a;margin-top:2px;"></div>
+                        <div style="font-size:11px;font-weight:700;color:#0f172a;margin-top:2px;">মালিকের স্বাক্ষর</div>
+                        <div style="font-size:9px;color:#334155;margin-top:2px;line-height:1.3;font-weight:500;">এটি ডিজিটাল অরিজিনাল মেমো, এতে অফলাইন স্বাক্ষরের প্রয়োজন নেই।</div>
+                    </div>
+                </div>
+            </div>
         <p class="thanks"><?php echo htmlspecialchars($footer_note, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php echo function_exists('ame_operator_stamp_html') ? ame_operator_stamp_html($db, (int) ($row['created_by'] ?? 0)) : ''; ?>
     </div>

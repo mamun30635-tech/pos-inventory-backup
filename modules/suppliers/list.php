@@ -74,7 +74,7 @@ include '../../partials/header.php';
 .sup-page-head {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     flex-wrap: wrap; padding: 20px; margin-bottom: 12px;
-    background: linear-gradient(110deg, #fff 60%, #dcfce7 100%);
+    background: #fff;
 }
 .sup-heading { display: flex; align-items: center; gap: 14px; }
 .sup-heading-icon, .sup-summary-icon {
@@ -120,40 +120,36 @@ include '../../partials/header.php';
 .sup-table td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #0f172a; }
 .sup-table tbody tr:nth-child(even) { background: #f8fafc; }
 .sup-table tbody tr:hover { background: #f0fdf4; }
-.sup-code { display: inline-block; padding: 4px 9px; border-radius: 999px; background: #dcfce7; color: #166534; -webkit-text-fill-color: #166534; font-weight: 800; white-space: nowrap; }
+.sup-code { display: inline-block; padding: 4px 9px; border-radius: 999px; background: #f8fafc; color: #0f172a; -webkit-text-fill-color: #0f172a; font-weight: 800; white-space: nowrap; }
 .sup-phone { font-weight: 700; white-space: nowrap; }
-.sup-phone-icon { color: #15803d; -webkit-text-fill-color: #15803d; margin-right: 4px; }
-.sup-name { font-weight: 700; color: #0f172a !important; }
+.sup-name { font-weight: 700; color: #0f172a !important; -webkit-text-fill-color: #0f172a; }
 .sup-sub { color: #475569; font-size: 11.5px; }
 .sup-table td.sup-due { color: #b91c1c; font-weight: 800; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sup-table td.sup-due.sup-due-credit { color: #15803d; }
 .sup-status { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
 .sup-status.on { background: #dcfce7; color: #15803d; -webkit-text-fill-color: #15803d; }
-.sup-status.off { background: #fef3c7; color: #92400e; -webkit-text-fill-color: #92400e; }
+.sup-status.off { background: #f8fafc; color: #334155; -webkit-text-fill-color: #334155; }
 .sup-actions {
-    display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center;
-    white-space: normal; min-width: 210px; max-width: 300px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(2, max-content); gap: 4px; justify-content: center;
+    align-items: center; white-space: normal; min-width: 200px; margin: 0 auto;
 }
-.sup-actions a {
-    display: inline-flex; align-items: center; justify-content: center; gap: 3px; text-decoration: none;
-    border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 999px; font-size: 11px;
-    line-height: 1.25; color: #334155; -webkit-text-fill-color: #334155; background: #fff; white-space: nowrap;
+.sup-actions a, .sup-actions button.sup-act-del {
+    display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+    border: 1px solid #334155; padding: 4px 8px; border-radius: 999px; font-size: 12px;
+    line-height: 1.25; font-weight: 700; color: #334155; -webkit-text-fill-color: #334155;
+    background: #fff; white-space: nowrap; cursor: pointer;
 }
 .sup-actions a.sup-act-pay, .sup-actions a.sup-act-ledger {
-    color: #15803d; -webkit-text-fill-color: #15803d; border-color: #bbf7d0; background: #f0fdf4;
+    color: #15803d; -webkit-text-fill-color: #15803d; border-color: #15803d;
 }
-.sup-actions a.sup-act-view { color: #166534; -webkit-text-fill-color: #166534; border-color: #bbf7d0; background: #fff; }
-.sup-actions a.sup-act-stmt { color: #334155; }
 .sup-actions button.sup-act-del {
-    display: inline-flex; align-items: center; justify-content: center; gap: 3px; border: 1px solid #b91c1c;
-    background: #fff; padding: 4px 8px; border-radius: 999px; font-size: 11px; margin: 0;
-    color: #b91c1c; cursor: pointer; font-weight: 700; line-height: 1.25; white-space: nowrap;
+    border-color: #b91c1c; color: #b91c1c; -webkit-text-fill-color: #b91c1c; margin: 0;
 }
 .sup-table td.sup-empty { text-align: center; padding: 30px 0; color: #64748b; }
 .sup-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .sup-summary-card { display: flex; align-items: center; gap: 12px; padding: 16px; }
 .sup-summary-icon { width: 42px; height: 42px; font-size: 20px; }
-.sup-summary-card.inactive .sup-summary-icon { background: #b45309; }
+.sup-summary-card.inactive .sup-summary-icon { background: #334155; }
 .sup-summary-label { color: #475569; font-size: 13px; font-weight: 700; }
 .sup-summary-value { color: #0f172a; font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
 .sup-summary-value.due { color: #b91c1c; }
@@ -169,25 +165,46 @@ html body:not(.ame-sales-pro) #main-content .sup-page-wrap table.sup-table tbody
 html body:not(.ame-sales-pro) #main-content .sup-page-wrap table.sup-table tbody td.sup-due-credit {
     color: #15803d !important; -webkit-text-fill-color: #15803d !important;
 }
-html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-toolbar .sup-add-btn {
+html body:not(.ame-sales-pro) #main-content .sup-page-wrap table.sup-table tbody td.sup-phone {
+    color: #0f172a !important; -webkit-text-fill-color: #0f172a !important;
+}
+html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-page-head h3 {
+    color: #0f172a !important; -webkit-text-fill-color: #0f172a !important;
+}
+html body:not(.ame-sales-pro) #main-content#main-content .sup-page-wrap .sup-toolbar .sup-add-btn {
     background: #15803d !important; border: 1px solid #15803d !important;
     color: #fff !important; -webkit-text-fill-color: #fff !important;
     min-height: 40px; font-size: 13px;
 }
-html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-toolbar .sup-add-btn:hover {
+html body:not(.ame-sales-pro) #main-content#main-content .sup-page-wrap .sup-toolbar .sup-add-btn:hover {
     background: #166534 !important; border-color: #166534 !important;
 }
-html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-toolbar .sup-add-btn:active {
+html body:not(.ame-sales-pro) #main-content#main-content .sup-page-wrap .sup-toolbar .sup-add-btn:active {
     background: #14532d !important; border-color: #14532d !important;
 }
-html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-actions button.sup-act-del {
+html body:not(.ame-sales-pro) #main-content#main-content .sup-page-wrap .sup-toolbar .sup-search-btn {
+    background: #0f172a !important; border-color: #0f172a !important;
+}
+html body:not(.ame-sales-pro) #main-content#main-content .sup-page-wrap .sup-toolbar .sup-search-btn:hover {
+    background: #334155 !important; border-color: #334155 !important;
+}
+html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-actions a {
+    padding: 4px 8px; border: 1px solid #334155; border-radius: 999px;
+    color: #334155; -webkit-text-fill-color: #334155; background: #fff; font-size: 12px;
+    line-height: 1.25;
+}
+html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-actions a.sup-act-pay,
+html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-actions a.sup-act-ledger {
+    color: #15803d; -webkit-text-fill-color: #15803d; border-color: #15803d;
+}
+html body:not(.ame-sales-pro) #main-content#main-content .sup-page-wrap .sup-actions button.sup-act-del {
     width: auto; min-height: 0; padding: 4px 8px; border: 1px solid #b91c1c !important;
     border-radius: 999px !important; background: #fff !important;
     color: #b91c1c !important; -webkit-text-fill-color: #b91c1c !important;
-    font-size: 11px; line-height: 1.25;
+    font-size: 12px; line-height: 1.25;
 }
-html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-actions button.sup-act-del span {
-    color: #b91c1c !important; -webkit-text-fill-color: #b91c1c !important;
+html body:not(.ame-sales-pro) #main-content#main-content .sup-page-wrap .sup-actions button.sup-act-del:hover {
+    background: #fef2f2 !important;
 }
 
 @media (max-width: 900px) {
@@ -229,8 +246,8 @@ html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-actions button.s
             </div>
         </div>
         <div class="sup-page-links">
-            <a href="statement.php">🏦 স্টেটমেন্ট →</a>
-            <a href="dashboard.php">📊 ড্যাশবোর্ড দেখুন →</a>
+            <a href="statement.php">স্টেটমেন্ট</a>
+            <a href="dashboard.php">ড্যাশবোর্ড দেখুন</a>
         </div>
     </div>
     <div class="sup-card sup-filter-card">
@@ -239,11 +256,11 @@ html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-actions button.s
             <p style="padding:10px 14px;border-radius:8px;background:var(--brand-success-soft);color:var(--brand-success);font-weight:700;">সাপ্লায়ার তালিকা থেকে সরানো হয়েছে। পুরনো ক্রয় ও লেজার আছে।</p>
             <?php endif; ?>
             <form method="GET" class="sup-toolbar" id="supSearchForm">
-                <label class="sup-filter-field sup-filter-search"><span>🔍 খুঁজুন</span>
+                <label class="sup-filter-field sup-filter-search"><span>খুঁজুন</span>
                 <input type="text" name="q" id="supQ" value="<?php echo htmlspecialchars($q, ENT_QUOTES, 'UTF-8'); ?>" placeholder="নাম বা মোবাইল নম্বর লিখুন..." autocomplete="off">
                 </label>
                 <div id="supFront" class="sup-front" hidden></div>
-                <label class="sup-filter-field"><span>● স্ট্যাটাস</span>
+                <label class="sup-filter-field"><span>স্ট্যাটাস</span>
                 <select name="status">
                     <option value="">— চালু তালিকা —</option>
                     <option value="1" <?php echo $status === '1' ? 'selected' : ''; ?>>সক্রিয়</option>
@@ -251,7 +268,7 @@ html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-actions button.s
                     <option value="purged" <?php echo $show_purged ? 'selected' : ''; ?>>মুছে যাওয়া</option>
                 </select>
                 </label>
-                <label class="sup-filter-field"><span>▣ ব্যবসার ধরন</span>
+                <label class="sup-filter-field"><span>ব্যবসার ধরন</span>
                 <select name="btype">
                     <option value="">— সব ব্যবসার ধরন —</option>
                     <?php foreach (ame_supplier_business_types() as $k => $label): ?>
@@ -259,8 +276,8 @@ html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-actions button.s
                     <?php endforeach; ?>
                 </select>
                 </label>
-                <button type="submit" class="sup-add-btn sup-search-btn">🔍 খুঁজুন</button>
-                <a href="profile.php?id=0" class="sup-add-btn">➕ নতুন সাপ্লায়ার</a>
+                <button type="submit" class="sup-add-btn sup-search-btn">খুঁজুন</button>
+                <a href="profile.php?id=0" class="sup-add-btn">+ নতুন সাপ্লায়ার</a>
             </form>
     </div>
         <div class="sup-card sup-table-wrap">
@@ -299,7 +316,7 @@ html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-actions button.s
                             <?php if (!empty($s['business_name'])): ?><div class="sup-sub"><?php echo htmlspecialchars($s['business_name']); ?></div><?php endif; ?>
                         </td>
                         <td><?php echo htmlspecialchars(ame_supplier_business_type_label($s['business_type'] ?? null)); ?></td>
-                        <td class="sup-phone"><?php if (!empty($s['phone'])): ?><span class="sup-phone-icon" aria-hidden="true">☎</span><?php endif; ?><?php echo htmlspecialchars($s['phone'] ?? ''); ?></td>
+                        <td class="sup-phone"><?php echo htmlspecialchars($s['phone'] ?? ''); ?></td>
                         <td class="sup-due<?php echo (float)($s['total_due'] ?? 0) < 0 ? ' sup-due-credit' : ''; ?>"><?php echo number_format((float)($s['total_due'] ?? 0), 2); ?> ৳</td>
                         <td style="text-align:center;">
                             <?php if ($purged): ?>
@@ -312,12 +329,12 @@ html body:not(.ame-sales-pro) #main-content .sup-page-wrap .sup-actions button.s
                             <?php endif; ?>
                         </td>
                         <td><div class="sup-actions">
-                            <a href="profile.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-view"><span aria-hidden="true">👤</span> প্রোফাইল</a>
-                            <a href="pay.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-pay"><span aria-hidden="true">৳</span> পেমেন্ট</a>
-                            <a href="ledger.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-ledger"><span aria-hidden="true">📒</span> লেজার</a>
-                            <a href="statement.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-stmt"><span aria-hidden="true">📄</span> স্টেটমেন্ট</a>
+                            <a href="profile.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-view">প্রোফাইল</a>
+                            <a href="pay.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-pay">পেমেন্ট</a>
+                            <a href="ledger.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-ledger">লেজার</a>
+                            <a href="statement.php?id=<?php echo (int)$s['id']; ?>" class="sup-act-stmt">স্টেটমেন্ট</a>
                             <?php if (!$purged && $can_party_purge): ?>
-                            <button type="button" class="sup-act-del" data-ame-party-purge="supplier" data-id="<?php echo (int)$s['id']; ?>" data-name="<?php echo htmlspecialchars((string)($s['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" data-action="process_purge.php"><span aria-hidden="true">🗑</span> চিরতরে মুছুন</button>
+                            <button type="button" class="sup-act-del" data-ame-party-purge="supplier" data-id="<?php echo (int)$s['id']; ?>" data-name="<?php echo htmlspecialchars((string)($s['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" data-action="process_purge.php">চিরতরে মুছুন</button>
                             <?php endif; ?>
                         </div></td>
                     </tr>

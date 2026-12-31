@@ -14,7 +14,9 @@ $supplier_theme = <<<'CSS'
 <style>
 @media screen {
     html body.ame-supplier-statement #main-content#main-content { width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; padding-left:0 !important; padding-right:0 !important; box-sizing:border-box; }
-    html body.ame-supplier-statement #main-content :is(.sst-page,.sst-pick) { width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; padding:16px !important; box-sizing:border-box; }
+    html body.ame-supplier-statement #main-content#main-content :is(.sst-page,.sst-pick) { width:100% !important; max-width:none !important; margin:0 !important; padding:8px !important; box-sizing:border-box; }
+    html body.ame-supplier-statement #main-content#main-content .sst-page > :is(.sst-toolbar,.sst-filter,#ame-slip) { width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; box-sizing:border-box; }
+    html body.ame-supplier-statement #main-content#main-content .sst-page .sst-table-wrap { height:auto !important; max-height:none !important; overflow-x:auto !important; overflow-y:visible !important; }
 }
 :is(.sst-page,.sst-pick) { color:#111827; }
 :is(.sst-page,.sst-pick) :is(.card,.sst-paper,.sst-box,.sst-kpi,.sst-filter,.sst-total-hero,.sst-table-wrap,.sst-formula,input,.sst-return-report) { background:#f0fdf4 !important; border-color:#15803d !important; color:#111827 !important; }
@@ -33,6 +35,17 @@ $supplier_theme = <<<'CSS'
 .sst-work-table th { text-align:left; background:#f0fdf4; }
 body.ame-supplier-statement :is(.sst-page,.sst-pick) :is(.sst-btn,button,a[role="button"],a[download],a[class*="btn"],a[class*="share"],a[class*="download"]) {
     background:#15803d !important; background-image:none !important; border-color:#0f5132 !important; color:#fff !important;
+}
+html body.ame-supplier-statement #main-content#main-content .sst-page :is(.sst-toolbar,.sst-filter) :is(.sst-btn,button,a[role="button"],a.reset) {
+    background:#15803d !important; background-image:none !important; border:1px solid #15803d !important; border-color:#15803d !important; color:#ffffff !important;
+}
+html body.ame-supplier-statement #main-content#main-content .sst-page :is(.sst-toolbar,.sst-filter) :is(.sst-btn,button,a[role="button"],a.reset):hover,
+html body.ame-supplier-statement #main-content#main-content .sst-page :is(.sst-toolbar,.sst-filter) :is(.sst-btn,button,a[role="button"],a.reset):focus-visible {
+    background:#166534 !important; border-color:#166534 !important; color:#ffffff !important;
+}
+html body.ame-supplier-statement #main-content#main-content .sst-page :is(.sst-toolbar,.sst-filter) :is(.sst-btn,button,a[role="button"],a.reset):active,
+html body.ame-supplier-statement #main-content#main-content .sst-page :is(.sst-toolbar,.sst-filter) :is(.sst-btn,button,a[role="button"],a.reset)[aria-current="page"] {
+    background:#14532d !important; border-color:#052e16 !important; color:#ffffff !important; box-shadow:0 0 0 2px #86efac !important;
 }
 body.ame-supplier-statement :is(.sst-page,.sst-pick) :is(.sst-btn,button,a[role="button"],a[download],a[class*="btn"],a[class*="share"],a[class*="download"]) * { color:#fff !important; }
 body.ame-supplier-statement :is(.sst-page,.sst-pick) :is(h1,h2,h3,h4,h5,h6,label,.lbl,.sub) { color:#111827 !important; }

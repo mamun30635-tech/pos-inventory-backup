@@ -6,6 +6,10 @@ if (!empty($_SERVER['DOCUMENT_ROOT']) && is_file($_SERVER['DOCUMENT_ROOT'] . '/a
     require_once $_SERVER['DOCUMENT_ROOT'] . '/ame_if_boot.php';
 }
 require_once __DIR__ . '/../../includes/config.php';
+$ameMemoLang = __DIR__ . '/../../includes/memo_lang.php';
+if (is_file($ameMemoLang)) {
+    require_once $ameMemoLang;
+}
 require_once __DIR__ . '/customer_schema.php';
 require_once __DIR__ . '/../../includes/memo_functions.php';
 require_once __DIR__ . '/../../includes/memo_paper.php';
@@ -64,19 +68,19 @@ if ($row) {
     $account = trim((string) ($row['account_name'] ?? ''));
     $note = trim((string) ($row['note'] ?? ''));
 
-    $dateTs = strtotime((string) ($row['withdraw_date'] ?? ''));
-    $timeTs = strtotime((string) ($row['created_at'] ?? ''));
-    $clock = static function (int $ts): string {
-        return date('h:i', $ts) . "\u{00A0}" . date('A', $ts);
-    };
-    if ($dateTs && $timeTs) {
-        $formatted_when = date('d-m-Y', $dateTs) . ' ' . $clock($timeTs);
-    } elseif ($timeTs) {
-        $formatted_when = date('d-m-Y', $timeTs) . ' ' . $clock($timeTs);
-    } elseif ($dateTs) {
-        $formatted_when = date('d-m-Y', $dateTs);
+    $amePayDate = (string) ($row['withdraw_date'] ?? '');
+    $amePayCreated = (string) ($row['created_at'] ?? 'now');
+    $amePayTs = strtotime($amePayDate . ' ' . date('H:i:s', strtotime($amePayCreated)));
+    if ($amePayTs === false) {
+        $amePayTs = strtotime($amePayCreated);
+    }
+    if ($amePayTs === false) {
+        $amePayTs = time();
+    }
+    if (function_exists('ame_ui_date') && function_exists('ame_ui_time')) {
+        $formatted_when = ame_ui_date((int) $amePayTs) . ' ' . ame_ui_time((int) $amePayTs);
     } else {
-        $formatted_when = (string) ($row['withdraw_date'] ?? '');
+        $formatted_when = trim($amePayDate . ' ' . date('H:i', strtotime($amePayCreated)));
     }
 
     $balance_line = static function (float $balance): array {

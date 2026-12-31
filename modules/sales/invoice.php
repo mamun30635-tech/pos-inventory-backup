@@ -149,9 +149,17 @@ $memo_paid = (float)$sale_book['paid'];
 $memo_extra = (float)$sale_book['extra'];
 $memo_total = (float)$sale_book['total'];
 
-$sale_ts = strtotime((string)($sale['completed_at'] ?: $sale['sale_date'] ?: $sale['created_at'] ?: ''));
-$formatted_date = ame_ui_date($sale_ts ?: time());
-$formatted_time = ame_ui_time($sale_ts ?: time());
+$ameSaleCreated = (string)($sale['created_at'] ?? $sale['completed_at'] ?? 'now');
+$ameSaleDate = (string)($sale['sale_date'] ?? $sale['completed_at'] ?? '');
+$sale_ts = strtotime($ameSaleDate . ' ' . date('H:i:s', strtotime($ameSaleCreated)));
+if ($sale_ts === false) {
+    $sale_ts = strtotime($ameSaleCreated);
+}
+if ($sale_ts === false) {
+    $sale_ts = time();
+}
+$formatted_date = ame_ui_date((int)$sale_ts);
+$formatted_time = ame_ui_time((int)$sale_ts);
 
 // WhatsApp লিংক
 $wa_phone = preg_replace('/\D+/', '', $c_phone);

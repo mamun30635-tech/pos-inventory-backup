@@ -294,8 +294,14 @@ function ame_purchase_memo_render_sheet($db, array $memo): void
                 </div>
                 <div style="flex:1 1 auto;min-width:0;text-align:right;">
                     <div style="display:inline-block;text-align:center;min-width:128px;max-width:100%;">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 36" width="132" height="36" role="img" aria-label="Mamun" style="max-height:36px;width:auto;display:block;margin:0 auto;">
-                            <text x="4" y="26" fill="#0f172a" font-family="'Segoe Script','Lucida Handwriting','Apple Chancery','Brush Script MT',cursive,serif" font-size="22" font-style="italic" font-weight="700">Mamun</text>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 36" width="152" height="36" role="img" aria-label="Mamun" style="max-height:36px;width:auto;display:block;margin:0 auto;">
+                            <g fill="none" stroke="#0f172a" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 29C6 11 9 5 13 9c2 8 3.2 14 4.5 20C19.5 12 23 4 28 8c2 7 3 14 4.5 21"/>
+                                <path d="M43 21c-.8-5.5-7.5-6.5-10.5-1.8-3 4.8.2 10.2 6 9.6 4.6-.5 7.6-4.2 7.2-8.6-.4-3.6-3.2-6.2-6.6-5.4 4.2.8 8 4 8.8 9.6v4.4"/>
+                                <path d="M54 29V16.5c3.2-5.8 9.2-5.2 10.2 2.2V29m0-10.3c3.2-5.8 9.4-5 10.4 2.4V29"/>
+                                <path d="M80 16.2c.2 10.4 1.4 14.2 6.2 14.2s6.2-3.8 6.2-14.2"/>
+                                <path d="M98 29V16.2c4.2-5.8 11.2-4.2 12.2 4.6V29m0-8.4c5.4-6.2 14.5-2.2 21.5 6"/>
+                            </g>
                         </svg>
                         <div style="border-top:1px solid #0f172a;margin-top:2px;"></div>
                         <div style="font-size:11px;font-weight:700;color:#0f172a;margin-top:2px;">মালিকের স্বাক্ষর</div>

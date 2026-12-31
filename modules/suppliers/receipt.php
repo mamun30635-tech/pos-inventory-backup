@@ -65,6 +65,53 @@ $ameSpayVer = htmlspecialchars((string)(defined('AME_ASSET_VERSION') ? AME_ASSET
 <link rel="stylesheet" href="/assets/css/supplier-settlement.css?v=<?php echo $ameSpayVer; ?>">
 <link rel="stylesheet" href="/assets/css/memo-clear.css?v=<?php echo $ameSpayVer; ?>">
 <link rel="stylesheet" href="/assets/css/supplier-pay-receipt.css?v=<?php echo $ameSpayVer; ?>">
+<?php
+/* Match modules/sales/invoice.php A4 card: 720px, padding 24px 20px; print full-bleed. */
+$ameInvCardMax = '720px';
+?>
+<style>
+html body.ame-spay-page #main-content#main-content .spay#spReceipt .inv-action-bar,
+html body.ame-spay-page #main-content#main-content #spayShareBar.inv-action-bar,
+html body.ame-spay-page .spay#spReceipt .inv-action-bar {
+    width: min(100%, <?php echo $ameInvCardMax; ?>) !important;
+    max-width: <?php echo $ameInvCardMax; ?> !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+}
+html body.ame-spay-page #main-content#main-content #spayMemo,
+html body.ame-spay-page #main-content#main-content #spayMemo.memo-wrapper,
+html body.ame-spay-page #main-content#main-content .spay#spReceipt #spayMemo.memo-wrapper,
+html body.ame-spay-page #spayMemo.memo-wrapper {
+    width: 100% !important;
+    max-width: <?php echo $ameInvCardMax; ?> !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 24px 20px !important;
+    box-sizing: border-box !important;
+}
+@media print {
+    html body.ame-spay-page #spayMemo,
+    html body.ame-spay-page #spayMemo.memo-wrapper,
+    html body.ame-spay-page #main-content#main-content #spayMemo.memo-wrapper {
+        overflow: visible !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+}
+#ame-memo-capture-host {
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+}
+</style>
 <div class="spay<?php echo isset($_GET['slip']) ? ' spay-slip' : ''; ?>" id="spReceipt">
     <?php if ($error !== ''): ?><div class="spay-error spay-no-print no-print"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></div><?php endif; ?>
     <nav class="inv-action-bar no-print spay-no-print" id="spayShareBar" aria-label="<?php echo ame_spay_t('পেমেন্ট রসিদ', 'Payment receipt'); ?>">
@@ -265,6 +312,11 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
         if (typeof window.ameMemoCapture === 'function') {
+            var body = document.body;
+            if (body) {
+                body.classList.add('ame-sales-invoice-page', 'ame-paper-a4');
+                body.setAttribute('data-paper', 'A4');
+            }
             window.ameMemoCapture(act, fileBase, 'spayMemo');
         }
     }

@@ -830,9 +830,17 @@ function supplierReceiptModal(receipt, autoPrint) {
     var frame = document.createElement('iframe');
     frame.title = 'রসিদ';
     frame.style.cssText = 'flex:1;width:100%;max-width:800px;min-height:0;border:0;background:#fff';
+    var cachedPng = null;
+    var pngReady = false;
+
     function printFrame() {
-        try { frame.contentWindow.focus(); frame.contentWindow.print(); }
-        catch (error) { alert('এই ব্রাউজারে প্রিন্ট করা যাচ্ছে না। Chrome-এ পেজটি খুলুন।'); }
+        try {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+        } catch (error) {
+            console.error(error);
+            alert('এই ব্রাউজারে প্রিন্ট করা যাচ্ছে না। Chrome-এ পেজটি খুলুন।');
+        }
     }
     function downloadPNG() {
         supplierReceiptPNG(receipt).then(function (file) {
@@ -840,11 +848,42 @@ function supplierReceiptModal(receipt, autoPrint) {
             var link = document.createElement('a');
             link.href = url;
             link.download = 'receipt.png';
+            document.body.appendChild(link);
             link.click();
-            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        }).catch(function () { alert('PNG ডাউনলোড করা যায়নি। প্রিন্ট অপশন ব্যবহার করুন।'); });
+            link.remove();
+            window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        }).catch(function (error) {
+            console.error(error);
+            alert('PNG ডাউনলোড করা যায়নি। প্রিন্ট অপশন ব্যবহার করুন।');
+        });
     }
-    [['ডাউনলোড (PNG)', downloadPNG], ['প্রিন্ট', printFrame], ['বন্ধ করুন', function () { modal.remove(); }]].forEach(function (item) {
+    function shareFromModal() {
+        var summary = receipt.summaryText || 'লেনদেনের রসিদ';
+        try {
+            if (navigator.share) {
+                if (pngReady && cachedPng && navigator.canShare && navigator.canShare({files: [cachedPng]})) {
+                    navigator.share({files: [cachedPng], title: 'লেনদেনের রসিদ', text: summary}).catch(function (error) {
+                        if (!error || error.name !== 'AbortError') console.error(error);
+                    });
+                } else {
+                    navigator.share({title: 'লেনদেনের রসিদ', text: summary}).catch(function (error) {
+                        if (!error || error.name !== 'AbortError') console.error(error);
+                    });
+                }
+                return;
+            }
+        } catch (error) {
+            console.error(error);
+        }
+        alert('এই ব্রাউজারে সরাসরি শেয়ার সাপোর্ট নেই।');
+    }
+
+    [
+        ['ডাউনলোড (PNG)', downloadPNG],
+        ['প্রিন্ট', printFrame],
+        ['শেয়ার', shareFromModal],
+        ['বন্ধ করুন', function () { modal.remove(); }]
+    ].forEach(function (item) {
         var button = document.createElement('button');
         button.type = 'button';
         button.textContent = item[0];
@@ -852,47 +891,90 @@ function supplierReceiptModal(receipt, autoPrint) {
         button.addEventListener('click', item[1]);
         bar.appendChild(button);
     });
-    if (autoPrint) frame.onload = printFrame;
+
+    frame.onload = function () {
+        if (autoPrint) window.setTimeout(printFrame, 200);
+    };
     frame.srcdoc = '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রসিদ</title><style>' + receipt.css + '<\/style><\/head><body>' + receipt.html + '<\/body><\/html>';
     modal.appendChild(bar);
     modal.appendChild(frame);
     document.body.appendChild(modal);
+
+    // Prepare the image before a later modal Share tap, preserving that tap's user gesture.
+    supplierReceiptPNG(receipt).then(function (file) {
+        cachedPng = file;
+        pngReady = true;
+    }).catch(function (error) {
+        console.error(error);
+    });
 }
 function supplierShareFallback(receipt) {
     supplierReceiptModal(receipt, false);
 }
+// Pre-render on pointer down so the PNG is usually ready by the subsequent click,
+// while navigator.share itself is still called synchronously inside the click handler.
+if (!window.ameSupplierReceiptPrewarmBound) {
+    window.ameSupplierReceiptPrewarmBound = true;
+    document.addEventListener('pointerdown', function (event) {
+        var target = event.target;
+        var button = target && target.closest ? target.closest('.supplier-actions button[data-action="share"]') : null;
+        if (!button || window.ameSupplierReceiptPngCache) return;
+        try {
+            var wrapper = button.closest('.supplier-actions');
+            var data = JSON.parse(wrapper.getAttribute('data-receipt') || '{}');
+            var receipt = supplierReceipt(data);
+            supplierReceiptPNG(receipt).then(function (file) {
+                window.ameSupplierReceiptPngCache = file;
+            }).catch(function (error) {
+                console.error(error);
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    }, true);
+}
 if (!window.ameSupplierReceiptBound) {
     window.ameSupplierReceiptBound = true;
     document.addEventListener('click', function (event) {
-        var button = event.target.closest && event.target.closest('.supplier-actions button[data-action]');
+        var target = event.target;
+        var button = target && target.closest ? target.closest('.supplier-actions button[data-action]') : null;
         if (!button) return;
         event.preventDefault();
         event.stopPropagation();
+
         try {
-            var data = JSON.parse(button.closest('.supplier-actions').getAttribute('data-receipt'));
+            var wrapper = button.closest('.supplier-actions');
+            if (!wrapper) throw new Error('Receipt action wrapper not found');
+            var data = JSON.parse(wrapper.getAttribute('data-receipt') || '{}');
             var receipt = supplierReceipt(data);
+            var summaryText = supplierReceiptText(data);
+            receipt.summaryText = summaryText;
+
             if (button.getAttribute('data-action') === 'print') {
                 supplierReceiptModal(receipt, true);
                 return;
             }
-            if (!navigator.share || !navigator.canShare) {
-                supplierShareFallback(receipt);
+
+            if (button.getAttribute('data-action') !== 'share') return;
+
+            // navigator.share must be invoked synchronously during this trusted click.
+            // Use a cached PNG if one has already been prepared; otherwise share the receipt summary.
+            var cached = window.ameSupplierReceiptPngCache || null;
+            if (navigator.share) {
+                if (cached && navigator.canShare && navigator.canShare({files: [cached]})) {
+                    navigator.share({files: [cached], title: 'লেনদেনের রসিদ', text: summaryText}).catch(function (error) {
+                        if (!error || error.name !== 'AbortError') console.error(error);
+                    });
+                } else {
+                    navigator.share({title: 'লেনদেনের রসিদ', text: summaryText}).catch(function (error) {
+                        if (!error || error.name !== 'AbortError') console.error(error);
+                    });
+                }
                 return;
             }
-            supplierReceiptPNG(receipt).then(function (file) {
-                if (!navigator.canShare({files: [file]})) {
-                    supplierShareFallback(receipt);
-                    return;
-                }
-                navigator.share({files: [file], title: 'লেনদেনের রসিদ'}).catch(function (error) {
-                    if (error.name !== 'AbortError') supplierShareFallback(receipt);
-                });
-            }).catch(function () {
-                supplierShareFallback(receipt);
-            });
-        } catch (error) {
-            console.error(error);
-            alert('রসিদ খোলা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+            supplierShareFallback(receipt);
+        } catch (err) {
+            console.error(err);
         }
     }, true);
 }

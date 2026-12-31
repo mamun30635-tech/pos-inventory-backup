@@ -399,6 +399,7 @@ $ame_slip = [
             $running = (float)($e['running_balance'] ?? 0);
             $receipt = [
                 'shop' => $shop, 'address' => $shop_addr, 'phone' => $shop_ph,
+                'logo' => function_exists('shop_logo_url') ? shop_logo_url('/assets/img/header-logo.png') : '',
                 'type' => $source_label === 'বিক্রয়' ? 'বিক্রয় ইনভয়েস' : ($source_label === 'ক্রয়' ? 'ক্রয় মেমো' : $source_label),
                 'reference' => $ref !== '' ? $ref : $desc, 'date' => $when,
                 'party' => $name, 'mobile' => $phone,
@@ -486,7 +487,7 @@ function supplierReceipt(data) {
     }
     var css = 'body{margin:0;background:#fff;color:#111827;font-family:"Noto Sans Bengali","Noto Sans",SolaimanLipi,Arial,sans-serif;font-size:17px;font-weight:700;line-height:1.55}' +
         '.receipt{box-sizing:border-box;width:540px;max-width:100%;margin:0 auto;padding:26px;background:#fff;color:#111827;font-family:"Noto Sans Bengali","Noto Sans",SolaimanLipi,Arial,sans-serif;font-size:17px;font-weight:700;line-height:1.55}' +
-        '.head{text-align:center;padding-bottom:18px}.head h1{margin:0 0 8px;color:#15803d;font-size:29px;line-height:1.4;font-weight:800}.discount{margin:0 0 12px;color:#166534;font-size:16px;line-height:1.55;font-weight:800}' +
+        '.head{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding-bottom:18px}.head-watermark{position:absolute;z-index:0;pointer-events:none;left:50%;top:50%;width:180px;height:140px;transform:translate(-50%,-50%);object-fit:contain;opacity:.13}.head-content{position:relative;z-index:1}.head h1{margin:0 0 8px;color:#15803d;font-size:29px;line-height:1.4;font-weight:800}.discount{margin:0 0 12px;color:#166534;font-size:16px;line-height:1.55;font-weight:800}' +
         '.shop{margin:5px 0;color:#111827;font-size:18px;line-height:1.5;font-weight:800}.badge{display:inline-block;margin-top:10px;padding:5px 20px;border-radius:999px;background:#166534;color:#fff;font-size:16px;font-weight:800}.divider{margin:0;border-top:2px dashed #1e3a8a}' +
         '.info{box-sizing:border-box;margin-top:16px;padding:12px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px}.summary{margin-top:16px}.pair{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:10px 0;border-bottom:1px solid #e5e7eb;color:#111827;font-size:17px;font-weight:700;line-height:1.5}' +
         '.pair:last-child{border-bottom:0}.pair span:first-child{flex:1;font-weight:800}.pair span:last-child{text-align:right;font-weight:800;overflow-wrap:anywhere}.summary .pair{padding:12px 0;font-size:21px;font-weight:800}.summary .previous,.summary .previous span:last-child,.summary .balance,.summary .balance span:last-child{color:#b91c1c}.summary .amount,.summary .amount span:last-child{color:#15803d}' +
@@ -516,10 +517,11 @@ function supplierReceipt(data) {
             }).join('') + '<\/tbody><\/table>';
     }
     var phone = '01760866090 / ০১৭৬০৮৬৬০৯০';
-    var html = '<div class="receipt"><div class="head"><h1>&gt;সাইয়্যিদিল আ\'ইয়াদ শরীফ মোবারক হো<\/h1>' +
+    var watermark = data.logo ? '<img class="head-watermark" src="' + esc(data.logo) + '" alt="">' : '';
+    var html = '<div class="receipt"><div class="head">' + watermark + '<div class="head-content"><h1>&gt;সাইয়্যিদিল আ\'ইয়াদ শরীফ মোবারক হো<\/h1>' +
         '<p class="discount">প্রতি আরবি মাসের ১২ তারিখ মাগরিব থেকে ২৪ ঘণ্টা ১২% বিশেষ ডিসকাউন্ট সমস্ত পণ্য ও সেবার উপর<\/p>' +
         '<p class="shop">মা ইঞ্জিনিয়ারিং ওয়ার্কশপ এন্ড মামুন ট্রেডার্স<\/p><p class="shop">২ নং ব্রিজ রোড পাসপোর্ট অফিস সংলগ্ন<\/p><p class="shop">' + esc(phone) + '<\/p>' +
-        '<span class="badge">সাপ্লায়ার পেমেন্ট<\/span><\/div><div class="divider"><\/div>' +
+        '<span class="badge">সাপ্লায়ার পেমেন্ট<\/span><\/div><\/div><div class="divider"><\/div>' +
         '<div class="info"><div class="pair"><span>রসিদ নম্বর / ইনভয়েস<\/span><span>' + esc(data.reference) + '<\/span><\/div>' +
         '<div class="pair"><span>তারিখ ও সময়<\/span><span>' + esc(data.date) + '<\/span><\/div>' +
         '<div class="pair"><span>ক্রেতা/সাপ্লায়ার<\/span><span>' + esc(data.party) + '<\/span><\/div>' +

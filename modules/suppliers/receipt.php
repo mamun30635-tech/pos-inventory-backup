@@ -302,6 +302,21 @@ html body.ame-spay-page #spayMemo.memo-wrapper {
 <link rel="stylesheet" href="/assets/css/supplier-settlement.css?v=<?php echo $ameSpayVer; ?>" id="spayInkLock">
 <link rel="stylesheet" href="/assets/css/memo-clear.css?v=<?php echo $ameSpayVer; ?>">
 <link rel="stylesheet" href="/assets/css/supplier-pay-receipt.css?v=<?php echo $ameSpayVer; ?>" id="spayPaletteLock">
+<style>
+/* Sales invoice ডেস্ক / back button: dark text on white (invoice.php .inv-btn-back). */
+html body.ame-spay-page #main-content#main-content #spReceipt a.inv-btn.inv-btn-back,
+html body.ame-spay-page #main-content#main-content #spReceipt .inv-nav-crumb a.inv-btn-back,
+html body.ame-spay-page #main-content#main-content #spayShareBar a.inv-btn.inv-btn-back,
+html body.ame-spay-page #main-content#main-content #spReceipt a.inv-btn.inv-btn-back span,
+html body.ame-spay-page #main-content#main-content #spayShareBar a.inv-btn.inv-btn-back span {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-color: #cbd5e1 !important;
+}
+</style>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var fileBase = <?php echo json_encode($fileBase, JSON_UNESCAPED_UNICODE); ?>;

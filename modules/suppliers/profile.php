@@ -15,7 +15,7 @@ $is_new = $id <= 0;
 ame_supplier_schema_boot($db);
 $sup = $is_new ? [] : ame_supplier_fetch($db, $id);
 if (!$is_new && !$sup) {
-    die('❌ সাপ্লায়ার খুঁজে পাওয়া যায়নি। <a href="list.php">তালিকায় ফিরে যান</a>');
+    die('সাপ্লায়ার খুঁজে পাওয়া যায়নি। <a href="list.php">তালিকায় ফিরে যান</a>');
 }
 $is_purged = !$is_new && ame_supplier_is_purged($sup);
 if ($is_new && empty($sup['party_code'])) {
@@ -39,28 +39,39 @@ if (!$is_new) {
 ?>
 <link rel="stylesheet" href="/assets/css/ame-logo-spinner.css">
 <style>
-.sup-profile-wrap { padding: 15px; max-width: 980px; margin: 0 auto; }
+.sup-profile-wrap { width: 100%; max-width: none; box-sizing: border-box; padding: 15px; margin: 0 auto; }
+.sup-profile-wrap > .card {
+    width: 100%; max-width: none; box-sizing: border-box;
+    border: 1px solid #e2e8f0 !important;
+}
+.sup-profile-wrap > .card::before { background: #15803d; }
 .sup-profile-head {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     margin-bottom: 16px;
 }
-.sup-profile-head h3 { margin: 0; color: var(--dark-blue); }
-.sup-back-link { color: var(--brand-accent); font-weight: 600; font-size: 13px; text-decoration: none; }
+.sup-profile-head h3 { margin: 0; color: #0f172a; }
+.sup-profile-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sup-back-link {
+    display: inline-flex; align-items: center; min-height: 36px; box-sizing: border-box;
+    padding: 7px 12px; border: 1px solid #15803d; border-radius: 8px;
+    background: #ffffff; color: #15803d; font-weight: 700; font-size: 13px; text-decoration: none;
+}
+.sup-back-link:hover { background: #f0fdf4; color: #166534; }
 
 .sup-flash { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; font-size: 13.5px; }
-.sup-flash.ok { background: var(--brand-success-soft); color: var(--brand-success); }
-.sup-flash.err { background: var(--brand-danger-soft); color: var(--brand-danger); }
+.sup-flash.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.sup-flash.err { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
 
 .sup-tabbar {
     display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;
-    border-bottom: 2px solid var(--brand-border); padding-bottom: 0;
+    border-bottom: 1px solid #cbd5e1; padding-bottom: 8px;
 }
 .sup-tab-btn {
-    background: transparent; border: none; padding: 10px 16px; cursor: pointer;
-    font-weight: 700; font-size: 13.5px; color: var(--brand-muted);
-    border-bottom: 3px solid transparent; margin-bottom: -2px;
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;
+    padding: 9px 14px; cursor: pointer; font-weight: 700; font-size: 13.5px; color: #0f172a;
 }
-.sup-tab-btn.is-active { color: var(--brand-navy); border-bottom-color: var(--brand-accent); }
+.sup-tab-btn:hover:not(:disabled) { background: #f8fafc; }
+.sup-tab-btn.is-active { color: #ffffff; background: #15803d; border-color: #15803d; }
 .sup-tab-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .sup-tab-panel { display: none; }
@@ -68,41 +79,70 @@ if (!$is_new) {
 
 .sup-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 18px; }
 .sup-field { margin-bottom: 4px; }
-.sup-field label { margin-bottom: 5px; }
-.sup-field textarea { min-height: 80px; resize: vertical; }
-.sup-hint-note { font-size: 12px; color: var(--brand-muted); margin: -8px 0 14px; }
+.sup-profile-wrap .sup-field label { margin-bottom: 5px; color: #0f172a; font-weight: 700; }
+.sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]),
+.sup-profile-wrap .sup-field select,
+.sup-profile-wrap .sup-field textarea {
+    width: 100%; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px;
+}
+.sup-profile-wrap .sup-field input:focus,
+.sup-profile-wrap .sup-field select:focus,
+.sup-profile-wrap .sup-field textarea:focus {
+    border-color: #15803d; background: #ffffff; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+}
+.sup-profile-wrap .sup-field textarea { min-height: 80px; resize: vertical; }
+.sup-hint-note { font-size: 12px; color: #334155; margin: -8px 0 14px; }
 
 .sup-due-adjust-box {
     margin-top: 18px; padding: 16px; border-radius: var(--radius-md);
-    background: var(--brand-warn-soft); border: 1px solid var(--brand-warn);
+    background: #ffffff; border: 1px solid #e2e8f0;
 }
-.sup-due-adjust-title { margin: 0 0 6px; font-weight: 800; color: var(--brand-warn-text); }
+.sup-due-adjust-title { margin: 0 0 6px; font-weight: 800; color: #0f172a; }
 
 .sup-perf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
-.sup-perf-card { background: var(--brand-surface-soft); border: 1px solid var(--brand-border-soft); border-radius: var(--radius-md); padding: 14px; }
-.sup-perf-card .l { font-size: 12px; color: var(--brand-muted); font-weight: 600; margin-bottom: 4px; }
-.sup-perf-card .v { font-size: 18px; font-weight: 800; color: var(--brand-navy); }
+.sup-perf-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 14px; }
+.sup-perf-card .l { font-size: 12px; color: #334155; font-weight: 600; margin-bottom: 4px; }
+.sup-perf-card .v { font-size: 18px; font-weight: 800; color: #0f172a; }
 .sup-rating-row { display:flex; align-items:center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
 .sup-rating-row select { max-width: 160px; }
 
 .sup-doc-row {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 10px 0; border-bottom: 1px solid var(--brand-border);
+    padding: 10px 0; border-bottom: 1px solid #e2e8f0;
 }
 .sup-doc-row:last-child { border-bottom: none; }
-.sup-doc-name { font-weight: 700; color: var(--brand-navy); text-decoration: none; }
-.sup-doc-meta { font-size: 12px; color: var(--brand-muted); }
-.sup-doc-del { color: var(--brand-danger); text-decoration: none; font-size: 12.5px; font-weight: 700; }
-.sup-doc-upload-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--brand-border); }
+.sup-doc-name { font-weight: 700; color: #0f172a; text-decoration: none; }
+.sup-doc-meta { font-size: 12px; color: #334155; }
+.sup-doc-del { color: #b91c1c; text-decoration: none; font-size: 12.5px; font-weight: 700; }
+.sup-doc-upload-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #e2e8f0; }
 .sup-doc-upload-form input[type="text"] { flex: 1; min-width: 140px; }
+.sup-doc-upload-form input[type="text"]:focus { border-color: #15803d; background: #ffffff; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12); }
 
 .sup-footer-actions {
-    display: flex; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--brand-border);
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    margin-top: 22px; padding-top: 14px; border-top: 1px solid #e2e8f0;
 }
 .sup-cancel-btn {
-    padding: 12px 24px; border-radius: 10px; border: 1.5px solid var(--brand-border);
-    background: var(--brand-white); color: var(--brand-muted) !important; font-weight: 700; text-decoration: none;
-    display: inline-flex; align-items: center;
+    min-height: 42px; box-sizing: border-box; padding: 9px 16px; border-radius: 8px;
+    border: 1px solid #334155; background: #ffffff; color: #0f172a !important;
+    font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+}
+.sup-footer-actions .btn-success {
+    width: auto; min-height: 42px; padding: 9px 16px; border: 1px solid #15803d; border-radius: 8px;
+    background: #15803d; color: #ffffff; font-weight: 700; box-shadow: none;
+}
+.sup-footer-actions .btn-success:hover {
+    background: #166534; border-color: #166534; box-shadow: none; filter: none; transform: none;
+}
+.sup-delete-btn {
+    min-height: 42px; padding: 9px 16px; border: 1px solid #b91c1c;
+    border-radius: 8px; background: #ffffff; color: #b91c1c; font-weight: 700; cursor: pointer;
+}
+.sup-delete-btn:hover { background: #fef2f2; }
+@media (max-width: 600px) {
+    .sup-profile-wrap { padding: 10px; }
+    .sup-profile-actions { width: 100%; }
+    .sup-tab-btn { flex: 1 1 auto; }
 }
 
 /* স্মরণিকা নীতি ২: এই পেজের লোডিং/স্পিনার (সাধারণ ঘোরানো রিং) সরিয়ে দোকানের লোগো ব্যবহার হচ্ছে */
@@ -118,30 +158,30 @@ if (!$is_new) {
     <div class="sup-profile-head">
         <h3><?php
             if ($is_new) {
-                echo '🤝 নতুন সাপ্লায়ার';
+                echo 'নতুন সাপ্লায়ার';
             } else {
-                echo '🤝 সাপ্লায়ার প্রোফাইল: ' . sv($sup, 'name');
+                echo 'সাপ্লায়ার প্রোফাইল: ' . sv($sup, 'name');
                 $code_show = trim((string)($sup['party_code'] ?? ''));
                 if ($code_show === '') {
                     $code_show = '#' . $id;
                 }
-                echo ' <small style="color:var(--brand-muted);font-weight:700;">নাম্বার ' . htmlspecialchars($code_show, ENT_QUOTES, 'UTF-8') . '</small>';
+                echo ' <small style="color:#334155;font-weight:700;">নাম্বার ' . htmlspecialchars($code_show, ENT_QUOTES, 'UTF-8') . '</small>';
             }
         ?></h3>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <div class="sup-profile-actions">
             <?php if (!$is_new): ?>
-            <a href="statement.php?id=<?php echo (int)$id; ?>" class="sup-back-link">🏦 স্টেটমেন্ট</a>
-            <a href="ledger.php?id=<?php echo (int)$id; ?>" class="sup-back-link">📒 লেজার</a>
-            <a href="pay.php?id=<?php echo (int)$id; ?>" class="sup-back-link">💳 পেমেন্ট</a>
+            <a href="statement.php?id=<?php echo (int)$id; ?>" class="sup-back-link">স্টেটমেন্ট</a>
+            <a href="ledger.php?id=<?php echo (int)$id; ?>" class="sup-back-link">লেজার</a>
+            <a href="pay.php?id=<?php echo (int)$id; ?>" class="sup-back-link">পেমেন্ট</a>
             <?php endif; ?>
-            <a href="list.php" class="sup-back-link">⬅️ তালিকায় ফিরে যান</a>
+            <a href="list.php" class="sup-back-link">তালিকায় ফিরে যান</a>
         </div>
     </div>
 
     <?php if ($flash_ok === '1'): ?>
-        <div class="sup-flash ok">✅ সাপ্লায়ারের তথ্য সংরক্ষণ করা হয়েছে।</div>
+        <div class="sup-flash ok">সাপ্লায়ারের তথ্য সংরক্ষণ করা হয়েছে।</div>
     <?php elseif ($flash_err !== ''): ?>
-        <div class="sup-flash err">⚠️ <?php echo htmlspecialchars($flash_err, ENT_QUOTES, 'UTF-8'); ?></div>
+        <div class="sup-flash err"><?php echo htmlspecialchars($flash_err, ENT_QUOTES, 'UTF-8'); ?></div>
     <?php endif; ?>
     <?php if ($is_purged): ?>
         <div class="sup-flash err">এই সাপ্লায়ার তালিকা থেকে চিরতরে সরানো। ক্রয়, পেমেন্ট ও লেজার আছে। এডিট যায় না — নতুন নাম্বার দিয়ে আবার যোগ করুন।</div>
@@ -283,7 +323,7 @@ if (!$is_new) {
 
                 <?php if (!$is_new): ?>
                 <div class="sup-due-adjust-box">
-                    <p class="sup-due-adjust-title">🧾 সাবেক/বর্তমান পাওনা সংশোধন</p>
+                    <p class="sup-due-adjust-title">সাবেক/বর্তমান পাওনা সংশোধন</p>
                     <p class="sup-hint-note" style="margin-top:0;">বর্তমান মোট বকেয়া: <?php echo ame_supplier_due_render_inline((float)($sup['total_due'] ?? 0)); ?> — এটা স্বাভাবিকভাবে ক্রয়/পেমেন্ট থেকে হিসাব হয়। শুধু ভুল সংশোধন বা পুরনো/সাবেক পাওনা বসানোর জন্য নিচেরটা ব্যবহার করুন।</p>
                     <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
                         <input type="checkbox" id="supAdjustDueToggle" style="width:auto;"> পাওনার পরিমাণ পরিবর্তন করতে চাই
@@ -344,11 +384,11 @@ if (!$is_new) {
                             <select name="rating">
                                 <option value="">রেট করা হয়নি</option>
                                 <?php for ($i = 5; $i >= 1; $i--): ?>
-                                <option value="<?php echo $i; ?>" <?php echo (int)($sup['rating'] ?? 0) === $i ? 'selected' : ''; ?>><?php echo str_repeat('⭐', $i); ?> (<?php echo $i; ?>/৫)</option>
+                                <option value="<?php echo $i; ?>" <?php echo (int)($sup['rating'] ?? 0) === $i ? 'selected' : ''; ?>><?php echo $i; ?>/৫</option>
                                 <?php endfor; ?>
                             </select>
                         </div>
-                        <div><?php echo ame_supplier_rating_stars($sup['rating'] ?? null); ?></div>
+                        <div>বর্তমান রেটিং: <?php echo (int)($sup['rating'] ?? 0); ?>/৫</div>
                     </div>
                     <div class="sup-field">
                         <label>পারফরম্যান্স নোট</label>
@@ -359,16 +399,14 @@ if (!$is_new) {
 
             <div class="sup-footer-actions">
                 <?php if (!$is_purged): ?>
-                <button type="submit" class="btn-success">💾 সংরক্ষণ করুন</button>
+                <button type="submit" class="btn-success">সংরক্ষণ করুন</button>
                 <?php endif; ?>
-                <a href="list.php" class="sup-cancel-btn">✖️ বাতিল করুন</a>
+                <a href="list.php" class="sup-cancel-btn">বাতিল করুন</a>
+                <?php if (!$is_new && !$is_purged && $can_party_purge): ?>
+                <button type="button" class="sup-delete-btn" data-ame-party-purge="supplier" data-id="<?php echo (int)$id; ?>" data-name="<?php echo htmlspecialchars((string)($sup['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" data-action="process_purge.php">চিরতরে মুছুন</button>
+                <?php endif; ?>
             </div>
         </form>
-        <?php if (!$is_new && !$is_purged && $can_party_purge): ?>
-        <div class="sup-footer-actions">
-            <button type="button" class="sup-cancel-btn" style="border-color:var(--brand-danger);color:var(--brand-danger) !important;" data-ame-party-purge="supplier" data-id="<?php echo (int)$id; ?>" data-name="<?php echo htmlspecialchars((string)($sup['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" data-action="process_purge.php">চিরতরে মুছুন</button>
-        </div>
-        <?php endif; ?>
 
         <!-- ৬. Documents -->
         <div class="sup-tab-panel" data-sup-panel="documents">
@@ -380,7 +418,7 @@ if (!$is_new) {
                 <?php else: foreach ($docs as $d): ?>
                     <div class="sup-doc-row">
                         <div>
-                            <a href="/<?php echo htmlspecialchars(ltrim($d['file_path'], '/'), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" class="sup-doc-name">📄 <?php echo htmlspecialchars($d['title']); ?></a>
+                            <a href="/<?php echo htmlspecialchars(ltrim($d['file_path'], '/'), ENT_QUOTES, 'UTF-8'); ?>" target="_blank" class="sup-doc-name"><?php echo htmlspecialchars($d['title']); ?></a>
                             <div class="sup-doc-meta"><?php echo htmlspecialchars(date('d M Y', strtotime($d['created_at']))); ?> · <?php echo number_format(((int)$d['file_size']) / 1024, 0); ?> KB</div>
                         </div>
                         <form action="process_document.php" method="POST" onsubmit="return confirm('এই ডকুমেন্টটি মুছে ফেলবেন?');" style="margin:0;">
@@ -399,7 +437,7 @@ if (!$is_new) {
                     <input type="hidden" name="supplier_id" value="<?php echo (int)$id; ?>">
                     <input type="text" name="title" placeholder="ডকুমেন্টের নাম (যেমন: ট্রেড লাইসেন্স)" maxlength="150" required>
                     <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png,.webp" required>
-                    <button type="submit" class="btn-success" style="padding:10px 18px;">⬆️ আপলোড</button>
+                    <button type="submit" class="btn-success" style="padding:10px 18px;">আপলোড</button>
                 </form>
             <?php endif; ?>
         </div>

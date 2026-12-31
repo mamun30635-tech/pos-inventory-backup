@@ -562,7 +562,7 @@ function supplierReceiptModal(receipt, autoPrint) {
         bar.appendChild(button);
     });
     if (autoPrint) frame.onload = printFrame;
-    frame.srcdoc = '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রসিদ</title><style>' + receipt.css + '</style></head><body>' + receipt.html + '</body></html>';
+    frame.srcdoc = '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রসিদ</title><style>' + receipt.css + '<\/style><\/head><body>' + receipt.html + '<\/body><\/html>';
     modal.appendChild(bar);
     modal.appendChild(frame);
     document.body.appendChild(modal);

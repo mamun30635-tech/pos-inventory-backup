@@ -513,8 +513,7 @@ function supplierReceipt(data) {
                 return '<tr><td>' + (index + 1) + '</td><td>' + esc(work.name) + '</td><td>' + esc(work.description) + '</td><td>' + esc(work.amount) + '</td></tr>';
             }).join('') + '</tbody></table>';
     }
-    var phone = String(data.phone || '').trim();
-    if (!phone || phone === '-') phone = '01760866090 / ০১৭৬০৮৬৬০৯০';
+    var phone = '01760866090 / ০১৭৬০৮৬৬০৯০';
     var html = '<div class="receipt"><div class="head"><h1>&gt;সাইয়্যিদিল আ\\'ইয়াদ শরীফ মোবারক হো</h1>' +
         '<p class="discount">প্রতি আরবি মাসের ১২ তারিখ মাগরিব থেকে ২৪ ঘণ্টা ১২% বিশেষ ডিসকাউন্ট সমস্ত পণ্য ও সেবার উপর</p>' +
         '<p class="shop">মা ইঞ্জিনিয়ারিং ওয়ার্কশপ এন্ড মামুন ট্রেডার্স</p><p class="shop">২ নং ব্রিজ রোড পাসপোর্ট অফিস সংলগ্ন</p><p class="shop">' + esc(phone) + '</p>' +

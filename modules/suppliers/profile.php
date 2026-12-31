@@ -49,7 +49,8 @@ if (!$is_new) {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     margin-bottom: 16px;
 }
-.sup-profile-head h3 { margin: 0; color: #0f172a; }
+.sup-profile-head h3 { margin: 0; color: #0f172a; font-size: 20px; font-weight: 800; }
+.sup-profile-name { color: #15803d; font-weight: 800; }
 .sup-profile-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .sup-back-link {
     display: inline-flex; align-items: center; min-height: 36px; box-sizing: border-box;
@@ -139,10 +140,10 @@ if (!$is_new) {
     background: #15803d; border-color: #15803d; box-shadow: none; filter: none; transform: none;
 }
 .sup-delete-btn {
-    min-height: 42px; padding: 9px 16px; border: 1px solid #b91c1c;
-    border-radius: 8px; background: #ffffff; color: #b91c1c; font-weight: 700; cursor: pointer;
+    min-height: 42px; padding: 10px 20px; border: 1px solid #b91c1c;
+    border-radius: 8px; background: #b91c1c; color: #ffffff; font-weight: 600; cursor: pointer;
 }
-.sup-delete-btn:hover { background: #fef2f2; }
+.sup-delete-btn:hover { background: #b91c1c; color: #ffffff; }
 @media (max-width: 600px) {
     .sup-profile-wrap { padding: 10px; }
     .sup-profile-actions { width: 100%; }
@@ -163,11 +164,20 @@ html body #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 *,
 html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 {
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
+    font-size: 20px !important;
+    font-weight: 800 !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 .sup-profile-name,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 .sup-profile-name {
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+    font-weight: 800 !important;
 }
 html body #main-content#main-content .sup-profile-wrap .sup-party-code {
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
     font-weight: 700 !important;
+    font-size: 14px !important;
 }
 
 html body #main-content#main-content .sup-profile-wrap .sup-profile-actions {
@@ -294,6 +304,9 @@ html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-tabba
     background-color: #15803d !important;
     border: 1px solid #15803d !important;
     border-color: #15803d !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+    justify-content: center !important;
 }
 
 html body #main-content#main-content .sup-profile-wrap label,
@@ -408,6 +421,10 @@ html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .btn-succe
     background-color: #15803d !important;
     border: 1px solid #15803d !important;
     border-color: #15803d !important;
+    font-weight: 700 !important;
+    padding: 10px 22px !important;
+    text-align: center !important;
+    justify-content: center !important;
 }
 html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn,
 html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn:hover,
@@ -418,23 +435,21 @@ html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a.sup-canc
     background-color: #0f172a !important;
     border: 1px solid #0f172a !important;
     border-color: #0f172a !important;
+    font-weight: 600 !important;
+    padding: 10px 20px !important;
 }
 html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn,
-html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-delete-btn {
-    color: #b91c1c !important;
-    -webkit-text-fill-color: #b91c1c !important;
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    border: 1px solid #b91c1c !important;
-    border-color: #b91c1c !important;
-}
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-delete-btn,
 html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn:hover,
 html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-delete-btn:hover {
-    color: #b91c1c !important;
-    -webkit-text-fill-color: #b91c1c !important;
-    background: #fef2f2 !important;
-    background-color: #fef2f2 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: #b91c1c !important;
+    background-color: #b91c1c !important;
+    border: 1px solid #b91c1c !important;
     border-color: #b91c1c !important;
+    font-weight: 600 !important;
+    padding: 10px 20px !important;
 }
 html body #main-content#main-content .sup-profile-wrap a.sup-doc-name,
 html body #main-content#main-content .sup-profile-wrap .sup-doc-del {
@@ -479,7 +494,7 @@ html body #main-content#main-content .sup-profile-wrap .sup-flash.err {
             if ($is_new) {
                 echo 'নতুন সাপ্লায়ার';
             } else {
-                echo 'সাপ্লায়ার প্রোফাইল: ' . sv($sup, 'name');
+                echo 'সাপ্লায়ার প্রোফাইল: <span class="sup-profile-name">' . sv($sup, 'name') . '</span>';
                 $code_show = trim((string)($sup['party_code'] ?? ''));
                 if ($code_show === '') {
                     $code_show = '#' . $id;
@@ -796,6 +811,7 @@ html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-
     border-color: #15803d !important;
     text-align: center !important;
     justify-content: center !important;
+    font-weight: 700 !important;
 }
 html body #main-content#main-content .sup-profile-wrap label,
 html body #main-content#main-content .sup-profile-wrap .sup-hint-note,
@@ -848,13 +864,36 @@ html body #main-content#main-content .sup-profile-wrap a.sup-cancel-btn {
     -webkit-text-fill-color: #ffffff !important;
     border: 1px solid #0f172a !important;
 }
+html body #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-profile-name {
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+    font-weight: 800 !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-save-btn,
+html body #main-content#main-content .sup-profile-wrap button.sup-save-btn {
+    font-weight: 700 !important;
+    padding: 10px 22px !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-cancel-btn,
+html body #main-content#main-content .sup-profile-wrap a.sup-cancel-btn {
+    font-weight: 600 !important;
+    padding: 10px 20px !important;
+}
 html body #main-content#main-content .sup-profile-wrap .sup-delete-btn,
 html body #main-content#main-content .sup-profile-wrap button.sup-delete-btn {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    color: #b91c1c !important;
-    -webkit-text-fill-color: #b91c1c !important;
+    background: #b91c1c !important;
+    background-color: #b91c1c !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
     border: 1px solid #b91c1c !important;
+    font-weight: 600 !important;
+    padding: 10px 20px !important;
 }
 </style>
 <script>
@@ -913,11 +952,20 @@ html body #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 *,
 html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 {
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
+    font-size: 20px !important;
+    font-weight: 800 !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 .sup-profile-name,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 .sup-profile-name {
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+    font-weight: 800 !important;
 }
 html body #main-content#main-content .sup-profile-wrap .sup-party-code {
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
     font-weight: 700 !important;
+    font-size: 14px !important;
 }
 
 html body #main-content#main-content .sup-profile-wrap .sup-profile-actions {
@@ -1044,6 +1092,9 @@ html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-tabba
     background-color: #15803d !important;
     border: 1px solid #15803d !important;
     border-color: #15803d !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+    justify-content: center !important;
 }
 
 html body #main-content#main-content .sup-profile-wrap label,
@@ -1158,6 +1209,10 @@ html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .btn-succe
     background-color: #15803d !important;
     border: 1px solid #15803d !important;
     border-color: #15803d !important;
+    font-weight: 700 !important;
+    padding: 10px 22px !important;
+    text-align: center !important;
+    justify-content: center !important;
 }
 html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn,
 html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn:hover,
@@ -1168,23 +1223,21 @@ html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a.sup-canc
     background-color: #0f172a !important;
     border: 1px solid #0f172a !important;
     border-color: #0f172a !important;
+    font-weight: 600 !important;
+    padding: 10px 20px !important;
 }
 html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn,
-html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-delete-btn {
-    color: #b91c1c !important;
-    -webkit-text-fill-color: #b91c1c !important;
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    border: 1px solid #b91c1c !important;
-    border-color: #b91c1c !important;
-}
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-delete-btn,
 html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn:hover,
 html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-delete-btn:hover {
-    color: #b91c1c !important;
-    -webkit-text-fill-color: #b91c1c !important;
-    background: #fef2f2 !important;
-    background-color: #fef2f2 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: #b91c1c !important;
+    background-color: #b91c1c !important;
+    border: 1px solid #b91c1c !important;
     border-color: #b91c1c !important;
+    font-weight: 600 !important;
+    padding: 10px 20px !important;
 }
 html body #main-content#main-content .sup-profile-wrap a.sup-doc-name,
 html body #main-content#main-content .sup-profile-wrap .sup-doc-del {
@@ -1214,3 +1267,100 @@ html body #main-content#main-content .sup-profile-wrap .sup-flash.err {
     }
 }
 </style>
+<style id="sup-profile-final-lock">
+/* Final lock: tabs green/black, highlighted heading, solid save/cancel/delete */
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(1):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(2):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(3):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(4):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(5):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(6):not(.is-active) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-color: #cbd5e1 !important;
+    text-align: center !important;
+    justify-content: center !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:not(.is-active):hover:not(:disabled) {
+    border-color: #15803d !important;
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+    background: #ffffff !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active,
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(1),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(2),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(3),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(4),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(5),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(6) {
+    background: #15803d !important;
+    background-color: #15803d !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 1px solid #15803d !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+    justify-content: center !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 .sup-profile-name {
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+    font-weight: 800 !important;
+}
+html body #main-content#main-content .sup-profile-wrap button.sup-save-btn {
+    background: #15803d !important;
+    background-color: #15803d !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 1px solid #15803d !important;
+    font-weight: 700 !important;
+    padding: 10px 22px !important;
+}
+html body #main-content#main-content .sup-profile-wrap a.sup-cancel-btn {
+    background: #0f172a !important;
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 1px solid #0f172a !important;
+    font-weight: 600 !important;
+    padding: 10px 20px !important;
+}
+html body #main-content#main-content .sup-profile-wrap button.sup-delete-btn,
+html body #main-content#main-content .sup-profile-wrap button.sup-delete-btn:hover {
+    background: #b91c1c !important;
+    background-color: #b91c1c !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 1px solid #b91c1c !important;
+    font-weight: 600 !important;
+    padding: 10px 20px !important;
+}
+</style>
+<script>
+(function () {
+    function bumpLocks() {
+        ['sup-profile-ui-lock', 'sup-profile-final-lock'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el && el.parentNode) { document.body.appendChild(el); }
+        });
+    }
+    bumpLocks();
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bumpLocks);
+    }
+    window.addEventListener('load', bumpLocks);
+    setTimeout(bumpLocks, 0);
+    setTimeout(bumpLocks, 400);
+})();
+</script>

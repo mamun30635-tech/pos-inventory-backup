@@ -683,6 +683,28 @@ function supplierReceiptModal(receipt, autoPrint) {
 function supplierShareFallback(receipt) {
     supplierReceiptModal(receipt, false);
 }
+// Pre-render on pointer down so the PNG is usually ready by the subsequent click,
+// while navigator.share itself is still called synchronously inside the click handler.
+if (!window.ameSupplierReceiptPrewarmBound) {
+    window.ameSupplierReceiptPrewarmBound = true;
+    document.addEventListener('pointerdown', function (event) {
+        var target = event.target;
+        var button = target && target.closest ? target.closest('.supplier-actions button[data-action="share"]') : null;
+        if (!button || window.ameSupplierReceiptPngCache) return;
+        try {
+            var wrapper = button.closest('.supplier-actions');
+            var data = JSON.parse(wrapper.getAttribute('data-receipt') || '{}');
+            var receipt = supplierReceipt(data);
+            supplierReceiptPNG(receipt).then(function (file) {
+                window.ameSupplierReceiptPngCache = file;
+            }).catch(function (error) {
+                console.error(error);
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    }, true);
+}
 if (!window.ameSupplierReceiptBound) {
     window.ameSupplierReceiptBound = true;
     document.addEventListener('click', function (event) {

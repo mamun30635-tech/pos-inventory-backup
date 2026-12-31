@@ -6,10 +6,33 @@
 if (!function_exists('ame_memo_paper_rows_html')) {
     require_once __DIR__ . '/memo_paper.php';
 }
+if (!function_exists('ame_ui_date') && is_file(__DIR__ . '/memo_lang.php')) {
+    require_once __DIR__ . '/memo_lang.php';
+}
 
 function ame_purchase_memo_h($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+function ame_purchase_memo_when(array $memo): string
+{
+    $createdAt = (string) ($memo['created_at'] ?? $memo['bought_at'] ?? 'now');
+    $dateRaw = (string) ($memo['bought_at'] ?? '');
+    $createdTs = strtotime($createdAt);
+    if ($createdTs === false) {
+        $createdTs = time();
+    }
+    $dateTs = strtotime($dateRaw);
+    $datePart = $dateTs ? date('Y-m-d', $dateTs) : '';
+    $ts = strtotime(trim($datePart . ' ' . date('H:i:s', $createdTs)));
+    if ($ts === false) {
+        $ts = $createdTs;
+    }
+    if (function_exists('ame_ui_date') && function_exists('ame_ui_time')) {
+        return ame_ui_date((int) $ts) . ' ' . ame_ui_time((int) $ts);
+    }
+    return trim($dateRaw . ' ' . date('H:i', $createdTs));
 }
 
 /**
@@ -108,7 +131,7 @@ function ame_purchase_memo_wa_text(array $memo, array $book, string $shop_name):
     }
     return $shop_name . "\n"
         . 'ক্রয় মেমো: #' . ($memo['memo_no'] ?? '') . "\n"
-        . 'তারিখ: ' . ($memo['bought_at'] ?? '') . "\n"
+        . 'তারিখ: ' . ame_purchase_memo_when($memo) . "\n"
         . ($as_customer ? 'কাস্টমার: ' : 'সাপ্লায়ার: ') . $party . "\n"
         . 'মোট ক্রয়: ৳' . number_format($bill, 2) . "\n"
         . 'পরিশোধ: ৳' . number_format($paid, 2) . "\n"
@@ -161,7 +184,7 @@ function ame_purchase_memo_render_sheet($db, array $memo): void
             </div>
             <div class="memo-meta-item">
                 <span class="lbl">তারিখ ও সময়</span>
-                <span class="val"><?php echo $h($memo['bought_at'] ?? ''); ?></span>
+                <span class="val"><?php echo $h(ame_purchase_memo_when($memo)); ?></span>
             </div>
             <div class="memo-meta-item">
                 <span class="lbl"><?php echo $is_cust ? 'কাস্টমার' : 'সাপ্লায়ার'; ?></span>

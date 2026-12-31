@@ -538,7 +538,7 @@ function supplierReceiptText(data) {
     });
     lines.push('সাবেক বাকি: ' + data.previous, 'মোট টাকা: ' + data.amount, 'অবশিষ্ট বকেয়া: ' + data.balance,
         'ধন্যবাদ, আবার আসবেন!', 'ইউজার: ' + data.user);
-    return lines.filter(Boolean).join('\\n');
+    return lines.filter(Boolean).join('\n');
 }
 function supplierReceiptPNG(receipt) {
     return new Promise(function (resolve, reject) {
@@ -590,7 +590,7 @@ function supplierReceiptPNG(receipt) {
     });
 }
 // On-page preview with PNG download and print actions.
-function supplierReceiptModal(receipt, autoPrint) {
+function supplierReceiptModal(receipt, autoPrint, preparedPng) {
     var old = document.getElementById('ame-receipt-modal');
     if (old) old.remove();
     var modal = document.createElement('div');
@@ -602,8 +602,8 @@ function supplierReceiptModal(receipt, autoPrint) {
     var frame = document.createElement('iframe');
     frame.title = 'রসিদ';
     frame.style.cssText = 'flex:1;width:100%;max-width:800px;min-height:0;border:0;background:#fff';
-    var cachedPng = null;
-    var pngReady = false;
+    var cachedPng = preparedPng || null;
+    var pngReady = !!preparedPng;
 
     function printFrame() {
         try {
@@ -630,36 +630,30 @@ function supplierReceiptModal(receipt, autoPrint) {
         });
     }
     function shareFromModal() {
-        var summary = receipt.summaryText || 'লেনদেনের রসিদ';
+        if (!navigator.share || !cachedPng || !navigator.canShare || !navigator.canShare({files: [cachedPng]})) {
+            alert('ছবি প্রস্তুত হচ্ছে। অনুগ্রহ করে একটু অপেক্ষা করে আবার চাপ দিন।');
+            return;
+        }
         try {
-            if (navigator.share) {
-                if (pngReady && cachedPng && navigator.canShare && navigator.canShare({files: [cachedPng]})) {
-                    navigator.share({files: [cachedPng], title: 'লেনদেনের রসিদ', text: summary}).catch(function (error) {
-                        if (!error || error.name !== 'AbortError') console.error(error);
-                    });
-                } else {
-                    navigator.share({title: 'লেনদেনের রসিদ', text: summary}).catch(function (error) {
-                        if (!error || error.name !== 'AbortError') console.error(error);
-                    });
-                }
-                return;
-            }
+            // This handler runs directly from the user's modal-button tap.
+            navigator.share({files: [cachedPng], title: 'লেনদেনের রসিদ'}).catch(function (error) {
+                if (!error || error.name !== 'AbortError') console.error(error);
+            });
         } catch (error) {
             console.error(error);
         }
-        alert('এই ব্রাউজারে সরাসরি শেয়ার সাপোর্ট নেই।');
     }
 
     [
         ['ডাউনলোড (PNG)', downloadPNG],
         ['প্রিন্ট', printFrame],
-        ['শেয়ার', shareFromModal],
+        ['ছবি শেয়ার করুন', shareFromModal],
         ['বন্ধ করুন', function () { modal.remove(); }]
     ].forEach(function (item) {
         var button = document.createElement('button');
         button.type = 'button';
         button.textContent = item[0];
-        button.style.cssText = 'background:#15803d;color:#fff;border:1px solid #fff;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer';
+        button.style.cssText = 'background:#15803d;color:#fff;border:1px solid #fff;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer' + (item[0] === 'ছবি শেয়ার করুন' ? ';font-size:16px;padding:12px 24px;box-shadow:0 2px 8px rgba(21,128,61,.35)' : '');
         button.addEventListener('click', item[1]);
         bar.appendChild(button);
     });
@@ -729,22 +723,45 @@ if (!window.ameSupplierReceiptBound) {
 
             if (button.getAttribute('data-action') !== 'share') return;
 
-            // navigator.share must be invoked synchronously during this trusted click.
-            // Use a cached PNG if one has already been prepared; otherwise share the receipt summary.
             var cached = window.ameSupplierReceiptPngCache || null;
-            if (navigator.share) {
-                if (cached && navigator.canShare && navigator.canShare({files: [cached]})) {
-                    navigator.share({files: [cached], title: 'লেনদেনের রসিদ', text: summaryText}).catch(function (error) {
-                        if (!error || error.name !== 'AbortError') console.error(error);
-                    });
-                } else {
+            if (!navigator.share) {
+                // Text is used only when the browser has no Web Share API at all.
+                alert(summaryText);
+                return;
+            }
+            if (cached && navigator.canShare && navigator.canShare({files: [cached]})) {
+                navigator.share({files: [cached], title: 'লেনদেনের রসিদ'}).catch(function (error) {
+                    if (!error || error.name !== 'AbortError') console.error(error);
+                });
+                return;
+            }
+
+            // Do not downgrade to text while the PNG is still rendering.
+            (async function () {
+                try {
+                    var readyFile = await supplierReceiptPNG(receipt);
+                    window.ameSupplierReceiptPngCache = readyFile;
+                    if (navigator.canShare && navigator.canShare({files: [readyFile]})) {
+                        try {
+                            await navigator.share({files: [readyFile], title: 'লেনদেনের রসিদ'});
+                            return;
+                        } catch (shareError) {
+                            if (shareError && shareError.name === 'AbortError') return;
+                            // The awaited render may consume transient activation; offer a fresh tap.
+                            supplierReceiptModal(receipt, false, readyFile);
+                            return;
+                        }
+                    }
+                    // File sharing is genuinely unsupported: use readable multiline text.
                     navigator.share({title: 'লেনদেনের রসিদ', text: summaryText}).catch(function (error) {
                         if (!error || error.name !== 'AbortError') console.error(error);
                     });
+                } catch (renderError) {
+                    console.error(renderError);
+                    supplierShareFallback(receipt);
                 }
-                return;
-            }
-            supplierShareFallback(receipt);
+            })();
+            return;
         } catch (err) {
             console.error(err);
         }

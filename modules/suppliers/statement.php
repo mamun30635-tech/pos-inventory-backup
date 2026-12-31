@@ -798,19 +798,39 @@ function supplierReceiptPNG(frame) {
 }
 function supplierReceiptModal(receipt, autoPrint) {
     var old = document.getElementById('ame-receipt-modal');
-    if (old) old.remove();
+    if (old) {
+        if (old.closeReceipt) old.closeReceipt();
+        else old.remove();
+    }
     var modal = document.createElement('div');
     modal.id = 'ame-receipt-modal';
     modal.className = 'no-print';
-    modal.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:rgba(17,24,39,.75);display:flex;flex-direction:column;align-items:center;padding:0 0 10px;box-sizing:border-box';
+    modal.style.cssText = 'position:fixed;right:0;left:0;z-index:999997;background:rgba(17,24,39,.75);display:flex;flex-direction:column;align-items:center;padding:0 0 10px;box-sizing:border-box';
+    function updateModalPosition() {
+        var offset = 0;
+        document.querySelectorAll('.master-header-fixed, #ameTickerBar, #ameRunDock').forEach(function (element) {
+            if (element.getClientRects().length) offset = Math.max(offset, element.getBoundingClientRect().bottom);
+        });
+        modal.style.top = offset + 'px';
+        modal.style.height = 'calc(100vh - ' + offset + 'px)';
+        modal.style.height = 'calc(100dvh - ' + offset + 'px)';
+    }
+    function closeModal() {
+        window.removeEventListener('resize', updateModalPosition);
+        window.removeEventListener('scroll', updateModalPosition);
+        modal.remove();
+    }
+    modal.closeReceipt = closeModal;
+    var header = document.createElement('div');
+    header.style.cssText = 'position:relative;z-index:1;flex:none;width:100%;box-sizing:border-box;background:#ffffff;border-bottom:1px solid #e5e7eb;box-shadow:0 2px 6px rgba(0,0,0,.08)';
     var bar = document.createElement('div');
-    bar.style.cssText = 'position:relative;z-index:1;width:100%;box-sizing:border-box;background:#ffffff;border-bottom:1px solid #e5e7eb;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;gap:6px;padding:10px;margin-bottom:8px;flex-wrap:wrap;justify-content:center';
+    bar.style.cssText = 'display:flex;gap:6px;padding:10px;flex-wrap:wrap;justify-content:center';
     var frame = document.createElement('iframe');
     frame.title = 'রসিদ';
     frame.style.cssText = 'flex:1;width:100%;max-width:800px;min-height:0;border:0;background:#fff';
     var status = document.createElement('div');
     status.setAttribute('role', 'status');
-    status.style.cssText = 'color:#fff;text-align:center;margin-bottom:8px';
+    status.style.cssText = 'color:#111827;text-align:center;padding:0 10px 8px';
     var cachedPng = null;
     var preparing = false;
     var imageButtons = [];
@@ -889,7 +909,7 @@ function supplierReceiptModal(receipt, autoPrint) {
         ['হোয়াটসঅ্যাপ', shareFromModal, true],
         ['টেলিগ্রাম', function () { window.open('https://t.me/share/url?url=&text=' + encodeURIComponent(receipt.summaryText), '_blank', 'noopener,noreferrer'); }],
         ['ইমো', shareFromModal],
-        ['বন্ধ করুন', function () { modal.remove(); }]
+        ['বন্ধ করুন', closeModal]
     ].forEach(function (item) {
         var button = document.createElement('button');
         button.type = 'button';
@@ -908,10 +928,14 @@ function supplierReceiptModal(receipt, autoPrint) {
         preparePNG();
     };
     frame.srcdoc = '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রসিদ</title><style>' + receipt.css + '<\/style><\/head><body>' + receipt.html + '<\/body><\/html>';
-    modal.appendChild(bar);
-    modal.appendChild(status);
+    header.appendChild(bar);
+    header.appendChild(status);
+    modal.appendChild(header);
     modal.appendChild(frame);
     document.body.appendChild(modal);
+    updateModalPosition();
+    window.addEventListener('resize', updateModalPosition);
+    window.addEventListener('scroll', updateModalPosition, {passive: true});
 }
 if (!window.ameSupplierReceiptBound) {
     window.ameSupplierReceiptBound = true;

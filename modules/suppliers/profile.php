@@ -77,8 +77,8 @@ if (!$is_new) {
 .sup-tab-panel { display: none; }
 .sup-tab-panel.is-active { display: block; }
 
-.sup-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 18px; }
-.sup-field { margin-bottom: 4px; }
+.sup-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.sup-field { margin-bottom: 0; }
 .sup-profile-wrap .sup-field label { margin-bottom: 5px; color: #0f172a; font-weight: 700; }
 .sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]),
 .sup-profile-wrap .sup-field select,
@@ -152,8 +152,13 @@ html body #main-content .sup-profile-wrap .sup-profile-actions {
     gap: 8px !important;
     overflow-x: auto !important;
     align-items: center !important;
-    width: 100% !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
     min-width: 0;
+}
+html body #main-content .sup-profile-wrap .sup-profile-head > h3 {
+    color: #0f172a !important;
 }
 html body #main-content .sup-profile-wrap .sup-profile-actions > .sup-back-link {
     display: inline-flex !important;
@@ -161,6 +166,8 @@ html body #main-content .sup-profile-wrap .sup-profile-actions > .sup-back-link 
     width: auto !important;
     max-width: none !important;
     white-space: nowrap !important;
+    text-align: center !important;
+    vertical-align: middle !important;
     padding: 6px 12px !important;
     font-size: 13px !important;
     color: #15803d !important;
@@ -174,55 +181,71 @@ html body #main-content .sup-profile-wrap .sup-profile-actions > .sup-back-link:
 html body #main-content .sup-profile-wrap .sup-profile-actions > a {
     width: auto !important;
 }
+html body #main-content .sup-profile-wrap .sup-tabbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    align-items: center !important;
+}
 html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn {
+    display: inline-flex !important;
     flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    padding: 9px 14px !important;
     color: #0f172a !important;
     background: #ffffff !important;
     border: 1px solid #cbd5e1 !important;
 }
 html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn:hover:not(:disabled) {
     color: #0f172a !important;
-    background: #f8fafc !important;
+    background: #f1f5f9 !important;
     border-color: #cbd5e1 !important;
 }
 html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn.is-active,
 html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn.is-active:hover {
     color: #ffffff !important;
     background: #15803d !important;
-    border-color: #15803d !important;
+    border: 1px solid #15803d !important;
 }
 html body #main-content .sup-profile-wrap .sup-footer-actions {
     display: flex !important;
     flex-direction: row !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
     align-items: center !important;
     gap: 8px !important;
 }
-html body #main-content .sup-profile-wrap .sup-footer-actions > .btn-success,
+html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn,
 html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn,
 html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn {
     display: inline-flex !important;
-    flex: 0 1 auto !important;
+    flex: 0 0 auto !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
     min-height: 42px !important;
     box-sizing: border-box !important;
-    padding: 9px 16px !important;
+    padding: 8px 16px !important;
     border-radius: 8px !important;
     font-weight: 700 !important;
     text-decoration: none !important;
     align-items: center !important;
     justify-content: center !important;
+    text-align: center !important;
+    vertical-align: middle !important;
     box-shadow: none !important;
     transform: none !important;
 }
-html body #main-content .sup-profile-wrap .sup-footer-actions > .btn-success {
+html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn {
     color: #ffffff !important;
     background: #15803d !important;
     border: 1px solid #15803d !important;
 }
-html body #main-content .sup-profile-wrap .sup-footer-actions > .btn-success:hover {
+html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn:hover {
     color: #ffffff !important;
     background: #166534 !important;
     border-color: #166534 !important;
@@ -256,6 +279,17 @@ html body #main-content .sup-profile-wrap .sup-doc-upload-form input:focus {
     background: #ffffff !important;
     box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12) !important;
 }
+html body #main-content .sup-profile-wrap .sup-field > label {
+    display: block !important;
+    margin-bottom: 6px !important;
+    color: #0f172a !important;
+    font-weight: 600 !important;
+}
+html body #main-content .sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]),
+html body #main-content .sup-profile-wrap .sup-field select,
+html body #main-content .sup-profile-wrap .sup-field textarea {
+    padding: 8px 12px !important;
+}
 html body #main-content .sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]):not(:focus),
 html body #main-content .sup-profile-wrap .sup-field select:not(:focus),
 html body #main-content .sup-profile-wrap .sup-field textarea:not(:focus),
@@ -285,10 +319,9 @@ html body #main-content .sup-profile-wrap .btn-success:hover {
     transform: none !important;
 }
 @media (max-width: 600px) {
-    html body #main-content .sup-profile-wrap .sup-footer-actions > .btn-success,
-    html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn,
-    html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn {
-        flex: 1 1 120px !important;
+    html body #main-content .sup-profile-wrap .sup-profile-actions {
+        width: 100% !important;
+        margin-left: 0 !important;
     }
 }
 
@@ -546,7 +579,7 @@ html body #main-content .sup-profile-wrap .btn-success:hover {
 
             <div class="sup-footer-actions">
                 <?php if (!$is_purged): ?>
-                <button type="submit" class="btn-success">সংরক্ষণ করুন</button>
+                <button type="submit" class="sup-save-btn">সংরক্ষণ করুন</button>
                 <?php endif; ?>
                 <a href="list.php" class="sup-cancel-btn">বাতিল করুন</a>
                 <?php if (!$is_new && !$is_purged && $can_party_purge): ?>

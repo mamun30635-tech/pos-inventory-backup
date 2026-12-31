@@ -1,4 +1,5 @@
 <?php
+$GLOBALS['ame_confirm_actions_sent'] = true;
 if (!empty($_SERVER['DOCUMENT_ROOT']) && is_file($_SERVER['DOCUMENT_ROOT'] . '/ame_if_boot.php')) {
     require_once $_SERVER['DOCUMENT_ROOT'] . '/ame_if_boot.php';
 }

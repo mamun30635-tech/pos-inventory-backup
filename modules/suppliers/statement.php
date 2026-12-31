@@ -742,7 +742,7 @@ function supplierReceipt(data) {
             }).join('') + '</tbody></table>';
     }
     var phone = '01760866090 / ০১৭৬০৮৬৬০৯০';
-    var html = '<div class="receipt"><div class="head"><h1>&gt;সাইয়্যিদিল আ\\'ইয়াদ শরীফ মোবারক হো</h1>' +
+    var html = '<div class="receipt"><div class="head"><h1>&gt;সাইয়্যিদিল আ\'ইয়াদ শরীফ মোবারক হো</h1>' +
         '<p class="discount">প্রতি আরবি মাসের ১২ তারিখ মাগরিব থেকে ২৪ ঘণ্টা ১২% বিশেষ ডিসকাউন্ট সমস্ত পণ্য ও সেবার উপর</p>' +
         '<p class="shop">মা ইঞ্জিনিয়ারিং ওয়ার্কশপ এন্ড মামুন ট্রেডার্স</p><p class="shop">২ নং ব্রিজ রোড পাসপোর্ট অফিস সংলগ্ন</p><p class="shop">' + esc(phone) + '</p>' +
         '<span class="badge">' + esc(data.type) + '</span></div>' +
@@ -783,8 +783,8 @@ function supplierReceiptPNG(receipt) {
         var height = Math.max(500, content.scrollHeight || 500);
         var svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="' + width + '" height="' + height + '">' +
             '<foreignObject width="100%" height="100%"><xhtml:div xmlns:xhtml="http://www.w3.org/1999/xhtml" style="width:' + width + 'px;background:#fff">' +
-            '<xhtml:style>' + receipt.css + '<\\/xhtml:style>' + receipt.html.replace(/<div/g, '<xhtml:div').replace(/<\\/div>/g, '<\\/xhtml:div>').replace(/<table/g, '<xhtml:table').replace(/<\\/table>/g, '<\\/xhtml:table>').replace(/<thead/g, '<xhtml:thead').replace(/<\\/thead>/g, '<\\/xhtml:thead>').replace(/<tbody/g, '<xhtml:tbody').replace(/<\\/tbody>/g, '<\\/xhtml:tbody>').replace(/<tr/g, '<xhtml:tr').replace(/<\\/tr>/g, '<\\/xhtml:tr>').replace(/<th/g, '<xhtml:th').replace(/<\\/th>/g, '<\\/xhtml:th>').replace(/<td/g, '<xhtml:td').replace(/<\\/td>/g, '<\\/xhtml:td').replace(/<h1/g, '<xhtml:h1').replace(/<\\/h1>/g, '<\\/xhtml:h1>').replace(/<p/g, '<xhtml:p').replace(/<\\/p>/g, '<\\/xhtml:p>').replace(/<span/g, '<xhtml:span').replace(/<\\/span>/g, '<\\/xhtml:span>') +
-            '<\\/xhtml:div><\\/foreignObject><\\/svg>';
+            '<xhtml:style>' + receipt.css + '<\/xhtml:style>' + receipt.html.replace(/<div/g, '<xhtml:div').replace(/<\/div>/g, '<\/xhtml:div>').replace(/<table/g, '<xhtml:table').replace(/<\/table>/g, '<\/xhtml:table>').replace(/<thead/g, '<xhtml:thead').replace(/<\/thead>/g, '<\/xhtml:thead>').replace(/<tbody/g, '<xhtml:tbody').replace(/<\/tbody>/g, '<\/xhtml:tbody>').replace(/<tr/g, '<xhtml:tr').replace(/<\/tr>/g, '<\/xhtml:tr>').replace(/<th/g, '<xhtml:th').replace(/<\/th>/g, '<\/xhtml:th>').replace(/<td/g, '<xhtml:td').replace(/<\/td>/g, '<\/xhtml:td').replace(/<h1/g, '<xhtml:h1').replace(/<\/h1>/g, '<\/xhtml:h1>').replace(/<p/g, '<xhtml:p').replace(/<\/p>/g, '<\/xhtml:p>').replace(/<span/g, '<xhtml:span').replace(/<\/span>/g, '<\/xhtml:span>') +
+            '<\/xhtml:div><\/foreignObject><\/svg>';
         var blobUrl = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml;charset=utf-8'}));
         var image = new Image();
         image.onload = function () {
@@ -853,7 +853,7 @@ function supplierReceiptModal(receipt, autoPrint) {
         bar.appendChild(button);
     });
     if (autoPrint) frame.onload = printFrame;
-    frame.srcdoc = '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রসিদ</title><style>' + receipt.css + '<\\/style><\\/head><body>' + receipt.html + '<\\/body><\\/html>';
+    frame.srcdoc = '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রসিদ</title><style>' + receipt.css + '<\/style><\/head><body>' + receipt.html + '<\/body><\/html>';
     modal.appendChild(bar);
     modal.appendChild(frame);
     document.body.appendChild(modal);

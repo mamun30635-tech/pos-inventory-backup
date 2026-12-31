@@ -42,7 +42,7 @@ if (!$is_new) {
 .sup-profile-wrap { width: 100%; max-width: none; box-sizing: border-box; padding: 15px; margin: 0 auto; }
 .sup-profile-wrap > .card {
     width: 100%; max-width: none; box-sizing: border-box;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
 }
 .sup-profile-wrap > .card::before { background: #15803d; }
 .sup-profile-head {
@@ -56,10 +56,10 @@ if (!$is_new) {
     padding: 7px 12px; border: 1px solid #15803d; border-radius: 8px;
     background: #ffffff; color: #15803d; font-weight: 700; font-size: 13px; text-decoration: none;
 }
-.sup-back-link:hover { background: #f0fdf4; color: #166534; }
+.sup-back-link:hover { background: #ffffff; color: #15803d; }
 
 .sup-flash { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; font-size: 13.5px; }
-.sup-flash.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.sup-flash.ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
 .sup-flash.err { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
 
 .sup-tabbar {
@@ -69,8 +69,9 @@ if (!$is_new) {
 .sup-tab-btn {
     background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;
     padding: 9px 14px; cursor: pointer; font-weight: 700; font-size: 13.5px; color: #0f172a;
+    display: inline-flex; align-items: center; justify-content: center; text-align: center;
 }
-.sup-tab-btn:hover:not(:disabled) { background: #f8fafc; }
+.sup-tab-btn:hover:not(:disabled) { background: #ffffff; border-color: #15803d; color: #15803d; }
 .sup-tab-btn.is-active { color: #ffffff; background: #15803d; border-color: #15803d; }
 .sup-tab-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -79,11 +80,11 @@ if (!$is_new) {
 
 .sup-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .sup-field { margin-bottom: 0; }
-.sup-profile-wrap .sup-field label { margin-bottom: 5px; color: #0f172a; font-weight: 700; }
+.sup-profile-wrap .sup-field label { display: block; width: 100%; margin-bottom: 5px; color: #0f172a; font-weight: 700; text-align: center; }
 .sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]),
 .sup-profile-wrap .sup-field select,
 .sup-profile-wrap .sup-field textarea {
-    width: 100%; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px;
+    width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; text-align: center; text-align-last: center; color: #0f172a;
 }
 .sup-profile-wrap .sup-field input:focus,
 .sup-profile-wrap .sup-field select:focus,
@@ -91,48 +92,51 @@ if (!$is_new) {
     border-color: #15803d; background: #ffffff; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
 }
 .sup-profile-wrap .sup-field textarea { min-height: 80px; resize: vertical; }
-.sup-hint-note { font-size: 12px; color: #334155; margin: -8px 0 14px; }
+.sup-hint-note { display: block; width: 100%; font-size: 12px; color: #0f172a; margin: 6px 0 14px; text-align: center; }
 
 .sup-due-adjust-box {
     margin-top: 18px; padding: 16px; border-radius: var(--radius-md);
-    background: #ffffff; border: 1px solid #e2e8f0;
+    background: #ffffff; border: 1px solid #cbd5e1;
 }
 .sup-due-adjust-title { margin: 0 0 6px; font-weight: 800; color: #0f172a; }
 
 .sup-perf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
-.sup-perf-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-md); padding: 14px; }
-.sup-perf-card .l { font-size: 12px; color: #334155; font-weight: 600; margin-bottom: 4px; }
+.sup-perf-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: var(--radius-md); padding: 14px; }
+.sup-perf-card .l { font-size: 12px; color: #0f172a; font-weight: 600; margin-bottom: 4px; }
 .sup-perf-card .v { font-size: 18px; font-weight: 800; color: #0f172a; }
 .sup-rating-row { display:flex; align-items:center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
 .sup-rating-row select { max-width: 160px; }
 
 .sup-doc-row {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 10px 0; border-bottom: 1px solid #e2e8f0;
+    padding: 10px 0; border-bottom: 1px solid #cbd5e1;
 }
 .sup-doc-row:last-child { border-bottom: none; }
 .sup-doc-name { font-weight: 700; color: #0f172a; text-decoration: none; }
-.sup-doc-meta { font-size: 12px; color: #334155; }
+.sup-doc-meta { font-size: 12px; color: #0f172a; }
 .sup-doc-del { color: #b91c1c; text-decoration: none; font-size: 12.5px; font-weight: 700; }
-.sup-doc-upload-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #e2e8f0; }
+.sup-doc-upload-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #cbd5e1; }
 .sup-doc-upload-form input[type="text"] { flex: 1; min-width: 140px; }
 .sup-doc-upload-form input[type="text"]:focus { border-color: #15803d; background: #ffffff; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12); }
 
 .sup-footer-actions {
     display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-    margin-top: 22px; padding-top: 14px; border-top: 1px solid #e2e8f0;
+    margin-top: 22px; padding-top: 14px; border-top: 1px solid #cbd5e1;
 }
 .sup-cancel-btn {
     min-height: 42px; box-sizing: border-box; padding: 9px 16px; border-radius: 8px;
-    border: 1px solid #334155; background: #ffffff; color: #0f172a !important;
-    font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid #0f172a; background: #0f172a; color: #ffffff !important;
+    font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center;
 }
-.sup-footer-actions .btn-success {
+.sup-footer-actions .btn-success,
+.sup-footer-actions .sup-save-btn {
     width: auto; min-height: 42px; padding: 9px 16px; border: 1px solid #15803d; border-radius: 8px;
     background: #15803d; color: #ffffff; font-weight: 700; box-shadow: none;
+    display: inline-flex; align-items: center; justify-content: center; text-align: center; cursor: pointer;
 }
-.sup-footer-actions .btn-success:hover {
-    background: #166534; border-color: #166534; box-shadow: none; filter: none; transform: none;
+.sup-footer-actions .btn-success:hover,
+.sup-footer-actions .sup-save-btn:hover {
+    background: #15803d; border-color: #15803d; box-shadow: none; filter: none; transform: none;
 }
 .sup-delete-btn {
     min-height: 42px; padding: 9px 16px; border: 1px solid #b91c1c;
@@ -145,50 +149,100 @@ if (!$is_new) {
     .sup-tab-btn { flex: 1 1 auto; }
 }
 
-html body #main-content .sup-profile-wrap .sup-profile-actions {
+/* SUP-PROFILE UI LOCK — beat vd-engine, page_layout, premium-ui, and nth-child rainbows */
+html body #main-content#main-content .sup-profile-wrap,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap,
+html body[data-vd-page] #main-content#main-content .sup-profile-wrap,
+html body[data-ame-layout-page] #main-content#main-content .sup-profile-wrap {
+    width: 100% !important;
+    max-width: none !important;
+    color: #0f172a !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-profile-head > h3,
+html body #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 *,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-party-code {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    font-weight: 700 !important;
+}
+
+html body #main-content#main-content .sup-profile-wrap .sup-profile-actions {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     gap: 8px !important;
     overflow-x: auto !important;
     align-items: center !important;
+    justify-content: flex-end !important;
     width: auto !important;
     max-width: 100% !important;
     margin-left: auto !important;
-    min-width: 0;
+    min-width: 0 !important;
 }
-html body #main-content .sup-profile-wrap .sup-profile-head > h3 {
-    color: #0f172a !important;
-}
-html body #main-content .sup-profile-wrap .sup-profile-actions > .sup-back-link {
+html body #main-content#main-content .sup-profile-wrap .sup-profile-actions > a,
+html body #main-content#main-content .sup-profile-wrap .sup-profile-actions > .sup-back-link,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a.sup-back-link,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a[class$="-link"] {
     display: inline-flex !important;
     flex: 0 0 auto !important;
     width: auto !important;
     max-width: none !important;
+    min-height: 36px !important;
+    box-sizing: border-box !important;
     white-space: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
     text-align: center !important;
     vertical-align: middle !important;
     padding: 6px 12px !important;
     font-size: 13px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
     color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
     background: #ffffff !important;
     border: 1px solid #15803d !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
 }
-html body #main-content .sup-profile-wrap .sup-profile-actions > .sup-back-link:hover {
-    color: #166534 !important;
-    background: #f8fafc !important;
+html body #main-content#main-content .sup-profile-wrap .sup-profile-actions > .sup-back-link:hover,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a.sup-back-link:hover {
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+    background: #ffffff !important;
+    border-color: #15803d !important;
 }
-html body #main-content .sup-profile-wrap .sup-profile-actions > a {
-    width: auto !important;
-}
-html body #main-content .sup-profile-wrap .sup-tabbar {
+
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
     gap: 8px !important;
-    align-items: center !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
 }
-html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn {
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn,
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(n),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(1),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(2),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(3),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(4),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(5),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(6),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="basic"],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="business"],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="payment"],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="supply"],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="performance"],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="documents"],
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn,
+html body[data-vd-page] #main-content#main-content .sup-profile-wrap button.sup-tab-btn,
+html body[data-ame-layout-page] #main-content#main-content .sup-profile-wrap button.sup-tab-btn {
     display: inline-flex !important;
     flex: 0 0 auto !important;
     align-items: center !important;
@@ -196,22 +250,122 @@ html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn {
     text-align: center !important;
     vertical-align: middle !important;
     padding: 9px 14px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
     color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
     background: #ffffff !important;
+    background-color: #ffffff !important;
     border: 1px solid #cbd5e1 !important;
-}
-html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn:hover:not(:disabled) {
-    color: #0f172a !important;
-    background: #f1f5f9 !important;
     border-color: #cbd5e1 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    outline-color: #15803d !important;
+    filter: none !important;
 }
-html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn.is-active,
-html body #main-content .sup-profile-wrap .sup-tabbar > .sup-tab-btn.is-active:hover {
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(1):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(2):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(3):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(4):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(5):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(6):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab]:hover:not(:disabled):not(.is-active) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #15803d !important;
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active,
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:hover,
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(n),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(1),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(2),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(3),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(4),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(5),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(6),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active[data-sup-tab],
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active {
     color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
     background: #15803d !important;
+    background-color: #15803d !important;
     border: 1px solid #15803d !important;
+    border-color: #15803d !important;
 }
-html body #main-content .sup-profile-wrap .sup-footer-actions {
+
+html body #main-content#main-content .sup-profile-wrap label,
+html body #main-content#main-content .sup-profile-wrap .sup-field > label,
+html body #main-content#main-content .sup-profile-wrap .sup-field label,
+html body #main-content#main-content .sup-profile-wrap .sup-hint-note,
+html body #main-content#main-content .sup-profile-wrap .sup-due-adjust-title,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap label {
+    display: block !important;
+    text-align: center !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    width: 100% !important;
+    font-weight: 700 !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-hint-note {
+    margin-top: 6px !important;
+    font-weight: 600 !important;
+}
+html body #main-content#main-content .sup-profile-wrap label.sup-check-label {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 8px !important;
+    cursor: pointer !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+html body #main-content#main-content .sup-profile-wrap .sup-field select,
+html body #main-content#main-content .sup-profile-wrap .sup-field textarea,
+html body #main-content#main-content .sup-profile-wrap .sup-field option,
+html body #main-content#main-content .sup-profile-wrap .sup-doc-upload-form input[type="text"],
+html body #main-content#main-content .sup-profile-wrap .sup-rating-row select,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap select,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap textarea,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap option {
+    text-align: center !important;
+    text-align-last: center !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-color: #cbd5e1 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    padding: 8px 12px !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus,
+html body #main-content#main-content .sup-profile-wrap .sup-field select:focus,
+html body #main-content#main-content .sup-profile-wrap .sup-field textarea:focus,
+html body #main-content#main-content .sup-profile-wrap .sup-doc-upload-form input:focus {
+    border-color: #15803d !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12) !important;
+    outline-color: #15803d !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-field input::placeholder,
+html body #main-content#main-content .sup-profile-wrap .sup-field textarea::placeholder,
+html body #main-content#main-content .sup-profile-wrap .sup-doc-upload-form input::placeholder {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    opacity: 0.55 !important;
+    text-align: center !important;
+}
+
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
@@ -219,9 +373,12 @@ html body #main-content .sup-profile-wrap .sup-footer-actions {
     align-items: center !important;
     gap: 8px !important;
 }
-html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn,
-html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn,
-html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn {
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn,
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn,
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-footer-actions > a.sup-cancel-btn,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a[class$="-btn"].sup-cancel-btn {
     display: inline-flex !important;
     flex: 0 0 auto !important;
     width: auto !important;
@@ -239,89 +396,71 @@ html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn 
     vertical-align: middle !important;
     box-shadow: none !important;
     transform: none !important;
-}
-html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn {
-    color: #ffffff !important;
-    background: #15803d !important;
-    border: 1px solid #15803d !important;
-}
-html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn:hover {
-    color: #ffffff !important;
-    background: #166534 !important;
-    border-color: #166534 !important;
     filter: none !important;
 }
-html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn {
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn,
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn:hover,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-save-btn,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .btn-success {
     color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: #15803d !important;
+    background-color: #15803d !important;
+    border: 1px solid #15803d !important;
+    border-color: #15803d !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn,
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn:hover,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a.sup-cancel-btn {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
     background: #0f172a !important;
+    background-color: #0f172a !important;
     border: 1px solid #0f172a !important;
+    border-color: #0f172a !important;
 }
-html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn:hover {
-    color: #ffffff !important;
-    background: #1e293b !important;
-    border-color: #1e293b !important;
-}
-html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn {
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-delete-btn {
     color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
     background: #ffffff !important;
+    background-color: #ffffff !important;
     border: 1px solid #b91c1c !important;
-}
-html body #main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn:hover {
-    color: #b91c1c !important;
-    background: #fef2f2 !important;
     border-color: #b91c1c !important;
 }
-html body #main-content .sup-profile-wrap .sup-field input:focus,
-html body #main-content .sup-profile-wrap .sup-field select:focus,
-html body #main-content .sup-profile-wrap .sup-field textarea:focus,
-html body #main-content .sup-profile-wrap .sup-doc-upload-form input:focus {
-    border-color: #15803d !important;
-    background: #ffffff !important;
-    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12) !important;
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn:hover,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-delete-btn:hover {
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+    background: #fef2f2 !important;
+    background-color: #fef2f2 !important;
+    border-color: #b91c1c !important;
 }
-html body #main-content .sup-profile-wrap .sup-field > label {
-    display: block !important;
-    margin-bottom: 6px !important;
+html body #main-content#main-content .sup-profile-wrap a.sup-doc-name,
+html body #main-content#main-content .sup-profile-wrap .sup-doc-del {
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+}
+html body #main-content#main-content .sup-profile-wrap a.sup-doc-name {
     color: #0f172a !important;
-    font-weight: 600 !important;
+    -webkit-text-fill-color: #0f172a !important;
 }
-html body #main-content .sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]),
-html body #main-content .sup-profile-wrap .sup-field select,
-html body #main-content .sup-profile-wrap .sup-field textarea {
-    padding: 8px 12px !important;
+html body #main-content#main-content .sup-profile-wrap .sup-flash.ok {
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
 }
-html body #main-content .sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]):not(:focus),
-html body #main-content .sup-profile-wrap .sup-field select:not(:focus),
-html body #main-content .sup-profile-wrap .sup-field textarea:not(:focus),
-html body #main-content .sup-profile-wrap .sup-doc-upload-form input:not(:focus) {
-    color: #0f172a !important;
-    border-color: #e2e8f0 !important;
-}
-html body #main-content .sup-profile-wrap .sup-field input::placeholder,
-html body #main-content .sup-profile-wrap .sup-field textarea::placeholder,
-html body #main-content .sup-profile-wrap .sup-doc-upload-form input::placeholder {
-    color: #334155 !important;
-}
-html body #main-content .sup-profile-wrap .btn-success {
-    width: auto !important;
-    color: #ffffff !important;
-    background: #15803d !important;
-    border: 1px solid #15803d !important;
-    box-shadow: none !important;
-    filter: none !important;
-}
-html body #main-content .sup-profile-wrap .btn-success:hover {
-    color: #ffffff !important;
-    background: #166534 !important;
-    border-color: #166534 !important;
-    box-shadow: none !important;
-    filter: none !important;
-    transform: none !important;
+html body #main-content#main-content .sup-profile-wrap .sup-flash.err {
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
 }
 @media (max-width: 600px) {
-    html body #main-content .sup-profile-wrap .sup-profile-actions {
+    html body #main-content#main-content .sup-profile-wrap .sup-profile-actions {
         width: 100% !important;
         margin-left: 0 !important;
+        justify-content: flex-start !important;
+    }
+    html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn {
+        flex: 1 1 auto !important;
     }
 }
 
@@ -345,7 +484,7 @@ html body #main-content .sup-profile-wrap .btn-success:hover {
                 if ($code_show === '') {
                     $code_show = '#' . $id;
                 }
-                echo ' <small style="color:#334155;font-weight:700;">নাম্বার ' . htmlspecialchars($code_show, ENT_QUOTES, 'UTF-8') . '</small>';
+                echo ' <small class="sup-party-code">নাম্বার ' . htmlspecialchars($code_show, ENT_QUOTES, 'UTF-8') . '</small>';
             }
         ?></h3>
         <div class="sup-profile-actions">
@@ -505,7 +644,7 @@ html body #main-content .sup-profile-wrap .btn-success:hover {
                 <div class="sup-due-adjust-box">
                     <p class="sup-due-adjust-title">সাবেক/বর্তমান পাওনা সংশোধন</p>
                     <p class="sup-hint-note" style="margin-top:0;">বর্তমান মোট বকেয়া: <?php echo ame_supplier_due_render_inline((float)($sup['total_due'] ?? 0)); ?> — এটা স্বাভাবিকভাবে ক্রয়/পেমেন্ট থেকে হিসাব হয়। শুধু ভুল সংশোধন বা পুরনো/সাবেক পাওনা বসানোর জন্য নিচেরটা ব্যবহার করুন।</p>
-                    <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
+                    <label class="sup-check-label">
                         <input type="checkbox" id="supAdjustDueToggle" style="width:auto;"> পাওনার পরিমাণ পরিবর্তন করতে চাই
                     </label>
                     <div id="supAdjustDueFields" class="sup-grid-2" style="display:none; margin-top:12px;">
@@ -560,7 +699,7 @@ html body #main-content .sup-profile-wrap .btn-success:hover {
                     </div>
                     <div class="sup-rating-row">
                         <div>
-                            <label style="margin-bottom:2px;">সরবরাহকারী রেটিং</label>
+                            <label>সরবরাহকারী রেটিং</label>
                             <select name="rating">
                                 <option value="">রেট করা হয়নি</option>
                                 <?php for ($i = 5; $i >= 1; $i--): ?>
@@ -623,6 +762,101 @@ html body #main-content .sup-profile-wrap .btn-success:hover {
         </div>
     </div>
 </div>
+<style id="sup-profile-card-bottom-override">
+/* Card-bottom override: 6 tabs, centered form text, 3-color buttons */
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn,
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(1),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(2),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(3),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(4),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(5),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(6) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-color: #cbd5e1 !important;
+    text-align: center !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active,
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(1),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(2),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(3),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(4),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(5),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(6) {
+    background: #15803d !important;
+    background-color: #15803d !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 1px solid #15803d !important;
+    border-color: #15803d !important;
+    text-align: center !important;
+    justify-content: center !important;
+}
+html body #main-content#main-content .sup-profile-wrap label,
+html body #main-content#main-content .sup-profile-wrap .sup-hint-note,
+html body #main-content#main-content .sup-profile-wrap .sup-due-adjust-title {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+html body #main-content#main-content .sup-profile-wrap input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+html body #main-content#main-content .sup-profile-wrap textarea,
+html body #main-content#main-content .sup-profile-wrap select,
+html body #main-content#main-content .sup-profile-wrap option {
+    text-align: center !important;
+    text-align-last: center !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-profile-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-profile-actions > a.sup-back-link {
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+    background: #ffffff !important;
+    border: 1px solid #15803d !important;
+    text-align: center !important;
+    justify-content: center !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-save-btn,
+html body #main-content#main-content .sup-profile-wrap button.sup-save-btn {
+    background: #15803d !important;
+    background-color: #15803d !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 1px solid #15803d !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-cancel-btn,
+html body #main-content#main-content .sup-profile-wrap a.sup-cancel-btn {
+    background: #0f172a !important;
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border: 1px solid #0f172a !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-delete-btn,
+html body #main-content#main-content .sup-profile-wrap button.sup-delete-btn {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+    border: 1px solid #b91c1c !important;
+}
+</style>
 <script>
 (function () {
     var buttons = document.querySelectorAll('[data-sup-tab]');
@@ -664,3 +898,319 @@ if (function_exists('ame_party_purge_assets')) {
 }
 include '../../partials/footer.php';
 ?>
+<style id="sup-profile-ui-lock">
+/* SUP-PROFILE UI LOCK — beat vd-engine, page_layout, premium-ui, and nth-child rainbows */
+html body #main-content#main-content .sup-profile-wrap,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap,
+html body[data-vd-page] #main-content#main-content .sup-profile-wrap,
+html body[data-ame-layout-page] #main-content#main-content .sup-profile-wrap {
+    width: 100% !important;
+    max-width: none !important;
+    color: #0f172a !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-profile-head > h3,
+html body #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 *,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-profile-head > h3 {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-party-code {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    font-weight: 700 !important;
+}
+
+html body #main-content#main-content .sup-profile-wrap .sup-profile-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    min-width: 0 !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-profile-actions > a,
+html body #main-content#main-content .sup-profile-wrap .sup-profile-actions > .sup-back-link,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a.sup-back-link,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a[class$="-link"] {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 36px !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+    background: #ffffff !important;
+    border: 1px solid #15803d !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-profile-actions > .sup-back-link:hover,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a.sup-back-link:hover {
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+    background: #ffffff !important;
+    border-color: #15803d !important;
+}
+
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn,
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(n),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(1),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(2),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(3),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(4),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(5),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(6),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="basic"],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="business"],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="payment"],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="supply"],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="performance"],
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab="documents"],
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn,
+html body[data-vd-page] #main-content#main-content .sup-profile-wrap button.sup-tab-btn,
+html body[data-ame-layout-page] #main-content#main-content .sup-profile-wrap button.sup-tab-btn {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    padding: 9px 14px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-color: #cbd5e1 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    outline-color: #15803d !important;
+    filter: none !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(1):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(2):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(3):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(4):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(5):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn:nth-child(6):hover:not(:disabled):not(.is-active),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn[data-sup-tab]:hover:not(:disabled):not(.is-active) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #15803d !important;
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active,
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:hover,
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(n),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(1),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(2),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(3),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(4),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(5),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active:nth-child(6),
+html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active[data-sup-tab],
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn.is-active {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: #15803d !important;
+    background-color: #15803d !important;
+    border: 1px solid #15803d !important;
+    border-color: #15803d !important;
+}
+
+html body #main-content#main-content .sup-profile-wrap label,
+html body #main-content#main-content .sup-profile-wrap .sup-field > label,
+html body #main-content#main-content .sup-profile-wrap .sup-field label,
+html body #main-content#main-content .sup-profile-wrap .sup-hint-note,
+html body #main-content#main-content .sup-profile-wrap .sup-due-adjust-title,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap label {
+    display: block !important;
+    text-align: center !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    width: 100% !important;
+    font-weight: 700 !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-hint-note {
+    margin-top: 6px !important;
+    font-weight: 600 !important;
+}
+html body #main-content#main-content .sup-profile-wrap label.sup-check-label {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 8px !important;
+    cursor: pointer !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+html body #main-content#main-content .sup-profile-wrap .sup-field select,
+html body #main-content#main-content .sup-profile-wrap .sup-field textarea,
+html body #main-content#main-content .sup-profile-wrap .sup-field option,
+html body #main-content#main-content .sup-profile-wrap .sup-doc-upload-form input[type="text"],
+html body #main-content#main-content .sup-profile-wrap .sup-rating-row select,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap select,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap textarea,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap option {
+    text-align: center !important;
+    text-align-last: center !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-color: #cbd5e1 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    padding: 8px 12px !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus,
+html body #main-content#main-content .sup-profile-wrap .sup-field select:focus,
+html body #main-content#main-content .sup-profile-wrap .sup-field textarea:focus,
+html body #main-content#main-content .sup-profile-wrap .sup-doc-upload-form input:focus {
+    border-color: #15803d !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12) !important;
+    outline-color: #15803d !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-field input::placeholder,
+html body #main-content#main-content .sup-profile-wrap .sup-field textarea::placeholder,
+html body #main-content#main-content .sup-profile-wrap .sup-doc-upload-form input::placeholder {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    opacity: 0.55 !important;
+    text-align: center !important;
+}
+
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn,
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn,
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .sup-footer-actions > a.sup-cancel-btn,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a[class$="-btn"].sup-cancel-btn {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+    padding: 8px 16px !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    box-shadow: none !important;
+    transform: none !important;
+    filter: none !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn,
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-save-btn:hover,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-save-btn,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap .btn-success {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: #15803d !important;
+    background-color: #15803d !important;
+    border: 1px solid #15803d !important;
+    border-color: #15803d !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn,
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-cancel-btn:hover,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap a.sup-cancel-btn {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: #0f172a !important;
+    background-color: #0f172a !important;
+    border: 1px solid #0f172a !important;
+    border-color: #0f172a !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-delete-btn {
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border: 1px solid #b91c1c !important;
+    border-color: #b91c1c !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-footer-actions > .sup-delete-btn:hover,
+html body.ame-premium-ui #main-content#main-content .sup-profile-wrap button.sup-delete-btn:hover {
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+    background: #fef2f2 !important;
+    background-color: #fef2f2 !important;
+    border-color: #b91c1c !important;
+}
+html body #main-content#main-content .sup-profile-wrap a.sup-doc-name,
+html body #main-content#main-content .sup-profile-wrap .sup-doc-del {
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+}
+html body #main-content#main-content .sup-profile-wrap a.sup-doc-name {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-flash.ok {
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+}
+html body #main-content#main-content .sup-profile-wrap .sup-flash.err {
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+}
+@media (max-width: 600px) {
+    html body #main-content#main-content .sup-profile-wrap .sup-profile-actions {
+        width: 100% !important;
+        margin-left: 0 !important;
+        justify-content: flex-start !important;
+    }
+    html body #main-content#main-content .sup-profile-wrap .sup-tabbar > button.sup-tab-btn {
+        flex: 1 1 auto !important;
+    }
+}
+</style>

@@ -849,6 +849,47 @@ $tg_url = 'https://t.me/share/url?url=' . rawurlencode($ame_public_memo) . '&tex
             <?php if (!empty($sale['account_name']) && !empty($inv['show_payment_method'])): ?>
             <p style="margin: 0 0 3px;"><?php echo ame_ui('পেমেন্ট মাধ্যম', 'Payment method'); ?>: <b><?php echo htmlspecialchars($sale['account_name'], ENT_QUOTES, 'UTF-8'); ?></b></p>
             <?php endif; ?>
+            <?php
+            $ame_shop_qr_name = function_exists('shop_name') ? shop_name() : (string) ($shop['shop_name'] ?? '');
+            $ame_shop_qr_addr = function_exists('shop_address') ? (string) shop_address() : (string) ($shop['shop_address'] ?? '');
+            $ame_shop_qr_phone = function_exists('shop_phone') ? (string) shop_phone() : (string) ($shop['shop_phone'] ?? '');
+            $ame_shop_qr_parts = [];
+            foreach ([$ame_shop_qr_name, $ame_shop_qr_addr, $ame_shop_qr_phone] as $ame_shop_qr_part) {
+                $ame_shop_qr_part = trim((string) $ame_shop_qr_part);
+                if ($ame_shop_qr_part !== '') {
+                    $ame_shop_qr_parts[] = $ame_shop_qr_part;
+                }
+            }
+            $ame_shop_qr_text = $ame_shop_qr_parts !== [] ? implode("\n", $ame_shop_qr_parts) : $ame_shop_qr_name;
+            $ame_shop_qr_src = 'https://api.qrserver.com/v1/create-qr-code/?size=148x148&margin=1&ecc=M&color=0f172a&bgcolor=ffffff&data=' . rawurlencode($ame_shop_qr_text);
+            $ame_shop_qr_h = static function ($value): string {
+                return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+            };
+            ?>
+            <style>
+                .ame-memo-verify{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:flex-end;justify-content:space-between;gap:12px;width:100%;margin:8px 0 10px;box-sizing:border-box;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+                @media print {
+                    .ame-memo-verify{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;}
+                }
+            </style>
+            <div class="ame-memo-verify">
+                <div style="flex:0 0 auto;width:76px;text-align:center;">
+                    <div style="width:72px;height:72px;margin:0 auto;padding:2px;box-sizing:border-box;border:1px solid #15803d;background:#ffffff;display:flex;align-items:center;justify-content:center;">
+                        <img src="<?php echo $ame_shop_qr_h($ame_shop_qr_src); ?>" width="68" height="68" alt="" crossorigin="anonymous" style="width:68px;height:68px;display:block;image-rendering:pixelated;">
+                    </div>
+                    <div style="margin-top:4px;font-size:9px;line-height:1.25;font-weight:600;color:#0f172a;">স্ক্যান করে দোকানের তথ্য দেখুন</div>
+                </div>
+                <div style="flex:1 1 auto;min-width:0;text-align:right;">
+                    <div style="display:inline-block;text-align:center;min-width:128px;max-width:100%;">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 36" width="132" height="36" role="img" aria-label="Mamun" style="max-height:36px;width:auto;display:block;margin:0 auto;">
+                            <text x="4" y="26" fill="#0f172a" font-family="'Segoe Script','Lucida Handwriting','Apple Chancery','Brush Script MT',cursive,serif" font-size="22" font-style="italic" font-weight="700">Mamun</text>
+                        </svg>
+                        <div style="border-top:1px solid #0f172a;margin-top:2px;"></div>
+                        <div style="font-size:11px;font-weight:700;color:#0f172a;margin-top:2px;">মালিকের স্বাক্ষর</div>
+                        <div style="font-size:9px;color:#334155;margin-top:2px;line-height:1.3;font-weight:500;">এটি ডিজিটাল অরিজিনাল মেমো, এতে অফলাইন স্বাক্ষরের প্রয়োজন নেই।</div>
+                    </div>
+                </div>
+            </div>
             <p style="margin: 0 0 3px; font-weight: 800; color: #0B1E4D;"><?php echo htmlspecialchars($inv['footer_note'] ?? ame_ui('ধন্যবাদ, আবার আসবেন!', 'Thank you. Please visit again.'), ENT_QUOTES, 'UTF-8'); ?></p>
             <?php echo function_exists('ame_operator_stamp_html') ? ame_operator_stamp_html($db, (int)($sale['created_by'] ?? 0)) : ''; ?>
             <?php

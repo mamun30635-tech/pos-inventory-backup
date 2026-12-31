@@ -727,34 +727,34 @@ function supplierReceipt(data) {
     }) : [];
     var itemsTable = '';
     if (itemLines.length) {
-        itemsTable = '<table class="items"><thead><tr><th>নং</th><th>বিবরণ</th><th>পরিমাণ</th><th>দর</th><th>মোট</th></tr></thead><tbody>' +
+        itemsTable = '<table class="items"><thead><tr><th>নং<\/th><th>বিবরণ<\/th><th>পরিমাণ<\/th><th>দর<\/th><th>মোট<\/th><\/tr><\/thead><tbody>' +
             itemLines.map(function (item, index) {
                 var qty = item.quantity != null ? item.quantity : item.qty;
                 var rate = item.rate != null ? item.rate : item.price;
-                return '<tr><td>' + (index + 1) + '</td><td>' + esc(item.name || item.description) + '</td><td>' + esc(qty) + '</td><td>' + esc(rate) + '</td><td>' + esc(item.total != null ? item.total : item.amount) + '</td></tr>';
-            }).join('') + '</tbody></table>';
+                return '<tr><td>' + (index + 1) + '<\/td><td>' + esc(item.name || item.description) + '<\/td><td>' + esc(qty) + '<\/td><td>' + esc(rate) + '<\/td><td>' + esc(item.total != null ? item.total : item.amount) + '<\/td><\/tr>';
+            }).join('') + '<\/tbody><\/table>';
     }
     var workTable = '';
     if (data.work && data.work.length) {
-        workTable = '<table class="work-table"><thead><tr><th>নং</th><th>ইঞ্জিনিয়ার</th><th>কাজের বিবরণ</th><th>টাকা</th></tr></thead><tbody>' +
+        workTable = '<table class="work-table"><thead><tr><th>নং<\/th><th>ইঞ্জিনিয়ার<\/th><th>কাজের বিবরণ<\/th><th>টাকা<\/th><\/tr><\/thead><tbody>' +
             data.work.map(function (work, index) {
-                return '<tr><td>' + (index + 1) + '</td><td>' + esc(work.name) + '</td><td>' + esc(work.description) + '</td><td>' + esc(work.amount) + '</td></tr>';
-            }).join('') + '</tbody></table>';
+                return '<tr><td>' + (index + 1) + '<\/td><td>' + esc(work.name) + '<\/td><td>' + esc(work.description) + '<\/td><td>' + esc(work.amount) + '<\/td><\/tr>';
+            }).join('') + '<\/tbody><\/table>';
     }
     var phone = '01760866090 / ০১৭৬০৮৬৬০৯০';
-    var html = '<div class="receipt"><div class="head"><h1>&gt;সাইয়্যিদিল আ\'ইয়াদ শরীফ মোবারক হো</h1>' +
-        '<p class="discount">প্রতি আরবি মাসের ১২ তারিখ মাগরিব থেকে ২৪ ঘণ্টা ১২% বিশেষ ডিসকাউন্ট সমস্ত পণ্য ও সেবার উপর</p>' +
-        '<p class="shop">মা ইঞ্জিনিয়ারিং ওয়ার্কশপ এন্ড মামুন ট্রেডার্স</p><p class="shop">২ নং ব্রিজ রোড পাসপোর্ট অফিস সংলগ্ন</p><p class="shop">' + esc(phone) + '</p>' +
-        '<span class="badge">' + esc(data.type) + '</span></div>' +
-        '<div class="info"><div class="pair"><span>ইনভয়েস/মেমো</span><span>' + esc(data.reference) + '</span></div>' +
-        '<div class="pair"><span>তারিখ</span><span>' + esc(data.date) + '</span></div>' +
-        '<div class="pair"><span>ক্রেতা/সাপ্লায়ার</span><span>' + esc(data.party) + '</span></div>' +
-        '<div class="pair"><span>মোবাইল</span><span>' + esc(data.mobile) + '</span></div></div>' +
+    var html = '<div class="receipt"><div class="head"><h1>&gt;সাইয়্যিদিল আ\'ইয়াদ শরীফ মোবারক হো<\/h1>' +
+        '<p class="discount">প্রতি আরবি মাসের ১২ তারিখ মাগরিব থেকে ২৪ ঘণ্টা ১২% বিশেষ ডিসকাউন্ট সমস্ত পণ্য ও সেবার উপর<\/p>' +
+        '<p class="shop">মা ইঞ্জিনিয়ারিং ওয়ার্কশপ এন্ড মামুন ট্রেডার্স<\/p><p class="shop">২ নং ব্রিজ রোড পাসপোর্ট অফিস সংলগ্ন<\/p><p class="shop">' + esc(phone) + '<\/p>' +
+        '<span class="badge">' + esc(data.type) + '<\/span><\/div>' +
+        '<div class="info"><div class="pair"><span>ইনভয়েস/মেমো<\/span><span>' + esc(data.reference) + '<\/span><\/div>' +
+        '<div class="pair"><span>তারিখ<\/span><span>' + esc(data.date) + '<\/span><\/div>' +
+        '<div class="pair"><span>ক্রেতা/সাপ্লায়ার<\/span><span>' + esc(data.party) + '<\/span><\/div>' +
+        '<div class="pair"><span>মোবাইল<\/span><span>' + esc(data.mobile) + '<\/span><\/div><\/div>' +
         itemsTable + workTable +
-        '<div class="summary"><div class="pair"><span>সাবেক বাকি</span><span>' + esc(data.previous) + '</span></div>' +
-        '<div class="pair"><span>মোট টাকা</span><span>' + esc(data.amount) + '</span></div>' +
-        '<div class="pair"><span>দোকান পাবে / অবশিষ্ট বকেয়া</span><span>' + esc(data.balance) + '</span></div></div>' +
-        '<div class="footer"><div class="thanks">ধন্যবাদ, আবার আসবেন!</div><div class="footer-user">ইউজার: ' + esc(data.user) + '</div></div></div>';
+        '<div class="summary"><div class="pair"><span>সাবেক বাকি<\/span><span>' + esc(data.previous) + '<\/span><\/div>' +
+        '<div class="pair"><span>মোট টাকা<\/span><span>' + esc(data.amount) + '<\/span><\/div>' +
+        '<div class="pair"><span>দোকান পাবে / অবশিষ্ট বকেয়া<\/span><span>' + esc(data.balance) + '<\/span><\/div><\/div>' +
+        '<div class="footer"><div class="thanks">ধন্যবাদ, আবার আসবেন!<\/div><div class="footer-user">ইউজার: ' + esc(data.user) + '<\/div><\/div><\/div>';
     return {css: css, html: html};
 }
 function supplierReceiptText(data) {
@@ -766,7 +766,7 @@ function supplierReceiptText(data) {
     });
     lines.push('সাবেক বাকি: ' + data.previous, 'মোট টাকা: ' + data.amount, 'অবশিষ্ট বকেয়া: ' + data.balance,
         'ধন্যবাদ, আবার আসবেন!', 'ইউজার: ' + data.user);
-    return lines.filter(Boolean).join('\\n');
+    return lines.filter(Boolean).join('\n');
 }
 function supplierReceiptPNG(receipt) {
     return new Promise(function (resolve, reject) {
@@ -817,7 +817,6 @@ function supplierReceiptPNG(receipt) {
         image.src = blobUrl;
     });
 }
-// On-page preview with PNG download and print actions.
 function supplierReceiptModal(receipt, autoPrint) {
     var old = document.getElementById('ame-receipt-modal');
     if (old) old.remove();
@@ -826,12 +825,16 @@ function supplierReceiptModal(receipt, autoPrint) {
     modal.className = 'no-print';
     modal.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:rgba(17,24,39,.75);display:flex;flex-direction:column;align-items:center;padding:10px;box-sizing:border-box';
     var bar = document.createElement('div');
-    bar.style.cssText = 'display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;justify-content:center';
+    bar.style.cssText = 'display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;justify-content:center';
     var frame = document.createElement('iframe');
     frame.title = 'রসিদ';
     frame.style.cssText = 'flex:1;width:100%;max-width:800px;min-height:0;border:0;background:#fff';
     var cachedPng = null;
-    var pngReady = false;
+    var pngPromise = supplierReceiptPNG(receipt).then(function (file) {
+        cachedPng = file;
+        return file;
+    });
+    pngPromise.catch(function (error) { console.error(error); });
 
     function printFrame() {
         try {
@@ -843,7 +846,7 @@ function supplierReceiptModal(receipt, autoPrint) {
         }
     }
     function downloadPNG() {
-        supplierReceiptPNG(receipt).then(function (file) {
+        pngPromise.then(function (file) {
             var url = URL.createObjectURL(file);
             var link = document.createElement('a');
             link.href = url;
@@ -861,13 +864,13 @@ function supplierReceiptModal(receipt, autoPrint) {
         var summary = receipt.summaryText || 'লেনদেনের রসিদ';
         try {
             if (navigator.share) {
-                if (pngReady && cachedPng && navigator.canShare && navigator.canShare({files: [cachedPng]})) {
+                if (cachedPng && navigator.canShare && navigator.canShare({files: [cachedPng]})) {
                     navigator.share({files: [cachedPng], title: 'লেনদেনের রসিদ', text: summary}).catch(function (error) {
-                        if (!error || error.name !== 'AbortError') console.error(error);
+                        if (!error || error.name !== 'AbortError') { console.error(error); window.prompt('রসিদের তথ্য কপি করুন:', summary); }
                     });
                 } else {
                     navigator.share({title: 'লেনদেনের রসিদ', text: summary}).catch(function (error) {
-                        if (!error || error.name !== 'AbortError') console.error(error);
+                        if (!error || error.name !== 'AbortError') { console.error(error); window.prompt('রসিদের তথ্য কপি করুন:', summary); }
                     });
                 }
                 return;
@@ -875,19 +878,23 @@ function supplierReceiptModal(receipt, autoPrint) {
         } catch (error) {
             console.error(error);
         }
-        alert('এই ব্রাউজারে সরাসরি শেয়ার সাপোর্ট নেই।');
+        window.prompt('রসিদের তথ্য কপি করুন:', summary);
     }
 
     [
-        ['ডাউনলোড (PNG)', downloadPNG],
         ['প্রিন্ট', printFrame],
+        ['পিডিএফ', printFrame],
+        ['ছবি', downloadPNG],
         ['শেয়ার', shareFromModal],
+        ['হোয়াটসঅ্যাপ', function () { window.open('https://wa.me/?text=' + encodeURIComponent(receipt.summaryText), '_blank', 'noopener,noreferrer'); }, true],
+        ['টেলিগ্রাম', function () { window.open('https://t.me/share/url?url=&text=' + encodeURIComponent(receipt.summaryText), '_blank', 'noopener,noreferrer'); }],
+        ['ইমো', shareFromModal],
         ['বন্ধ করুন', function () { modal.remove(); }]
     ].forEach(function (item) {
         var button = document.createElement('button');
         button.type = 'button';
         button.textContent = item[0];
-        button.style.cssText = 'background:#15803d;color:#fff;border:1px solid #fff;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer';
+        button.style.cssText = 'background:' + (item[2] ? '#16a34a' : '#164e63') + ';color:#fff;border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer';
         button.addEventListener('click', item[1]);
         bar.appendChild(button);
     });
@@ -899,39 +906,6 @@ function supplierReceiptModal(receipt, autoPrint) {
     modal.appendChild(bar);
     modal.appendChild(frame);
     document.body.appendChild(modal);
-
-    // Prepare the image before a later modal Share tap, preserving that tap's user gesture.
-    supplierReceiptPNG(receipt).then(function (file) {
-        cachedPng = file;
-        pngReady = true;
-    }).catch(function (error) {
-        console.error(error);
-    });
-}
-function supplierShareFallback(receipt) {
-    supplierReceiptModal(receipt, false);
-}
-// Pre-render on pointer down so the PNG is usually ready by the subsequent click,
-// while navigator.share itself is still called synchronously inside the click handler.
-if (!window.ameSupplierReceiptPrewarmBound) {
-    window.ameSupplierReceiptPrewarmBound = true;
-    document.addEventListener('pointerdown', function (event) {
-        var target = event.target;
-        var button = target && target.closest ? target.closest('.supplier-actions button[data-action="share"]') : null;
-        if (!button || window.ameSupplierReceiptPngCache) return;
-        try {
-            var wrapper = button.closest('.supplier-actions');
-            var data = JSON.parse(wrapper.getAttribute('data-receipt') || '{}');
-            var receipt = supplierReceipt(data);
-            supplierReceiptPNG(receipt).then(function (file) {
-                window.ameSupplierReceiptPngCache = file;
-            }).catch(function (error) {
-                console.error(error);
-            });
-        } catch (error) {
-            console.error(error);
-        }
-    }, true);
 }
 if (!window.ameSupplierReceiptBound) {
     window.ameSupplierReceiptBound = true;
@@ -957,22 +931,7 @@ if (!window.ameSupplierReceiptBound) {
 
             if (button.getAttribute('data-action') !== 'share') return;
 
-            // navigator.share must be invoked synchronously during this trusted click.
-            // Use a cached PNG if one has already been prepared; otherwise share the receipt summary.
-            var cached = window.ameSupplierReceiptPngCache || null;
-            if (navigator.share) {
-                if (cached && navigator.canShare && navigator.canShare({files: [cached]})) {
-                    navigator.share({files: [cached], title: 'লেনদেনের রসিদ', text: summaryText}).catch(function (error) {
-                        if (!error || error.name !== 'AbortError') console.error(error);
-                    });
-                } else {
-                    navigator.share({title: 'লেনদেনের রসিদ', text: summaryText}).catch(function (error) {
-                        if (!error || error.name !== 'AbortError') console.error(error);
-                    });
-                }
-                return;
-            }
-            supplierShareFallback(receipt);
+            supplierReceiptModal(receipt, false);
         } catch (err) {
             console.error(err);
         }

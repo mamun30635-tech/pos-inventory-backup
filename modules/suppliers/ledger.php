@@ -296,7 +296,6 @@ $ame_slip = [
     <a class="cdesk-btn" href="statement.php?<?php echo htmlspecialchars($stmt_qs, ENT_QUOTES, 'UTF-8'); ?>"><?php echo ame_pair('স্টেটমেন্ট', 'Statement'); ?></a>
   </nav>
 
-  <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>
   <div class="ame-slip-statement" id="ame-slip">
   <div class="wdr-shop-head" style="text-align:center;">
     <p style="margin:0;font-size:18px;font-weight:800;color:#111827;"><?php echo htmlspecialchars($shop, ENT_QUOTES, 'UTF-8'); ?></p>

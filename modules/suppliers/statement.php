@@ -41,6 +41,26 @@ body.ame-supplier-statement :is(.sst-page,.sst-pick) :is(.sst-bank-bar,thead th)
 body.ame-supplier-statement :is(.sst-page,.sst-pick) thead th { color:#fff !important; }
 body.ame-supplier-statement :is(.sst-page,.sst-pick) :is(.owe,.sst-plus,.debit .v,.closing:not(.ok):not(.zero) .v,.supplier-warning) { color:#b91c1c !important; }
 @media print { .supplier-actions { display:none !important; } }
+@media (max-width: 800px) {
+    html body.ame-supplier-statement #main-content .sst-page .sst-toolbar {
+        display:grid !important;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        justify-content:stretch;
+    }
+    html body.ame-supplier-statement #main-content .sst-page .sst-toolbar-actions {
+        display:contents !important;
+        margin-top:0 !important;
+    }
+    html body.ame-supplier-statement #main-content .sst-page .sst-toolbar > .sst-btn,
+    html body.ame-supplier-statement #main-content .sst-page .sst-toolbar-actions > .sst-btn {
+        box-sizing:border-box;
+        width:100%;
+        min-height:0;
+        justify-content:center;
+        padding:8px 10px;
+        text-align:center;
+    }
+}
 </style>
 CSS;
 $from = trim((string)($_GET['from'] ?? ''));
@@ -373,8 +393,6 @@ include '../../partials/header.php';
         <button type="submit">ফিল্টার</button>
         <a class="reset" href="statement.php?id=<?php echo $sup_id; ?>">সব সময়কাল</a>
     </form>
-
-    <?php include __DIR__ . '/../../partials/customer_slip_share.php'; ?>
 
     <div id="ame-slip" class="sst-paper">
         <div class="sst-bank-bar"></div>

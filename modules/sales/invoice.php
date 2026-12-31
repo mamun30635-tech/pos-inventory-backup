@@ -850,17 +850,7 @@ $tg_url = 'https://t.me/share/url?url=' . rawurlencode($ame_public_memo) . '&tex
             <p style="margin: 0 0 3px;"><?php echo ame_ui('পেমেন্ট মাধ্যম', 'Payment method'); ?>: <b><?php echo htmlspecialchars($sale['account_name'], ENT_QUOTES, 'UTF-8'); ?></b></p>
             <?php endif; ?>
             <?php
-            $ame_shop_qr_name = function_exists('shop_name') ? shop_name() : (string) ($shop['shop_name'] ?? '');
-            $ame_shop_qr_addr = function_exists('shop_address') ? (string) shop_address() : (string) ($shop['shop_address'] ?? '');
-            $ame_shop_qr_phone = function_exists('shop_phone') ? (string) shop_phone() : (string) ($shop['shop_phone'] ?? '');
-            $ame_shop_qr_parts = [];
-            foreach ([$ame_shop_qr_name, $ame_shop_qr_addr, $ame_shop_qr_phone] as $ame_shop_qr_part) {
-                $ame_shop_qr_part = trim((string) $ame_shop_qr_part);
-                if ($ame_shop_qr_part !== '') {
-                    $ame_shop_qr_parts[] = $ame_shop_qr_part;
-                }
-            }
-            $ame_shop_qr_text = $ame_shop_qr_parts !== [] ? implode("\n", $ame_shop_qr_parts) : $ame_shop_qr_name;
+            $ame_shop_qr_text = 'সময় ফুরিয়ে যাচ্ছে ক্রমান্বয়ে; প্রতিটি মুহূর্তকে ভালো কাজ ও সততায় কাজে লাগান। এই মেমো অরিজিনাল।';
             $ame_shop_qr_src = 'https://api.qrserver.com/v1/create-qr-code/?size=148x148&margin=1&ecc=M&color=0f172a&bgcolor=ffffff&data=' . rawurlencode($ame_shop_qr_text);
             $ame_shop_qr_h = static function ($value): string {
                 return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');

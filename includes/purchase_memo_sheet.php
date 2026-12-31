@@ -269,14 +269,7 @@ function ame_purchase_memo_render_sheet($db, array $memo): void
             <p style="margin:0 0 3px;">পেমেন্ট মাধ্যম: <b><?php echo $h($memo['account_name']); ?></b></p>
             <?php endif; ?>
             <?php
-            $ame_shop_qr_parts = [];
-            foreach ([$shop_name, $shop_addr, $shop_phone] as $ame_shop_qr_part) {
-                $ame_shop_qr_part = trim((string) $ame_shop_qr_part);
-                if ($ame_shop_qr_part !== '') {
-                    $ame_shop_qr_parts[] = $ame_shop_qr_part;
-                }
-            }
-            $ame_shop_qr_text = $ame_shop_qr_parts !== [] ? implode("\n", $ame_shop_qr_parts) : $shop_name;
+            $ame_shop_qr_text = 'সময় ফুরিয়ে যাচ্ছে ক্রমান্বয়ে; প্রতিটি মুহূর্তকে ভালো কাজ ও সততায় কাজে লাগান। এই মেমো অরিজিনাল।';
             $ame_shop_qr_src = 'https://api.qrserver.com/v1/create-qr-code/?size=148x148&margin=1&ecc=M&color=0f172a&bgcolor=ffffff&data=' . rawurlencode($ame_shop_qr_text);
             ?>
             <style>

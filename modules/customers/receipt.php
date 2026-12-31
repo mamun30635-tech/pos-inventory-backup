@@ -326,17 +326,7 @@ if (function_exists('ame_global_responsive_tier_script_echo')) {
         <p class="cpay-account-line">জমা অ্যাকাউন্ট: <b><?php echo htmlspecialchars($account_name, ENT_QUOTES, 'UTF-8'); ?></b></p>
         <?php endif; ?>
             <?php
-            $ame_shop_qr_name = (string) $shop_name;
-            $ame_shop_qr_addr = function_exists('shop_address') ? (string) shop_address() : (string) $shop_address;
-            $ame_shop_qr_phone = function_exists('shop_phone') ? (string) shop_phone() : (string) $shop_phone;
-            $ame_shop_qr_parts = [];
-            foreach ([$ame_shop_qr_name, $ame_shop_qr_addr, $ame_shop_qr_phone] as $ame_shop_qr_part) {
-                $ame_shop_qr_part = trim((string) $ame_shop_qr_part);
-                if ($ame_shop_qr_part !== '') {
-                    $ame_shop_qr_parts[] = $ame_shop_qr_part;
-                }
-            }
-            $ame_shop_qr_text = $ame_shop_qr_parts !== [] ? implode("\n", $ame_shop_qr_parts) : $ame_shop_qr_name;
+            $ame_shop_qr_text = 'সময় ফুরিয়ে যাচ্ছে ক্রমান্বয়ে; প্রতিটি মুহূর্তকে ভালো কাজ ও সততায় কাজে লাগান। এই মেমো অরিজিনাল।';
             $ame_shop_qr_src = 'https://api.qrserver.com/v1/create-qr-code/?size=148x148&margin=1&ecc=M&color=0f172a&bgcolor=ffffff&data=' . rawurlencode($ame_shop_qr_text);
             $ame_shop_qr_h = static function ($value): string {
                 return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');

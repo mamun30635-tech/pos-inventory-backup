@@ -484,17 +484,15 @@ function supplierReceipt(data) {
             return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c];
         });
     }
-    var css = 'body{margin:0;background:#fff;color:#111827;font-family:Arial,sans-serif;font-size:16px;font-weight:700}' +
-        '.receipt{box-sizing:border-box;width:100%;padding:24px;background:#fff;color:#111827;font-family:Arial,sans-serif;font-size:16px;font-weight:700}' +
-        '.head{text-align:center;padding-bottom:16px;border-bottom:2px dashed #15803d}' +
-        '.head h1{margin:0 0 8px;color:#15803d;font-size:30px;line-height:1.35;font-weight:800}.discount{margin:0 0 12px;color:#15803d;font-size:15px;line-height:1.5;font-weight:800}' +
-        '.shop{margin:5px 0;color:#111827;font-size:16px;font-weight:800}.badge{display:inline-block;margin-top:10px;padding:4px 18px;border-radius:999px;background:#15803d;color:#fff;font-weight:700}' +
-        '.info,.summary{margin-top:16px}.pair{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #e5e7eb;color:#111827;font-size:16px;font-weight:700}' +
-        '.pair span:first-child{font-weight:800}.pair span:last-child{text-align:right;font-weight:800;overflow-wrap:anywhere}' +
+    var css = 'body{margin:0;background:#fff;color:#111827;font-family:"Noto Sans Bengali","Noto Sans",SolaimanLipi,Arial,sans-serif;font-size:17px;font-weight:700;line-height:1.55}' +
+        '.receipt{box-sizing:border-box;width:540px;max-width:100%;margin:0 auto;padding:26px;background:#fff;color:#111827;font-family:"Noto Sans Bengali","Noto Sans",SolaimanLipi,Arial,sans-serif;font-size:17px;font-weight:700;line-height:1.55}' +
+        '.head{text-align:center;padding-bottom:18px}.head h1{margin:0 0 8px;color:#15803d;font-size:29px;line-height:1.4;font-weight:800}.discount{margin:0 0 12px;color:#166534;font-size:16px;line-height:1.55;font-weight:800}' +
+        '.shop{margin:5px 0;color:#111827;font-size:18px;line-height:1.5;font-weight:800}.badge{display:inline-block;margin-top:10px;padding:5px 20px;border-radius:999px;background:#166534;color:#fff;font-size:16px;font-weight:800}.divider{margin:0;border-top:2px dashed #1e3a8a}' +
+        '.info{box-sizing:border-box;margin-top:16px;padding:12px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px}.summary{margin-top:16px}.pair{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:10px 0;border-bottom:1px solid #e5e7eb;color:#111827;font-size:17px;font-weight:700;line-height:1.5}' +
+        '.pair:last-child{border-bottom:0}.pair span:first-child{flex:1;font-weight:800}.pair span:last-child{text-align:right;font-weight:800;overflow-wrap:anywhere}.summary .pair{padding:12px 0;font-size:21px;font-weight:800}.summary .previous,.summary .previous span:last-child,.summary .balance,.summary .balance span:last-child{color:#b91c1c}.summary .amount,.summary .amount span:last-child{color:#15803d}' +
         '.items,.work-table{width:100%;margin-top:16px;border-collapse:collapse;font-weight:700}.items th,.items td,.work-table th,.work-table td{padding:9px 6px;border-bottom:1px solid #e5e7eb;text-align:left;color:#111827;font-weight:700}' +
-        '.items thead,.work-table thead{background:#f9fafb;color:#111827;font-weight:800}.items th:nth-child(n+3),.items td:nth-child(n+3),.work-table th:last-child,.work-table td:last-child{text-align:right}' +
-        '.items td:last-child,.work-table td:last-child,.summary .pair span:last-child{color:#b91c1c;font-weight:800}' +
-        '.footer{text-align:center;margin-top:22px;padding-top:14px;border-top:1px dashed #e5e7eb}.thanks{color:#15803d;font-size:17px;font-weight:800}.footer-user{margin-top:6px;color:#111827;font-weight:800}';
+        '.items thead,.work-table thead{background:#f9fafb;color:#111827;font-weight:800}.items th:nth-child(n+3),.items td:nth-child(n+3),.work-table th:last-child,.work-table td:last-child{text-align:right}.items td:last-child,.work-table td:last-child{color:#15803d;font-weight:800}' +
+        '.footer{text-align:center;margin-top:20px;padding-top:14px;border-top:2px dashed #e2e8f0}.thanks{color:#15803d;font-size:20px;font-weight:800}.footer-user{margin-top:8px;color:#111827;font-size:17px;font-weight:800}';
     var itemLines = Array.isArray(data.items) ? data.items.filter(function (item) {
         var qty = item.quantity != null ? item.quantity : item.qty;
         var rate = item.rate != null ? item.rate : item.price;
@@ -521,15 +519,15 @@ function supplierReceipt(data) {
     var html = '<div class="receipt"><div class="head"><h1>&gt;সাইয়্যিদিল আ\'ইয়াদ শরীফ মোবারক হো<\/h1>' +
         '<p class="discount">প্রতি আরবি মাসের ১২ তারিখ মাগরিব থেকে ২৪ ঘণ্টা ১২% বিশেষ ডিসকাউন্ট সমস্ত পণ্য ও সেবার উপর<\/p>' +
         '<p class="shop">মা ইঞ্জিনিয়ারিং ওয়ার্কশপ এন্ড মামুন ট্রেডার্স<\/p><p class="shop">২ নং ব্রিজ রোড পাসপোর্ট অফিস সংলগ্ন<\/p><p class="shop">' + esc(phone) + '<\/p>' +
-        '<span class="badge">' + esc(data.type) + '<\/span><\/div>' +
-        '<div class="info"><div class="pair"><span>ইনভয়েস/মেমো<\/span><span>' + esc(data.reference) + '<\/span><\/div>' +
-        '<div class="pair"><span>তারিখ<\/span><span>' + esc(data.date) + '<\/span><\/div>' +
+        '<span class="badge">সাপ্লায়ার পেমেন্ট<\/span><\/div><div class="divider"><\/div>' +
+        '<div class="info"><div class="pair"><span>রসিদ নম্বর / ইনভয়েস<\/span><span>' + esc(data.reference) + '<\/span><\/div>' +
+        '<div class="pair"><span>তারিখ ও সময়<\/span><span>' + esc(data.date) + '<\/span><\/div>' +
         '<div class="pair"><span>ক্রেতা/সাপ্লায়ার<\/span><span>' + esc(data.party) + '<\/span><\/div>' +
         '<div class="pair"><span>মোবাইল<\/span><span>' + esc(data.mobile) + '<\/span><\/div><\/div>' +
         itemsTable + workTable +
-        '<div class="summary"><div class="pair"><span>সাবেক বাকি<\/span><span>' + esc(data.previous) + '<\/span><\/div>' +
-        '<div class="pair"><span>মোট টাকা<\/span><span>' + esc(data.amount) + '<\/span><\/div>' +
-        '<div class="pair"><span>দোকান পাবে / অবশিষ্ট বকেয়া<\/span><span>' + esc(data.balance) + '<\/span><\/div><\/div>' +
+        '<div class="summary"><div class="pair previous"><span>সাবেক বাকি<\/span><span>' + esc(data.previous) + '<\/span><\/div>' +
+        '<div class="pair amount"><span>জমা / মোট টাকা<\/span><span>' + esc(data.amount) + '<\/span><\/div>' +
+        '<div class="pair balance"><span>দোকান পাবে / অবশিষ্ট বকেয়া<\/span><span>' + esc(data.balance) + '<\/span><\/div><\/div>' +
         '<div class="footer"><div class="thanks">ধন্যবাদ, আবার আসবেন!<\/div><div class="footer-user">ইউজার: ' + esc(data.user) + '<\/div><\/div><\/div>';
     return {css: css, html: html};
 }
@@ -557,7 +555,45 @@ function supplierReceiptPNG(frame) {
         var card = doc && doc.querySelector('.receipt');
         if (!card || !window.html2canvas) throw new Error('রসিদ তৈরি করা যায়নি');
         return (doc.fonts ? doc.fonts.ready : Promise.resolve()).then(function () {
-            return window.html2canvas(card, {scale: 2, backgroundColor: '#ffffff', useCORS: true});
+            var root = doc.documentElement;
+            var body = doc.body;
+            var original = {
+                cardWidth: card.style.width,
+                cardMaxWidth: card.style.maxWidth,
+                rootWidth: root.style.width,
+                bodyWidth: body.style.width
+            };
+            card.style.width = '540px';
+            card.style.maxWidth = 'none';
+            root.style.width = '540px';
+            body.style.width = '540px';
+            function restoreCaptureWidth() {
+                card.style.width = original.cardWidth;
+                card.style.maxWidth = original.cardMaxWidth;
+                root.style.width = original.rootWidth;
+                body.style.width = original.bodyWidth;
+            }
+            var capture;
+            try {
+                capture = window.html2canvas(card, {
+                    scale: Math.max(3, window.devicePixelRatio || 2),
+                    backgroundColor: '#ffffff',
+                    useCORS: true,
+                    allowTaint: false,
+                    logging: false,
+                    windowWidth: 540
+                });
+            } catch (error) {
+                restoreCaptureWidth();
+                throw error;
+            }
+            return Promise.resolve(capture).then(function (canvas) {
+                restoreCaptureWidth();
+                return canvas;
+            }, function (error) {
+                restoreCaptureWidth();
+                throw error;
+            });
         });
     }).then(function (canvas) {
         return new Promise(function (resolve, reject) {

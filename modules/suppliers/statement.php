@@ -768,53 +768,28 @@ function supplierReceiptText(data) {
         'ধন্যবাদ, আবার আসবেন!', 'ইউজার: ' + data.user);
     return lines.filter(Boolean).join('\n');
 }
-function supplierReceiptPNG(receipt) {
-    return new Promise(function (resolve, reject) {
-        var host = document.createElement('div');
-        host.style.cssText = 'position:fixed;left:-10000px;top:0;width:760px;background:#fff;z-index:-1';
-        var style = document.createElement('style');
-        style.textContent = receipt.css;
-        host.appendChild(style);
-        var content = document.createElement('div');
-        content.innerHTML = receipt.html;
-        host.appendChild(content);
-        document.body.appendChild(host);
-        var width = Math.max(760, content.scrollWidth || 760);
-        var height = Math.max(500, content.scrollHeight || 500);
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="' + width + '" height="' + height + '">' +
-            '<foreignObject width="100%" height="100%"><xhtml:div xmlns:xhtml="http://www.w3.org/1999/xhtml" style="width:' + width + 'px;background:#fff">' +
-            '<xhtml:style>' + receipt.css + '<\/xhtml:style>' + receipt.html.replace(/<div/g, '<xhtml:div').replace(/<\/div>/g, '<\/xhtml:div>').replace(/<table/g, '<xhtml:table').replace(/<\/table>/g, '<\/xhtml:table>').replace(/<thead/g, '<xhtml:thead').replace(/<\/thead>/g, '<\/xhtml:thead>').replace(/<tbody/g, '<xhtml:tbody').replace(/<\/tbody>/g, '<\/xhtml:tbody>').replace(/<tr/g, '<xhtml:tr').replace(/<\/tr>/g, '<\/xhtml:tr>').replace(/<th/g, '<xhtml:th').replace(/<\/th>/g, '<\/xhtml:th>').replace(/<td/g, '<xhtml:td').replace(/<\/td>/g, '<\/xhtml:td').replace(/<h1/g, '<xhtml:h1').replace(/<\/h1>/g, '<\/xhtml:h1>').replace(/<p/g, '<xhtml:p').replace(/<\/p>/g, '<\/xhtml:p>').replace(/<span/g, '<xhtml:span').replace(/<\/span>/g, '<\/xhtml:span>') +
-            '<\/xhtml:div><\/foreignObject><\/svg>';
-        var blobUrl = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml;charset=utf-8'}));
-        var image = new Image();
-        image.onload = function () {
-            try {
-                var canvas = document.createElement('canvas');
-                canvas.width = width * 2;
-                canvas.height = height * 2;
-                var context = canvas.getContext('2d');
-                context.scale(2, 2);
-                context.fillStyle = '#fff';
-                context.fillRect(0, 0, width, height);
-                context.drawImage(image, 0, 0, width, height);
-                canvas.toBlob(function (png) {
-                    URL.revokeObjectURL(blobUrl);
-                    host.remove();
-                    if (!png) { reject(new Error('PNG তৈরি করা যায়নি')); return; }
-                    resolve(new File([png], 'receipt.png', {type: 'image/png'}));
-                }, 'image/png');
-            } catch (error) {
-                URL.revokeObjectURL(blobUrl);
-                host.remove();
-                reject(error);
-            }
-        };
-        image.onerror = function () {
-            URL.revokeObjectURL(blobUrl);
-            host.remove();
-            reject(new Error('রসিদ PNG করা যায়নি'));
-        };
-        image.src = blobUrl;
+function supplierReceiptPNG(frame) {
+    var load = window.html2canvas ? Promise.resolve() : new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+        script.onload = resolve;
+        script.onerror = function () { script.remove(); reject(new Error('html2canvas লোড করা যায়নি')); };
+        document.head.appendChild(script);
+    });
+    return load.then(function () {
+        var doc = frame.contentDocument;
+        var card = doc && doc.querySelector('.receipt');
+        if (!card || !window.html2canvas) throw new Error('রসিদ তৈরি করা যায়নি');
+        return (doc.fonts ? doc.fonts.ready : Promise.resolve()).then(function () {
+            return window.html2canvas(card, {scale: 2, backgroundColor: '#ffffff', useCORS: true});
+        });
+    }).then(function (canvas) {
+        return new Promise(function (resolve, reject) {
+            canvas.toBlob(function (png) {
+                if (!png) { reject(new Error('PNG তৈরি করা যায়নি')); return; }
+                resolve(new File([png], 'receipt.png', {type: 'image/png'}));
+            }, 'image/png');
+        });
     });
 }
 function supplierReceiptModal(receipt, autoPrint) {
@@ -829,12 +804,29 @@ function supplierReceiptModal(receipt, autoPrint) {
     var frame = document.createElement('iframe');
     frame.title = 'রসিদ';
     frame.style.cssText = 'flex:1;width:100%;max-width:800px;min-height:0;border:0;background:#fff';
+    var status = document.createElement('div');
+    status.setAttribute('role', 'status');
+    status.style.cssText = 'color:#fff;text-align:center;margin-bottom:8px';
     var cachedPng = null;
-    var pngPromise = supplierReceiptPNG(receipt).then(function (file) {
-        cachedPng = file;
-        return file;
-    });
-    pngPromise.catch(function (error) { console.error(error); });
+    var preparing = false;
+    var imageButtons = [];
+
+    function preparePNG() {
+        if (preparing) return;
+        preparing = true;
+        status.textContent = 'রসিদের ছবি তৈরি হচ্ছে...';
+        imageButtons.forEach(function (button) { button.disabled = true; });
+        supplierReceiptPNG(frame).then(function (file) {
+            cachedPng = file;
+            status.textContent = 'ছবি প্রস্তুত। শেয়ার বা হোয়াটসঅ্যাপ চাপুন।';
+        }).catch(function (error) {
+            console.error(error);
+            status.textContent = 'রসিদের ছবি তৈরি করা যায়নি। আবার চেষ্টা করতে ছবি বা শেয়ার চাপুন।';
+        }).then(function () {
+            preparing = false;
+            imageButtons.forEach(function (button) { button.disabled = false; });
+        });
+    }
 
     function printFrame() {
         try {
@@ -846,8 +838,9 @@ function supplierReceiptModal(receipt, autoPrint) {
         }
     }
     function downloadPNG() {
-        pngPromise.then(function (file) {
-            var url = URL.createObjectURL(file);
+        if (!cachedPng) { preparePNG(); return; }
+        try {
+            var url = URL.createObjectURL(cachedPng);
             var link = document.createElement('a');
             link.href = url;
             link.download = 'receipt.png';
@@ -855,30 +848,33 @@ function supplierReceiptModal(receipt, autoPrint) {
             link.click();
             link.remove();
             window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-        }).catch(function (error) {
+            return true;
+        } catch (error) {
             console.error(error);
-            alert('PNG ডাউনলোড করা যায়নি। প্রিন্ট অপশন ব্যবহার করুন।');
-        });
+            status.textContent = 'PNG ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।';
+            return false;
+        }
     }
     function shareFromModal() {
-        var summary = receipt.summaryText || 'লেনদেনের রসিদ';
+        if (!cachedPng) { preparePNG(); return; }
         try {
-            if (navigator.share) {
-                if (cachedPng && navigator.canShare && navigator.canShare({files: [cachedPng]})) {
-                    navigator.share({files: [cachedPng], title: 'লেনদেনের রসিদ', text: summary}).catch(function (error) {
-                        if (!error || error.name !== 'AbortError') { console.error(error); window.prompt('রসিদের তথ্য কপি করুন:', summary); }
-                    });
-                } else {
-                    navigator.share({title: 'লেনদেনের রসিদ', text: summary}).catch(function (error) {
-                        if (!error || error.name !== 'AbortError') { console.error(error); window.prompt('রসিদের তথ্য কপি করুন:', summary); }
-                    });
-                }
+            if (navigator.share && navigator.canShare && navigator.canShare({files: [cachedPng]})) {
+                navigator.share({files: [cachedPng], title: 'রসিদ'}).catch(function (error) {
+                    if (!error || error.name !== 'AbortError') {
+                        console.error(error);
+                        status.textContent = 'ছবি শেয়ার করা যায়নি। আবার চেষ্টা করুন।';
+                    }
+                });
                 return;
             }
         } catch (error) {
             console.error(error);
+            status.textContent = 'ছবি শেয়ার করা যায়নি। আবার চেষ্টা করুন।';
+            return;
         }
-        window.prompt('রসিদের তথ্য কপি করুন:', summary);
+        if (downloadPNG()) {
+            status.textContent = 'এই ব্রাউজারে ছবি শেয়ার সমর্থিত নয়। PNG ডাউনলোড শুরু হয়েছে; WhatsApp-এ ছবিটি সংযুক্ত করুন।';
+        }
     }
 
     [
@@ -886,7 +882,7 @@ function supplierReceiptModal(receipt, autoPrint) {
         ['পিডিএফ', printFrame],
         ['ছবি', downloadPNG],
         ['শেয়ার', shareFromModal],
-        ['হোয়াটসঅ্যাপ', function () { window.open('https://wa.me/?text=' + encodeURIComponent(receipt.summaryText), '_blank', 'noopener,noreferrer'); }, true],
+        ['হোয়াটসঅ্যাপ', shareFromModal, true],
         ['টেলিগ্রাম', function () { window.open('https://t.me/share/url?url=&text=' + encodeURIComponent(receipt.summaryText), '_blank', 'noopener,noreferrer'); }],
         ['ইমো', shareFromModal],
         ['বন্ধ করুন', function () { modal.remove(); }]
@@ -896,14 +892,20 @@ function supplierReceiptModal(receipt, autoPrint) {
         button.textContent = item[0];
         button.style.cssText = 'background:' + (item[2] ? '#16a34a' : '#164e63') + ';color:#fff;border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer';
         button.addEventListener('click', item[1]);
+        if (item[1] === shareFromModal || item[1] === downloadPNG) {
+            button.disabled = true;
+            imageButtons.push(button);
+        }
         bar.appendChild(button);
     });
 
     frame.onload = function () {
         if (autoPrint) window.setTimeout(printFrame, 200);
+        preparePNG();
     };
     frame.srcdoc = '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>রসিদ</title><style>' + receipt.css + '<\/style><\/head><body>' + receipt.html + '<\/body><\/html>';
     modal.appendChild(bar);
+    modal.appendChild(status);
     modal.appendChild(frame);
     document.body.appendChild(modal);
 }

@@ -12,6 +12,10 @@ $sup_id = (int)($_GET['id'] ?? 0);
 $ame_body_class = 'ame-supplier-statement';
 $supplier_theme = <<<'CSS'
 <style>
+@media screen {
+    html body.ame-supplier-statement #main-content#main-content { width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; padding-left:0 !important; padding-right:0 !important; box-sizing:border-box; }
+    html body.ame-supplier-statement #main-content :is(.sst-page,.sst-pick) { width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; padding:16px !important; box-sizing:border-box; }
+}
 :is(.sst-page,.sst-pick) { color:#111827; }
 :is(.sst-page,.sst-pick) :is(.card,.sst-paper,.sst-box,.sst-kpi,.sst-filter,.sst-total-hero,.sst-table-wrap,.sst-formula,input,.sst-return-report) { background:#f0fdf4 !important; border-color:#15803d !important; color:#111827 !important; }
 :is(.sst-page,.sst-pick) :is(h1,h2,h3,p,label,small,th,td,.lbl,.sub,.v,.sst-minus,.advance,.zero) { color:#111827 !important; border-color:#15803d; }
@@ -798,9 +802,9 @@ function supplierReceiptModal(receipt, autoPrint) {
     var modal = document.createElement('div');
     modal.id = 'ame-receipt-modal';
     modal.className = 'no-print';
-    modal.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:rgba(17,24,39,.75);display:flex;flex-direction:column;align-items:center;padding:10px;box-sizing:border-box';
+    modal.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:rgba(17,24,39,.75);display:flex;flex-direction:column;align-items:center;padding:0 0 10px;box-sizing:border-box';
     var bar = document.createElement('div');
-    bar.style.cssText = 'display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;justify-content:center';
+    bar.style.cssText = 'position:relative;z-index:1;width:100%;box-sizing:border-box;background:#ffffff;border-bottom:1px solid #e5e7eb;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;gap:6px;padding:10px;margin-bottom:8px;flex-wrap:wrap;justify-content:center';
     var frame = document.createElement('iframe');
     frame.title = 'রসিদ';
     frame.style.cssText = 'flex:1;width:100%;max-width:800px;min-height:0;border:0;background:#fff';

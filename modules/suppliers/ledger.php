@@ -41,6 +41,17 @@ body.ame-supplier-ledger .cdesk-wrap :is(.cdesk-btn,button,a[role="button"],a[do
     background:#15803d !important; background-image:none !important; border-color:#0f5132 !important; color:#fff !important;
 }
 body.ame-supplier-ledger .cdesk-wrap :is(.cdesk-btn,button,a[role="button"],a[download],a[class*="btn"],a[class*="share"],a[class*="download"]) * { color:#fff !important; }
+body.ame-supplier-ledger .cdesk-wrap .cdesk-toolbar .cdesk-btn {
+    background:#15803d !important; background-image:none !important; border:1px solid #15803d !important; color:#fff !important;
+}
+body.ame-supplier-ledger .cdesk-wrap .cdesk-toolbar .cdesk-btn:hover,
+body.ame-supplier-ledger .cdesk-wrap .cdesk-toolbar .cdesk-btn:focus-visible {
+    background:#166534 !important; border-color:#166534 !important; color:#fff !important;
+}
+body.ame-supplier-ledger .cdesk-wrap .cdesk-toolbar .cdesk-btn[aria-current="page"] {
+    background:#166534 !important; border:2px solid #86efac !important; color:#fff !important;
+    box-shadow:0 0 0 1px #166534;
+}
 body.ame-supplier-ledger .cdesk-wrap :is(h1,h2,h3,h4,h5,h6,label,.cdesk-kicker) { color:#111827 !important; }
 body.ame-supplier-ledger .cdesk-wrap :is(h1,h2,h3,h4,h5,h6,label,.cdesk-kicker) :is(strong,em) { color:#111827 !important; }
 body.ame-supplier-ledger .cdesk-wrap thead th { background:#15803d !important; background-image:none !important; border-color:#0f5132 !important; color:#fff !important; }

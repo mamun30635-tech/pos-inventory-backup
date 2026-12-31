@@ -23,7 +23,14 @@ $supplier_theme = <<<'CSS'
 <style>
 @media screen {
     html body.ame-supplier-ledger #main-content#main-content { width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; padding-left:0 !important; padding-right:0 !important; box-sizing:border-box; }
-    html body.ame-supplier-ledger #main-content .cdesk-wrap { width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; padding:16px !important; box-sizing:border-box; }
+    html body.ame-supplier-ledger #main-content#main-content > .cdesk-wrap { width:100% !important; max-width:none !important; margin:0 !important; padding:8px !important; box-sizing:border-box; }
+    html body.ame-supplier-ledger #main-content#main-content .cdesk-wrap > :is(.cdesk-card,.cdesk-toolbar,#ame-slip),
+    html body.ame-supplier-ledger #main-content#main-content #ame-slip .cdesk-table-wrap {
+        width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; box-sizing:border-box;
+    }
+    html body.ame-supplier-ledger #main-content#main-content #ame-slip .cdesk-table-wrap {
+        height:auto !important; max-height:none !important; overflow-x:auto !important; overflow-y:visible !important;
+    }
 }
 .cdesk-wrap { color:#111827; }
 .cdesk-wrap :is(.cdesk-card,.cdesk-mast,.cdesk-stats article,.cdesk-table-wrap,.cdesk-formula,.cdesk-search,.cdesk-field input) { background:#f0fdf4 !important; border-color:#15803d !important; color:#111827 !important; }
@@ -41,16 +48,17 @@ body.ame-supplier-ledger .cdesk-wrap :is(.cdesk-btn,button,a[role="button"],a[do
     background:#15803d !important; background-image:none !important; border-color:#0f5132 !important; color:#fff !important;
 }
 body.ame-supplier-ledger .cdesk-wrap :is(.cdesk-btn,button,a[role="button"],a[download],a[class*="btn"],a[class*="share"],a[class*="download"]) * { color:#fff !important; }
-body.ame-supplier-ledger .cdesk-wrap .cdesk-toolbar .cdesk-btn {
-    background:#15803d !important; background-image:none !important; border:1px solid #15803d !important; color:#fff !important;
+html body.ame-supplier-ledger #main-content#main-content .cdesk-wrap nav.cdesk-toolbar a.cdesk-btn {
+    background:#15803d !important; background-image:none !important; border:1px solid #15803d !important; color:#fff !important; -webkit-text-fill-color:#fff !important;
 }
-body.ame-supplier-ledger .cdesk-wrap .cdesk-toolbar .cdesk-btn:hover,
-body.ame-supplier-ledger .cdesk-wrap .cdesk-toolbar .cdesk-btn:focus-visible {
+html body.ame-supplier-ledger #main-content#main-content .cdesk-wrap nav.cdesk-toolbar a.cdesk-btn:hover,
+html body.ame-supplier-ledger #main-content#main-content .cdesk-wrap nav.cdesk-toolbar a.cdesk-btn:focus-visible {
     background:#166534 !important; border-color:#166534 !important; color:#fff !important;
 }
-body.ame-supplier-ledger .cdesk-wrap .cdesk-toolbar .cdesk-btn[aria-current="page"] {
-    background:#166534 !important; border:2px solid #86efac !important; color:#fff !important;
-    box-shadow:0 0 0 1px #166534;
+html body.ame-supplier-ledger #main-content#main-content .cdesk-wrap nav.cdesk-toolbar a.cdesk-btn:active,
+html body.ame-supplier-ledger #main-content#main-content .cdesk-wrap nav.cdesk-toolbar a.cdesk-btn[aria-current="page"] {
+    background:#14532d !important; border-color:#052e16 !important; color:#fff !important;
+    box-shadow:0 0 0 2px #86efac !important;
 }
 body.ame-supplier-ledger .cdesk-wrap :is(h1,h2,h3,h4,h5,h6,label,.cdesk-kicker) { color:#111827 !important; }
 body.ame-supplier-ledger .cdesk-wrap :is(h1,h2,h3,h4,h5,h6,label,.cdesk-kicker) :is(strong,em) { color:#111827 !important; }

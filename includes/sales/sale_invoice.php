@@ -968,6 +968,8 @@ function ame_invoice_load($db, $sale_id)
     }
     $sale = ame_sale_balance_apply($db, $sale);
     $book = $sale['balance_book'];
+    $book['customer_id'] = (int)($sale['customer_id'] ?? 0);
+    $book['registered_customer'] = $registered;
 
     return [
         'sale' => $sale,

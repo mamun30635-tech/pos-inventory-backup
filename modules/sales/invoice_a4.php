@@ -191,6 +191,8 @@ $items = $items_stmt->get_result();
                 $sale['customer_balance_after'] ?? null,
                 $sale['due_adjustment_amount'] ?? 0
             );
+            $a4_book['customer_id'] = (int)($sale['customer_id'] ?? 0);
+            $a4_book['registered_customer'] = $a4_book['customer_id'] > 0;
             ?>
             <tr><td>মোট বিক্রয়:</td><td style="text-align:right;"><?php echo number_format($a4_bill, 2); ?> ৳</td></tr>
             <?php if ((float)($sale['exchange_amount'] ?? 0) > 0.009): ?>
@@ -216,10 +218,8 @@ $items = $items_stmt->get_result();
             <?php endif; ?>
             <?php if ($a4_prev < -0.009): ?>
             <tr><td style="color:#166534; font-weight:600;"><?php echo htmlspecialchars(function_exists('ame_sale_memo_prev_label') ? ame_sale_memo_prev_label($a4_prev) : 'সাবেক পাবে', ENT_QUOTES, 'UTF-8'); ?>:</td><td style="text-align:right; color:#166534; font-weight:700;"><?php echo number_format(abs($a4_prev), 2); ?> ৳</td></tr>
-            <?php elseif ($a4_prev > 0.009): ?>
+            <?php elseif (function_exists('ame_memo_show_previous_due_row') ? ame_memo_show_previous_due_row($a4_book) : ($a4_prev > 0.009 && (int)($sale['customer_id'] ?? 0) > 0)): ?>
             <tr><td><?php echo htmlspecialchars(function_exists('ame_sale_memo_prev_label') ? ame_sale_memo_prev_label($a4_prev) : 'সাবেক বকেয়া (+)', ENT_QUOTES, 'UTF-8'); ?>:</td><td style="text-align:right;"><?php echo number_format($a4_prev, 2); ?> ৳</td></tr>
-            <?php else: ?>
-            <tr><td>সাবেক বকেয়া:</td><td style="text-align:right;">0.00 ৳</td></tr>
             <?php endif; ?>
             <tr><td>বর্তমান বিল (+):</td><td style="text-align:right;"><?php echo number_format($a4_cur, 2); ?> ৳</td></tr>
             <?php if ($a4_extra > 0.009): ?>

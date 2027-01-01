@@ -62,13 +62,30 @@ if (function_exists('ensure_hrm_schema')) {
     ensure_hrm_schema($db);
 }
 
+$normalizeDesc = static function (string $text): string {
+    $text = trim($text);
+    $collapsed = preg_replace('/\s+/u', ' ', $text);
+    if (is_string($collapsed)) {
+        $text = $collapsed;
+    }
+    if (function_exists('mb_strtolower')) {
+        return mb_strtolower($text, 'UTF-8');
+    }
+    return strtolower($text);
+};
+
 $engineerId = (int)($_POST['engineer_id'] ?? 0);
 $description = trim((string)($_POST['description'] ?? ''));
+$collapsed = preg_replace('/\s+/u', ' ', $description);
+if (is_string($collapsed)) {
+    $description = $collapsed;
+}
 if (function_exists('mb_substr')) {
     $description = mb_substr($description, 0, 255);
 } else {
     $description = substr($description, 0, 255);
 }
+$descKey = $normalizeDesc($description);
 
 if ($engineerId <= 0 || $description === '') {
     $out([
@@ -103,25 +120,35 @@ if (!$row) {
 }
 $employeeId = (int)($row['employee_id'] ?? 0);
 
-$dup = $db->prepare('SELECT id FROM employee_work_descriptions WHERE engineer_id = ? AND description = ? LIMIT 1');
+$exists = false;
+$existingText = $description;
+$dup = $db->prepare('SELECT id, description FROM employee_work_descriptions WHERE engineer_id = ?');
 if ($dup) {
-    $dup->bind_param('is', $engineerId, $description);
+    $dup->bind_param('i', $engineerId);
     $dup->execute();
     $dupRes = $dup->get_result();
-    $exists = $dupRes && $dupRes->num_rows > 0;
-    $dup->close();
-    if ($exists) {
-        $out([
-            'ok' => true,
-            'status' => 'ok',
-            'duplicate' => true,
-            'engineer_id' => $engineerId,
-            'description' => $description,
-            'message' => $english
-                ? 'This engineer already has that description.'
-                : 'এই ইঞ্জিনিয়ারের এই বিবরণ আগেই আছে।',
-        ]);
+    if ($dupRes) {
+        while ($dupRow = $dupRes->fetch_assoc()) {
+            if ($normalizeDesc((string)($dupRow['description'] ?? '')) === $descKey) {
+                $exists = true;
+                $existingText = trim((string)($dupRow['description'] ?? $description));
+                break;
+            }
+        }
     }
+    $dup->close();
+}
+if ($exists) {
+    $out([
+        'ok' => true,
+        'status' => 'ok',
+        'duplicate' => true,
+        'engineer_id' => $engineerId,
+        'description' => $existingText,
+        'message' => $english
+            ? 'This engineer already has that description.'
+            : 'এই ইঞ্জিনিয়ারের এই বিবরণ আগেই আছে।',
+    ]);
 }
 
 $ins = $db->prepare('INSERT INTO employee_work_descriptions (engineer_id, employee_id, description) VALUES (?, ?, ?)');

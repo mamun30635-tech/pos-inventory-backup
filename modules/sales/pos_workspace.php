@@ -2093,7 +2093,10 @@ function ameAddCustomItem() {
         var query = row.querySelector('.ame-svc-eng-q');
         var type = row.querySelector('.ame-svc-type');
         var engId = Number((hidden && hidden.value) || resolvedEngineerId(row) || 0);
-        var desc = type ? String(type.value || '').trim() : '';
+        function normDesc(text) {
+            return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        }
+        var desc = type ? String(type.value || '').replace(/\s+/g, ' ').trim() : '';
         if (engId <= 0) {
             if (query) {
                 query.focus();
@@ -2110,7 +2113,7 @@ function ameAddCustomItem() {
         }
         var already = workDescriptions.some(function (item) {
             return Number(item.engineer_id) === engId
-                && String(item.description || '').trim().toLowerCase() === desc.toLowerCase();
+                && normDesc(item.description) === normDesc(desc);
         });
         if (already) {
             showWorkPresets(row);
@@ -2147,10 +2150,10 @@ function ameAddCustomItem() {
                 showServiceNotice('warn', incompleteTitle, (data && data.message) || incompleteMsg, '');
                 return false;
             }
-            var saved = String((data.description || desc)).trim();
+            var saved = String((data.description || desc)).replace(/\s+/g, ' ').trim();
             var exists = workDescriptions.some(function (item) {
                 return Number(item.engineer_id) === engId
-                    && String(item.description || '').trim().toLowerCase() === saved.toLowerCase();
+                    && normDesc(item.description) === normDesc(saved);
             });
             if (!exists) {
                 workDescriptions.push({

@@ -360,6 +360,13 @@ display:block!important;font-size:18px!important;line-height:1!important;color:#
 transform:rotate(0deg);transition:transform .2s ease}
 html body .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icons-toggle-arrow{
 transform:rotate(180deg)}
+html body .master-header-fixed .hdr-brand-clock,
+html body.ame-pos-terminal-page .master-header-fixed .hdr-brand-clock{
+display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;flex:0 0 auto!important}
+html body .master-header-fixed .hdr-clock,
+html body.ame-pos-terminal-page .master-header-fixed .hdr-clock,
+html body.ame-pos-terminal-page .master-header-fixed .hdr-brand-clock .hdr-clock{
+display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;width:auto!important;height:auto!important;overflow:visible!important}
 </style>
 <header class="master-header-fixed ame-hdr-icons-shut" data-vd="header">
     <div class="hdr-icon-dock">

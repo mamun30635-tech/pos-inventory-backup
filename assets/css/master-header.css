@@ -64,6 +64,12 @@
 .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icons-toggle-arrow {
     transform: rotate(180deg);
 }
+.master-header-fixed .hdr-brand-clock,
+.master-header-fixed .hdr-clock {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
 .hdr-btn-group {
     display: flex !important;
     align-items: center !important;

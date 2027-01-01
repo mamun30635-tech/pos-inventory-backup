@@ -290,8 +290,17 @@ html body.ame-pos-terminal-page:not(.ame-purchase-desk):not(.ame-purchase-termin
     object-fit: contain !important;
     background: transparent !important;
 }
+html body.ame-pos-terminal-page:not(.ame-purchase-desk):not(.ame-purchase-terminal-page) .master-header-fixed .hdr-brand-clock,
 html body.ame-pos-terminal-page:not(.ame-purchase-desk):not(.ame-purchase-terminal-page) .master-header-fixed .hdr-clock {
-    display: none !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
 }
 html body.ame-pos-terminal-page:has(#ameRunDock):not(:has(#ameTickerBar)) #main-content {
     padding-top: var(--ame-header-h, 48px) !important;
@@ -550,4 +559,42 @@ html body .master-header-fixed .hdr-icons-toggle-arrow {
 }
 html body .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icons-toggle-arrow {
     transform: rotate(180deg);
+}
+
+/* Live date/clock stays visible on every page, including POS with icons collapsed. */
+html body .master-header-fixed .hdr-brand-clock,
+html body.ame-pos-terminal-page .master-header-fixed .hdr-brand-clock,
+html body.ame-pos-terminal-page:not(.ame-purchase-desk):not(.ame-purchase-terminal-page) .master-header-fixed .hdr-brand-clock {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+}
+html body .master-header-fixed .hdr-clock,
+html body.ame-pos-terminal-page .master-header-fixed .hdr-clock,
+html body.ame-pos-terminal-page:not(.ame-purchase-desk):not(.ame-purchase-terminal-page) .master-header-fixed .hdr-clock,
+html body.ame-pos-terminal-page:not(.ame-purchase-desk):not(.ame-purchase-terminal-page) .master-header-fixed .hdr-brand-clock .hdr-clock {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+}
+html body .master-header-fixed #hdr-live-clock,
+html body .master-header-fixed #hdr-clock-date,
+html body .master-header-fixed #hdr-clock-time {
+    visibility: visible !important;
+    opacity: 1 !important;
 }

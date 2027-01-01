@@ -116,7 +116,7 @@ html body #ame-ret-bar, html body .ame-ret-bar, html body .sr-mod, html body .sr
             <p>কাস্টমার ঐচ্ছিক। খালি রাখলে <strong>রিটেইল কাস্টমার</strong> হিসেবে সংরক্ষণ হবে।</p>
         </div>
 
-        <form action="actions/save_unified_return.php" method="post" id="unifiedReturnForm" data-ame-allow-resubmit="1">
+        <form action="/modules/returns/v2/actions/save_unified_return.php" method="post" id="unifiedReturnForm" data-ame-allow-resubmit="1">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <input type="hidden" name="customer_id" id="urCustomerId" value="">
             <input type="hidden" name="customer_name" id="urCustomerName" value="রিটেইল কাস্টমার">

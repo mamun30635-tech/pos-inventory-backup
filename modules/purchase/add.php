@@ -812,7 +812,7 @@ $ame_pos_title_can_edit = function_exists('ame_can_edit_pos_title') && ame_can_e
 ?>
 <?php
 require_once __DIR__ . '/../../includes/purchase_price_ui.php';
-$ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1089') . '-pui-grid';
+$ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1089') . '-pui-meta';
 ?>
 <link rel="stylesheet" href="/assets/css/purchase-classic.css?v=<?php echo htmlspecialchars((string) $ame_pc_asset_ver, ENT_QUOTES, 'UTF-8'); ?>">
 <?php ame_purchase_price_assets(true); ?>
@@ -1055,11 +1055,23 @@ $ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1
             </header>
 
             <section class="er-card er-meta">
-                <div class="er-meta-grid">
+                <div class="er-meta-top">
                     <div class="er-field">
                         <label for="purchaseDateInput"><?php echo $escape($words['purchase_date']); ?> <span class="req">*</span></label>
                         <input type="date" id="purchaseDateInput" class="pb-input" value="<?php echo date('Y-m-d'); ?>" max="<?php echo date('Y-m-d'); ?>">
                     </div>
+                    <div class="er-field">
+                        <label for="memoInput"><?php echo $escape($pbt('চালান নং', 'Challan no.')); ?></label>
+                        <div class="er-inline-3">
+                            <input type="text" id="memoInput" class="pb-input" maxlength="50" autocomplete="off">
+                            <button type="button" class="er-ico-btn" id="pbMemoSuggest" title="<?php echo $escape($pbt('নতুন নম্বর', 'Suggest number')); ?>">↻</button>
+                        </div>
+                    </div>
+                    <div class="er-field er-meta-action">
+                        <button type="button" class="er-new-challan" id="pbNewChallan">📄 <?php echo $escape($pbt('নতুন চালান', 'New challan')); ?></button>
+                    </div>
+                </div>
+                <div class="er-meta-party">
                     <div class="er-field">
                         <label for="supplierSearch"><?php echo $escape($pbt('সাপ্লায়ার নির্বাচন', 'Supplier')); ?> <span class="req">*</span></label>
                         <div class="er-inline">
@@ -1071,20 +1083,12 @@ $ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1
                         </div>
                     </div>
                     <div class="er-field">
-                        <label for="memoInput"><?php echo $escape($pbt('চালান নং', 'Challan no.')); ?></label>
-                        <div class="er-inline-3">
-                            <input type="text" id="memoInput" class="pb-input" maxlength="50" autocomplete="off">
-                            <button type="button" class="er-ico-btn" id="pbMemoSuggest" title="<?php echo $escape($pbt('নতুন নম্বর', 'Suggest number')); ?>">↻</button>
-                        </div>
-                    </div>
-                    <div class="er-field">
                         <label><?php echo $escape($pbt('পক্ষ', 'Party')); ?></label>
                         <div class="pb-radios" role="radiogroup">
                             <label><input type="radio" name="pb_party" value="supplier" checked> <?php echo $escape($pbt('সরবরাহকারী', 'Supplier')); ?></label>
                             <label><input type="radio" name="pb_party" value="customer"> <?php echo $escape($pbt('ক্রেতা', 'Customer')); ?></label>
                         </div>
                     </div>
-                    <button type="button" class="er-new-challan" id="pbNewChallan">📄 <?php echo $escape($pbt('নতুন চালান', 'New challan')); ?></button>
                 </div>
                 <p id="amePcMemoHint" class="ame-pc-memo-hint" hidden></p>
                 <div class="pc-supplier-info" id="supplierInfo">

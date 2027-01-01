@@ -812,7 +812,7 @@ $ame_pos_title_can_edit = function_exists('ame_can_edit_pos_title') && ame_can_e
 ?>
 <?php
 require_once __DIR__ . '/../../includes/purchase_price_ui.php';
-$ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1089') . '-pui-acc';
+$ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1089') . '-pui-grid';
 ?>
 <link rel="stylesheet" href="/assets/css/purchase-classic.css?v=<?php echo htmlspecialchars((string) $ame_pc_asset_ver, ENT_QUOTES, 'UTF-8'); ?>">
 <?php ame_purchase_price_assets(true); ?>
@@ -1104,61 +1104,63 @@ $ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1
                     <input type="search" id="productSearch" class="pb-input" autocomplete="off" placeholder="<?php echo $escape($pbt('পণ্যের নাম / কোড / বারকোড লিখুন...', 'Product name / code / barcode')); ?>">
                     <div class="pc-results" id="productResults"></div>
                 </div>
-                <div class="er-entry-grid">
+                <div class="er-entry-stack">
                     <div class="er-field">
                         <label><?php echo $escape($pbt('পণ্যের নাম', 'Product name')); ?> <span class="req">*</span></label>
                         <input type="text" id="pbNameShow" class="pb-input" readonly placeholder="<?php echo $escape($pbt('পণ্যের নাম লিখুন', 'Product name')); ?>">
                     </div>
-                    <div class="er-field">
-                        <label><?php echo $escape($pbt('কোড', 'Code')); ?></label>
-                        <input type="text" id="pbSku" class="pb-input" readonly>
-                    </div>
-                    <div class="er-field">
-                        <label><?php echo $escape($pbt('ইউনিট', 'Unit')); ?></label>
-                        <input type="text" id="pbUnitShow" class="pb-input" value="<?php echo $escape($pbt('পিস', 'Pcs')); ?>" readonly>
+                    <div class="er-pair-grid">
+                        <div class="er-field">
+                            <label><?php echo $escape($pbt('কোড', 'Code')); ?></label>
+                            <input type="text" id="pbSku" class="pb-input" readonly>
+                        </div>
+                        <div class="er-field">
+                            <label><?php echo $escape($pbt('ইউনিট', 'Unit')); ?></label>
+                            <input type="text" id="pbUnitShow" class="pb-input" value="<?php echo $escape($pbt('পিস', 'Pcs')); ?>" readonly>
+                        </div>
                     </div>
                     <div class="er-field">
                         <label for="pbQty"><?php echo $escape($pbt('পরিমাণ', 'Quantity')); ?> <span class="req">*</span></label>
                         <input type="number" id="pbQty" class="pb-input" step="0.01" min="0" inputmode="decimal" value="1" placeholder="1">
                     </div>
-                </div>
-                <div class="er-rate-grid">
-                    <div class="er-rate er-rate-buy">
-                        <label for="pbBuy"><?php echo $escape($pbt('ক্রয় রেট (৳)', 'Buy rate')); ?> <span class="req">*</span></label>
-                        <input type="number" id="pbBuy" class="pb-input ame-pur-price-in" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
-                    </div>
-                    <div class="er-rate er-rate-ws">
-                        <label for="pbWholesale"><?php echo $escape($pbt('পাইকারি রেট (৳)', 'Wholesale rate')); ?></label>
-                        <div class="pb-pair">
-                            <input type="number" id="pbWholesale" class="pb-input ame-pur-price-in" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
-                            <select id="pbWholesaleMode" class="pb-input pb-mode"><option value="tk">৳</option><option value="pct">%</option></select>
+                    <div class="er-rate-grid">
+                        <div class="er-rate er-rate-buy">
+                            <label for="pbBuy"><?php echo $escape($pbt('ক্রয় রেট (৳)', 'Buy rate')); ?> <span class="req">*</span></label>
+                            <input type="number" id="pbBuy" class="pb-input ame-pur-price-in" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+                        </div>
+                        <div class="er-rate er-rate-ws">
+                            <label for="pbWholesale"><?php echo $escape($pbt('পাইকারি রেট (৳)', 'Wholesale rate')); ?></label>
+                            <div class="pb-pair">
+                                <input type="number" id="pbWholesale" class="pb-input ame-pur-price-in" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+                                <select id="pbWholesaleMode" class="pb-input pb-mode" aria-label="<?php echo $escape($pbt('পাইকারি রেট একক', 'Wholesale unit')); ?>"><option value="tk">৳</option><option value="pct">%</option></select>
+                            </div>
+                        </div>
+                        <div class="er-rate er-rate-retail">
+                            <label for="pbRetail"><?php echo $escape($pbt('খুচরা রেট (৳)', 'Retail rate')); ?></label>
+                            <div class="pb-pair">
+                                <input type="number" id="pbRetail" class="pb-input ame-pur-price-in" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+                                <select id="pbRetailMode" class="pb-input pb-mode" aria-label="<?php echo $escape($pbt('খুচরা রেট একক', 'Retail unit')); ?>"><option value="tk">৳</option><option value="pct">%</option></select>
+                            </div>
+                        </div>
+                        <div class="er-rate er-rate-dealer">
+                            <label for="pbDealer"><?php echo $escape($pbt('ডিলার রেট (৳)', 'Dealer rate')); ?></label>
+                            <div class="pb-pair">
+                                <input type="number" id="pbDealer" class="pb-input ame-pur-price-in" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
+                                <select id="pbDealerMode" class="pb-input pb-mode" aria-label="<?php echo $escape($pbt('ডিলার রেট একক', 'Dealer unit')); ?>"><option value="tk">৳</option><option value="pct">%</option></select>
+                            </div>
                         </div>
                     </div>
-                    <div class="er-rate er-rate-retail">
-                        <label for="pbRetail"><?php echo $escape($pbt('খুচরা রেট (৳)', 'Retail rate')); ?></label>
-                        <div class="pb-pair">
-                            <input type="number" id="pbRetail" class="pb-input ame-pur-price-in" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
-                            <select id="pbRetailMode" class="pb-input pb-mode"><option value="tk">৳</option><option value="pct">%</option></select>
+                    <div class="er-pair-grid">
+                        <div class="er-field">
+                            <label for="pbFree"><?php echo $escape($pbt('ফ্রির পরিমাণ', 'Free qty')); ?></label>
+                            <input type="number" id="pbFree" class="pb-input" step="0.01" min="0" inputmode="decimal">
+                        </div>
+                        <div class="er-field">
+                            <label for="pbLineTotal"><?php echo $escape($pbt('মোট ক্রয় মূল্য', 'Line total')); ?></label>
+                            <input type="number" id="pbLineTotal" class="pb-input ame-pur-price-in" step="0.01" min="0" inputmode="decimal">
                         </div>
                     </div>
-                    <div class="er-rate er-rate-dealer">
-                        <label for="pbDealer"><?php echo $escape($pbt('ডিলার রেট (৳)', 'Dealer rate')); ?></label>
-                        <div class="pb-pair">
-                            <input type="number" id="pbDealer" class="pb-input ame-pur-price-in" step="0.01" min="0" inputmode="decimal" placeholder="0.00">
-                            <select id="pbDealerMode" class="pb-input pb-mode"><option value="tk">৳</option><option value="pct">%</option></select>
-                        </div>
-                    </div>
-                </div>
-                <div class="er-entry-grid er-entry-extra">
-                    <div class="er-field">
-                        <label for="pbFree"><?php echo $escape($pbt('ফ্রির পরিমাণ', 'Free qty')); ?></label>
-                        <input type="number" id="pbFree" class="pb-input" step="0.01" min="0" inputmode="decimal">
-                    </div>
-                    <div class="er-field">
-                        <label for="pbLineTotal"><?php echo $escape($pbt('মোট ক্রয় মূল্য', 'Line total')); ?></label>
-                        <input type="number" id="pbLineTotal" class="pb-input ame-pur-price-in" step="0.01" min="0" inputmode="decimal">
-                    </div>
-                    <label class="pb-check" style="margin-top:22px;">
+                    <label class="pb-check">
                         <input type="checkbox" id="pbFreeItem">
                         <span><?php echo $escape($pbt('বিনা মূল্যের পণ্য', 'Free of cost')); ?></span>
                     </label>

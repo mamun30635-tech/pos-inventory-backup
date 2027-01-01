@@ -39,10 +39,11 @@ if ($quote_id > 0) {
 <div class="ws-wrap">
     <h3>➕ নতুন জব কার্ড</h3>
     <?php if ($err !== ''): ?><div class="ws-err"><?php echo ame_workshop_h($err); ?></div><?php endif; ?>
-    <form class="ws-card" method="post" action="job_process.php">
+    <form class="ws-card" method="post" action="job_process.php" data-ame-once="1" id="wsCreateJobForm">
         <?php echo csrf_field(); ?>
         <input type="hidden" name="action" value="create_job">
         <input type="hidden" name="quote_id" value="<?php echo $quote_id; ?>">
+        <input type="hidden" name="idempotency_token" value="<?php echo htmlspecialchars(function_exists('ame_new_idempotency_token') ? ame_new_idempotency_token() : bin2hex(random_bytes(16)), ENT_QUOTES, 'UTF-8'); ?>">
 
         <label>জব নম্বর</label>
         <input type="text" value="<?php echo ame_workshop_h($job_no); ?>" readonly>
@@ -121,12 +122,42 @@ if ($quote_id > 0) {
 
         <p class="ws-hint">যন্ত্রাংশ জব খোলার পর যোগ করবেন। রিজার্ভ হলে স্টক কাটে না — ডেলিভারিতে কাটবে।</p>
         <label><input type="checkbox" name="send_sms" value="1" checked> ক্রেতাকে গ্রহণ এসএমএস (গেটওয়ে না থাকলে শুধু লগ)</label>
-        <button class="ws-btn" type="submit">জব খুলুন</button>
+        <button class="ws-btn" type="submit" id="wsCreateJobBtn">জব খুলুন</button>
         <a class="ws-btn ghost" href="index.php">ফিরে যান</a>
     </form>
 </div>
 <script>
 (function () {
+    var createForm = document.getElementById('wsCreateJobForm');
+    if (createForm) {
+        createForm.addEventListener('submit', function (e) {
+            if (e.defaultPrevented) return;
+            if (createForm.getAttribute('data-ame-idemp-locked') === '1') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                return;
+            }
+            createForm.setAttribute('data-ame-idemp-locked', '1');
+            var btn = document.getElementById('wsCreateJobBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.setAttribute('aria-busy', 'true');
+                var lab = btn.querySelector('.ame-wait-label');
+                if (lab) lab.textContent = 'প্রক্রিয়াকরণ চলছে...';
+                else btn.textContent = 'প্রক্রিয়াকরণ চলছে...';
+            }
+        });
+        createForm.addEventListener('submit', function (e) {
+            if (!e.defaultPrevented) return;
+            createForm.removeAttribute('data-ame-idemp-locked');
+            var btn = document.getElementById('wsCreateJobBtn');
+            if (btn) {
+                btn.disabled = false;
+                btn.removeAttribute('aria-busy');
+                btn.textContent = 'জব খুলুন';
+            }
+        });
+    }
     var sel = document.getElementById('wsCustomer');
     if (!sel) return;
     sel.addEventListener('change', function () {

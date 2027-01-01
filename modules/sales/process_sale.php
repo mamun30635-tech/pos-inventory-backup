@@ -139,28 +139,26 @@ $vehicle_no = substr(trim((string)($data['vehicle_no'] ?? '')), 0, 40);
 $price_mode_in = strtolower(trim((string)($data['price_mode'] ?? '')));
 $price_mode = ame_sale_normalize_price_mode($price_mode_in !== '' ? $price_mode_in : 'retail');
 
-$offline_ref = substr(trim((string)($data['offline_client_ref'] ?? $data['client_ref'] ?? '')), 0, 80);
-if ($offline_ref !== '') {
-    ame_lock($db, 'sale_ref_' . $offline_ref);
-    $existing_sale = find_sale_by_offline_ref($db, $offline_ref);
-    if ($existing_sale > 0) {
-        $respond(
-            'success',
-            $is_english ? 'This sale was already saved.' : 'এই বিক্রয় আগেই সংরক্ষিত হয়েছে।',
-            ['sale_id' => $existing_sale, 'replayed' => true]
-        );
-    }
-    $replay_sale = 0;
-    if (!claim_idempotency_token($db, 'sale_submit', $offline_ref, $replay_sale)) {
-        $existing_sale = $replay_sale > 0 ? $replay_sale : find_sale_by_offline_ref($db, $offline_ref);
-        if ($existing_sale > 0) {
-            $respond(
-                'success',
-                $is_english ? 'This sale was already saved.' : 'এই বিক্রয় আগেই সংরক্ষিত হয়েছে।',
-                ['sale_id' => $existing_sale, 'replayed' => true]
-            );
-        }
-    }
+$offline_ref = function_exists('ame_submission_token_from')
+    ? ame_submission_token_from($data)
+    : substr(trim((string)($data['idempotency_token'] ?? $data['offline_client_ref'] ?? $data['client_ref'] ?? '')), 0, 80);
+if ($offline_ref === '') {
+    http_response_code(422);
+    $respond(
+        'error',
+        $is_english
+            ? 'Missing submission token. Refresh the page and try again.'
+            : 'নিরাপত্তা টোকেন নেই। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।'
+    );
+}
+ame_lock($db, 'sale_ref_' . $offline_ref);
+$existing_sale = find_sale_by_offline_ref($db, $offline_ref);
+if ($existing_sale > 0) {
+    $respond(
+        'success',
+        $is_english ? 'This sale was already saved.' : 'এই বিক্রয় আগেই সংরক্ষিত হয়েছে।',
+        ['sale_id' => $existing_sale, 'replayed' => true]
+    );
 }
 
 $action = (string)($data['action'] ?? 'complete');
@@ -323,6 +321,26 @@ try {
 
     $db->begin_transaction();
     $transaction_started = true;
+
+    $replay_sale = function_exists('ame_idemp_claim_in_tx')
+        ? ame_idemp_claim_in_tx(
+            $db,
+            'sale_submit',
+            $offline_ref,
+            static function ($db, $token) {
+                return find_sale_by_offline_ref($db, $token);
+            }
+        )
+        : 0;
+    if ($replay_sale > 0) {
+        $db->commit();
+        $transaction_started = false;
+        $respond(
+            'success',
+            $is_english ? 'This sale was already saved.' : 'এই বিক্রয় আগেই সংরক্ষিত হয়েছে।',
+            ['sale_id' => $replay_sale, 'replayed' => true]
+        );
+    }
 
     /*
      * Draft হলে মালিকানা ও অবস্থা Lock করে যাচাই।
@@ -986,6 +1004,17 @@ try {
 } catch (InvalidArgumentException $error) {
     if ($transaction_started) {
         $db->rollback();
+        $transaction_started = false;
+    }
+    if (!empty($offline_ref)) {
+        $existing_sale = find_sale_by_offline_ref($db, $offline_ref);
+        if ($existing_sale > 0) {
+            $respond(
+                'success',
+                $is_english ? 'This sale was already saved.' : 'এই বিক্রয় আগেই সংরক্ষিত হয়েছে।',
+                ['sale_id' => $existing_sale, 'replayed' => true]
+            );
+        }
     }
 
     http_response_code(422);
@@ -993,6 +1022,17 @@ try {
 } catch (Throwable $error) {
     if ($transaction_started) {
         $db->rollback();
+        $transaction_started = false;
+    }
+    if (!empty($offline_ref)) {
+        $existing_sale = find_sale_by_offline_ref($db, $offline_ref);
+        if ($existing_sale > 0) {
+            $respond(
+                'success',
+                $is_english ? 'This sale was already saved.' : 'এই বিক্রয় আগেই সংরক্ষিত হয়েছে।',
+                ['sale_id' => $existing_sale, 'replayed' => true]
+            );
+        }
     }
 
     error_log(

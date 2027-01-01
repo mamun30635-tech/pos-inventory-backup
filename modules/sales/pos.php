@@ -304,10 +304,11 @@ window.ameApplySaleDesktopViewport();
     /* নিরাপত্তা ফিক্স: process_sale.php-তে এখন CSRF যাচাই হয়,
        তাই টোকেনটা এখানে JS-এ পাঠিয়ে দেওয়া হলো */
     window.AME_CSRF_TOKEN = <?php echo json_encode(csrf_token()); ?>;
+    window.AME_SALE_IDEMPOTENCY_TOKEN = <?php echo json_encode(function_exists('ame_new_idempotency_token') ? ame_new_idempotency_token() : bin2hex(random_bytes(16))); ?>;
 </script>
 <script src="/assets/js/pos-cart.js?v=<?php echo htmlspecialchars($ame_pos_asset, ENT_QUOTES, 'UTF-8'); ?>-ex80"></script>
 <script src="/assets/js/pos-exchange.js?v=<?php echo htmlspecialchars($ame_pos_asset, ENT_QUOTES, 'UTF-8'); ?>-ex80"></script>
-<script src="/assets/js/pos-payment.js?v=<?php echo htmlspecialchars($ame_pos_asset, ENT_QUOTES, 'UTF-8'); ?>-ex80"></script>
+<script src="/assets/js/pos-payment.js?v=<?php echo htmlspecialchars($ame_pos_asset, ENT_QUOTES, 'UTF-8'); ?>-ex81"></script>
 <script>
 if (typeof window.submitFinalSale !== 'function') {
     window.submitFinalSale = function () {

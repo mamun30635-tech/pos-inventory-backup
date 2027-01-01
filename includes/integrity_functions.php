@@ -153,6 +153,57 @@ function finish_idempotency_token($db, $scope, $token, $ref_id)
     $stmt->close();
 }
 
+function ame_new_idempotency_token(): string
+{
+    return bin2hex(random_bytes(16));
+}
+
+function ame_submission_token_from($source): string
+{
+    if (!is_array($source)) {
+        return '';
+    }
+    foreach (['idempotency_token', 'offline_client_ref', 'client_ref'] as $key) {
+        $token = substr(trim((string)($source[$key] ?? '')), 0, 80);
+        if ($token !== '') {
+            return $token;
+        }
+    }
+    return '';
+}
+
+/**
+ * Call inside START TRANSACTION. Returns an existing record id to replay,
+ * or 0 when this token is newly claimed and the insert may proceed.
+ */
+function ame_idemp_claim_in_tx($db, string $scope, string $token, ?callable $finder = null): int
+{
+    $token = substr(trim($token), 0, 80);
+    if ($token === '') {
+        throw new RuntimeException('নিরাপত্তা টোকেন নেই। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
+    }
+    if ($finder) {
+        $found = (int)$finder($db, $token);
+        if ($found > 0) {
+            return $found;
+        }
+    }
+    $existing = 0;
+    if (!claim_idempotency_token($db, $scope, $token, $existing)) {
+        if ($existing > 0) {
+            return $existing;
+        }
+        if ($finder) {
+            $found = (int)$finder($db, $token);
+            if ($found > 0) {
+                return $found;
+            }
+        }
+        throw new RuntimeException('এই এন্ট্রি ইতিমধ্যে প্রক্রিয়াধীন বা সম্পন্ন।');
+    }
+    return 0;
+}
+
 function ame_lock($db, $key)
 {
     $name = 'ame_' . substr(hash('sha256', (string)$key), 0, 48);

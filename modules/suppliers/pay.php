@@ -149,7 +149,7 @@ function spay_money(float $n): string
 
         <form class="spay-card" method="post" action="process_pay.php" enctype="multipart/form-data" id="spForm" data-ame-once="1">
             <?php echo csrf_field(); ?>
-            <input type="hidden" name="idempotency_token" value="<?php echo htmlspecialchars(bin2hex(random_bytes(16)), ENT_QUOTES, 'UTF-8'); ?>">
+            <input type="hidden" name="idempotency_token" value="<?php echo htmlspecialchars(function_exists('ame_new_idempotency_token') ? ame_new_idempotency_token() : bin2hex(random_bytes(16)), ENT_QUOTES, 'UTF-8'); ?>">
             <input type="hidden" name="supplier_id" value="<?php echo (int)$card['id']; ?>">
             <?php if ($edit): ?><input type="hidden" name="settlement_id" value="<?php echo (int)$edit['id']; ?>"><?php endif; ?>
             <div class="spay-grid">
@@ -511,6 +511,47 @@ function spay_money(float $n): string
                 if (amount) amount.focus();
                 const form = document.getElementById('spForm');
                 if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    }
+    var form = document.getElementById('spForm');
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            if (e.defaultPrevented) {
+                return;
+            }
+            if (form.getAttribute('data-ame-idemp-locked') === '1') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                return;
+            }
+            form.setAttribute('data-ame-idemp-locked', '1');
+            var submitter = e.submitter || document.activeElement;
+            var intent = document.createElement('input');
+            intent.type = 'hidden';
+            intent.name = 'intent';
+            intent.value = (submitter && submitter.getAttribute && submitter.getAttribute('name') === 'intent')
+                ? String(submitter.value || 'pay')
+                : 'pay';
+            form.appendChild(intent);
+            form.querySelectorAll('button[type="submit"]').forEach(function (btn) {
+                btn.disabled = true;
+                btn.setAttribute('aria-busy', 'true');
+                if (!submitter || btn === submitter) {
+                    var lab = btn.querySelector('.ame-wait-label') || btn.querySelector('span');
+                    if (lab) lab.textContent = 'প্রক্রিয়াকরণ চলছে...';
+                    else btn.textContent = 'প্রক্রিয়াকরণ চলছে...';
+                }
+            });
+        });
+        form.addEventListener('submit', function (e) {
+            if (!e.defaultPrevented) {
+                return;
+            }
+            form.removeAttribute('data-ame-idemp-locked');
+            form.querySelectorAll('button[type="submit"]').forEach(function (btn) {
+                btn.disabled = false;
+                btn.removeAttribute('aria-busy');
             });
         });
     }

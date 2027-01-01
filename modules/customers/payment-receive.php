@@ -66,7 +66,7 @@ include __DIR__ . '/../../partials/header.php';
 <div class="cpay-page cpay-page-wrap cpd" id="cpayPage">
     <form action="actions/process_payment.php" method="POST" id="paymentReceiveForm" data-ame-once="1">
         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
-        <input type="hidden" name="idempotency_token" value="<?php echo htmlspecialchars(bin2hex(random_bytes(16))); ?>">
+        <input type="hidden" name="idempotency_token" value="<?php echo htmlspecialchars(function_exists('ame_new_idempotency_token') ? ame_new_idempotency_token() : bin2hex(random_bytes(16))); ?>">
         <input type="hidden" name="posted_account_id" id="postedAccountId" value="">
         <input type="hidden" name="customer_id" id="customerSelect">
 
@@ -446,6 +446,7 @@ function setSteps() {
 function updatePrimaryCta() {
     const btn = document.getElementById('cpayConfirmBtn');
     if (!btn) return;
+    if (btn.getAttribute('aria-busy') === 'true' || btn.disabled) return;
     const cash = parseFloat(amountInput.value || '0') || 0;
     const disc = Math.max(0, parseFloat((discountInput && discountInput.value) || '0') || 0);
     const total = cash + disc;
@@ -909,9 +910,31 @@ function depositConfirmText() {
 document.getElementById('paymentReceiveForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var form = this;
-    function stopWait() {
-        if (window.AmeSubmitWait) window.AmeSubmitWait.hideIn(form);
+    var btn = document.getElementById('cpayConfirmBtn');
+    function lockPayBtn() {
+        cpaySending = true;
+        if (btn) {
+            btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
+            var lab = btn.querySelector('.ame-wait-label');
+            if (lab) lab.textContent = 'প্রক্রিয়াকরণ চলছে...';
+            else btn.textContent = 'প্রক্রিয়াকরণ চলছে...';
+        }
+        if (window.AmeSubmitWait) window.AmeSubmitWait.show(btn);
     }
+    function stopWait() {
+        cpaySending = false;
+        if (window.AmeSubmitWait) window.AmeSubmitWait.hideIn(form);
+        if (btn) {
+            btn.disabled = false;
+            btn.removeAttribute('aria-busy');
+        }
+        updatePrimaryCta();
+    }
+    if (cpaySending) {
+        return;
+    }
+    lockPayBtn();
     if (!validateCustomerPicked()) {
         stopWait();
         return;
@@ -921,9 +944,6 @@ document.getElementById('paymentReceiveForm').addEventListener('submit', functio
     if (cpayRecentDup(hiddenId.value, amtNow, discNow)) {
         stopWait();
         cpaySay('একই কাস্টমারের এই পেমেন্ট গত ২ মিনিটেই নেওয়া হয়েছে। আবার কাটেনি। দুই মিনিট পর নিন।');
-        return;
-    }
-    if (cpaySending) {
         return;
     }
     if (!window.AmeOfflinePay || !AmeOfflinePay.sendForm) {
@@ -937,17 +957,13 @@ document.getElementById('paymentReceiveForm').addEventListener('submit', functio
         setTimeout(function () { HTMLFormElement.prototype.submit.call(form); }, 880);
         return;
     }
-    cpaySending = true;
-    if (window.AmeSubmitWait) window.AmeSubmitWait.show(document.getElementById('cpayConfirmBtn'));
     var payReq = AmeOfflinePay.sendForm(form);
     if (window.AmeSubmitWait && window.AmeSubmitWait.follow) {
         payReq = AmeSubmitWait.follow(payReq);
     }
     payReq.then(function (res) {
-        cpaySending = false;
         if (res && res.ok && res.payment_id) {
             cpayMarkPaid(hiddenId.value, amtNow, discNow);
-            stopWait();
             var receiptId = res.payment_id;
             try { form.dispatchEvent(new CustomEvent('ame:money-fly', { bubbles: true })); } catch (eFly) {}
             cpaySay(depositConfirmText(), {

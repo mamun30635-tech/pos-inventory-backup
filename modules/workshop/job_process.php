@@ -2,8 +2,10 @@
 require_once __DIR__ . '/_boot.php';
 require_once __DIR__ . '/../../includes/account_functions.php';
 require_once __DIR__ . '/../../includes/hrm_functions.php';
+require_once __DIR__ . '/../../includes/integrity_functions.php';
 require_once __DIR__ . '/../customers/customer_ledger_functions.php';
 ensure_hrm_schema($db);
+ensure_integrity_schema($db);
 
 require_post();
 csrf_verify();
@@ -25,6 +27,42 @@ function ws_back_job(int $id, string $err = '', bool $ok = false): void
     exit;
 }
 
+function ws_posted_token(): string
+{
+    return function_exists('ame_submission_token_from')
+        ? ame_submission_token_from($_POST)
+        : substr(trim((string)($_POST['idempotency_token'] ?? '')), 0, 80);
+}
+
+function ws_ensure_job_token_column(mysqli $db): void
+{
+    $col = @$db->query("SHOW COLUMNS FROM workshop_jobs LIKE 'idempotency_token'");
+    if ($col && $col->num_rows === 0) {
+        @$db->query("ALTER TABLE workshop_jobs ADD COLUMN idempotency_token VARCHAR(80) NULL DEFAULT NULL");
+    }
+    $idx = @$db->query("SHOW INDEX FROM workshop_jobs WHERE Key_name = 'uniq_ws_job_token'");
+    if ($idx && $idx->num_rows === 0) {
+        @$db->query("ALTER TABLE workshop_jobs ADD UNIQUE KEY uniq_ws_job_token (idempotency_token)");
+    }
+}
+
+function ws_find_job_by_token(mysqli $db, string $token): int
+{
+    $token = substr(trim($token), 0, 80);
+    if ($token === '') {
+        return 0;
+    }
+    $stmt = $db->prepare('SELECT id FROM workshop_jobs WHERE idempotency_token = ? LIMIT 1');
+    if (!$stmt) {
+        return 0;
+    }
+    $stmt->bind_param('s', $token);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    return (int)($row['id'] ?? 0);
+}
+
 try {
     if ($action === 'create_job') {
         $name = trim((string)($_POST['customer_name'] ?? ''));
@@ -39,6 +77,27 @@ try {
         }
         if ($name === '' || $item === '') {
             header('Location: job_new.php?err=' . rawurlencode('ক্রেতার নাম ও মেশিনের নাম লাগবে।'));
+            exit;
+        }
+        $token = ws_posted_token();
+        if ($token === '') {
+            header('Location: job_new.php?err=' . rawurlencode('নিরাপত্তা টোকেন নেই। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।'));
+            exit;
+        }
+        ws_ensure_job_token_column($db);
+        ame_lock($db, 'ws_job_' . $token);
+        $db->begin_transaction();
+        $replay_job = ame_idemp_claim_in_tx(
+            $db,
+            'workshop_job',
+            $token,
+            static function ($db, $tok) {
+                return ws_find_job_by_token($db, $tok);
+            }
+        );
+        if ($replay_job > 0) {
+            $db->commit();
+            header('Location: job_view.php?id=' . $replay_job . '&ok=1');
             exit;
         }
         $job_no = ame_workshop_next_no($db, 'workshop_jobs', 'JOB');
@@ -58,30 +117,58 @@ try {
         $stmt = $db->prepare(
             'INSERT INTO workshop_jobs
                 (job_no, customer_id, customer_name, phone, item_name, serial_no, complaint,
-                 engineer_id, store_id, machine_id, status, labor_charge, quote_id, notes, created_by)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'received\', ?, ?, ?, ?)'
+                 engineer_id, store_id, machine_id, status, labor_charge, quote_id, notes, created_by, idempotency_token)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'received\', ?, ?, ?, ?, ?)'
         );
-        $stmt->bind_param(
-            'sisssssiiidisi',
-            $job_no,
-            $cid,
-            $name,
-            $phone,
-            $item,
-            $serial,
-            $complaint,
-            $eid,
-            $store_n,
-            $mid,
-            $labor,
-            $qid,
-            $notes,
-            $user_id
-        );
+        if (!$stmt) {
+            $stmt = $db->prepare(
+                'INSERT INTO workshop_jobs
+                    (job_no, customer_id, customer_name, phone, item_name, serial_no, complaint,
+                     engineer_id, store_id, machine_id, status, labor_charge, quote_id, notes, created_by)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'received\', ?, ?, ?, ?)'
+            );
+            $stmt->bind_param(
+                'sisssssiiidisi',
+                $job_no,
+                $cid,
+                $name,
+                $phone,
+                $item,
+                $serial,
+                $complaint,
+                $eid,
+                $store_n,
+                $mid,
+                $labor,
+                $qid,
+                $notes,
+                $user_id
+            );
+        } else {
+            $stmt->bind_param(
+                'sisssssiiidisis',
+                $job_no,
+                $cid,
+                $name,
+                $phone,
+                $item,
+                $serial,
+                $complaint,
+                $eid,
+                $store_n,
+                $mid,
+                $labor,
+                $qid,
+                $notes,
+                $user_id,
+                $token
+            );
+        }
         $stmt->execute();
         $job_id = (int)$stmt->insert_id;
         $stmt->close();
         ame_workshop_recalc_job($db, $job_id);
+        finish_idempotency_token($db, 'workshop_job', $token, $job_id);
 
         if ($serial !== '') {
             ame_workshop_touch_serial($db, $serial, [
@@ -120,6 +207,8 @@ try {
             $cv->execute();
             $cv->close();
         }
+
+        $db->commit();
 
         if (!empty($_POST['send_sms']) && $phone !== '') {
             $msg = ame_sms_text('workshop_receive', ['job' => $job_no, 'item' => $item]);
@@ -257,7 +346,17 @@ try {
         if ($job['status'] === 'cancelled') {
             ws_back_job($job_id, 'বাতিল জবে টাকা নেওয়া যায় না।');
         }
+        $token = ws_posted_token();
+        if ($token === '') {
+            ws_back_job($job_id, 'নিরাপত্তা টোকেন নেই। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
+        }
+        ame_lock($db, 'ws_pay_' . $job_id . '_' . $token);
         $db->begin_transaction();
+        $replay_pay = ame_idemp_claim_in_tx($db, 'workshop_pay', $token);
+        if ($replay_pay > 0) {
+            $db->commit();
+            ws_back_job($job_id, '', true);
+        }
         $fresh = ame_workshop_job($db, $job_id);
         if (!$fresh) {
             throw new RuntimeException('জব পাওয়া যায়নি।');
@@ -289,6 +388,7 @@ try {
                 'জব ' . $fresh['job_no'] . ' জমা'
             );
         }
+        finish_idempotency_token($db, 'workshop_pay', $token, $job_id);
         $db->commit();
         ws_back_job($job_id, '', true);
     }
@@ -334,7 +434,18 @@ try {
         $paid_now = max(0, (float)($_POST['paid_now'] ?? 0));
         $account_id = (int)($_POST['account_id'] ?? 0);
         $warranty_months = max(0, (int)($_POST['warranty_months'] ?? 0));
+        $token = ws_posted_token();
+        if ($token === '') {
+            ws_back_job($job_id, 'নিরাপত্তা টোকেন নেই। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
+        }
+        ame_lock($db, 'ws_deliver_' . $job_id . '_' . $token);
         $db->begin_transaction();
+        $replay_deliver = ame_idemp_claim_in_tx($db, 'workshop_deliver', $token);
+        if ($replay_deliver > 0) {
+            $db->commit();
+            header('Location: slip.php?id=' . $job_id);
+            exit;
+        }
         $job_lock = $db->prepare('SELECT id, status FROM workshop_jobs WHERE id = ? FOR UPDATE');
         $job_lock->bind_param('i', $job_id);
         $job_lock->execute();
@@ -426,6 +537,7 @@ try {
                 'notes' => 'মেরামত ডেলিভারি ' . $fresh['job_no'],
             ]);
         }
+        finish_idempotency_token($db, 'workshop_deliver', $token, $job_id);
         $db->commit();
 
         if (!empty($_POST['send_sms']) && !empty($fresh['phone'])) {
@@ -448,8 +560,20 @@ try {
     }
     error_log('workshop job_process: ' . $e->getMessage());
     $msg = $e instanceof RuntimeException ? $e->getMessage() : 'কাজটি সম্পন্ন হয়নি।';
+    $token = ws_posted_token();
+    if ($token !== '' && empty($job_id)) {
+        $replay = ws_find_job_by_token($db, $token);
+        if ($replay > 0) {
+            header('Location: job_view.php?id=' . $replay . '&ok=1');
+            exit;
+        }
+    }
     if (!empty($job_id)) {
         ws_back_job((int)$job_id, $msg);
+    }
+    if ($action === 'create_job') {
+        header('Location: job_new.php?err=' . rawurlencode($msg));
+        exit;
     }
     header('Location: index.php?err=' . rawurlencode($msg));
     exit;

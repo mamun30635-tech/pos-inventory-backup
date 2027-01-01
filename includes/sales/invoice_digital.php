@@ -337,10 +337,22 @@ $shop_address = (string)($shop['shop_address'] ?? '');
 
         <div class="snapshot">
             <h3>ক্রেতার হিসাব</h3>
+            <?php
+            $digital_prev_book = $invoice['book'] ?? [
+                'kind' => 'sale',
+                'previous' => $invoice['previous_balance'] ?? 0,
+                'registered_customer' => !empty($invoice['is_registered']),
+                'customer_id' => (int)($invoice['sale']['customer_id'] ?? 0),
+            ];
+            if (function_exists('ame_memo_show_previous_due_row')
+                ? ame_memo_show_previous_due_row($digital_prev_book)
+                : (!empty($invoice['is_registered']) && (float)($invoice['previous_balance'] ?? 0) > 0.009)
+            ): ?>
             <div class="sum-row">
                 <span class="label"><?php echo ame_invoice_h($words['previous_balance']); ?></span>
                 <span class="value">৳<?php echo ame_invoice_money($invoice['previous_balance']); ?></span>
             </div>
+            <?php endif; ?>
             <div class="sum-row">
                 <span class="label">বর্তমান এমাউন্ট</span>
                 <span class="value">৳<?php echo ame_invoice_money($invoice['book']['current'] ?? $invoice['invoice_bill'] ?? $invoice['net_payable']); ?></span>

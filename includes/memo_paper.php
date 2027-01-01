@@ -355,6 +355,44 @@ function ame_memo_final_signal_line(string $kind, float $total, callable $line, 
 }
 
 /**
+ * Walk-in / retail (খুচরা ক্রেতা) has no registered customer ID.
+ */
+function ame_memo_is_registered_sale_customer(array $paper): bool
+{
+    $kind = (string)($paper['kind'] ?? 'sale');
+    if ($kind !== 'sale') {
+        return true;
+    }
+    if (array_key_exists('registered_customer', $paper)) {
+        return !empty($paper['registered_customer']);
+    }
+    if (array_key_exists('is_registered', $paper)) {
+        return !empty($paper['is_registered']);
+    }
+    if (array_key_exists('customer_id', $paper)) {
+        return (int)$paper['customer_id'] > 0;
+    }
+    return true;
+}
+
+/**
+ * সাবেক বাকি: only a registered sale customer whose previous due is strictly > 0.
+ * Purchase memos keep the previous due row, including ৳0.00.
+ */
+function ame_memo_show_previous_due_row(array $paper): bool
+{
+    $kind = (string)($paper['kind'] ?? 'sale');
+    if ($kind !== 'sale') {
+        return true;
+    }
+    $prev = round((float)($paper['previous'] ?? 0), 2);
+    if ($prev <= 0.009) {
+        return false;
+    }
+    return ame_memo_is_registered_sale_customer($paper);
+}
+
+/**
  * বিক্রয় ও ক্রয় মেমোর নিচের লাইন — শুধু লেখা। আগের হিসাবের অঙ্কই বসে।
  * সাবেক বাকি/জমা, মোট পণ্য ক্রয়, জমা (দিলে), বর্তমান মোট বাকি/জমা।
  */
@@ -403,7 +441,7 @@ function ame_memo_sale_account_rows_html(array $paper): string
     if ($prev < -0.009) {
         $label = $h(ame_ui('সাবেক', 'Previous')) . ' <span style="color:' . $green . ';font-weight:800;">' . $h(ame_ui('জমা', 'Deposit')) . '</span>';
         $html .= $line($label, $money($prev), $green);
-    } else {
+    } elseif (ame_memo_show_previous_due_row($paper)) {
         $label = $h(ame_ui('সাবেক', 'Previous')) . ' <span style="color:' . $red . ';font-weight:800;">' . $h(ame_ui('বাকি', 'Due')) . '</span>';
         $html .= $line($label, $money($prev), $red);
     }

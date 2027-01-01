@@ -28,6 +28,10 @@ if ($invoice) {
         $invoice['customer_balance_after'],
         $invoice['due_adjustment']
     );
+    $book['customer_id'] = (int)($invoice['sale']['customer_id'] ?? $book['customer_id'] ?? 0);
+    $book['registered_customer'] = array_key_exists('registered_customer', $book)
+        ? !empty($book['registered_customer'])
+        : !empty($invoice['is_registered']);
     $due = [
         'previous' => $book['previous'],
         'current' => $book['current'],

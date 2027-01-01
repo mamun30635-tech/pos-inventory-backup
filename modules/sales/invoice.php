@@ -147,6 +147,8 @@ $sale_book = $sale['balance_book'] ?? ame_balance_book(
     $sale['customer_balance_after'] ?? null,
     $sale['due_adjustment_amount'] ?? 0
 );
+$sale_book['customer_id'] = (int)($sale['customer_id'] ?? 0);
+$sale_book['registered_customer'] = $sale_book['customer_id'] > 0;
 $memo_prev = (float)$sale_book['previous'];
 $memo_cur = (float)$sale_book['current'];
 $memo_paid = (float)$sale_book['paid'];

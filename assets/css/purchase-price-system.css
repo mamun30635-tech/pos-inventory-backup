@@ -39,10 +39,10 @@ body.ame-purchase-classic .er-rate-dealer {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-body.ame-purchase-classic .er-rate-buy { border-left-color: var(--ame-pur-buy); }
-body.ame-purchase-classic .er-rate-ws { border-left-color: var(--ame-pur-ws); }
-body.ame-purchase-classic .er-rate-retail { border-left-color: var(--ame-pur-sale); }
-body.ame-purchase-classic .er-rate-dealer { border-left-color: var(--ame-pur-dealer); }
+body.ame-purchase-classic .er-rate-buy,
+body.ame-purchase-classic .er-rate-ws,
+body.ame-purchase-classic .er-rate-retail,
+body.ame-purchase-classic .er-rate-dealer { border-left-color: #e2e8f0; }
 
 body.ame-purchase-classic .er-rate label {
     color: var(--ame-pur-ink);
@@ -65,7 +65,7 @@ body.ame-purchase-classic .pb-table th:nth-child(8),
 body.ame-purchase-classic .pb-table th:nth-child(9),
 body.ame-purchase-classic .pb-table th:nth-child(10),
 body.ame-purchase-classic .pb-table th:nth-child(11) {
-    background: #1e3a8a;
+    background: #0f172a;
 }
 
 body.ame-purchase-classic .er-card.er-sum {

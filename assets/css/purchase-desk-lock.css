@@ -1269,21 +1269,12 @@ html body #voidMemoPayOverlay .ame-desk-overlay-card {
 html body.ame-purchase-classic #main-content #pbPage .er-card {
   color: #111827 !important;
 }
-html body.ame-purchase-classic #main-content #pbPage .er-meta {
-  background: #bbf7d0 !important;
-  border-color: #059669 !important;
-}
-html body.ame-purchase-classic #main-content #pbPage .er-entry {
-  background: #bfdbfe !important;
-  border-color: #2563eb !important;
-}
-html body.ame-purchase-classic #main-content #pbPage .er-extra {
-  background: #fcd34d !important;
-  border-color: #d97706 !important;
-}
+html body.ame-purchase-classic #main-content #pbPage .er-meta,
+html body.ame-purchase-classic #main-content #pbPage .er-entry,
+html body.ame-purchase-classic #main-content #pbPage .er-extra,
 html body.ame-purchase-classic #main-content #pbPage .er-sum {
-  background: #93c5fd !important;
-  border-color: #1d4ed8 !important;
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
 }
 html body.ame-purchase-classic #main-content #pbPage .er-bottom {
   display: flex !important;
@@ -1294,8 +1285,8 @@ html body.ame-purchase-classic #main-content #pbPage #pbPayCard {
   display: block !important;
   visibility: visible !important;
   background: #ffffff !important;
-  border: 2px solid #0f766e !important;
-  color: #111827 !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
   width: 100% !important;
   box-sizing: border-box !important;
 }
@@ -1320,30 +1311,21 @@ html body.ame-purchase-classic #main-content #pbPage #pbPayCard .ame-paydesk-btn
   min-height: 48px !important;
   border: 0 !important;
   border-radius: 12px !important;
-  background: #0f766e !important;
+  background: #15803d !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   text-decoration: none !important;
   font-weight: 800 !important;
 }
 html body.ame-purchase-classic #main-content #pbPage #pbPayCard .ame-paydesk-btn.is-due {
-  background: #b45309 !important;
+  background: #b91c1c !important;
 }
-html body.ame-purchase-classic #main-content #pbPage .er-rate-buy {
-  background: #facc15 !important;
-  border-color: #a16207 !important;
-}
-html body.ame-purchase-classic #main-content #pbPage .er-rate-ws {
-  background: #60a5fa !important;
-  border-color: #1d4ed8 !important;
-}
-html body.ame-purchase-classic #main-content #pbPage .er-rate-retail {
-  background: #4ade80 !important;
-  border-color: #15803d !important;
-}
+html body.ame-purchase-classic #main-content #pbPage .er-rate-buy,
+html body.ame-purchase-classic #main-content #pbPage .er-rate-ws,
+html body.ame-purchase-classic #main-content #pbPage .er-rate-retail,
 html body.ame-purchase-classic #main-content #pbPage .er-rate-dealer {
-  background: #fb7185 !important;
-  border-color: #be123c !important;
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
 }
 html body.ame-purchase-classic #main-content #pbPage label,
 html body.ame-purchase-classic #main-content #pbPage .er-field,
@@ -1366,20 +1348,14 @@ html body.ame-purchase-classic #main-content #pbPage .pc-supplier-info * {
 }
 html body.ame-purchase-classic #main-content #pbPage .er-title,
 html body.ame-purchase-classic #main-content #pbPage .er-pay .er-title,
-html body.ame-purchase-classic #main-content #pbPage #pbPayTitle {
-  color: #065f46 !important;
-  -webkit-text-fill-color: #065f46 !important;
-}
+html body.ame-purchase-classic #main-content #pbPage #pbPayTitle,
 html body.ame-purchase-classic #main-content #pbPage .er-entry .er-title,
 html body.ame-purchase-classic #main-content #pbPage .er-cart-card .er-title,
 html body.ame-purchase-classic #main-content #pbPage .er-sum .er-title,
-html body.ame-purchase-classic #main-content #pbPage .er-head h1 {
-  color: #1e3a8a !important;
-  -webkit-text-fill-color: #1e3a8a !important;
-}
+html body.ame-purchase-classic #main-content #pbPage .er-head h1,
 html body.ame-purchase-classic #main-content #pbPage .er-extra .er-title {
-  color: #78350f !important;
-  -webkit-text-fill-color: #78350f !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
 }
 html body.ame-purchase-classic #main-content #pbPage .pb-input,
 html body.ame-purchase-classic #main-content #pbPage .pb-cell,
@@ -1407,7 +1383,7 @@ html body.ame-purchase-classic #main-content #pbPage textarea::placeholder {
 }
 html body.ame-purchase-classic #main-content #pbPage .er-head-pay,
 html body.ame-purchase-classic #main-content #pbPage #pbPayLaunch {
-  background: #1d4ed8 !important;
+  background: #15803d !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   border: 0 !important;
@@ -1418,14 +1394,14 @@ html body.ame-purchase-classic #main-content #pbPage #pbPayLaunch * {
   -webkit-text-fill-color: #ffffff !important;
 }
 html body.ame-purchase-classic #main-content #pbPage .er-head-pay strong {
-  color: #bbf7d0 !important;
-  -webkit-text-fill-color: #bbf7d0 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 html body.ame-purchase-classic #main-content #pbPage .pb-link,
 html body.ame-purchase-classic #main-content #pbPage .pb-link * {
   background: transparent !important;
-  color: #1e3a8a !important;
-  -webkit-text-fill-color: #1e3a8a !important;
+  color: #15803d !important;
+  -webkit-text-fill-color: #15803d !important;
   min-height: 0 !important;
   border: 0 !important;
   text-decoration: underline !important;
@@ -1449,7 +1425,7 @@ html body.ame-purchase-classic #main-content #pbPage .pb-btn-green,
 html body.ame-purchase-classic #main-content #pbPage .pb-btn-green *,
 html body.ame-purchase-classic #main-content #pbPage #amePcCompleteBtn,
 html body.ame-purchase-classic #main-content #pbPage #amePcCompleteBtn * {
-  background: #16a34a !important;
+  background: #15803d !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
@@ -1458,8 +1434,10 @@ html body.ame-purchase-classic #main-content #pbPage .er-new-challan *,
 html body.ame-purchase-classic #main-content #pbPage .er-btn-blue,
 html body.ame-purchase-classic #main-content #pbPage .er-btn-blue *,
 html body.ame-purchase-classic #main-content #pbPage .pb-btn-blue,
-html body.ame-purchase-classic #main-content #pbPage .pb-btn-blue * {
-  background: #2563eb !important;
+html body.ame-purchase-classic #main-content #pbPage .pb-btn-blue *,
+html body.ame-purchase-classic #main-content #pbPage .er-btn-gray,
+html body.ame-purchase-classic #main-content #pbPage .er-btn-gray * {
+  background: #0f172a !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
@@ -1467,19 +1445,13 @@ html body.ame-purchase-classic #main-content #pbPage .er-btn-red,
 html body.ame-purchase-classic #main-content #pbPage .er-btn-red *,
 html body.ame-purchase-classic #main-content #pbPage .er-del,
 html body.ame-purchase-classic #main-content #pbPage .er-del * {
-  background: #dc2626 !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-html body.ame-purchase-classic #main-content #pbPage .er-btn-gray,
-html body.ame-purchase-classic #main-content #pbPage .er-btn-gray * {
-  background: #475569 !important;
+  background: #b91c1c !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
 html body.ame-purchase-classic #main-content #pbPage .pb-table th,
 html body.ame-purchase-classic #main-content #pbPage .pb-table th * {
-  background: #1d4ed8 !important;
+  background: #0f172a !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
@@ -1498,9 +1470,9 @@ html body.ame-purchase-classic #main-content #pbPage .er-sum-net span:last-child
 html body.ame-purchase-classic #main-content #pbPage .ame-pay-sys {
   margin: 10px 0 4px;
   padding: 10px 12px;
-  border: 1.5px solid #1d4ed8;
+  border: 1.5px solid #e2e8f0;
   border-radius: 12px;
-  background: #eff6ff;
+  background: #ffffff;
 }
 html body.ame-purchase-classic #main-content #pbPage .ame-pay-sys-row {
   display: flex;
@@ -1566,14 +1538,11 @@ html body.ame-purchase-classic #main-content #pbPage .ame-pc-cust-adj-box strong
   font-weight: 800 !important;
   color: #111827 !important;
 }
-html body.ame-purchase-classic #main-content #pbPage .ame-pc-cust-adj-box.c1 {
-  border-color: #fecaca !important;
-}
-html body.ame-purchase-classic #main-content #pbPage .ame-pc-cust-adj-box.c2 {
-  border-color: #bfdbfe !important;
-}
+html body.ame-purchase-classic #main-content #pbPage .ame-pc-cust-adj-box.c1,
+html body.ame-purchase-classic #main-content #pbPage .ame-pc-cust-adj-box.c2,
 html body.ame-purchase-classic #main-content #pbPage .ame-pc-cust-adj-box.c3 {
-  border-color: #bbf7d0 !important;
+  border-color: #e2e8f0 !important;
+  background: #ffffff !important;
 }
 @media (max-width: 700px) {
   html body.ame-purchase-classic #main-content #pbPage .ame-pc-cust-adj-grid {
@@ -1671,7 +1640,7 @@ html body.ame-purchase-classic #main-content #pbPage #amePcCompleteBtn.ame-ref-g
   padding: 10px 22px !important;
   border: 0 !important;
   border-radius: 999px !important;
-  background: #1d4ed8 !important;
+  background: #15803d !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   font-weight: 800 !important;
@@ -1690,4 +1659,26 @@ html body.ame-purchase-classic #main-content #pbPage .ame-ref-pay .pb-pay-quick 
   html body.ame-purchase-classic #main-content #pbPage .ame-ref-row {
     font-size: 14px !important;
   }
+}
+
+html body.ame-purchase-classic #main-content #pbPage .er-search .pb-input,
+html body.ame-purchase-classic #main-content #pbPage .er-search #productSearch {
+  text-align: left !important;
+  padding-left: 3rem !important;
+}
+html body.ame-purchase-classic #main-content #pbPage #pbLatestBox {
+  display: none !important;
+}
+html body.ame-purchase-classic #main-content #pbPage .pb-table-wrap {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+html body.ame-purchase-classic #main-content #pbPage .ame-pay-sys-row.is-total {
+  border-top-color: #e2e8f0;
+}
+html body.ame-purchase-classic #main-content #pbPage .ame-pay-sys-row.is-total.is-due {
+  color: #b91c1c;
+}
+html body.ame-purchase-classic #main-content #pbPage .ame-pay-sys-row.is-total.is-ok {
+  color: #15803d;
 }

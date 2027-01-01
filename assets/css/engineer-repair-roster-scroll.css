@@ -17,6 +17,82 @@ body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-grid .ame-svc-desc
   min-width: 0;
 }
 
+/* আইডি তালিকা ও নির্বাচিত নাম যেন মোডাল/গ্রিডে কাটা না যায় */
+body.ame-pos-terminal-page #amePosServiceBox,
+body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service,
+body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-rows,
+body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-row,
+body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-grid,
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-search-wrap {
+  overflow: visible !important;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-search-wrap {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 4px !important;
+  z-index: 80;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-id {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-picked-name {
+  display: none;
+  margin: 0;
+  padding: 2px 4px 4px;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  word-break: break-word;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-picked-name:not(:empty) {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-search-res {
+  position: absolute !important;
+  left: 0 !important;
+  right: auto !important;
+  top: 100% !important;
+  width: 100% !important;
+  min-width: 220px;
+  max-width: min(420px, 92vw);
+  z-index: 2147483000 !important;
+  display: none;
+  flex-direction: column;
+  max-height: min(42vh, 320px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.18);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body.ame-pos-terminal-page #amePosServiceBox .ame-eng-search-res.is-open {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
 body.ame-pos-terminal-page #amePosServiceBox .ame-svc-desc-wrap,
 body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-svc-desc-wrap {
   display: flex;
@@ -231,38 +307,38 @@ body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosSer
     max-height: min(52vh, 440px);
   }
 
-  /* ডেস্কটপ: বাম প্যানেল থেকে নির্বাচন; সারিতে সার্চ ড্রপডাউন লুকানো */
+  /* ডেস্কটপ: আইডি বক্সের নিচে তালিকা ও নাম দেখাবে — আর ক্লিপ/লুকানো নয় */
   body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-row .ame-eng-search-wrap .ame-svc-eng-q,
   body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-pos-service-row .ame-eng-search-wrap .ame-svc-eng-q {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
+    left: 0;
+    right: 0;
+    top: 0;
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    overflow: visible;
+    clip: auto;
   }
 
   body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-row .ame-eng-search-res,
   body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-pos-service-row .ame-eng-search-res {
-    display: none !important;
+    display: none;
   }
 
-  body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-row.is-roster-focus .ame-eng-search-wrap::before,
-  body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-pos-service-row.is-roster-focus .ame-eng-search-wrap::before {
-    content: attr(data-picked-label);
-    display: block;
-    min-height: 40px;
-    padding: 8px 10px;
-    border: 1px dashed #94a3b8;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 800;
-    color: #475569;
-    line-height: 1.35;
-    box-sizing: border-box;
+  body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-row .ame-eng-search-res.is-open,
+  body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-pos-service-row .ame-eng-search-res.is-open {
+    display: flex !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  body.ame-pos-terminal-page #amePosServiceBox .ame-pos-service-row .ame-eng-search-wrap .ame-eng-picked-name:not(:empty),
+  body.ame-sales-pro.ame-pos-terminal-page #main-content .ame-sale-desk #amePosServiceBox .ame-pos-service-row .ame-eng-search-wrap .ame-eng-picked-name:not(:empty) {
+    display: block !important;
+    visibility: visible !important;
   }
 }
 

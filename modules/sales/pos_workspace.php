@@ -245,12 +245,17 @@ if (isset($db) && $db instanceof mysqli) {
         grid-template-columns: minmax(0, 1fr) 42px 34px;
         gap: 8px;
         align-items: start;
+        overflow: visible;
     }
     .ame-pos-service-rows {
         display: flex;
         flex-direction: column;
         gap: 10px;
         margin-bottom: 10px;
+        overflow: visible;
+    }
+    .ame-pos-service-row {
+        overflow: visible;
     }
     .ame-pos-service-grid .ame-eng-search-wrap,
     .ame-pos-service-grid .ame-svc-desc-wrap {
@@ -374,6 +379,22 @@ if (isset($db) && $db instanceof mysqli) {
     }
     .ame-eng-search-wrap {
         position: relative;
+        overflow: visible;
+        z-index: 40;
+    }
+    .ame-eng-picked-name {
+        display: none;
+        margin: 0;
+        padding: 2px 4px 4px;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.35;
+        text-align: center;
+        word-break: break-word;
+    }
+    .ame-eng-picked-name:not(:empty) {
+        display: block;
     }
     .ame-svc-desc-wrap {
         position: relative;
@@ -495,6 +516,9 @@ if (isset($db) && $db instanceof mysqli) {
     }
     .ame-eng-search-res.is-open {
         display: flex;
+        visibility: visible;
+        pointer-events: auto;
+        z-index: 2147483000;
     }
     .ame-duty-hint {
         margin: 0 0 10px;
@@ -1392,6 +1416,7 @@ html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-sentinel {
                                     aria-label="<?php echo $escape($words['select_engineer']); ?>"
                                 >
                                 <input type="hidden" class="ame-svc-eng" value="">
+                                <div class="ame-eng-picked-name" aria-live="polite"></div>
                                 <div class="ame-eng-search-res" role="listbox"></div>
                             </div>
                             <div class="ame-svc-desc-wrap">
@@ -1475,11 +1500,16 @@ function ameSetFold(boxId, arrowId, open) {
         if (arrow) {
             arrow.textContent = '▴';
         }
-        var field = box.querySelector('input, select, textarea');
+        var field = box.querySelector('input:not([type="hidden"]), select, textarea');
         if (field) {
             window.setTimeout(function () {
                 field.focus();
             }, 30);
+        }
+        if (boxId === 'amePosServiceBox' && typeof window.ameOpenServiceEngineerList === 'function') {
+            window.setTimeout(function () {
+                window.ameOpenServiceEngineerList();
+            }, 40);
         }
     } else {
         box.setAttribute('hidden', 'hidden');
@@ -2073,6 +2103,34 @@ function ameAddCustomItem() {
         box.classList.add('is-open');
     }
 
+    function applyPickedName(row, item) {
+        if (!row) {
+            return;
+        }
+        var wrap = row.querySelector('.ame-eng-search-wrap');
+        var name = item ? String(item.name || '').trim() : '';
+        row.dataset.engName = name;
+        if (wrap) {
+            wrap.dataset.pickedName = name;
+            wrap.setAttribute('data-picked-label', name);
+        }
+        var nameEl = wrap ? wrap.querySelector('.ame-eng-picked-name') : null;
+        if (!nameEl && wrap) {
+            nameEl = document.createElement('div');
+            nameEl.className = 'ame-eng-picked-name';
+            nameEl.setAttribute('aria-live', 'polite');
+            var res = wrap.querySelector('.ame-eng-search-res');
+            if (res) {
+                wrap.insertBefore(nameEl, res);
+            } else {
+                wrap.appendChild(nameEl);
+            }
+        }
+        if (nameEl) {
+            nameEl.textContent = name;
+        }
+    }
+
     function selectEngineer(wrap, item) {
         if (!item || !item.present) {
             showDutyNotice(item && item.name);
@@ -2090,20 +2148,109 @@ function ameAddCustomItem() {
         closeEngResults(wrap);
         var row = wrap.closest('.ame-pos-service-row');
         if (row) {
+            applyPickedName(row, item);
             showWorkPresets(row);
+            loadWorkDescriptions(row);
             keepCompleteBillOnCart(row);
         }
         hideServiceNotice();
     }
 
+    function mergeWorkDescriptions(engineerId, descriptions) {
+        var eid = Number(engineerId || 0);
+        if (eid > 0) {
+            workDescriptions = workDescriptions.filter(function (item) {
+                return Number(item.engineer_id) !== eid;
+            });
+        }
+        (descriptions || []).forEach(function (item) {
+            var text = String((item && item.description) || item || '').replace(/\s+/g, ' ').trim();
+            var id = Number((item && item.engineer_id) || eid || 0);
+            if (text === '' || id <= 0) {
+                return;
+            }
+            var key = text.toLowerCase();
+            var exists = workDescriptions.some(function (row) {
+                return Number(row.engineer_id) === id
+                    && String(row.description || '').replace(/\s+/g, ' ').trim().toLowerCase() === key;
+            });
+            if (!exists) {
+                workDescriptions.push({
+                    engineer_id: id,
+                    description: text
+                });
+            }
+        });
+    }
+
+    function loadWorkDescriptions(row) {
+        if (!row) {
+            return Promise.resolve(false);
+        }
+        var engId = resolvedEngineerId(row);
+        var query = row.querySelector('.ame-svc-eng-q');
+        var badge = row.querySelector('.ame-eng-id');
+        var code = String((query && query.value) || '').trim();
+        var badgeText = String((badge && badge.textContent) || '').trim();
+        if (code === '' && badgeText !== '' && badgeText !== 'আইডি' && !/^id$/i.test(badgeText)) {
+            code = badgeText;
+        }
+        if (engId <= 0 && code === '') {
+            showWorkPresets(row);
+            return Promise.resolve(false);
+        }
+        var url = workDescApiUrl();
+        var join = url.indexOf('?') === -1 ? '?' : '&';
+        if (engId > 0) {
+            url += join + 'engineer_id=' + encodeURIComponent(String(engId));
+            join = '&';
+        }
+        if (code !== '') {
+            url += join + 'engineer_code=' + encodeURIComponent(code);
+        }
+        return fetch(url, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'fetch'
+            }
+        }).then(function (r) {
+            return r.json().catch(function () {
+                return { ok: false };
+            });
+        }).then(function (data) {
+            if (!data || !data.ok) {
+                showWorkPresets(row);
+                return false;
+            }
+            var savedEng = Number(data.engineer_id || engId || 0);
+            var hidden = row.querySelector('.ame-svc-eng');
+            if (savedEng > 0 && hidden && String(hidden.value || '').trim() === '') {
+                hidden.value = String(savedEng);
+            }
+            if (data.name) {
+                applyPickedName(row, {
+                    name: data.name,
+                    emp_code: data.engineer_code || code
+                });
+            }
+            mergeWorkDescriptions(savedEng || engId, data.descriptions || []);
+            showWorkPresets(row);
+            return true;
+        }).catch(function () {
+            showWorkPresets(row);
+            return false;
+        });
+    }
+
     function showWorkPresets(row) {
         var box = row.querySelector('.ame-svc-presets');
-        var hidden = row.querySelector('.ame-svc-eng');
         var type = row.querySelector('.ame-svc-type');
         if (!box) {
             return;
         }
-        var engineerId = Number((hidden && hidden.value) || 0);
+        var engineerId = resolvedEngineerId(row);
         var typed = type ? String(type.value || '').trim() : '';
         var typedLc = typed.toLowerCase();
         box.innerHTML = '';
@@ -2277,6 +2424,7 @@ function ameAddCustomItem() {
                 type.focus();
             }
             showWorkPresets(row);
+            loadWorkDescriptions(row);
             keepCompleteBillOnCart(row);
             showDescStatus(row, data.duplicate
                 ? (data.message || (isEnglish
@@ -2296,6 +2444,13 @@ function ameAddCustomItem() {
     }
     window.ameSaveEngineerWorkDesc = saveEngineerWorkDesc;
 
+    function openEngList(wrap) {
+        if (!wrap) {
+            return;
+        }
+        renderEngResults(wrap, filterEngineers(''));
+    }
+
     function bindEngineerSearch(row) {
         var wrap = row.querySelector('.ame-eng-search-wrap');
         if (!wrap) {
@@ -2308,24 +2463,28 @@ function ameAddCustomItem() {
         }
         input.addEventListener('input', function () {
             hidden.value = '';
+            applyPickedName(row, null);
             renderEngResults(wrap, filterEngineers(input.value));
-            var row = wrap.closest('.ame-pos-service-row');
-            if (row) {
-                showWorkPresets(row);
+            var current = wrap.closest('.ame-pos-service-row');
+            if (current) {
+                showWorkPresets(current);
             }
         });
         input.addEventListener('focus', function () {
-            renderEngResults(wrap, filterEngineers(input.value));
+            openEngList(wrap);
         });
         input.addEventListener('blur', function () {
             window.setTimeout(function () {
                 closeEngResults(wrap);
-            }, 150);
+            }, 180);
         });
         input.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
                 closeEngResults(wrap);
             }
+        });
+        wrap.addEventListener('ame-open-eng-list', function () {
+            openEngList(wrap);
         });
     }
 
@@ -2338,6 +2497,7 @@ function ameAddCustomItem() {
         if (hidden) {
             hidden.value = '';
         }
+        applyPickedName(row, null);
         closeEngResults(row.querySelector('.ame-eng-search-wrap'));
     }
 
@@ -2534,7 +2694,11 @@ function ameAddCustomItem() {
         var plus = row.querySelector('.ame-svc-desc-add');
         var remove = row.querySelector('.ame-pos-service-remove');
         bindEngineerSearch(row);
+        applyPickedName(row, findEngineer(row.querySelector('.ame-svc-eng') && row.querySelector('.ame-svc-eng').value));
         showWorkPresets(row);
+        if (resolvedEngineerId(row) > 0) {
+            loadWorkDescriptions(row);
+        }
         if (amount) {
             amount.addEventListener('input', function () {
                 syncTotal();
@@ -2612,8 +2776,10 @@ function ameAddCustomItem() {
             }
             if (query && engItem) {
                 query.value = engineerLabel(engItem);
+                applyPickedName(node, engItem);
             } else if (query && data.engineer_name) {
                 query.value = String(data.engineer_name);
+                applyPickedName(node, { name: data.engineer_name });
             }
             node.querySelector('.ame-svc-type').value = data.service_type || '';
             node.querySelector('.ame-svc-amount').value = data.amount
@@ -2645,6 +2811,35 @@ function ameAddCustomItem() {
             list.querySelectorAll('.ame-eng-search-wrap').forEach(closeEngResults);
         }
     });
+
+    list.addEventListener('ame-refresh-work-desc', function (event) {
+        var row = event.target && event.target.closest
+            ? event.target.closest('.ame-pos-service-row')
+            : null;
+        if (row) {
+            loadWorkDescriptions(row);
+        }
+    });
+
+    window.ameOpenServiceEngineerList = function () {
+        var row = list.querySelector('.ame-pos-service-row');
+        if (!row) {
+            return;
+        }
+        var wrap = row.querySelector('.ame-eng-search-wrap');
+        openEngList(wrap);
+        var query = wrap && wrap.querySelector('.ame-svc-eng-q');
+        if (query) {
+            try {
+                query.focus();
+            } catch (err) { /* ignore */ }
+        }
+        if (resolvedEngineerId(row) > 0) {
+            loadWorkDescriptions(row);
+        } else {
+            showWorkPresets(row);
+        }
+    };
 
     function cartEmpWorkBillServices() {
         if (typeof cart === 'undefined' || !Array.isArray(cart)) {

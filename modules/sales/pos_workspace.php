@@ -184,6 +184,8 @@ if (isset($db) && $db instanceof mysqli) {
     }
 }
 ?>
+<link rel="stylesheet" href="/assets/css/engineer-repair-roster-scroll.css?v=<?= (int) @filemtime(__DIR__ . '/../../assets/css/engineer-repair-roster-scroll.css') ?>">
+<script src="/assets/js/engineer-repair-roster-fix.js?v=<?= (int) @filemtime(__DIR__ . '/../../assets/js/engineer-repair-roster-fix.js') ?>" defer></script>
 <style>
     .ame-pos-search {
         position: relative;

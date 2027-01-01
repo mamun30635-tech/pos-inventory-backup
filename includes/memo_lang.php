@@ -65,7 +65,7 @@ if (!function_exists('ame_ui_time')) {
         if (!ame_ui_bn()) {
             return $clock . ' ' . date('A', $ts);
         }
-        $half = ((int) date('G', $ts) < 12) ? 'পূর্বাহ্ন' : 'অপরাহ্ন';
+        $half = ((int) date('G', $ts) < 12) ? 'সকাল' : 'রাত';
         return ame_ui_digits($clock) . ' ' . $half;
     }
 }

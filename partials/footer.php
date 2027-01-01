@@ -214,7 +214,7 @@ if (function_exists('ame_is_super_admin')) {
     echo '<script>window.AME_IS_SUPER_ADMIN=' . (ame_is_super_admin() ? 'true' : 'false') . ';</script>' . "\n";
 }
 echo '<link rel="stylesheet" href="/assets/css/staff-archive.css?v=' . $ame_staff_ver . '">' . "\n";
-echo '<script src="/assets/js/staff-archive.js?v=' . $ame_staff_ver . '" defer></script>' . "\n";
+echo '<script src="/assets/js/staff-archive.js?v=' . $ame_staff_ver . '-' . (int)@filemtime(__DIR__ . '/../assets/js/staff-archive.js') . '" defer></script>' . "\n";
 $ame_hrm_script = strtolower(str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '')));
 if (str_contains($ame_hrm_script, '/modules/hrm/')) {
     echo '<link rel="stylesheet" href="/assets/css/hrm-cream.css?v=' . $ame_staff_ver . '">' . "\n";

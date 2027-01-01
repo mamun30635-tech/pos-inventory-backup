@@ -33,6 +33,8 @@
 
     function hideEl(el) {
         if (!el) return;
+        // সার্ভারে আগেই ছাঁকা লাইভ তালিকা: পুরনো রেকর্ডের একই EMP কোড থাকলেও লুকানো যাবে না।
+        if (el.closest('[data-ame-live-roster]')) return;
         el.hidden = true;
         el.style.display = 'none';
         el.setAttribute('data-ame-purged-row', '1');

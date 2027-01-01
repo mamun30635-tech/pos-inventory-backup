@@ -189,6 +189,46 @@ $removed_count = function_exists('ame_hrm_removed_count') ? ame_hrm_removed_coun
     }
     .hd-active-meta { font-size:12px; color:#64748b; margin:-4px 0 10px; }
     .hd-archive-link { display:block; text-align:center; padding:10px; color:#64748b; font-size:13px; text-decoration:none; }
+
+    /* তিন রঙ: #15803d, #0f172a, #b91c1c — hrm-cream.css-এর !important ছাপিয়ে যেতে ID-সহ সিলেক্টর */
+    .hd-top-header { flex-wrap:wrap; gap:10px; }
+    .hd-top-header h3, .hd-panel h4, .hd-card .num, .hd-card .lbl { color:#0f172a; }
+    .hd-section-title { color:#15803d; }
+    .hd-active-meta, .hd-archive-link { color:#0f172a; }
+    .hd-see-all { color:#15803d; }
+    .hd-card, .hd-panel, .hd-emp-table-wrap { border:1px solid #0f172a14; }
+    .hd-card .num { font-size:24px; }
+    .hd-card .lbl { font-size:12px; font-weight:600; }
+    .hd-card .delta { font-size:11px; }
+    .hd-card .delta.pos { color:#15803d; }
+    .hd-card .delta.neg { color:#b91c1c; }
+    .hd-icon.green, .hd-icon.blue { background:#15803d14; }
+    .hd-icon.orange { background:#b91c1c14; }
+    .hd-icon.dark { background:#0f172a0f; }
+    .hd-card { display:flex; flex-direction:column; }
+    .hd-spark { margin-top:auto; }
+    .hd-legend { min-width:0; }
+    .hd-legend-item { justify-content:flex-start; gap:12px; max-width:360px; font-size:13px; color:#0f172a; }
+    .hd-legend-item span:last-child { margin-left:auto; font-weight:700; white-space:nowrap; }
+    html body.ame-hrm-page #main-content .hd-wrap .hd-top-header a {
+        background:#fff !important; color:#15803d !important; -webkit-text-fill-color:#15803d !important;
+        border:1px solid #15803d !important;
+    }
+    html body.ame-hrm-page #main-content .hd-wrap table.hd-emp-table th {
+        background:#15803d !important; color:#fff !important; -webkit-text-fill-color:#fff !important;
+        padding:11px 12px;
+    }
+    table.hd-emp-table td { padding:10px 12px; color:#0f172a; vertical-align:middle; }
+    table.hd-emp-table .hd-col-center { text-align:center; }
+    html body #main-content table.hd-emp-table .hd-emp-name-cell { display:flex !important; flex-wrap:nowrap !important; align-items:center; white-space:nowrap !important; }
+    table.hd-emp-table .hd-emp-photo { flex-shrink:0; }
+    html body #main-content table.hd-emp-table .hd-status-badge.active {
+        display:inline-block; white-space:nowrap; font-size:11px; line-height:1.6; padding:2px 10px;
+        background:#15803d14 !important; border:1px solid #15803d;
+        color:#15803d !important; -webkit-text-fill-color:#15803d !important;
+    }
+    .hd-action-icons { white-space:nowrap; }
+    .hd-action-icons a { width:30px; height:30px; line-height:30px; margin:0 2px; background:#0f172a0a; }
 </style>
 
 <div class="hd-wrap">
@@ -284,7 +324,7 @@ $removed_count = function_exists('ame_hrm_removed_count') ? ame_hrm_removed_coun
     <p class="hd-active-meta">উপরের বিভাগ চার্ট ও এই তালিকা একই সক্রিয় কর্মীদের দেখায় — শুধু সর্বশেষ ৫ জন নয়।</p>
     <input type="search" class="hd-active-search" id="hdActiveSearch" placeholder="কোড, নাম, বিভাগ বা পদবী খুঁজুন" autocomplete="off">
     <div class="hd-emp-table-wrap">
-        <table class="hd-emp-table" id="hdActiveTable">
+        <table class="hd-emp-table" id="hdActiveTable" data-ame-live-roster data-ame-no-page="1">
             <thead>
                 <tr>
                     <th>কর্মী আইডি</th>
@@ -292,8 +332,8 @@ $removed_count = function_exists('ame_hrm_removed_count') ? ame_hrm_removed_coun
                     <th>বিভাগ</th>
                     <th>পদবী</th>
                     <th>যোগদান</th>
-                    <th>অবস্থা</th>
-                    <th>অ্যাকশন</th>
+                    <th class="hd-col-center">অবস্থা</th>
+                    <th class="hd-col-center">অ্যাকশন</th>
                 </tr>
             </thead>
             <tbody>
@@ -302,18 +342,18 @@ $removed_count = function_exists('ame_hrm_removed_count') ? ame_hrm_removed_coun
                         $photo_url = !empty($r['photo']) ? '/uploads/employees/' . rawurlencode((string)$r['photo']) : '/assets/img/user-placeholder.png';
                     ?>
                     <tr>
-                        <td><?php echo htmlspecialchars($r['employee_code'] ?? '-', ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?php echo htmlspecialchars(($r['employee_code'] ?? '') ?: '—', ENT_QUOTES, 'UTF-8'); ?></td>
                         <td>
                             <div class="hd-emp-name-cell">
                                 <img class="hd-emp-photo" src="<?php echo htmlspecialchars($photo_url, ENT_QUOTES, 'UTF-8'); ?>" alt="" onerror="this.style.display='none'">
                                 <b><?php echo htmlspecialchars((string)$r['name'], ENT_QUOTES, 'UTF-8'); ?></b>
                             </div>
                         </td>
-                        <td><?php echo htmlspecialchars(trim((string)($r['dept_name'] ?? '')) !== '' ? (string)$r['dept_name'] : '-', ENT_QUOTES, 'UTF-8'); ?></td>
-                        <td><?php echo htmlspecialchars((string)($r['designation'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></td>
-                        <td><?php echo !empty($r['joining_date']) ? date('d M Y', strtotime((string)$r['joining_date'])) : '-'; ?></td>
-                        <td><span class="hd-status-badge active">সক্রিয়</span></td>
-                        <td class="hd-action-icons">
+                        <td><?php echo htmlspecialchars(trim((string)($r['dept_name'] ?? '')) ?: 'অনির্দিষ্ট', ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?php echo htmlspecialchars(trim((string)($r['designation'] ?? '')) ?: '—', ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?php echo !empty($r['joining_date']) ? date('d M Y', strtotime((string)$r['joining_date'])) : '—'; ?></td>
+                        <td class="hd-col-center"><span class="hd-status-badge active">সক্রিয়</span></td>
+                        <td class="hd-action-icons hd-col-center">
                             <a href="employee_profile.php?id=<?php echo (int)$r['id']; ?>" title="প্রোফাইল">👁️</a>
                             <a href="employee_edit.php?id=<?php echo (int)$r['id']; ?>" title="এডিট">✏️</a>
                             <a href="pay_salary.php?id=<?php echo (int)$r['id']; ?>" title="বেতন">💰</a>
@@ -376,15 +416,15 @@ $removed_count = function_exists('ame_hrm_removed_count') ? ame_hrm_removed_coun
         });
     }
 
-    sparkline('sparkTotal', <?php echo json_encode($emp_sparkline); ?>, '#2E7D32');
-    sparkline('sparkPresent', <?php echo json_encode($present_sparkline); ?>, '#1565C0');
-    sparkline('sparkAbsent', <?php echo json_encode($absent_sparkline); ?>, '#EF6C00');
-    sparkline('sparkSalary', <?php echo json_encode($salary_sparkline); ?>, '#111827');
+    sparkline('sparkTotal', <?php echo json_encode($emp_sparkline); ?>, '#15803d');
+    sparkline('sparkPresent', <?php echo json_encode($present_sparkline); ?>, '#15803d');
+    sparkline('sparkAbsent', <?php echo json_encode($absent_sparkline); ?>, '#b91c1c');
+    sparkline('sparkSalary', <?php echo json_encode($salary_sparkline); ?>, '#0f172a');
 
     <?php if (!empty($dept_labels)): ?>
     const deptLabels = <?php echo json_encode($dept_labels); ?>;
     const deptCounts = <?php echo json_encode($dept_counts); ?>;
-    const deptColors = ['#0D47A1', '#2E7D32', '#EF6C00', '#6A1B9A', '#C62828', '#00838F', '#9E9D24'];
+    const deptColors = ['#15803d', '#0f172a', '#b91c1c', '#15803d80', '#0f172a80', '#b91c1c80'];
 
     const donutEl = document.getElementById('deptDonut');
     if (donutEl) {
@@ -427,11 +467,13 @@ $removed_count = function_exists('ame_hrm_removed_count') ? ame_hrm_removed_coun
                 datasets: [{
                     label: 'উপস্থিতি %',
                     data: <?php echo json_encode($trend_data); ?>,
-                    borderColor: '#2E7D32',
-                    backgroundColor: '#2E7D3222',
+                    borderColor: '#15803d',
+                    backgroundColor: '#15803d22',
                     fill: true,
                     tension: 0.3,
-                    pointRadius: 2
+                    pointRadius: 4,
+                    pointBackgroundColor: '#15803d',
+                    clip: false
                 }]
             },
             options: {
@@ -439,7 +481,8 @@ $removed_count = function_exists('ame_hrm_removed_count') ? ame_hrm_removed_coun
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                    y: { min: 0, max: 100, ticks: { callback: (v) => v + '%' } }
+                    x: { offset: true, ticks: { color: '#0f172a' } },
+                    y: { min: 0, max: 100, ticks: { color: '#0f172a', callback: (v) => v + '%' } }
                 }
             }
         });

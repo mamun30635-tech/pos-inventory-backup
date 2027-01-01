@@ -885,24 +885,39 @@
       if (row.querySelector(".sabek-line, .memo-sum-row, .total-due-line")) return;
       var kids = pairChildren(row);
       if (kids.length < 2) return;
+      var saleWhenRow = !!(row.classList && row.classList.contains("memo-sale-when-row"));
       row.style.setProperty("display", "flex", "important");
       row.style.setProperty("flex-direction", "row", "important");
       row.style.setProperty("flex-wrap", "nowrap", "important");
       row.style.setProperty("justify-content", "space-between", "important");
-      row.style.setProperty("align-items", "center", "important");
+      row.style.setProperty("align-items", saleWhenRow ? "flex-start" : "center", "important");
       row.style.setProperty("width", "100%", "important");
       row.style.setProperty("max-width", "none", "important");
       row.style.setProperty("gap", "12px", "important");
+      if (saleWhenRow) {
+        row.style.setProperty("overflow", "visible", "important");
+      }
       kids.forEach(function (kid, index) {
         var last = index === kids.length - 1;
-        kid.style.setProperty("display", "block", "important");
-        kid.style.setProperty("flex", last ? "0 0 auto" : "1 1 auto", "important");
+        var stackedWhen = !!(kid.classList && (kid.classList.contains("memo-sale-when") || kid.querySelector(".memo-sale-time")));
+        kid.style.setProperty("display", stackedWhen ? "flex" : "block", "important");
+        if (stackedWhen) {
+          kid.style.setProperty("flex-direction", "column", "important");
+          kid.style.setProperty("align-items", "flex-end", "important");
+          kid.style.setProperty("flex", "1 1 auto", "important");
+          kid.style.setProperty("min-width", "0", "important");
+          kid.style.setProperty("max-width", "100%", "important");
+          kid.style.setProperty("white-space", "normal", "important");
+          kid.style.setProperty("overflow", "visible", "important");
+        } else {
+          kid.style.setProperty("flex", last ? "0 0 auto" : "1 1 auto", "important");
+          kid.style.setProperty("max-width", "none", "important");
+          kid.style.setProperty("white-space", "nowrap", "important");
+          kid.style.setProperty("word-break", "keep-all", "important");
+          kid.style.setProperty("overflow-wrap", "normal", "important");
+        }
         kid.style.setProperty("width", "auto", "important");
-        kid.style.setProperty("max-width", "none", "important");
         kid.style.setProperty("text-align", last ? "right" : "left", "important");
-        kid.style.setProperty("white-space", "nowrap", "important");
-        kid.style.setProperty("word-break", "keep-all", "important");
-        kid.style.setProperty("overflow-wrap", "normal", "important");
         if (last) kid.style.setProperty("margin-left", "auto", "important");
       });
     });

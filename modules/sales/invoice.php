@@ -426,6 +426,32 @@ $tg_url = 'https://t.me/share/url?url=' . rawurlencode($ame_public_memo) . '&tex
             word-break: break-word;
             min-width: 0;
         }
+        .memo-meta-item.memo-sale-when-row {
+            grid-column: 1 / -1;
+            align-items: flex-start;
+        }
+        .memo-sale-when {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-end !important;
+            justify-content: flex-end !important;
+            gap: 1px;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            white-space: normal !important;
+            overflow: visible !important;
+        }
+        .memo-sale-date,
+        .memo-sale-time {
+            display: block !important;
+            white-space: nowrap;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+        .memo-sale-time {
+            font-size: 13px;
+            color: #0F766E;
+        }
         .memo-meta-wide { grid-column: 1 / -1; }
         .memo-party-tag {
             background: #E0F2FE;
@@ -727,14 +753,21 @@ $tg_url = 'https://t.me/share/url?url=' . rawurlencode($ame_public_memo) . '&tex
                 <span class="lbl"><?php echo ame_ui('ইনভয়েস', 'Invoice'); ?></span>
                 <span class="val">#<?php echo htmlspecialchars($inv_no, ENT_QUOTES, 'UTF-8'); ?></span>
             </div>
-            <div class="memo-meta-item">
+            <div class="memo-meta-item memo-sale-when-row">
                 <span class="lbl"><?php echo ame_ui('তারিখ', 'Date'); ?></span>
-                <span class="val"><?php
-                    $ameDateRow = isset($ameSaleWhen) ? trim((string) $ameSaleWhen) : '';
-                    if ($ameDateRow === '' || (isset($formatted_time) && trim((string) $formatted_time) !== '' && strpos($ameDateRow, (string) $formatted_time) === false)) {
-                        $ameDateRow = trim(($ameDateRow !== '' ? $ameDateRow : (string) ($formatted_date ?? '')) . ' ' . (string) ($formatted_time ?? ''));
+                <span class="val memo-sale-when"><?php
+                    $ameDateText = trim((string) ($formatted_date ?? ''));
+                    $ameTimeText = trim((string) ($formatted_time ?? ''));
+                    if ($ameDateText === '' && isset($ameSaleWhen)) {
+                        $ameDateText = trim((string) $ameSaleWhen);
                     }
-                    echo htmlspecialchars($ameDateRow, ENT_QUOTES, 'UTF-8');
+                    if ($ameTimeText !== '' && $ameDateText !== '' && strpos($ameDateText, $ameTimeText) !== false) {
+                        $ameDateText = trim(str_replace($ameTimeText, '', $ameDateText));
+                    }
+                    echo '<span class="memo-sale-date">' . htmlspecialchars($ameDateText !== '' ? $ameDateText : (string) ($ameSaleWhen ?? ''), ENT_QUOTES, 'UTF-8') . '</span>';
+                    if ($ameTimeText !== '') {
+                        echo '<span class="memo-sale-time">' . htmlspecialchars($ameTimeText, ENT_QUOTES, 'UTF-8') . '</span>';
+                    }
                 ?></span>
             </div>
             <div class="memo-meta-item">

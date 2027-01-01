@@ -812,17 +812,17 @@ $ame_pos_title_can_edit = function_exists('ame_can_edit_pos_title') && ame_can_e
 require_once __DIR__ . '/../../includes/purchase_price_ui.php';
 $ame_pc_asset_ver = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1089';
 ?>
-<link rel="stylesheet" href="/assets/css/purchase-classic.css?v=<?php echo htmlspecialchars((string) $ame_pc_asset_ver, ENT_QUOTES, 'UTF-8'); ?>">
+<link rel="stylesheet" href="/assets/css/purchase-classic.css?v=<?php echo htmlspecialchars((string) $ame_pc_asset_ver . '-' . (string) filemtime(__DIR__ . '/../../assets/css/purchase-classic.css'), ENT_QUOTES, 'UTF-8'); ?>">
 <?php ame_purchase_price_assets(true); ?>
 <style>
     #pbLedger.is-customer-slim { display: none !important; }
-    .pc-results { position:absolute; left:0; right:0; top:calc(100% + 4px); background:#fff; border:2px solid #003F8F; border-radius:10px; box-shadow:0 14px 32px rgba(11,30,77,0.18); max-height:min(60vh, 520px); overflow-y:auto; z-index:400020; display:none; }
+    .pc-results { position:absolute; left:0; right:0; top:calc(100% + 4px); background:#fff; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 14px 32px rgba(15,23,42,0.12); max-height:min(60vh, 520px); overflow-y:auto; z-index:400020; display:none; }
     .pc-result-count { padding:8px 13px 4px; font-size:13px; font-weight:800; color:#111827; }
     .pc-results.open { display:block; }
     .pc-result-item { padding:10px 13px; cursor:pointer; border-bottom:1px solid #E5E7EB; font-size:15px; font-weight:800; color:#111827; border-radius:7px; margin:2px; }
-    .pc-result-item:hover { background:var(--pos-c-eaf4ff, #EAF4FF); }
+    .pc-result-item:hover { background:#f8fafc; }
     .pc-result-item small { color:var(--pos-c-64748b, #64748B); display:block; font-size:11px; }
-    .pc-supplier-info { display:none; background:linear-gradient(145deg, var(--pos-c-eaf4ff, #EAF4FF), var(--brand-white, #ffffff)); border:1px solid var(--pos-c-bfe0ff, #bfe0ff); border-radius:9px; padding:9px 11px; margin-top:8px; font-size:12px; }
+    .pc-supplier-info { display:none; background:#fff; border:1px solid #e2e8f0; border-radius:9px; padding:9px 11px; margin-top:8px; font-size:12px; }
     .pc-supplier-info.show { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; }
     .pc-remove-btn { color:var(--pos-c-c62828, #C62828); cursor:pointer; font-weight:800; text-align:center; }
     .pc-empty-cart { text-align:center; color:var(--pos-c-64748b, #64748b); padding:70px 10px; }
@@ -1146,9 +1146,8 @@ $ame_pc_asset_ver = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.10
                             <select id="pbDealerMode" class="pb-input pb-mode"><option value="tk">৳</option><option value="pct">%</option></select>
                         </div>
                     </div>
-                    <button type="button" id="pbAddBtn" class="er-add">+ <?php echo $escape($pbt('পণ্য যোগ করুন', 'Add product')); ?></button>
                 </div>
-                <div class="er-entry-grid" style="margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr));">
+                <div class="er-entry-grid er-entry-extra">
                     <div class="er-field">
                         <label for="pbFree"><?php echo $escape($pbt('ফ্রির পরিমাণ', 'Free qty')); ?></label>
                         <input type="number" id="pbFree" class="pb-input" step="0.01" min="0" inputmode="decimal">
@@ -1162,6 +1161,7 @@ $ame_pc_asset_ver = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.10
                         <span><?php echo $escape($pbt('বিনা মূল্যের পণ্য', 'Free of cost')); ?></span>
                     </label>
                 </div>
+                <button type="button" id="pbAddBtn" class="er-add">+ <?php echo $escape($pbt('পণ্য যোগ করুন', 'Add product')); ?></button>
                 <p id="pbEntryMsg" class="pb-msg" hidden></p>
             </section>
 
@@ -1309,47 +1309,42 @@ $ame_pc_asset_ver = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.10
                             <input type="text" id="pbDueDisplay" class="pb-input" value="0.00" readonly aria-label="<?php echo $escape($pbt('বাকি', 'Due')); ?>">
                         </label>
                         <div class="pb-latest ame-paydesk-latest" id="pbLatestBox" aria-live="polite">
-                            <span id="pbLatestLabel"><?php echo $escape($pbt('সর্বশেষ ব্যালেন্স', 'Latest balance')); ?></span>
+                            <span id="pbLatestLabel"><?php echo $escape($pbt('ব্যালেন্সের অবস্থা', 'Balance status')); ?></span>
                             <strong id="pbLatestBalance">৳0.00</strong>
                         </div>
                         <p class="pb-pay-note"><?php echo $escape($pbt('পেমেন্টের ঘরে টাকা দিলে মাইনাস (−)। টাকা না দিলে এই বিল প্লাস (+) হয়ে বাকিতে যোগ হবে। ঘরে সবসময় ০ থাকে।', 'Money in the payment box is minus. Leaving it at zero adds this bill as plus.')); ?></p>
                         <style>
-                        html body #main-content #pbPage .er-bottom{display:flex !important;flex-direction:column !important;grid-template-columns:1fr !important}
-                        html body #main-content #pbPage #pbPayCard{background:#ffffff !important;border:2px solid #0f766e !important;width:100% !important;box-sizing:border-box !important}
-                        html body #main-content #pbPage #pbPayCard .ame-paydesk{display:flex !important;flex-direction:column !important;gap:10px !important;background:#fff !important;border-radius:14px !important;padding:12px !important;width:100% !important}
-                        html body #main-content #pbPage #pbPayCard .ame-paydesk-field{display:flex !important;flex-direction:column !important;gap:4px !important;width:100% !important;margin:0 !important}
-                        html body #main-content #pbPage #pbPayCard .ame-paydesk-field > span{font-weight:800 !important;font-size:14px !important;color:#111827 !important;-webkit-text-fill-color:#111827 !important}
-                        html body #main-content #pbPage #pbPayCard .ame-paydesk-field select,
-                        html body #main-content #pbPage #pbPayCard .ame-paydesk-field input{width:100% !important;min-height:48px !important;font-size:18px !important;font-weight:800 !important;box-sizing:border-box !important}
-                        html body #main-content #pbPage #pbPayCard .ame-pay-acc-grid{display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important;width:100% !important;margin:0 !important}
-                        html body #main-content #pbPage #pbPayCard .ame-pay-acc{min-height:44px !important;padding:8px 10px !important;border-radius:12px !important;border:1px solid #cbd5e1 !important;background:#f8fafc !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;font:inherit !important;font-weight:800 !important;font-size:14px !important;cursor:pointer !important}
-                        html body #main-content #pbPage #pbPayCard .ame-pay-acc.is-cash{background:#eff6ff !important;border-color:#2563eb !important;color:#1d4ed8 !important;-webkit-text-fill-color:#1d4ed8 !important}
-                        html body #main-content #pbPage #pbPayCard .ame-pay-acc.is-bank{background:#ecfdf5 !important;border-color:#059669 !important;color:#047857 !important;-webkit-text-fill-color:#047857 !important}
-                        html body #main-content #pbPage #pbPayCard .ame-pay-acc.is-bkash{background:#fdf2f8 !important;border-color:#e2136e !important;color:#be185d !important;-webkit-text-fill-color:#be185d !important}
-                        html body #main-content #pbPage #pbPayCard .ame-pay-acc.is-nagad{background:#fff7ed !important;border-color:#ea580c !important;color:#c2410c !important;-webkit-text-fill-color:#c2410c !important}
-                        html body #main-content #pbPage #pbPayCard .ame-pay-acc.is-rocket{background:#f5f3ff !important;border-color:#7c3aed !important;color:#6d28d9 !important;-webkit-text-fill-color:#6d28d9 !important}
-                        html body #main-content #pbPage #pbPayCard .ame-pay-acc.is-due{background:#fef2f2 !important;border-color:#dc2626 !important;color:#b91c1c !important;-webkit-text-fill-color:#b91c1c !important}
-                        html body #main-content #pbPage #pbPayCard .ame-pay-acc.is-other{background:#f8fafc !important;border-color:#003f8f !important;color:#003f8f !important;-webkit-text-fill-color:#003f8f !important}
-                        html body #main-content #pbPage #pbPayCard .ame-pay-acc.is-picked{box-shadow:inset 0 0 0 2px currentColor !important}
-                        html body #main-content #pbPage #pbPayCard .ame-pay-acc-hint{margin:0 !important;font-size:13px !important;font-weight:700 !important;color:#3f3f46 !important}
-                        html body #main-content #pbPage #pbPayCard #pbDueDisplay{text-align:right !important;font-size:26px !important;background:#fff7ed !important}
-                        html body #main-content #pbPage #pbPayCard .ame-paydesk-quick{display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important}
-                        html body #main-content #pbPage #pbPayCard .ame-paydesk-btn{min-height:48px !important;border:0 !important;border-radius:12px !important;font:inherit !important;font-weight:800 !important;font-size:16px !important;color:#fff !important;-webkit-text-fill-color:#fff !important;background:#0f766e !important;text-decoration:none !important;cursor:pointer}
-                        html body #main-content #pbPage #pbPayCard .ame-paydesk-btn.is-due{background:#b45309 !important}
-                        html body #main-content #pbPage #pbPayCard .pb-latest{display:flex !important;justify-content:space-between !important;align-items:center !important;gap:8px !important;margin:0 !important;padding:12px 14px !important;border-radius:14px !important;background:#fff7ed !important;border:1px solid #fdba74 !important}
-                        html body #main-content #pbPage #pbPayCard .pb-latest span{font-weight:800 !important;color:#9a3412 !important;-webkit-text-fill-color:#9a3412 !important}
-                        html body #main-content #pbPage #pbPayCard .pb-latest strong{font-size:26px !important;color:#9a3412 !important;-webkit-text-fill-color:#9a3412 !important}
-                        html body #main-content #pbPage #pbPayCard .pb-latest.is-adv{background:#ecfdf5 !important;border-color:#86efac !important}
-                        html body #main-content #pbPage #pbPayCard .pb-latest.is-adv span,html body #main-content #pbPage #pbPayCard .pb-latest.is-adv strong{color:#166534 !important;-webkit-text-fill-color:#166534 !important}
-                        html body #main-content #pbPage #pbPayCard .pb-latest.is-zero{background:#f8fafc !important;border-color:#e2e8f0 !important}
-                        html body #main-content #pbPage #pbPayCard .pb-latest.is-zero span,html body #main-content #pbPage #pbPayCard .pb-latest.is-zero strong{color:#334155 !important;-webkit-text-fill-color:#334155 !important}
-                        html body #main-content #pbPage #pbPayCard .pb-pay-note{margin:0 !important;font-size:13px !important;font-weight:700 !important;color:#3f3f46 !important;-webkit-text-fill-color:#3f3f46 !important}
-                        @media (max-width:1100px){html body #main-content #pbPage .er-bottom{grid-template-columns:1fr !important}}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page .er-bottom{display:flex !important;flex-direction:column !important;grid-template-columns:1fr !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard{background:#ffffff !important;border:1px solid #e2e8f0 !important;width:100% !important;box-sizing:border-box !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk{display:flex !important;flex-direction:column !important;gap:10px !important;background:#fff !important;border-radius:14px !important;padding:12px !important;width:100% !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-field{display:flex !important;flex-direction:column !important;gap:4px !important;width:100% !important;margin:0 !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-field > span{font-weight:800 !important;font-size:14px !important;color:#111827 !important;-webkit-text-fill-color:#111827 !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-field select,
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-field input{width:100% !important;min-height:48px !important;font-size:18px !important;font-weight:800 !important;box-sizing:border-box !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-grid{display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important;width:100% !important;margin:0 !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc{min-height:44px !important;padding:8px 10px !important;border-radius:12px !important;border:1px solid #cbd5e1 !important;background:#f8fafc !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;font:inherit !important;font-weight:800 !important;font-size:14px !important;cursor:pointer !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc.is-due{border-color:#b91c1c !important;color:#b91c1c !important;-webkit-text-fill-color:#b91c1c !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc.is-picked{border-color:#15803d !important;color:#15803d !important;-webkit-text-fill-color:#15803d !important;box-shadow:inset 0 0 0 2px #15803d !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc.is-due.is-picked{border-color:#b91c1c !important;color:#b91c1c !important;-webkit-text-fill-color:#b91c1c !important;box-shadow:inset 0 0 0 2px #b91c1c !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-hint{margin:0 !important;font-size:13px !important;font-weight:700 !important;color:#3f3f46 !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard #pbDueDisplay{text-align:right !important;font-size:26px !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-quick{display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-btn{min-height:48px !important;border:0 !important;border-radius:12px !important;font:inherit !important;font-weight:800 !important;font-size:16px !important;color:#fff !important;-webkit-text-fill-color:#fff !important;background:#15803d !important;text-decoration:none !important;cursor:pointer}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-btn.is-due{background:#b91c1c !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .pb-latest{display:flex !important;justify-content:space-between !important;align-items:center !important;gap:8px !important;margin:0 !important;padding:12px 14px !important;border-radius:14px !important;background:#f8fafc !important;border:1px solid #e2e8f0 !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .pb-latest span{font-weight:800 !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .pb-latest strong{font-size:26px !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .pb-latest.is-due strong{color:#b91c1c !important;-webkit-text-fill-color:#b91c1c !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .pb-latest.is-adv strong{color:#15803d !important;-webkit-text-fill-color:#15803d !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .pb-latest.is-zero{background:#f8fafc !important;border-color:#e2e8f0 !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .pb-latest.is-zero span,html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .pb-latest.is-zero strong{color:#334155 !important;-webkit-text-fill-color:#334155 !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .pb-pay-note{margin:0 !important;font-size:13px !important;font-weight:700 !important;color:#3f3f46 !important;-webkit-text-fill-color:#3f3f46 !important}
+                        @media (max-width:1100px){html body.ame-purchase-classic #main-content #pbPage.pb-page .er-bottom{grid-template-columns:1fr !important}}
                         </style>
 
         <details class="pb-ledger" id="pbLedger" open>
                             <summary>
-                                <span id="amePcGrandCaption"><?php echo $escape($words['grand_balance']); ?></span>
+                                <span id="amePcGrandCaption"><?php echo $escape($pbt('ব্যালেন্স বিবরণ', 'Balance breakdown')); ?></span>
                                 <strong id="grandTotalDisplay">৳0.00</strong>
                             </summary>
                             <div class="ame-pc-memo-balance" id="amePcMemoBalance" aria-live="polite">
@@ -1387,7 +1382,6 @@ $ame_pc_asset_ver = defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.10
                 <button type="button" class="er-btn er-btn-red" id="pbClearAll">🗑 <?php echo $escape($pbt('সব মুছে ফেলুন', 'Clear all')); ?></button>
                 <button type="button" class="er-btn er-btn-blue" id="pbDraftSaveVisible">💾 <?php echo $escape($pbt('ড্রাফট সংরক্ষণ', 'Save draft')); ?></button>
                 <button type="button" class="er-btn er-btn-gray" id="pbDraftListVisible">📄 <?php echo $escape($words['draft_list']); ?></button>
-                <button type="button" class="er-btn er-btn-green" id="pbCompleteLaunch">✓ <?php echo $escape($pbt('ক্রয় সম্পন্ন করুন', 'Complete purchase')); ?></button>
             </div>
 
             <input type="hidden" id="erSubtotalRaw" value="0">
@@ -1984,14 +1978,6 @@ if (amePosDraftListBtn) {
     var btn = document.getElementById(id);
     if (btn) { btn.addEventListener('click', pbOpenPay); }
 });
-var pbCompleteLaunch = document.getElementById('pbCompleteLaunch');
-if (pbCompleteLaunch) {
-    pbCompleteLaunch.addEventListener('click', function () {
-        amePcSetMode('complete');
-        if (cart.length === 0) { alert(AME_PC_L.add_at_least_one_product); return; }
-        pbOpenPay();
-    });
-}
 var pbDraftSaveVisible = document.getElementById('pbDraftSaveVisible');
 if (pbDraftSaveVisible) {
     pbDraftSaveVisible.addEventListener('click', function () { amePcSaveDraft(); });
@@ -2801,7 +2787,6 @@ function updateTotal() {
     var billDueLabel = document.getElementById('billDueLabel');
     var newBalLabel = document.getElementById('newBalLabel');
     var ledgerFormula = document.getElementById('amePcLedgerFormula');
-    var caption = document.getElementById('amePcGrandCaption');
     var grandTotalEl = document.getElementById('grandTotalDisplay');
     var newBalEl = document.getElementById('newBalDisplay');
 
@@ -2841,17 +2826,14 @@ function updateTotal() {
 
         if (netCustomer > 0.009) {
             if (newBalEl) { newBalEl.style.color = '#991B1B'; }
-            if (caption) caption.textContent = AME_PC_L.grand_balance || 'সর্বমোট ব্যালেন্স';
             grandTotalEl.textContent = '৳' + netCustomer.toFixed(2);
             grandTotalEl.style.color = '#991B1B';
         } else if (netCustomer < -0.009) {
             if (newBalEl) { newBalEl.style.color = '#166534'; }
-            if (caption) caption.textContent = AME_PC_L.grand_balance || 'সর্বমোট ব্যালেন্স';
             grandTotalEl.textContent = '−৳' + Math.abs(netCustomer).toFixed(2);
             grandTotalEl.style.color = '#166534';
         } else {
             if (newBalEl) { newBalEl.style.color = '#3D2A12'; }
-            if (caption) caption.textContent = AME_PC_L.grand_balance || 'সর্বমোট ব্যালেন্স';
             grandTotalEl.textContent = '৳0.00';
             grandTotalEl.style.color = '#3D2A12';
         }
@@ -2870,7 +2852,6 @@ function updateTotal() {
         }
         if (billDueLabel) billDueLabel.textContent = AME_PC_L.this_invoice || 'এই ইনভয়েস (+)';
         if (newBalLabel) newBalLabel.textContent = AME_PC_L.grand_balance || 'সর্বমোট ব্যালেন্স';
-        if (caption) caption.textContent = AME_PC_L.grand_balance || 'সর্বমোট ব্যালেন্স';
 
         var prevEl = document.getElementById('prevDueDisplay');
         if (prevEl && document.activeElement !== prevEl) {
@@ -2926,7 +2907,7 @@ function amePcPaintLatest(net) {
         if (net < -0.009) {
             label.textContent = window.AME_LANG === 'en' ? 'Advance' : 'অ্যাডভান্স';
         } else {
-            label.textContent = AME_PC_L.grand_balance || (window.AME_LANG === 'en' ? 'Latest balance' : 'সর্বশেষ ব্যালেন্স');
+            label.textContent = window.AME_LANG === 'en' ? 'Balance status' : 'ব্যালেন্সের অবস্থা';
         }
     }
     value.textContent = (net < -0.009 ? '−' : '') + '৳' + Math.abs(net).toFixed(2);

@@ -6,17 +6,14 @@ body.ame-purchase-classic .pb-page {
 }
 body.ame-purchase-classic .pb-page {
     --pb-border: #d5dde8;
-    --pb-text: #1e293b;
+    --pb-text: #0f172a;
     --pb-muted: #64748b;
-    --pb-green: #16a34a;
-    --pb-blue: #2563eb;
-    --pb-navy: #1d4ed8;
-    --pb-red: #dc2626;
-    --er-mint: #e8f8ef;
-    --er-sky: #eef6ff;
-    --er-cream: #fff7e8;
-    --er-sum: #eaf3ff;
-    max-width: 1280px;
+    --pb-green: #15803d;
+    --pb-blue: #0f172a;
+    --pb-navy: #0f172a;
+    --pb-red: #b91c1c;
+    width: 100%;
+    max-width: none;
     margin: 0 auto;
     padding: 8px 12px 28px;
     color: var(--pb-text);
@@ -46,22 +43,10 @@ body.ame-purchase-classic .pb-page {
 .er-card {
     background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
 }
-.er-meta { background: var(--er-mint); border-color: #c7ead4; }
-.er-entry { background: var(--er-sky); border-color: #cfe0f5; }
-.er-cart-card { background: #fff; }
-.er-extra { background: var(--er-cream); border-color: #f3ddb0; }
-.er-sum { background: var(--er-sum); border-color: #c5dbf8; }
-.er-pay { background: #d1fae5; border-color: #34d399; }
-
 .er-title {
-    margin: 0 0 12px; font-size: 16px; font-weight: 800; color: #0f766e;
+    margin: 0 0 12px; font-size: 16px; font-weight: 800; color: #0f172a;
     display: flex; align-items: center; gap: 8px;
 }
-.er-entry .er-title { color: #1d4ed8; }
-.er-cart-card .er-title { color: #1d4ed8; }
-.er-extra .er-title { color: #b45309; }
-.er-sum .er-title { color: #1d4ed8; }
-.er-pay .er-title { color: #047857; }
 
 .er-meta-grid {
     display: grid; gap: 10px; align-items: end;
@@ -79,7 +64,7 @@ body.ame-purchase-classic .pb-page {
     width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
     background: #fff; color: var(--pb-text); font: inherit; font-size: 14px; text-align: center;
 }
-.pb-input:focus, .er-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+.pb-input:focus, .er-input:focus { outline: none; border-color: #15803d; box-shadow: 0 0 0 3px rgba(21,128,61,.15); }
 .pb-input[readonly] { background: #f8fafc; }
 .pb-notes { resize: vertical; min-height: 64px; text-align: left; }
 
@@ -89,7 +74,7 @@ body.ame-purchase-classic .pb-page {
     border: 0; border-radius: 8px; background: var(--pb-green); color: #fff;
     font: inherit; font-size: 24px; font-weight: 800; line-height: 1; cursor: pointer;
 }
-.pb-plus:hover, .er-plus:hover { background: #15803d; }
+.pb-plus:hover, .er-plus:hover { background: #166534; }
 .er-ico-btn {
     display: inline-flex; align-items: center; justify-content: center;
     width: 38px; min-height: 40px; border: 0; border-radius: 8px; background: #16a34a; color: #fff;
@@ -111,17 +96,14 @@ body.ame-purchase-classic .pb-page {
 }
 .er-rate-grid {
     display: grid; gap: 10px; align-items: end; margin-top: 10px;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.er-entry-extra { margin-top: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .er-rate { border-radius: 10px; padding: 8px; border: 1px solid transparent; }
-.er-rate-buy { background: #fef9c3; border-color: #fde68a; }
-.er-rate-ws { background: #dbeafe; border-color: #93c5fd; }
-.er-rate-retail { background: #dcfce7; border-color: #86efac; }
-.er-rate-dealer { background: #ffe4e6; border-color: #fda4af; }
 .er-rate label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 4px; text-align: left; }
 .er-rate .pb-input { background: #fff; text-align: center; font-weight: 700; }
 .er-add {
-    min-height: 48px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--pb-green); color: #fff;
+    min-height: 48px; margin-top: 10px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--pb-green); color: #fff;
     font: inherit; font-weight: 800; cursor: pointer; white-space: nowrap;
 }
 
@@ -250,97 +232,94 @@ body.ame-purchase-classic .pb-page {
 }
 @media (max-width: 800px) {
     .er-bottom { grid-template-columns: 1fr; }
-    .er-meta-grid, .er-entry-grid, .er-rate-grid, .er-extra-grid { grid-template-columns: 1fr; }
+    .er-meta-grid, .er-entry-grid, .er-rate-grid, .er-extra-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .er-btn-green { margin-left: 0; width: 100%; }
     .er-actions { flex-direction: column; align-items: stretch; }
 }
 
-html body #main-content #pbPage .er-add,
-html body #main-content #pbPage .er-plus,
-html body #main-content #pbPage .pb-plus,
-html body #main-content #pbPage .er-btn-green,
-html body #main-content #pbPage .pb-btn-green { background: var(--pb-green) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; -webkit-text-fill-color: #fff !important; }
-html body #main-content #pbPage .er-new-challan,
-html body #main-content #pbPage .er-btn-blue,
-html body #main-content #pbPage .pb-btn-blue { background: #2563eb !important; color: #fff !important; border: 0 !important; -webkit-text-fill-color: #fff !important; }
-html body #main-content #pbPage .er-btn-red, html body #main-content #pbPage .er-del { background: #dc2626 !important; color: #fff !important; border: 0 !important; -webkit-text-fill-color: #fff !important; }
-html body #main-content #pbPage .er-btn-gray { background: #64748b !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
-html body #main-content #pbPage .pb-table th { background: #2563eb !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border-color: #1d4ed8 !important; }
-html body #main-content #pbPage .pb-table { display: table !important; }
-html body #main-content #pbPage .pb-table thead { display: table-header-group !important; }
-html body #main-content #pbPage .pb-table tbody { display: table-row-group !important; }
-html body #main-content #pbPage .pb-table tfoot { display: table-footer-group !important; }
-html body #main-content #pbPage .pb-table tfoot[hidden] { display: none !important; }
-html body #main-content #pbPage .pb-table tr { display: table-row !important; }
-html body #main-content #pbPage .pb-table th, html body #main-content #pbPage .pb-table td { display: table-cell !important; }
-html body #main-content #pbPage .pb-table td::before { content: none !important; display: none !important; }
-html body #main-content #pbPage .pb-table-wrap { overflow-x: auto !important; }
-html body #main-content #pbPage .pb-input, html body #main-content #pbPage .pb-cell { box-shadow: none; }
-html body #main-content #pbPage .er-ico-btn { background: #16a34a !important; color: #fff !important; border: 0 !important; }
-html body #main-content #pbPage .er-head-pay,
-html body #main-content #pbPage #pbPayLaunch {
-    background: #1d4ed8 !important;
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-add,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-plus,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-plus,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-btn-green,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-btn-green { background: var(--pb-green) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; -webkit-text-fill-color: #fff !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-new-challan,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-btn-blue,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-btn-blue { background: #0f172a !important; color: #fff !important; border: 0 !important; -webkit-text-fill-color: #fff !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-btn-red, html body.ame-purchase-classic #main-content #pbPage.pb-page .er-del { background: #b91c1c !important; color: #fff !important; border: 0 !important; -webkit-text-fill-color: #fff !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-btn-gray { background: #0f172a !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table th { background: #0f172a !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border-color: #334155 !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table { display: table !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table thead { display: table-header-group !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table tbody { display: table-row-group !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table tfoot { display: table-footer-group !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table tfoot[hidden] { display: none !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table tr { display: table-row !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table th, html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table td { display: table-cell !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table td::before { content: none !important; display: none !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table-wrap { overflow-x: auto !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-input, html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-cell { box-shadow: none; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-ico-btn { background: #15803d !important; color: #fff !important; border: 0 !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-head-pay,
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayLaunch {
+    background: #15803d !important;
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
     border: 0 !important;
 }
-html body #main-content #pbPage .er-head-pay *,
-html body #main-content #pbPage #pbPayLaunch * {
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-head-pay *,
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayLaunch * {
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
 }
-html body #main-content #pbPage .er-head-pay strong {
-    color: #bbf7d0 !important;
-    -webkit-text-fill-color: #bbf7d0 !important;
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-head-pay strong {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
 }
-html body #main-content #pbPage .pb-btn-green#amePcCompleteBtn { background: #16a34a !important; color: #fff !important; }
-html body #main-content #pbPage .er-meta { background: #d1fae5 !important; border-color: #34d399 !important; }
-html body #main-content #pbPage .er-entry { background: #dbeafe !important; border-color: #60a5fa !important; }
-html body #main-content #pbPage .er-extra { background: #fde68a !important; border-color: #f59e0b !important; }
-html body #main-content #pbPage .er-sum { background: #bfdbfe !important; border-color: #3b82f6 !important; }
-html body #main-content #pbPage .er-pay,
-html body #main-content #pbPage #pbPayCard { background: #a7f3d0 !important; border: 2px solid #059669 !important; }
-html body #main-content #pbPage .er-rate-buy { background: #fde047 !important; border-color: #ca8a04 !important; }
-html body #main-content #pbPage .er-rate-ws { background: #93c5fd !important; border-color: #2563eb !important; }
-html body #main-content #pbPage .er-rate-retail { background: #86efac !important; border-color: #16a34a !important; }
-html body #main-content #pbPage .er-rate-dealer { background: #fda4af !important; border-color: #e11d48 !important; }
-html body #main-content #pbPage .er-extra .er-title { color: #92400e !important; -webkit-text-fill-color: #92400e !important; }
-html body #main-content #pbPage .er-pay .er-title,
-html body #main-content #pbPage #pbPayTitle { color: #065f46 !important; -webkit-text-fill-color: #065f46 !important; }
-html body #main-content #pbPage .er-sum .er-title,
-html body #main-content #pbPage .er-entry .er-title,
-html body #main-content #pbPage .er-cart-card .er-title { color: #1e3a8a !important; -webkit-text-fill-color: #1e3a8a !important; }
-html body #main-content #pbPage .er-head h1 { color: #1e3a8a !important; -webkit-text-fill-color: #1e3a8a !important; }
-html body #main-content #pbPage .er-meta .er-title,
-html body #main-content #pbPage .er-card { color: #111827 !important; }
-html body #main-content #pbPage label,
-html body #main-content #pbPage .er-field > label,
-html body #main-content #pbPage .er-field > span,
-html body #main-content #pbPage .er-rate label,
-html body #main-content #pbPage .pb-lab {
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-btn-green#amePcCompleteBtn { width: 100%; background: #15803d !important; color: #fff !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-meta,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-extra,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-sum,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-pay,
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard { background: #ffffff !important; border: 1px solid #e2e8f0 !important; box-shadow: none; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate { background: #ffffff !important; border: 1px solid #e2e8f0 !important; box-shadow: none; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-extra .er-title,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-pay .er-title,
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayTitle,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-sum .er-title,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry .er-title,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-cart-card .er-title,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-head h1 { color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-meta .er-title,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-card { color: #111827 !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page label,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-field > label,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-field > span,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate label,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-lab {
     color: #111827 !important;
     -webkit-text-fill-color: #111827 !important;
 }
-html body #main-content #pbPage .pb-input,
-html body #main-content #pbPage .pb-cell,
-html body #main-content #pbPage .er-input,
-html body #main-content #pbPage input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
-html body #main-content #pbPage select,
-html body #main-content #pbPage textarea {
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-input,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-cell,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-input,
+html body.ame-purchase-classic #main-content #pbPage.pb-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+html body.ame-purchase-classic #main-content #pbPage.pb-page select,
+html body.ame-purchase-classic #main-content #pbPage.pb-page textarea {
     background: #ffffff !important;
     color: #111827 !important;
     -webkit-text-fill-color: #111827 !important;
     caret-color: #111827 !important;
     border: 1.5px solid #334155 !important;
 }
-html body #main-content #pbPage input::placeholder,
-html body #main-content #pbPage textarea::placeholder {
+html body.ame-purchase-classic #main-content #pbPage.pb-page input::placeholder,
+html body.ame-purchase-classic #main-content #pbPage.pb-page textarea::placeholder {
     color: #475569 !important;
     -webkit-text-fill-color: #475569 !important;
     opacity: 1 !important;
 }
-html body #main-content #pbPage .pb-link,
-html body #main-content #pbPage .pb-link * {
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-link,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-link * {
     background: transparent !important;
     color: #1d4ed8 !important;
     -webkit-text-fill-color: #1d4ed8 !important;
@@ -348,25 +327,43 @@ html body #main-content #pbPage .pb-link * {
     border: 0 !important;
     text-decoration: underline;
 }
-html body #main-content #pbPage .pb-btn-light,
-html body #main-content #pbPage .pb-btn-light * {
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-btn-light,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-btn-light * {
     background: #ffffff !important;
     color: #111827 !important;
     -webkit-text-fill-color: #111827 !important;
     border: 1.5px solid #334155 !important;
 }
-html body #main-content #pbPage .pb-table td {
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table td {
     background: #ffffff !important;
     color: #111827 !important;
     -webkit-text-fill-color: #111827 !important;
 }
-html body #main-content #pbPage .pb-table th,
-html body #main-content #pbPage .pb-table th * {
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-search #productSearch { text-align: left; padding-left: 42px !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-link,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-link * { color: #15803d !important; -webkit-text-fill-color: #15803d !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-add:hover,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-plus:hover,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-btn-green:hover,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-head-pay:hover { background: #166534 !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-add:active,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-plus:active,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-btn-green:active,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-head-pay:active { background: #14532d !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page #amePcCompleteBtn:hover { background: #166534 !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page #amePcCompleteBtn:active { background: #14532d !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-sum-net,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-sum-net span:last-child { color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard #pbDueDisplay.is-due { color: #b91c1c !important; -webkit-text-fill-color: #b91c1c !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .ame-pc-cust-adj-box { border-color: #e2e8f0 !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pc-result-item:hover { background: #f8fafc; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table th,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .pb-table th * {
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
 }
-html body #main-content #pbPage #pbPayCard,
-html body #main-content #pbPage .er-pay {
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-pay {
     display: block !important;
     visibility: visible !important;
 }

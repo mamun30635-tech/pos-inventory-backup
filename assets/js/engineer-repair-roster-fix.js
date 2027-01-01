@@ -114,14 +114,12 @@
           node.classList.toggle('is-on', node === found);
         });
       });
-      var hint = box.querySelector('.ame-svc-desc-hint');
-      if (hint && hint.parentNode === box) {
-        box.insertBefore(found, hint);
-      } else {
-        box.appendChild(found);
-      }
+      box.insertBefore(found, box.firstChild);
     }
     box.hidden = false;
+    if (typeof found.scrollIntoView === 'function') {
+      found.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function saveDescFallback(row, plus) {
@@ -269,8 +267,9 @@
       + '#amePosServiceBox .ame-pos-service-grid .ame-eng-search-wrap,#amePosServiceBox .ame-pos-service-grid .ame-svc-desc-wrap{grid-column:1/-1;min-width:0;}'
       + '#amePosServiceBox .ame-svc-desc-wrap{display:flex;flex-direction:column;gap:6px;min-width:0;}'
       + '#amePosServiceBox .ame-svc-desc-wrap .ame-svc-type{width:100%;min-height:40px;height:40px;margin:0;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;font-size:15px;font-weight:800;text-align:center;box-sizing:border-box;}'
-      + '#amePosServiceBox .ame-svc-presets{display:flex;flex-direction:column;gap:4px;max-height:min(36vh,220px);overflow-x:hidden;overflow-y:auto;}'
-      + '#amePosServiceBox .ame-svc-preset{width:100%;min-height:40px;padding:8px 10px;border:1px solid #d7dee8;border-radius:8px;background:#fff;color:#0f172a;font-size:15px;font-weight:800;text-align:center;}'
+      + '#amePosServiceBox .ame-svc-presets{display:flex;flex-direction:column;gap:4px;max-height:min(72vh,720px);overflow-x:hidden;overflow-y:auto;visibility:visible;}'
+      + '#amePosServiceBox .ame-svc-presets:not([hidden]){display:flex !important;visibility:visible !important;}'
+      + '#amePosServiceBox .ame-svc-preset{display:block;flex:0 0 auto;width:100%;min-height:40px;padding:8px 10px;border:1px solid #d7dee8;border-radius:8px;background:#fff;color:#0f172a;font-size:15px;font-weight:800;text-align:center;visibility:visible;}'
       + '#amePosServiceBox .ame-svc-preset.is-on{background:#15803d;border-color:#15803d;color:#fff;}'
       + '#amePosServiceBox .ame-eng-search-wrap,#amePosServiceBox .ame-pos-service-row,#amePosServiceBox .ame-pos-service-grid{overflow:visible !important;}'
       + '#amePosServiceBox .ame-eng-id{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin:0;padding:0 8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#0f172a;font:800 13px/1.2 system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-sizing:border-box;text-align:center;}'

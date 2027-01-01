@@ -49,6 +49,10 @@ $ame_pos_workspace_words = $ame_pos_english
         'service_description' => 'Work description',
         'service_amount' => 'Bill amount',
         'add_engineer_bill' => '+ Add engineer bill',
+        'add_work_desc' => 'Add this engineer\'s description',
+        'work_desc_hint' => 'Type a description and tap + to save it for this engineer.',
+        'work_desc_pick' => 'Select an engineer, then add descriptions with +.',
+        'work_desc_empty' => 'No saved descriptions yet. Type one and tap +.',
         'remove_bill' => 'Remove',
         'service_total' => 'Service total',
         'vehicle_no' => 'Vehicle no.',
@@ -93,6 +97,10 @@ $ame_pos_workspace_words = $ame_pos_english
         'service_description' => 'সার্ভিস বা কাজের বিবরণ',
         'service_amount' => 'বিলের টাকা',
         'add_engineer_bill' => '+ ইঞ্জিনিয়ার বিল যোগ',
+        'add_work_desc' => 'এই ইঞ্জিনিয়ারের বিবরণ যোগ',
+        'work_desc_hint' => 'নতুন বিবরণ লিখে + চাপুন — এই ইঞ্জিনিয়ারের তালিকায় সেভ হবে।',
+        'work_desc_pick' => 'আগে ইঞ্জিনিয়ার বাছুন, তারপর + দিয়ে বিবরণ যোগ করুন।',
+        'work_desc_empty' => 'এখনো সেভ করা বিবরণ নেই। লিখে + চাপুন।',
         'remove_bill' => 'সরান',
         'service_total' => 'সার্ভিস মোট',
         'vehicle_no' => 'গাড়ির নম্বর',
@@ -232,19 +240,39 @@ if (isset($db) && $db instanceof mysqli) {
     }
     .ame-pos-service-grid {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr) 42px 34px;
         gap: 8px;
+        align-items: start;
     }
     .ame-pos-service-rows {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 10px;
         margin-bottom: 10px;
+    }
+    .ame-pos-service-grid .ame-eng-search-wrap,
+    .ame-pos-service-grid .ame-svc-desc-wrap {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+    .ame-pos-service-grid .ame-svc-amount {
+        grid-column: 1;
+        min-width: 0;
+        width: 100%;
+    }
+    .ame-pos-service-grid .ame-svc-desc-add,
+    .ame-pos-service-grid .ame-pos-service-remove {
+        align-self: stretch;
     }
     @media (min-width: 700px) {
         .ame-pos-service-grid {
-            grid-template-columns: 1fr 1.4fr 110px auto;
-            align-items: center;
+            grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.5fr) minmax(90px, 120px) 42px 34px;
+            align-items: start;
+        }
+        .ame-pos-service-grid .ame-eng-search-wrap,
+        .ame-pos-service-grid .ame-svc-desc-wrap,
+        .ame-pos-service-grid .ame-svc-amount {
+            grid-column: auto;
         }
     }
     .ame-svc-notice {
@@ -345,27 +373,96 @@ if (isset($db) && $db instanceof mysqli) {
     .ame-eng-search-wrap {
         position: relative;
     }
-    .ame-svc-desc-wrap { position: relative; }
+    .ame-svc-desc-wrap {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+    .ame-svc-desc-wrap .ame-svc-type {
+        width: 100%;
+        min-height: 40px;
+        height: 40px;
+        margin: 0;
+        padding: 0 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 800;
+        text-align: center;
+        box-sizing: border-box;
+    }
     .ame-svc-presets {
         display: flex;
         flex-direction: column;
         gap: 4px;
-        margin-top: 4px;
+        margin: 0;
+        max-height: min(36vh, 220px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
     .ame-svc-presets[hidden] { display: none; }
     .ame-svc-preset {
         display: block;
         width: 100%;
-        min-height: 32px;
+        min-height: 40px;
         margin: 0;
-        padding: 6px 8px;
+        padding: 8px 10px;
         border: 1px solid #d7dee8;
         border-radius: 8px;
-        background: #fff;
-        color: #0b1e4d;
-        font-size: 16px;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 15px;
         font-weight: 800;
-        text-align: left;
+        text-align: center;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+    .ame-svc-preset.is-on {
+        background: #15803d;
+        border-color: #15803d;
+        color: #ffffff;
+    }
+    .ame-svc-desc-hint {
+        margin: 0;
+        padding: 8px 10px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+        line-height: 1.4;
+    }
+    .ame-svc-desc-add {
+        width: 42px;
+        min-width: 42px;
+        height: 40px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: #15803d;
+        color: #ffffff;
+        font: 700 24px/1 system-ui, sans-serif;
+        cursor: pointer;
+    }
+    .ame-pos-service-remove {
+        width: 34px;
+        min-width: 34px;
+        height: 40px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: #b91c1c;
+        color: #ffffff;
+        font-weight: 800;
         cursor: pointer;
     }
     .ame-eng-search-res {
@@ -1281,6 +1378,7 @@ html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-sentinel {
                                 class="ame-pos-input ame-svc-type"
                                 maxlength="255"
                                 placeholder="<?php echo $escape($words['service_description']); ?>"
+                                autocomplete="off"
                             >
                             <div class="ame-svc-presets" hidden></div>
                             </div>
@@ -1294,9 +1392,15 @@ html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-sentinel {
                             >
                             <button
                                 type="button"
+                                class="ame-svc-desc-add"
+                                aria-label="<?php echo $escape($words['add_work_desc']); ?>"
+                                title="<?php echo $escape($words['add_work_desc']); ?>"
+                            >+</button>
+                            <button
+                                type="button"
                                 class="ame-pos-service-remove"
                                 aria-label="<?php echo $escape($words['remove_bill']); ?>"
-                            >✖</button>
+                            >×</button>
                         </div>
                     </template>
                 </section>
@@ -1612,6 +1716,9 @@ function ameAddCustomItem() {
     var incompleteTitle = isEnglish ? 'Bill is not complete' : 'বিল সম্পূর্ণ নয়';
     var engineerList = <?php echo json_encode($ame_engineer_json, JSON_UNESCAPED_UNICODE); ?> || [];
     var workDescriptions = <?php echo json_encode($ame_work_descriptions, JSON_UNESCAPED_UNICODE); ?> || [];
+    var workDescHint = <?php echo json_encode($words['work_desc_hint']); ?>;
+    var workDescPick = <?php echo json_encode($words['work_desc_pick']); ?>;
+    var workDescEmpty = <?php echo json_encode($words['work_desc_empty']); ?>;
     var noMatchText = isEnglish ? 'No worker found.' : 'কর্মী পাওয়া যায়নি।';
     var idLabel = isEnglish ? 'ID' : 'আইডি';
     var presentLabel = isEnglish ? 'Active today' : 'আজ উপস্থিত';
@@ -1923,8 +2030,17 @@ function ameAddCustomItem() {
             return;
         }
         var engineerId = Number((hidden && hidden.value) || 0);
-        var typed = type ? String(type.value || '').trim().toLowerCase() : '';
+        var typed = type ? String(type.value || '').trim() : '';
+        var typedLc = typed.toLowerCase();
         box.innerHTML = '';
+        if (engineerId <= 0) {
+            var pick = document.createElement('p');
+            pick.className = 'ame-svc-desc-hint';
+            pick.textContent = workDescPick;
+            box.appendChild(pick);
+            box.hidden = false;
+            return;
+        }
         var shown = 0;
         workDescriptions.forEach(function (item) {
             if (Number(item.engineer_id) !== engineerId) {
@@ -1934,15 +2050,12 @@ function ameAddCustomItem() {
             if (text === '') {
                 return;
             }
-            if (typed !== '' && text.toLowerCase() === typed) {
-                return;
-            }
-            if (typed !== '' && text.toLowerCase().indexOf(typed) === -1) {
-                return;
-            }
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'ame-svc-preset';
+            if (typedLc !== '' && text.toLowerCase() === typedLc) {
+                btn.classList.add('is-on');
+            }
             btn.textContent = text;
             btn.addEventListener('mousedown', function (event) {
                 event.preventDefault();
@@ -1950,13 +2063,115 @@ function ameAddCustomItem() {
                     type.value = text;
                     type.dispatchEvent(new Event('input', { bubbles: true }));
                 }
-                box.hidden = true;
+                box.querySelectorAll('.ame-svc-preset').forEach(function (node) {
+                    node.classList.toggle('is-on', node === btn);
+                });
+                box.hidden = false;
             });
             box.appendChild(btn);
             shown += 1;
         });
-        box.hidden = shown === 0;
+        if (shown === 0) {
+            var empty = document.createElement('p');
+            empty.className = 'ame-svc-desc-hint';
+            empty.textContent = workDescEmpty;
+            box.appendChild(empty);
+        } else {
+            var hint = document.createElement('p');
+            hint.className = 'ame-svc-desc-hint';
+            hint.textContent = workDescHint;
+            box.appendChild(hint);
+        }
+        box.hidden = false;
     }
+
+    function saveEngineerWorkDesc(row) {
+        if (!row) {
+            return Promise.resolve(false);
+        }
+        var hidden = row.querySelector('.ame-svc-eng');
+        var query = row.querySelector('.ame-svc-eng-q');
+        var type = row.querySelector('.ame-svc-type');
+        var engId = Number((hidden && hidden.value) || resolvedEngineerId(row) || 0);
+        var desc = type ? String(type.value || '').trim() : '';
+        if (engId <= 0) {
+            if (query) {
+                query.focus();
+            }
+            showWorkPresets(row);
+            return Promise.resolve(false);
+        }
+        if (desc === '') {
+            if (type) {
+                type.focus();
+            }
+            showWorkPresets(row);
+            return Promise.resolve(false);
+        }
+        var already = workDescriptions.some(function (item) {
+            return Number(item.engineer_id) === engId
+                && String(item.description || '').trim().toLowerCase() === desc.toLowerCase();
+        });
+        if (already) {
+            showWorkPresets(row);
+            keepCompleteBillOnCart(row);
+            return Promise.resolve(true);
+        }
+        var body = new FormData();
+        var csrf = csrfDutyToken();
+        body.append('csrf_token', csrf);
+        body.append('engineer_id', String(engId));
+        body.append('description', desc);
+        var plus = row.querySelector('.ame-svc-desc-add');
+        if (plus) {
+            plus.disabled = true;
+        }
+        return fetch('/modules/sales/work_description_api.php', {
+            method: 'POST',
+            body: body,
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-Token': csrf,
+                'X-Requested-With': 'fetch'
+            }
+        }).then(function (r) {
+            return r.json().catch(function () {
+                return { ok: false, message: '' };
+            });
+        }).then(function (data) {
+            if (plus) {
+                plus.disabled = false;
+            }
+            if (!data || !data.ok) {
+                showServiceNotice('warn', incompleteTitle, (data && data.message) || incompleteMsg, '');
+                return false;
+            }
+            var saved = String((data.description || desc)).trim();
+            var exists = workDescriptions.some(function (item) {
+                return Number(item.engineer_id) === engId
+                    && String(item.description || '').trim().toLowerCase() === saved.toLowerCase();
+            });
+            if (!exists) {
+                workDescriptions.push({
+                    engineer_id: engId,
+                    description: saved
+                });
+            }
+            if (type && type.value.trim() === '') {
+                type.value = saved;
+            }
+            showWorkPresets(row);
+            keepCompleteBillOnCart(row);
+            return true;
+        }).catch(function () {
+            if (plus) {
+                plus.disabled = false;
+            }
+            return false;
+        });
+    }
+    window.ameSaveEngineerWorkDesc = saveEngineerWorkDesc;
 
     function bindEngineerSearch(row) {
         var wrap = row.querySelector('.ame-eng-search-wrap');
@@ -1971,6 +2186,10 @@ function ameAddCustomItem() {
         input.addEventListener('input', function () {
             hidden.value = '';
             renderEngResults(wrap, filterEngineers(input.value));
+            var row = wrap.closest('.ame-pos-service-row');
+            if (row) {
+                showWorkPresets(row);
+            }
         });
         input.addEventListener('focus', function () {
             renderEngResults(wrap, filterEngineers(input.value));
@@ -2170,8 +2389,10 @@ function ameAddCustomItem() {
     function bindRow(row) {
         var amount = row.querySelector('.ame-svc-amount');
         var type = row.querySelector('.ame-svc-type');
+        var plus = row.querySelector('.ame-svc-desc-add');
         var remove = row.querySelector('.ame-pos-service-remove');
         bindEngineerSearch(row);
+        showWorkPresets(row);
         if (amount) {
             amount.addEventListener('input', function () {
                 syncTotal();
@@ -2187,6 +2408,20 @@ function ameAddCustomItem() {
             type.addEventListener('focus', function () {
                 showWorkPresets(row);
             });
+            type.addEventListener('keydown', function (event) {
+                if (event.key !== 'Enter') {
+                    return;
+                }
+                event.preventDefault();
+                saveEngineerWorkDesc(row);
+            });
+        }
+        if (plus) {
+            plus.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                saveEngineerWorkDesc(row);
+            });
         }
         if (remove) {
             remove.addEventListener('click', function () {
@@ -2197,6 +2432,7 @@ function ameAddCustomItem() {
                     row.querySelector('.ame-svc-type').value = '';
                     row.querySelector('.ame-svc-amount').value = '';
                     row.dataset.addedToCart = '';
+                    showWorkPresets(row);
                 } else {
                     row.remove();
                 }

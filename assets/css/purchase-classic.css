@@ -115,24 +115,44 @@ body.ame-purchase-classic .pb-page {
     font-size: 16px;
 }
 
+.er-entry-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
 .er-entry-grid {
     display: grid; gap: 10px; align-items: end;
     grid-template-columns: minmax(180px, 1.6fr) minmax(110px, .8fr) minmax(110px, .7fr) minmax(90px, .6fr);
 }
+.er-pair-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: end;
+}
 .er-rate-grid {
-    display: grid; gap: 10px; align-items: end; margin-top: 10px;
+    display: grid; gap: 10px; align-items: end;
     grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .er-entry-extra {
-    margin-top: 10px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 0;
+    grid-template-columns: 1fr 1fr;
 }
-.er-rate { border-radius: 10px; padding: 8px; border: 1px solid #e2e8f0; background: #fff; }
+.er-rate {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
 .er-rate-buy,
 .er-rate-ws,
 .er-rate-retail,
-.er-rate-dealer { background: #fff; border-color: #e2e8f0; }
-.er-rate label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 4px; text-align: left; }
+.er-rate-dealer { background: transparent; border-color: transparent; }
+.er-rate label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 0; text-align: left; line-height: 1.3; }
 .er-rate .pb-input { background: #fff; text-align: center; font-weight: 700; }
 .er-add {
     display: block;
@@ -210,8 +230,41 @@ body.ame-purchase-classic .pb-page {
 .er-btn-green { background: #15803d; color: #fff; margin-left: auto; }
 .er-btn:hover { filter: brightness(.96); }
 
-.pb-pair { display: grid; grid-template-columns: minmax(0, 1fr) 54px; }
-.pb-pair .pb-mode { border-left: 0; border-radius: 0 8px 8px 0; }
+.pb-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 56px;
+    align-items: stretch;
+    width: 100%;
+    min-height: 40px;
+    overflow: hidden;
+    border-radius: 8px;
+}
+.pb-pair .pb-input,
+.pb-pair .pb-mode {
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    padding: 0 10px;
+    line-height: 1.25;
+    text-align: center;
+    text-align-last: center;
+    box-sizing: border-box;
+}
+.pb-pair .pb-mode {
+    width: 56px;
+    min-width: 56px;
+    padding: 0 18px 0 4px;
+    border-left: 0;
+    border-radius: 0 8px 8px 0;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='%230f172a' d='M0 0l5 6 5-6z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 10px 6px;
+    font-weight: 800;
+}
 .pb-pair .pb-input:first-child { border-radius: 8px 0 0 8px; }
 .pb-row-exp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; }
 .pb-btn { min-height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -276,14 +329,13 @@ body.ame-purchase-classic .pb-page {
 @media (max-width: 1100px) {
     .er-meta-grid { grid-template-columns: 1fr 1fr; }
     .er-new-challan { grid-column: 1 / -1; }
-    .er-entry-grid, .er-rate-grid { grid-template-columns: 1fr 1fr; }
-    .er-entry-extra { grid-template-columns: 1fr 1fr; }
+    .er-entry-grid, .er-rate-grid, .er-pair-grid, .er-entry-extra, .er-extra-grid { grid-template-columns: 1fr 1fr; }
     .er-add { width: 100%; }
-    .er-extra-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 800px) {
     .er-bottom { grid-template-columns: 1fr; }
-    .er-meta-grid, .er-entry-grid, .er-rate-grid, .er-extra-grid, .er-entry-extra { grid-template-columns: 1fr; }
+    .er-meta-grid, .er-entry-grid { grid-template-columns: 1fr; }
+    .er-rate-grid, .er-pair-grid, .er-entry-extra, .er-extra-grid { grid-template-columns: 1fr 1fr; }
     .er-btn-green { margin-left: 0; width: 100%; }
     .er-actions { flex-direction: column; align-items: stretch; }
     .pb-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -552,3 +604,127 @@ html body.ame-purchase-classic #main-content #pbPage.pb-page .ame-pc-mb-total.is
 html body.ame-purchase-classic #main-content #pbPage.pb-page .ame-pc-mb-total.is-due strong { color: #b91c1c !important; }
 html body.ame-purchase-classic #main-content #pbPage.pb-page .ame-pc-mb-total.is-ok,
 html body.ame-purchase-classic #main-content #pbPage.pb-page .ame-pc-mb-total.is-ok strong { color: #15803d !important; }
+
+/* Compact add-product grids + equal control boxes */
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-pair-grid,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-extra,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-extra-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    align-items: end !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-extra-grid {
+    grid-template-columns: 1fr 1fr 1fr 1fr !important;
+    gap: 8px !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    align-items: end !important;
+    margin-top: 0 !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate-buy,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate-ws,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate-retail,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate-dealer {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack .er-field > label,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate label {
+    display: block !important;
+    text-align: left !important;
+    line-height: 1.3 !important;
+    margin-bottom: 0 !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack .pb-input,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack select.pb-input,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate .pb-input,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate select.pb-input {
+    display: block !important;
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    padding: 0 10px !important;
+    line-height: 1.25 !important;
+    border-radius: 8px !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack input[type="number"] {
+    -moz-appearance: textfield;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack input[type="number"]::-webkit-outer-spin-button,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack .pb-pair {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 56px !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    overflow: hidden !important;
+    border-radius: 8px !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack .pb-pair .pb-input,
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack .pb-pair .pb-mode {
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    padding: 0 10px !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+    text-align-last: center !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack .pb-pair .pb-input:first-child {
+    border-radius: 8px 0 0 8px !important;
+    border-right-width: 0 !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-stack .pb-pair .pb-mode {
+    width: 56px !important;
+    min-width: 56px !important;
+    max-width: 56px !important;
+    padding: 0 18px 0 4px !important;
+    border-radius: 0 8px 8px 0 !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='%230f172a' d='M0 0l5 6 5-6z'/></svg>") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 10px 6px !important;
+    background-color: #ffffff !important;
+    font-weight: 800 !important;
+}
+@media (max-width: 1100px) {
+    html body.ame-purchase-classic #main-content #pbPage.pb-page .er-extra-grid,
+    html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate-grid,
+    html body.ame-purchase-classic #main-content #pbPage.pb-page .er-pair-grid,
+    html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-extra {
+        grid-template-columns: 1fr 1fr !important;
+    }
+}
+@media (max-width: 800px) {
+    html body.ame-purchase-classic #main-content #pbPage.pb-page .er-rate-grid,
+    html body.ame-purchase-classic #main-content #pbPage.pb-page .er-pair-grid,
+    html body.ame-purchase-classic #main-content #pbPage.pb-page .er-entry-extra,
+    html body.ame-purchase-classic #main-content #pbPage.pb-page .er-extra-grid {
+        grid-template-columns: 1fr 1fr !important;
+    }
+}

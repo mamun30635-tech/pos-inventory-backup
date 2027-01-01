@@ -359,3 +359,100 @@ html body[data-vd-page="home"] .hm-gallery-sub {
   align-items: center !important;
   gap: 8px 12px !important;
 }
+
+/* Shortcut icon row — collapsed by default, right-side arrow toggle */
+html body .master-header-fixed .hdr-icon-dock,
+html body.ame-pos-terminal-page .master-header-fixed .hdr-icon-dock {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  order: 40 !important;
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: auto !important;
+  margin-left: auto !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+html body .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icon-dock,
+html body.ame-pos-terminal-page .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icon-dock {
+  flex: 1 0 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  order: -10 !important;
+  justify-content: flex-start !important;
+  margin-left: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+
+html body .master-header-fixed.ame-hdr-icons-shut .hdr-btn-group,
+html body.ame-pos-terminal-page .master-header-fixed.ame-hdr-icons-shut .hdr-btn-group {
+  display: none !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 0 !important;
+}
+
+html body .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-btn-group,
+html body.ame-pos-terminal-page .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-btn-group {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-wrap: nowrap !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: auto !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+html body .master-header-fixed .hdr-icons-toggle,
+html body.ame-pos-terminal-page .master-header-fixed .hdr-icons-toggle {
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: #15803d !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 40 !important;
+  box-sizing: border-box !important;
+}
+
+html body .master-header-fixed .hdr-icons-toggle-arrow,
+html body.ame-pos-terminal-page .master-header-fixed .hdr-icons-toggle-arrow {
+  display: block !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+  transform: rotate(0deg);
+  transition: transform 0.2s ease;
+}
+
+html body .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icons-toggle-arrow,
+html body.ame-pos-terminal-page .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icons-toggle-arrow {
+  transform: rotate(180deg);
+}

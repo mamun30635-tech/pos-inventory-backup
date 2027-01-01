@@ -19,6 +19,51 @@
     overflow: hidden !important;
 }
 
+.hdr-icon-dock {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    overflow: hidden !important;
+}
+.master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icon-dock {
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    order: -10 !important;
+    justify-content: flex-start !important;
+    margin-left: 0 !important;
+    overflow-x: auto !important;
+}
+.master-header-fixed.ame-hdr-icons-shut .hdr-btn-group {
+    display: none !important;
+}
+.hdr-icons-toggle {
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: #15803d !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+.hdr-icons-toggle-arrow {
+    display: block;
+    transition: transform 0.2s ease;
+}
+.master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icons-toggle-arrow {
+    transform: rotate(180deg);
+}
 .hdr-btn-group {
     display: flex !important;
     align-items: center !important;
@@ -413,6 +458,7 @@ body * {
 }
 .master-header-fixed,
 .master-header-fixed *,
+.hdr-icon-dock,
 .hdr-btn-group,
 .hdr-clock,
 .ame-tbar,

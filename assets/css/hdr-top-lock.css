@@ -470,3 +470,84 @@ html body .master-header-fixed .hdr-icon-btn.hdr-i-daily { color: #0b1e4d !impor
 html body .master-header-fixed .hdr-icon-btn.hdr-i-staffpay { color: #0f766e !important; -webkit-text-fill-color: #0f766e !important; }
 html body .master-header-fixed .hdr-icon-btn.hdr-i-stock { color: #1d4ed8 !important; -webkit-text-fill-color: #1d4ed8 !important; }
 html body .master-header-fixed .hdr-icon-btn.hdr-i-stocklist { color: #0f766e !important; -webkit-text-fill-color: #0f766e !important; }
+
+html body .master-header-fixed .hdr-icon-dock,
+html body.ame-pos-terminal-page:not(.ame-purchase-desk):not(.ame-purchase-terminal-page) .master-header-fixed .hdr-icon-dock {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    order: 40 !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: auto !important;
+    margin-left: auto !important;
+    overflow: hidden !important;
+}
+html body .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icon-dock,
+html body.ame-pos-terminal-page:not(.ame-purchase-desk):not(.ame-purchase-terminal-page) .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icon-dock {
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    order: -10 !important;
+    justify-content: flex-start !important;
+    margin-left: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+}
+html body .master-header-fixed.ame-hdr-icons-shut .hdr-btn-group,
+html body.ame-pos-terminal-page:not(.ame-purchase-desk):not(.ame-purchase-terminal-page) .master-header-fixed.ame-hdr-icons-shut .hdr-btn-group {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    height: 0 !important;
+    flex: 0 0 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+html body .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-btn-group,
+html body.ame-pos-terminal-page:not(.ame-purchase-desk):not(.ame-purchase-terminal-page) .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-btn-group {
+    display: flex !important;
+    visibility: visible !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    order: 0 !important;
+}
+html body .master-header-fixed .hdr-icons-toggle,
+html body.ame-pos-terminal-page:not(.ame-purchase-desk):not(.ame-purchase-terminal-page) .master-header-fixed .hdr-icons-toggle {
+    display: inline-flex !important;
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    margin-left: auto !important;
+    background: #15803d !important;
+    color: #ffffff !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    cursor: pointer !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+html body .master-header-fixed .hdr-icons-toggle-arrow {
+    color: #ffffff !important;
+    transform: rotate(0deg);
+    transition: transform 0.2s ease;
+}
+html body .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icons-toggle-arrow {
+    transform: rotate(180deg);
+}

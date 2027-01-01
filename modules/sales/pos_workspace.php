@@ -441,6 +441,17 @@ if (isset($db) && $db instanceof mysqli) {
         text-align: center;
         line-height: 1.4;
     }
+    .ame-svc-desc-msg {
+        margin: 0;
+        padding: 6px 8px;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #b91c1c;
+        font-size: 13px;
+        font-weight: 800;
+        text-align: center;
+        line-height: 1.35;
+    }
     .ame-svc-desc-add {
         width: 42px;
         min-width: 42px;
@@ -1341,7 +1352,16 @@ html body.ame-pos-terminal-page:not(#_) #draftDrawer.open .ame-memo-sentinel {
                 <span>🔧 <?php echo $escape($words['service']); ?></span>
                 <small id="ameServiceArrow">▾</small>
             </div>
-            <div id="amePosServiceBox" class="ame-pos-custom-item-box ame-pos-modal-panel" role="dialog" aria-modal="true" hidden>
+            <div
+                id="amePosServiceBox"
+                class="ame-pos-custom-item-box ame-pos-modal-panel"
+                role="dialog"
+                aria-modal="true"
+                hidden
+                data-csrf="<?php echo $escape(function_exists('csrf_token') ? csrf_token() : ''); ?>"
+                data-work-desc-api="/modules/sales/work_description_api.php"
+            >
+                <input type="hidden" id="ameWorkDescCsrf" name="csrf_token" value="<?php echo $escape(function_exists('csrf_token') ? csrf_token() : ''); ?>">
                 <div class="ame-pos-modal-bar">
                     <strong><?php echo $ame_pos_english ? 'Engineer and repair' : 'ইঞ্জিনিয়ার ও মেরামত'; ?></strong>
                     <button type="button" class="ame-pos-modal-x" data-ame-close="service" aria-label="<?php echo $ame_pos_english ? 'Close' : 'বন্ধ'; ?>">×</button>
@@ -1721,6 +1741,20 @@ function ameAddCustomItem() {
     var workDescHint = <?php echo json_encode($words['work_desc_hint']); ?>;
     var workDescPick = <?php echo json_encode($words['work_desc_pick']); ?>;
     var workDescEmpty = <?php echo json_encode($words['work_desc_empty']); ?>;
+    var workDescCsrf = <?php echo json_encode(function_exists('csrf_token') ? csrf_token() : ''); ?>;
+    var workDescApi = <?php echo json_encode('/modules/sales/work_description_api.php'); ?>;
+    var workDescNeedEng = isEnglish
+        ? 'Choose an engineer, then tap +.'
+        : 'আগে ইঞ্জিনিয়ার বাছুন, তারপর + চাপুন।';
+    var workDescNeedText = isEnglish
+        ? 'Write a description, then tap +.'
+        : 'বিবরণ লিখে + চাপুন।';
+    var workDescSaveFail = isEnglish
+        ? 'Could not save the description.'
+        : 'বিবরণ সেভ করা যায়নি।';
+    var workDescCsrfFail = isEnglish
+        ? 'Security check failed. Refresh the page.'
+        : 'নিরাপত্তা যাচাই ব্যর্থ হয়েছে। পেজ রিফ্রেশ করুন।';
     var noMatchText = isEnglish ? 'No worker found.' : 'কর্মী পাওয়া যায়নি।';
     var idLabel = isEnglish ? 'ID' : 'আইডি';
     var presentLabel = isEnglish ? 'Active today' : 'আজ উপস্থিত';
@@ -1769,7 +1803,45 @@ function ameAddCustomItem() {
     }
 
     function csrfDutyToken() {
-        return (typeof window.AME_CSRF_TOKEN === 'string') ? window.AME_CSRF_TOKEN : '';
+        if (typeof window.AME_CSRF_TOKEN === 'string' && window.AME_CSRF_TOKEN !== '') {
+            return window.AME_CSRF_TOKEN;
+        }
+        var box = document.getElementById('amePosServiceBox');
+        var fromBox = box ? String(box.getAttribute('data-csrf') || '') : '';
+        if (fromBox !== '') {
+            return fromBox;
+        }
+        var hidden = document.getElementById('ameWorkDescCsrf');
+        if (hidden && String(hidden.value || '') !== '') {
+            return String(hidden.value);
+        }
+        return workDescCsrf || '';
+    }
+
+    function workDescApiUrl() {
+        var box = document.getElementById('amePosServiceBox');
+        var fromBox = box ? String(box.getAttribute('data-work-desc-api') || '') : '';
+        return fromBox || workDescApi;
+    }
+
+    function showDescStatus(row, text, kind) {
+        if (!row) {
+            if (text) {
+                showServiceNotice('warn', incompleteTitle, text, '');
+            }
+            return;
+        }
+        var wrap = row.querySelector('.ame-svc-desc-wrap') || row;
+        var el = wrap.querySelector('.ame-svc-desc-msg');
+        if (!el) {
+            el = document.createElement('div');
+            el.className = 'ame-svc-desc-msg';
+            el.setAttribute('role', 'status');
+            wrap.appendChild(el);
+        }
+        el.textContent = text || '';
+        el.hidden = !text;
+        el.style.color = kind === 'ok' ? '#15803d' : '#b91c1c';
     }
 
     function postDuty(url, fields) {
@@ -2091,19 +2163,29 @@ function ameAddCustomItem() {
         if (!row) {
             return Promise.resolve(false);
         }
+        if (row.dataset.descSaving === '1') {
+            return Promise.resolve(false);
+        }
         var hidden = row.querySelector('.ame-svc-eng');
         var query = row.querySelector('.ame-svc-eng-q');
         var type = row.querySelector('.ame-svc-type');
-        var engId = Number((hidden && hidden.value) || resolvedEngineerId(row) || 0);
+        var badge = row.querySelector('.ame-eng-id');
+        var engId = resolvedEngineerId(row);
+        var engCode = String((query && query.value) || '').trim();
+        var badgeText = String((badge && badge.textContent) || '').trim();
+        if (engCode === '' && badgeText !== '' && badgeText !== 'আইডি' && !/^id$/i.test(badgeText)) {
+            engCode = badgeText;
+        }
         function normDesc(text) {
             return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
         }
         var desc = type ? String(type.value || '').replace(/\s+/g, ' ').trim() : '';
-        if (engId <= 0) {
+        if (engId <= 0 && engCode === '') {
             if (query) {
                 query.focus();
             }
             showWorkPresets(row);
+            showDescStatus(row, workDescNeedEng, 'err');
             return Promise.resolve(false);
         }
         if (desc === '') {
@@ -2111,27 +2193,46 @@ function ameAddCustomItem() {
                 type.focus();
             }
             showWorkPresets(row);
+            showDescStatus(row, workDescNeedText, 'err');
             return Promise.resolve(false);
         }
         var already = workDescriptions.some(function (item) {
             return Number(item.engineer_id) === engId
+                && engId > 0
                 && normDesc(item.description) === normDesc(desc);
         });
         if (already) {
             showWorkPresets(row);
             keepCompleteBillOnCart(row);
+            if (type) {
+                type.value = '';
+                type.focus();
+            }
+            showDescStatus(row, isEnglish
+                ? 'This engineer already has that description.'
+                : 'এই ইঞ্জিনিয়ারের এই বিবরণ আগেই আছে।', 'err');
             return Promise.resolve(true);
         }
-        var body = new FormData();
         var csrf = csrfDutyToken();
+        if (csrf === '') {
+            showDescStatus(row, workDescCsrfFail, 'err');
+            return Promise.resolve(false);
+        }
+        var body = new FormData();
         body.append('csrf_token', csrf);
-        body.append('engineer_id', String(engId));
+        if (engId > 0) {
+            body.append('engineer_id', String(engId));
+        }
+        if (engCode !== '') {
+            body.append('engineer_code', engCode);
+        }
         body.append('description', desc);
         var plus = row.querySelector('.ame-svc-desc-add');
         if (plus) {
             plus.disabled = true;
         }
-        return fetch('/modules/sales/work_description_api.php', {
+        row.dataset.descSaving = '1';
+        return fetch(workDescApiUrl(), {
             method: 'POST',
             body: body,
             credentials: 'same-origin',
@@ -2142,37 +2243,54 @@ function ameAddCustomItem() {
             }
         }).then(function (r) {
             return r.json().catch(function () {
-                return { ok: false, message: '' };
+                return { ok: false, message: workDescSaveFail };
             });
         }).then(function (data) {
             if (plus) {
                 plus.disabled = false;
             }
+            delete row.dataset.descSaving;
             if (!data || !data.ok) {
-                showServiceNotice('warn', incompleteTitle, (data && data.message) || incompleteMsg, '');
+                showDescStatus(row, (data && data.message) || workDescSaveFail, 'err');
                 return false;
             }
             var saved = String((data.description || desc)).replace(/\s+/g, ' ').trim();
+            var savedEng = Number(data.engineer_id || engId || 0);
+            if (savedEng > 0 && hidden && String(hidden.value || '').trim() === '') {
+                hidden.value = String(savedEng);
+            }
+            if (savedEng > 0) {
+                engId = savedEng;
+            }
             var exists = workDescriptions.some(function (item) {
                 return Number(item.engineer_id) === engId
                     && normDesc(item.description) === normDesc(saved);
             });
-            if (!exists) {
+            if (!exists && engId > 0) {
                 workDescriptions.push({
                     engineer_id: engId,
                     description: saved
                 });
             }
-            if (type && type.value.trim() === '') {
-                type.value = saved;
+            if (type) {
+                type.value = '';
+                type.focus();
             }
             showWorkPresets(row);
             keepCompleteBillOnCart(row);
+            showDescStatus(row, data.duplicate
+                ? (data.message || (isEnglish
+                    ? 'This engineer already has that description.'
+                    : 'এই ইঞ্জিনিয়ারের এই বিবরণ আগেই আছে।'))
+                : (data.message || (isEnglish ? 'Description saved.' : 'বিবরণ সেভ হয়েছে।')),
+            data.duplicate ? 'err' : 'ok');
             return true;
         }).catch(function () {
             if (plus) {
                 plus.disabled = false;
             }
+            delete row.dataset.descSaving;
+            showDescStatus(row, workDescSaveFail, 'err');
             return false;
         });
     }
@@ -2267,18 +2385,37 @@ function ameAddCustomItem() {
     function resolvedEngineerId(row) {
         var hidden = row.querySelector('.ame-svc-eng');
         var typed = row.querySelector('.ame-svc-eng-q');
+        var badge = row.querySelector('.ame-eng-id');
         var amount = row.querySelector('.ame-svc-amount');
-        var id = Number((hidden && hidden.value) || 0);
+        var rawHidden = String((hidden && hidden.value) || '').trim();
+        var id = /^\d+$/.test(rawHidden) ? Number(rawHidden) : 0;
         if (id > 0 && findEngineer(id)) {
             return id;
         }
         var q = String((typed && typed.value) || '').trim().toLowerCase();
+        var badgeText = String((badge && badge.textContent) || '').trim().toLowerCase();
+        if (badgeText === 'আইডি' || badgeText === 'id') {
+            badgeText = '';
+        }
+        if (q === '') {
+            q = badgeText;
+        }
+        if (q === '' && rawHidden !== '' && !/^\d+$/.test(rawHidden)) {
+            q = rawHidden.toLowerCase();
+        }
         if (q !== '') {
             var exact = [];
             engineerList.forEach(function (item) {
                 var name = String(item.name || '').trim().toLowerCase();
                 var code = String(item.emp_code || '').trim().toLowerCase();
-                if (name === q || code === q || String(item.id) === q || String(item.employee_id || '') === q) {
+                var username = String(item.username || '').trim().toLowerCase();
+                if (
+                    name === q
+                    || code === q
+                    || username === q
+                    || String(item.id) === q
+                    || String(item.employee_id || '') === q
+                ) {
                     exact.push(item);
                 }
             });

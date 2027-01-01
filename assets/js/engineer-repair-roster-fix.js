@@ -6,6 +6,256 @@
   var Z = '2147483000';
   var lock = false;
   var carry = null;
+  var plusArmedUntil = 0;
+
+  function isEnglish() {
+    return typeof window.AME_LANG === 'string' && window.AME_LANG === 'en';
+  }
+
+  function descMsg(row, text, kind) {
+    if (!row) {
+      if (text) {
+        window.alert(text);
+      }
+      return;
+    }
+    var wrap = row.querySelector('.ame-svc-desc-wrap') || row;
+    var el = wrap.querySelector('.ame-svc-desc-msg');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'ame-svc-desc-msg';
+      el.setAttribute('role', 'status');
+      wrap.appendChild(el);
+    }
+    el.textContent = text || '';
+    el.hidden = !text;
+    el.style.color = kind === 'ok' ? '#15803d' : '#b91c1c';
+  }
+
+  function csrfToken(box) {
+    var fromBox = box ? String(box.getAttribute('data-csrf') || '') : '';
+    if (fromBox !== '') {
+      return fromBox;
+    }
+    var hidden = document.getElementById('ameWorkDescCsrf');
+    if (hidden && String(hidden.value || '') !== '') {
+      return String(hidden.value);
+    }
+    if (typeof window.AME_CSRF_TOKEN === 'string' && window.AME_CSRF_TOKEN !== '') {
+      return window.AME_CSRF_TOKEN;
+    }
+    return '';
+  }
+
+  function workDescApi(box) {
+    var fromBox = box ? String(box.getAttribute('data-work-desc-api') || '') : '';
+    if (fromBox !== '') {
+      return fromBox;
+    }
+    return '/modules/sales/work_description_api.php';
+  }
+
+  function engineerRef(row) {
+    var hidden = row.querySelector('.ame-svc-eng');
+    var query = row.querySelector('.ame-svc-eng-q');
+    var badge = row.querySelector('.ame-eng-id');
+    var rawId = String((hidden && hidden.value) || '').trim();
+    var id = /^\d+$/.test(rawId) ? Number(rawId) : 0;
+    var code = String((query && query.value) || '').trim();
+    var badgeText = String((badge && badge.textContent) || '').trim();
+    if (badgeText === 'আইডি' || /^id$/i.test(badgeText)) {
+      badgeText = '';
+    }
+    if (code === '') {
+      code = badgeText;
+    }
+    if (!(id > 0) && /^\d+$/.test(code)) {
+      id = Number(code);
+    }
+    return { id: id > 0 ? id : 0, code: code, rawId: rawId };
+  }
+
+  function normDesc(text) {
+    return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  function appendDescChip(row, text) {
+    var box = row.querySelector('.ame-svc-presets');
+    var type = row.querySelector('.ame-svc-type');
+    if (!box) {
+      return;
+    }
+    var saved = String(text || '').replace(/\s+/g, ' ').trim();
+    if (saved === '') {
+      return;
+    }
+    var key = normDesc(saved);
+    var found = null;
+    box.querySelectorAll('.ame-svc-preset').forEach(function (btn) {
+      if (normDesc(btn.textContent) === key) {
+        found = btn;
+      }
+    });
+    box.querySelectorAll('.ame-svc-preset').forEach(function (btn) {
+      btn.classList.toggle('is-on', btn === found);
+    });
+    if (!found) {
+      found = document.createElement('button');
+      found.type = 'button';
+      found.className = 'ame-svc-preset';
+      found.textContent = saved;
+      found.addEventListener('mousedown', function (event) {
+        event.preventDefault();
+        if (type) {
+          type.value = saved;
+          type.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        box.querySelectorAll('.ame-svc-preset').forEach(function (node) {
+          node.classList.toggle('is-on', node === found);
+        });
+      });
+      var hint = box.querySelector('.ame-svc-desc-hint');
+      if (hint && hint.parentNode === box) {
+        box.insertBefore(found, hint);
+      } else {
+        box.appendChild(found);
+      }
+    }
+    box.hidden = false;
+  }
+
+  function saveDescFallback(row, plus) {
+    var ref = engineerRef(row);
+    var type = row.querySelector('.ame-svc-type');
+    var desc = type ? String(type.value || '').replace(/\s+/g, ' ').trim() : '';
+    if (!(ref.id > 0) && ref.code === '') {
+      descMsg(row, isEnglish()
+        ? 'Choose an engineer, then tap +.'
+        : 'আগে ইঞ্জিনিয়ার বাছুন, তারপর + চাপুন।', 'err');
+      var query = row.querySelector('.ame-svc-eng-q');
+      if (query) {
+        query.focus();
+      }
+      return;
+    }
+    if (desc === '') {
+      descMsg(row, isEnglish()
+        ? 'Write a description, then tap +.'
+        : 'বিবরণ লিখে + চাপুন।', 'err');
+      if (type) {
+        type.focus();
+      }
+      return;
+    }
+    var box = document.getElementById(BOX_ID);
+    var csrf = csrfToken(box);
+    if (csrf === '') {
+      descMsg(row, isEnglish()
+        ? 'Security check failed. Refresh the page.'
+        : 'নিরাপত্তা যাচাই ব্যর্থ হয়েছে। পেজ রিফ্রেশ করুন।', 'err');
+      return;
+    }
+    var body = new FormData();
+    body.append('csrf_token', csrf);
+    if (ref.id > 0) {
+      body.append('engineer_id', String(ref.id));
+    } else if (ref.rawId !== '') {
+      body.append('engineer_id', ref.rawId);
+    }
+    if (ref.code !== '') {
+      body.append('engineer_code', ref.code);
+    }
+    body.append('description', desc);
+    if (plus) {
+      plus.disabled = true;
+    }
+    fetch(workDescApi(box), {
+      method: 'POST',
+      body: body,
+      credentials: 'same-origin',
+      headers: {
+        'Accept': 'application/json',
+        'X-CSRF-Token': csrf,
+        'X-Requested-With': 'fetch'
+      }
+    }).then(function (r) {
+      return r.json().catch(function () {
+        return {
+          ok: false,
+          message: isEnglish()
+            ? 'Could not save the description.'
+            : 'বিবরণ সেভ করা যায়নি।'
+        };
+      });
+    }).then(function (data) {
+      if (plus) {
+        plus.disabled = false;
+      }
+      if (!data || !data.ok) {
+        descMsg(row, (data && data.message) || (isEnglish()
+          ? 'Could not save the description.'
+          : 'বিবরণ সেভ করা যায়নি।'), 'err');
+        return;
+      }
+      var saved = String(data.description || desc).replace(/\s+/g, ' ').trim();
+      appendDescChip(row, saved);
+      if (type) {
+        type.value = '';
+        type.focus();
+      }
+      descMsg(row, data.duplicate
+        ? (data.message || (isEnglish()
+          ? 'This engineer already has that description.'
+          : 'এই ইঞ্জিনিয়ারের এই বিবরণ আগেই আছে।'))
+        : (data.message || (isEnglish() ? 'Description saved.' : 'বিবরণ সেভ হয়েছে।')),
+      data.duplicate ? 'err' : 'ok');
+    }).catch(function () {
+      if (plus) {
+        plus.disabled = false;
+      }
+      descMsg(row, isEnglish()
+        ? 'Could not save the description.'
+        : 'বিবরণ সেভ করা যায়নি।', 'err');
+    });
+  }
+
+  function activatePlus(event) {
+    var target = event.target;
+    if (!target || !target.closest) {
+      return;
+    }
+    var plus = target.closest('.ame-svc-desc-add');
+    if (!plus || plus.disabled) {
+      return;
+    }
+    var now = Date.now();
+    if (now < plusArmedUntil) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    plusArmedUntil = now + 700;
+    event.preventDefault();
+    event.stopPropagation();
+    if (typeof event.stopImmediatePropagation === 'function') {
+      event.stopImmediatePropagation();
+    }
+    var bill = plus.closest('.ame-pos-service-row');
+    if (!bill) {
+      return;
+    }
+    if (typeof window.ameSaveEngineerWorkDesc === 'function') {
+      try {
+        Promise.resolve(window.ameSaveEngineerWorkDesc(bill)).catch(function () {
+          saveDescFallback(bill, plus);
+        });
+      } catch (err) {
+        saveDescFallback(bill, plus);
+      }
+      return;
+    }
+    saveDescFallback(bill, plus);
+  }
 
   function ensureStyle() {
     if (document.getElementById('ameEngBillUiStyle')) {
@@ -24,6 +274,7 @@
       + '#amePosServiceBox .ame-eng-id{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin:0;padding:0 8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#0f172a;font:800 13px/1.2 system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-sizing:border-box;text-align:center;}'
       + '#amePosServiceBox .ame-eng-id.is-set{background:#15803d;color:#fff;border-color:#15803d;}'
       + '#amePosServiceBox .ame-svc-desc-add{width:42px;min-width:42px;height:40px;margin:0;padding:0;border:0;border-radius:8px;background:#15803d;color:#fff;font:700 24px/1 system-ui,sans-serif;cursor:pointer;}'
+      + '#amePosServiceBox .ame-svc-desc-msg{margin:0;padding:6px 8px;border-radius:8px;background:#fff;color:#b91c1c;font-size:13px;font-weight:800;text-align:center;line-height:1.35;}'
       + '#amePosServiceBox .ame-pos-service-remove{width:34px;min-width:34px;height:40px;margin:0;padding:0;border:0;border-radius:8px;background:#b91c1c;color:#fff;font-weight:800;cursor:pointer;}'
       + '#amePosServiceBox .ame-eng-search-item{display:flex !important;align-items:center;gap:8px;}'
       + '#amePosServiceBox .ame-eng-id-badge{flex:0 0 auto;min-width:78px;padding:4px 6px;border-radius:6px;background:#0f172a;color:#fff;font:800 12px/1.2 system-ui,sans-serif;text-align:center;}'
@@ -405,7 +656,7 @@
       if (!target || !target.closest) {
         return;
       }
-      if (target.closest('.ame-eng-id') || target.closest('.ame-svc-desc-add')) {
+      if (target.closest('.ame-eng-id')) {
         event.preventDefault();
       }
       if (!target.closest('.ame-eng-search-pick')) {
@@ -444,33 +695,20 @@
         }
         return;
       }
-      var plus = target.closest('.ame-svc-desc-add');
-      if (!plus) {
+      if (target.closest('.ame-svc-desc-add')) {
+        activatePlus(event);
+      }
+    }, true);
+    box.addEventListener('pointerup', function (event) {
+      var target = event.target;
+      if (!target || !target.closest || !target.closest('.ame-svc-desc-add')) {
         return;
       }
-      event.preventDefault();
-      event.stopPropagation();
-      var bill = plus.closest('.ame-pos-service-row');
-      if (!bill) {
+      if (event.pointerType === 'mouse') {
         return;
       }
-      if (typeof window.ameSaveEngineerWorkDesc === 'function') {
-        window.ameSaveEngineerWorkDesc(bill);
-        return;
-      }
-      var hidden = bill.querySelector('.ame-svc-eng');
-      var query = bill.querySelector('.ame-svc-eng-q');
-      var desc = bill.querySelector('.ame-svc-type');
-      if (!hidden || String(hidden.value || '').trim() === '') {
-        if (query) {
-          query.focus();
-        }
-        return;
-      }
-      if (desc) {
-        desc.focus();
-      }
-    });
+      activatePlus(event);
+    }, true);
 
     document.addEventListener('click', function (event) {
       var target = event.target;

@@ -438,6 +438,108 @@ html body.ame-purchase-classic #main-content #pbPage.pb-page #amePcCompleteBtn:a
 html body.ame-purchase-classic #main-content #pbPage.pb-page .er-sum-net,
 html body.ame-purchase-classic #main-content #pbPage.pb-page .er-sum-net span:last-child { color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
 html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard #pbDueDisplay.is-due { color: #b91c1c !important; -webkit-text-fill-color: #b91c1c !important; }
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-toggle-wrap {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-sr {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-toggle {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    padding: 8px 44px 8px 12px !important;
+    border: 1.5px solid #0f172a !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    font: inherit !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-toggle::after {
+    content: '' !important;
+    position: absolute !important;
+    right: 16px !important;
+    top: 50% !important;
+    width: 8px !important;
+    height: 8px !important;
+    border-right: 2px solid #0f172a !important;
+    border-bottom: 2px solid #0f172a !important;
+    transform: translateY(-70%) rotate(45deg) !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk.is-acc-open .ame-pay-acc-toggle {
+    border-color: #15803d !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk.is-acc-open .ame-pay-acc-toggle::after {
+    transform: translateY(-20%) rotate(225deg) !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-grid {
+    display: none !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk.is-acc-open .ame-pay-acc-grid {
+    display: grid !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc {
+    min-height: 44px !important;
+    padding: 8px 10px !important;
+    border-radius: 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+    font: inherit !important;
+    font-weight: 800 !important;
+    font-size: 14px !important;
+    cursor: pointer !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc.is-due {
+    border-color: #b91c1c !important;
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+    background: #ffffff !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc.is-picked {
+    border-color: #15803d !important;
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+    box-shadow: inset 0 0 0 2px #15803d !important;
+    background: #ffffff !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc.is-due.is-picked {
+    border-color: #b91c1c !important;
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+    box-shadow: inset 0 0 0 2px #b91c1c !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-hint {
+    display: none !important;
+}
+html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk.is-acc-open .ame-pay-acc-hint {
+    display: block !important;
+}
 html body.ame-purchase-classic #main-content #pbPage.pb-page .ame-pc-cust-adj-box,
 html body.ame-purchase-classic #main-content #pbPage.pb-page .ame-pc-cust-adj-box.c1,
 html body.ame-purchase-classic #main-content #pbPage.pb-page .ame-pc-cust-adj-box.c2,

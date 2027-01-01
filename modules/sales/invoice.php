@@ -766,7 +766,7 @@ $tg_url = 'https://t.me/share/url?url=' . rawurlencode($ame_public_memo) . '&tex
                     }
                     echo '<span class="memo-sale-date">' . htmlspecialchars($ameDateText !== '' ? $ameDateText : (string) ($ameSaleWhen ?? ''), ENT_QUOTES, 'UTF-8') . '</span>';
                     if ($ameTimeText !== '') {
-                        echo '<span class="memo-sale-time">' . htmlspecialchars($ameTimeText, ENT_QUOTES, 'UTF-8') . '</span>';
+                        echo "\n" . '<span class="memo-sale-time">' . htmlspecialchars($ameTimeText, ENT_QUOTES, 'UTF-8') . '</span>';
                     }
                 ?></span>
             </div>

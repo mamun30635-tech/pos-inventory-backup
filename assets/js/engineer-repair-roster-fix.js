@@ -199,6 +199,7 @@
       }
       var saved = String(data.description || desc).replace(/\s+/g, ' ').trim();
       appendDescChip(row, saved);
+      row.dispatchEvent(new CustomEvent('ame-refresh-work-desc', { bubbles: true }));
       if (type) {
         type.value = '';
         type.focus();
@@ -271,8 +272,12 @@
       + '#amePosServiceBox .ame-svc-presets{display:flex;flex-direction:column;gap:4px;max-height:min(36vh,220px);overflow-x:hidden;overflow-y:auto;}'
       + '#amePosServiceBox .ame-svc-preset{width:100%;min-height:40px;padding:8px 10px;border:1px solid #d7dee8;border-radius:8px;background:#fff;color:#0f172a;font-size:15px;font-weight:800;text-align:center;}'
       + '#amePosServiceBox .ame-svc-preset.is-on{background:#15803d;border-color:#15803d;color:#fff;}'
+      + '#amePosServiceBox .ame-eng-search-wrap,#amePosServiceBox .ame-pos-service-row,#amePosServiceBox .ame-pos-service-grid{overflow:visible !important;}'
       + '#amePosServiceBox .ame-eng-id{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin:0;padding:0 8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#0f172a;font:800 13px/1.2 system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-sizing:border-box;text-align:center;}'
       + '#amePosServiceBox .ame-eng-id.is-set{background:#15803d;color:#fff;border-color:#15803d;}'
+      + '#amePosServiceBox .ame-eng-picked-name{display:none;margin:0;padding:2px 4px 4px;color:#0f172a;font-size:13px;font-weight:800;line-height:1.35;text-align:center;word-break:break-word;}'
+      + '#amePosServiceBox .ame-eng-picked-name:not(:empty){display:block !important;visibility:visible !important;}'
+      + '#amePosServiceBox .ame-eng-search-res.is-open{display:flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;z-index:2147483000 !important;}'
       + '#amePosServiceBox .ame-svc-desc-add{width:42px;min-width:42px;height:40px;margin:0;padding:0;border:0;border-radius:8px;background:#15803d;color:#fff;font:700 24px/1 system-ui,sans-serif;cursor:pointer;}'
       + '#amePosServiceBox .ame-svc-desc-msg{margin:0;padding:6px 8px;border-radius:8px;background:#fff;color:#b91c1c;font-size:13px;font-weight:800;text-align:center;line-height:1.35;}'
       + '#amePosServiceBox .ame-pos-service-remove{width:34px;min-width:34px;height:40px;margin:0;padding:0;border:0;border-radius:8px;background:#b91c1c;color:#fff;font-weight:800;cursor:pointer;}'
@@ -280,6 +285,32 @@
       + '#amePosServiceBox .ame-eng-id-badge{flex:0 0 auto;min-width:78px;padding:4px 6px;border-radius:6px;background:#0f172a;color:#fff;font:800 12px/1.2 system-ui,sans-serif;text-align:center;}'
       + '@media (min-width:700px){#amePosServiceBox .ame-pos-service-grid{grid-template-columns:minmax(110px,.8fr) minmax(0,1.5fr) minmax(90px,120px) 42px 34px !important;}#amePosServiceBox .ame-pos-service-grid .ame-eng-search-wrap,#amePosServiceBox .ame-pos-service-grid .ame-svc-desc-wrap,#amePosServiceBox .ame-pos-service-grid .ame-svc-amount{grid-column:auto;}}';
     document.head.appendChild(style);
+  }
+
+  function paintName(row) {
+    var wrap = row.querySelector('.ame-eng-search-wrap');
+    if (!wrap) {
+      return;
+    }
+    var el = wrap.querySelector('.ame-eng-picked-name');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'ame-eng-picked-name';
+      el.setAttribute('aria-live', 'polite');
+      var res = wrap.querySelector('.ame-eng-search-res');
+      if (res) {
+        wrap.insertBefore(el, res);
+      } else {
+        wrap.appendChild(el);
+      }
+    }
+    var name = String(
+      (row && row.dataset.engName)
+      || wrap.dataset.pickedName
+      || wrap.getAttribute('data-picked-label')
+      || ''
+    ).trim();
+    el.textContent = name;
   }
 
   function paintId(row) {
@@ -299,12 +330,22 @@
       if (btn.getAttribute('aria-label') !== 'ইঞ্জিনিয়ার আইডি ' + code) {
         btn.setAttribute('aria-label', 'ইঞ্জিনিয়ার আইডি ' + code);
       }
+      paintName(row);
       return;
     }
     if (btn.textContent !== 'আইডি') {
       btn.textContent = 'আইডি';
     }
     btn.classList.remove('is-set');
+    if (id === '' && code === '') {
+      row.dataset.engName = '';
+      var wrap = row.querySelector('.ame-eng-search-wrap');
+      if (wrap) {
+        wrap.dataset.pickedName = '';
+        wrap.setAttribute('data-picked-label', '');
+      }
+    }
+    paintName(row);
   }
 
   function decorate(box) {
@@ -318,6 +359,17 @@
           badge.className = 'ame-eng-id';
           badge.textContent = 'আইডি';
           wrap.insertBefore(badge, wrap.firstChild);
+        }
+        if (wrap && !wrap.querySelector('.ame-eng-picked-name')) {
+          var nameEl = document.createElement('div');
+          nameEl.className = 'ame-eng-picked-name';
+          nameEl.setAttribute('aria-live', 'polite');
+          var res = wrap.querySelector('.ame-eng-search-res');
+          if (res) {
+            wrap.insertBefore(nameEl, res);
+          } else {
+            wrap.appendChild(nameEl);
+          }
         }
         if (!row.querySelector('.ame-svc-desc-add')) {
           var plus = document.createElement('button');
@@ -688,10 +740,29 @@
       }
       var idBtn = target.closest('.ame-eng-id');
       if (idBtn) {
+        event.preventDefault();
+        event.stopPropagation();
         var row = idBtn.closest('.ame-pos-service-row');
-        var query = row && row.querySelector('.ame-svc-eng-q');
+        var wrap = row && row.querySelector('.ame-eng-search-wrap');
+        var query = wrap && wrap.querySelector('.ame-svc-eng-q');
         if (query) {
-          query.focus();
+          try {
+            query.focus();
+          } catch (err) { /* ignore */ }
+        }
+        if (idBtn.dispatchEvent) {
+          idBtn.dispatchEvent(new CustomEvent('ame-open-eng-list', {
+            bubbles: true,
+            cancelable: true
+          }));
+        }
+        var res = wrap && wrap.querySelector('.ame-eng-search-res');
+        if (res) {
+          window.setTimeout(function () {
+            if (res.classList.contains('is-open')) {
+              place(res);
+            }
+          }, 0);
         }
         return;
       }

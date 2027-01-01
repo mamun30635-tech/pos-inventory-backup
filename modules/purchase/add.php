@@ -812,7 +812,7 @@ $ame_pos_title_can_edit = function_exists('ame_can_edit_pos_title') && ame_can_e
 ?>
 <?php
 require_once __DIR__ . '/../../includes/purchase_price_ui.php';
-$ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1089') . '-pui';
+$ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1089') . '-pui-acc';
 ?>
 <link rel="stylesheet" href="/assets/css/purchase-classic.css?v=<?php echo htmlspecialchars((string) $ame_pc_asset_ver, ENT_QUOTES, 'UTF-8'); ?>">
 <?php ame_purchase_price_assets(true); ?>
@@ -1271,9 +1271,10 @@ $ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1
                 <section class="er-card er-pay" id="pbPayCard">
                     <h2 class="er-title" id="pbPayTitle"><?php echo $escape($pbt('পেমেন্ট', 'Payment')); ?></h2>
                     <section class="pb-card ame-paydesk" id="amePayDesk">
-                        <label class="ame-paydesk-field">
+                        <div class="ame-paydesk-field ame-pay-acc-picker">
                             <span><?php echo $escape($pbt('অ্যাকাউন্ট সিলেক্ট', 'Account select')); ?></span>
-                            <select id="accountSelect" class="ame-account-select pb-input" name="purchase_pay_account" data-ame-account-select="1" data-ame-direction="pay" aria-label="<?php echo $escape($pbt('অ্যাকাউন্ট সিলেক্ট', 'Account select')); ?>">
+                            <div class="ame-pay-acc-toggle-wrap">
+                            <select id="accountSelect" class="ame-account-select pb-input ame-pay-acc-sr" name="purchase_pay_account" data-ame-account-select="1" data-ame-direction="pay" data-ame-sheet="desk" tabindex="-1" aria-hidden="true" autocomplete="off">
                                 <option value=""><?php echo $escape($pbt('বাকিতে রাখুন', 'Keep on credit')); ?></option>
                                 <?php foreach ($account_list as $a):
                                     $ame_pay_id = (int)($a['id'] ?? 0);
@@ -1284,8 +1285,12 @@ $ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1
                                     <option value="<?php echo $ame_pay_id; ?>" data-type="<?php echo $escape($ame_pay_type); ?>"<?php echo ($ame_pay_id === $default_account_id) ? ' selected' : ''; ?>><?php echo $escape($ame_pay_label); ?></option>
                                 <?php endforeach; ?>
                             </select>
-                        </label>
-                        <div class="ame-pay-acc-grid" id="amePayAccGrid" role="listbox" aria-label="<?php echo $escape($pbt('খোলা অ্যাকাউন্ট', 'Open accounts')); ?>">
+                            <button type="button" class="ame-pay-acc-toggle" id="amePayAccToggle" aria-expanded="false" aria-controls="amePayAccGrid" aria-haspopup="listbox" aria-label="<?php echo $escape($pbt('অ্যাকাউন্ট সিলেক্ট', 'Account select')); ?>">
+                                <span id="amePayAccToggleText"><?php echo $escape($pbt('বাকিতে রাখুন', 'Keep on credit')); ?></span>
+                            </button>
+                            </div>
+                        </div>
+                        <div class="ame-pay-acc-grid" id="amePayAccGrid" role="listbox" hidden aria-label="<?php echo $escape($pbt('খোলা অ্যাকাউন্ট', 'Open accounts')); ?>">
                             <button type="button" class="ame-pay-acc is-due<?php echo $default_account_id < 1 ? ' is-picked' : ''; ?>" data-id="" role="option"><?php echo $escape($pbt('বাকিতে রাখুন', 'Keep on credit')); ?></button>
                             <?php foreach ($account_list as $a):
                                 $ame_pay_id = (int)($a['id'] ?? 0);
@@ -1323,12 +1328,20 @@ $ame_pc_asset_ver = (defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : '10.98.1
                         html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-field > span{font-weight:800 !important;font-size:14px !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important}
                         html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-field select,
                         html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-field input{width:100% !important;min-height:48px !important;font-size:18px !important;font-weight:800 !important;box-sizing:border-box !important}
-                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-grid{display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important;width:100% !important;margin:0 !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-toggle-wrap{position:relative !important;display:block !important;width:100% !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-sr{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0,0,0,0) !important;white-space:nowrap !important;border:0 !important;opacity:0 !important;pointer-events:none !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-toggle{position:relative !important;display:flex !important;align-items:center !important;justify-content:flex-start !important;width:100% !important;min-height:48px !important;padding:8px 44px 8px 12px !important;border:1.5px solid #0f172a !important;border-radius:8px !important;background:#ffffff !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;font:inherit !important;font-size:18px !important;font-weight:800 !important;text-align:left !important;cursor:pointer !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-toggle::after{content:"" !important;position:absolute !important;right:16px !important;top:50% !important;width:8px !important;height:8px !important;border-right:2px solid #0f172a !important;border-bottom:2px solid #0f172a !important;transform:translateY(-70%) rotate(45deg) !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk.is-acc-open .ame-pay-acc-toggle{border-color:#15803d !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk.is-acc-open .ame-pay-acc-toggle::after{transform:translateY(-20%) rotate(225deg) !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-grid{display:none !important;grid-template-columns:1fr 1fr !important;gap:8px !important;width:100% !important;margin:0 !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk.is-acc-open .ame-pay-acc-grid{display:grid !important}
                         html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc{min-height:44px !important;padding:8px 10px !important;border-radius:12px !important;border:1px solid #cbd5e1 !important;background:#ffffff !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;font:inherit !important;font-weight:800 !important;font-size:14px !important;cursor:pointer !important}
                         html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc.is-due{border-color:#b91c1c !important;color:#b91c1c !important;-webkit-text-fill-color:#b91c1c !important;background:#ffffff !important}
                         html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc.is-picked{border-color:#15803d !important;color:#15803d !important;-webkit-text-fill-color:#15803d !important;box-shadow:inset 0 0 0 2px #15803d !important;background:#ffffff !important}
                         html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc.is-due.is-picked{border-color:#b91c1c !important;color:#b91c1c !important;-webkit-text-fill-color:#b91c1c !important;box-shadow:inset 0 0 0 2px #b91c1c !important}
-                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-hint{margin:0 !important;font-size:13px !important;font-weight:700 !important;color:#0f172a !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-pay-acc-hint{display:none !important;margin:0 !important;font-size:13px !important;font-weight:700 !important;color:#0f172a !important}
+                        html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk.is-acc-open .ame-pay-acc-hint{display:block !important}
                         html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard #pbDueDisplay{text-align:right !important;font-size:26px !important;background:#ffffff !important}
                         html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-quick{display:grid !important;grid-template-columns:1fr 1fr !important;gap:8px !important}
                         html body.ame-purchase-classic #main-content #pbPage.pb-page #pbPayCard .ame-paydesk-btn{min-height:48px !important;border:0 !important;border-radius:12px !important;font:inherit !important;font-weight:800 !important;font-size:16px !important;color:#fff !important;-webkit-text-fill-color:#fff !important;background:#15803d !important;text-decoration:none !important;cursor:pointer}
@@ -2894,6 +2907,7 @@ function updateTotal() {
     if (sumValue) { sumValue.textContent = '৳' + subtotal.toFixed(2); }
     document.getElementById('paymentTypeHidden').value = (grand - paid) > 0.009 ? 'credit' : 'cash';
     amePcPaintLatest(memoNet);
+    if (typeof amePaintPayAccounts === 'function') { amePaintPayAccounts(); }
 }
 
 function amePcFullPayAmount() {
@@ -3243,19 +3257,79 @@ document.getElementById('accountSelect').addEventListener('change', function () 
 (function () {
     var sel = document.getElementById('accountSelect');
     var grid = document.getElementById('amePayAccGrid');
-    if (!sel || !grid) { return; }
+    var desk = document.getElementById('amePayDesk');
+    var toggle = document.getElementById('amePayAccToggle');
+    var toggleText = document.getElementById('amePayAccToggleText');
+    if (!sel || !grid || !desk) { return; }
+    function isAccOpen() {
+        return desk.classList.contains('is-acc-open');
+    }
+    function setAccOpen(open) {
+        desk.classList.toggle('is-acc-open', !!open);
+        if (open) {
+            grid.removeAttribute('hidden');
+        } else {
+            grid.setAttribute('hidden', '');
+        }
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+    }
     window.amePaintPayAccounts = function () {
         var v = String(sel.value || '');
+        var label = '';
         Array.prototype.forEach.call(grid.querySelectorAll('.ame-pay-acc'), function (btn) {
-            btn.classList.toggle('is-picked', String(btn.getAttribute('data-id') || '') === v);
+            var on = String(btn.getAttribute('data-id') || '') === v;
+            btn.classList.toggle('is-picked', on);
+            if (on) {
+                label = (btn.textContent || '').trim();
+            }
         });
+        if (!label) {
+            var opt = sel.options[sel.selectedIndex];
+            label = opt ? String(opt.textContent || '').trim() : '';
+        }
+        if (toggleText && label) {
+            toggleText.textContent = label;
+        }
     };
     grid.addEventListener('click', function (event) {
         var btn = event.target.closest ? event.target.closest('.ame-pay-acc') : null;
         if (!btn) { return; }
         sel.value = btn.getAttribute('data-id') || '';
         sel.dispatchEvent(new Event('change', { bubbles: true }));
+        setAccOpen(false);
     });
+    function onToggle(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        setAccOpen(!isAccOpen());
+    }
+    if (toggle) {
+        toggle.addEventListener('click', onToggle);
+        toggle.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setAccOpen(true);
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                setAccOpen(false);
+            }
+        });
+    }
+    document.addEventListener('click', function (event) {
+        if (!isAccOpen()) { return; }
+        var node = event.target;
+        if (toggle && toggle.contains(node)) { return; }
+        if (grid.contains(node)) { return; }
+        setAccOpen(false);
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && isAccOpen()) {
+            setAccOpen(false);
+        }
+    });
+    setAccOpen(false);
     amePaintPayAccounts();
 })();
 document.getElementById('paidAmount').addEventListener('input', function () {

@@ -316,7 +316,7 @@ try {
 <?php
 $ame_purchase_lock = strtolower(str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '')));
 if (str_contains($ame_purchase_lock, '/modules/purchase/add.php')) {
-    $ame_plock_ver = htmlspecialchars((defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : ($sys_version ?? '1.0')) . '-pui', ENT_QUOTES, 'UTF-8');
+    $ame_plock_ver = htmlspecialchars((defined('AME_ASSET_VERSION') ? AME_ASSET_VERSION : ($sys_version ?? '1.0')) . '-pui-acc', ENT_QUOTES, 'UTF-8');
     echo '<link rel="stylesheet" href="/assets/css/purchase-desk-lock.css?v=' . $ame_plock_ver . '" id="amePurchaseLock">' . "\n";
 }
 if (str_contains($ame_purchase_lock, '/modules/customers/due-reminder.php')) {

@@ -1320,6 +1320,20 @@ html body.ame-purchase-classic #main-content #pbPage #pbPayCard .ame-paydesk-btn
 html body.ame-purchase-classic #main-content #pbPage #pbPayCard .ame-paydesk-btn.is-due {
   background: #b91c1c !important;
 }
+html body.ame-purchase-classic #main-content #pbPage #pbPayCard .ame-pay-acc-grid {
+  display: none !important;
+}
+html body.ame-purchase-classic #main-content #pbPage #pbPayCard .ame-paydesk.is-acc-open .ame-pay-acc-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+}
+html body.ame-purchase-classic #main-content #pbPage #pbPayCard .ame-pay-acc-hint {
+  display: none !important;
+}
+html body.ame-purchase-classic #main-content #pbPage #pbPayCard .ame-paydesk.is-acc-open .ame-pay-acc-hint {
+  display: block !important;
+}
 html body.ame-purchase-classic #main-content #pbPage .er-rate-buy,
 html body.ame-purchase-classic #main-content #pbPage .er-rate-ws,
 html body.ame-purchase-classic #main-content #pbPage .er-rate-retail,

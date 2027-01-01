@@ -172,7 +172,7 @@ $ame_work_descriptions = [];
 if (isset($db) && $db instanceof mysqli) {
     $ame_work_table = @$db->query("SHOW TABLES LIKE 'employee_work_descriptions'");
     if ($ame_work_table && $ame_work_table->num_rows > 0) {
-        $ame_work_res = $db->query('SELECT engineer_id, description FROM employee_work_descriptions ORDER BY id ASC');
+        $ame_work_res = $db->query('SELECT engineer_id, description FROM employee_work_descriptions ORDER BY id DESC');
         if ($ame_work_res) {
             while ($ame_work_row = $ame_work_res->fetch_assoc()) {
                 $ame_work_descriptions[] = [
@@ -423,14 +423,18 @@ if (isset($db) && $db instanceof mysqli) {
         flex-direction: column;
         gap: 4px;
         margin: 0;
-        max-height: min(36vh, 220px);
+        max-height: min(72vh, 720px);
         overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
+        visibility: visible;
     }
     .ame-svc-presets[hidden] { display: none; }
+    .ame-svc-presets:not([hidden]) { display: flex; visibility: visible; }
     .ame-svc-preset {
         display: block;
+        flex: 0 0 auto;
+        visibility: visible;
         width: 100%;
         min-height: 40px;
         margin: 0;
@@ -2414,7 +2418,7 @@ function ameAddCustomItem() {
                     && normDesc(item.description) === normDesc(saved);
             });
             if (!exists && engId > 0) {
-                workDescriptions.push({
+                workDescriptions.unshift({
                     engineer_id: engId,
                     description: saved
                 });

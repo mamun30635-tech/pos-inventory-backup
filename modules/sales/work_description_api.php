@@ -195,7 +195,7 @@ if ($method === 'GET' || $method === 'HEAD') {
         }
     };
     if ($tableOk && $tableOk->num_rows > 0) {
-        $stmt = $db->prepare('SELECT id, engineer_id, description FROM employee_work_descriptions WHERE engineer_id = ? ORDER BY id ASC');
+        $stmt = $db->prepare('SELECT id, engineer_id, description FROM employee_work_descriptions WHERE engineer_id = ? ORDER BY id DESC');
         if ($stmt) {
             $stmt->bind_param('i', $engineerId);
             $stmt->execute();
@@ -203,7 +203,7 @@ if ($method === 'GET' || $method === 'HEAD') {
             $stmt->close();
         }
         if ($employeeId > 0) {
-            $byEmp = @$db->prepare('SELECT id, engineer_id, description FROM employee_work_descriptions WHERE employee_id = ? OR engineer_id = ? ORDER BY id ASC');
+            $byEmp = @$db->prepare('SELECT id, engineer_id, description FROM employee_work_descriptions WHERE employee_id = ? OR engineer_id = ? ORDER BY id DESC');
             if ($byEmp) {
                 $byEmp->bind_param('ii', $employeeId, $employeeId);
                 $byEmp->execute();

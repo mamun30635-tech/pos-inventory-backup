@@ -116,16 +116,24 @@ body.ame-pos-terminal-page #amePosServiceBox .ame-svc-presets {
   display: flex !important;
   flex-direction: column;
   gap: 4px;
-  max-height: min(36vh, 220px);
+  max-height: min(72vh, 720px);
   overflow-x: hidden;
   overflow-y: auto;
+  visibility: visible !important;
 }
 
 body.ame-pos-terminal-page #amePosServiceBox .ame-svc-presets[hidden] {
   display: none !important;
 }
 
+body.ame-pos-terminal-page #amePosServiceBox .ame-svc-presets:not([hidden]) {
+  display: flex !important;
+  visibility: visible !important;
+}
+
 body.ame-pos-terminal-page #amePosServiceBox .ame-svc-preset {
+  display: block !important;
+  flex: 0 0 auto;
   width: 100%;
   min-height: 40px;
   padding: 8px 10px;
@@ -137,6 +145,8 @@ body.ame-pos-terminal-page #amePosServiceBox .ame-svc-preset {
   font-weight: 800;
   text-align: center;
   box-sizing: border-box;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 body.ame-pos-terminal-page #amePosServiceBox .ame-svc-preset.is-on {

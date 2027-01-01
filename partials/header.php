@@ -340,26 +340,6 @@ opacity:1!important;visibility:visible!important;overflow:visible!important}
 html body .master-header-fixed .hdr-icon-btn.hdr-i-duty .hdr-badge{background:#166534!important}
 html body .master-header-fixed .hdr-icon-btn.hdr-i-stock .hdr-badge,
 html body .master-header-fixed .hdr-icon-btn .hdr-badge.hdr-badge-stock{background:#1d4ed8!important}
-html body .master-header-fixed .hdr-icon-dock{
-display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;
-gap:6px!important;order:40!important;flex:0 0 auto!important;min-width:0!important;max-width:100%!important;
-margin-left:auto!important;overflow:hidden!important}
-html body .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icon-dock{
-flex:1 0 100%!important;width:100%!important;max-width:100%!important;order:-10!important;
-justify-content:flex-start!important;margin-left:0!important;overflow-x:auto!important;overflow-y:hidden!important}
-html body .master-header-fixed.ame-hdr-icons-shut .hdr-btn-group{
-display:none!important;width:0!important;min-width:0!important;max-width:0!important;height:0!important;
-overflow:hidden!important;visibility:hidden!important;pointer-events:none!important;opacity:0!important;
-margin:0!important;padding:0!important;flex:0 0 0!important}
-html body .master-header-fixed .hdr-icons-toggle{
-flex:0 0 36px!important;width:36px!important;height:36px!important;min-width:36px!important;margin:0!important;
-padding:0!important;border:0!important;border-radius:10px!important;background:#15803d!important;color:#fff!important;
-cursor:pointer!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;z-index:40!important}
-html body .master-header-fixed .hdr-icons-toggle-arrow{
-display:block!important;font-size:18px!important;line-height:1!important;color:#fff!important;
-transform:rotate(0deg);transition:transform .2s ease}
-html body .master-header-fixed:not(.ame-hdr-icons-shut) .hdr-icons-toggle-arrow{
-transform:rotate(180deg)}
 html body .master-header-fixed .hdr-brand-clock,
 html body.ame-pos-terminal-page .master-header-fixed .hdr-brand-clock{
 display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;flex:0 0 auto!important}
@@ -368,9 +348,8 @@ html body.ame-pos-terminal-page .master-header-fixed .hdr-clock,
 html body.ame-pos-terminal-page .master-header-fixed .hdr-brand-clock .hdr-clock{
 display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;width:auto!important;height:auto!important;overflow:visible!important}
 </style>
-<header class="master-header-fixed ame-hdr-icons-shut" data-vd="header">
-    <div class="hdr-icon-dock">
-    <div class="hdr-btn-group" id="ameHdrIconGroup">
+<header class="master-header-fixed" data-vd="header">
+    <div class="hdr-btn-group">
         <button type="button" class="hdr-icon-btn hdr-i-menu" onclick="openNav()" title="<?php echo te('open_menu'); ?>">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.2" y="5.6" width="15.6" height="2.6" rx="1.3" fill="currentColor"/><rect x="4.2" y="10.7" width="10.4" height="2.6" rx="1.3" fill="currentColor"/><rect x="4.2" y="15.8" width="13.2" height="2.6" rx="1.3" fill="currentColor"/></svg>
         </button>
@@ -552,16 +531,6 @@ display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0
         </span>
         <?php endif; ?>
     </div>
-    <button
-        type="button"
-        id="ameHdrIconsToggle"
-        class="hdr-icons-toggle"
-        aria-expanded="false"
-        aria-controls="ameHdrIconGroup"
-        title="<?php echo current_lang() === 'en' ? 'Show or hide shortcut icons' : 'শর্টকাট আইকন দেখান বা লুকান'; ?>"
-        aria-label="<?php echo current_lang() === 'en' ? 'Show or hide shortcut icons' : 'শর্টকাট আইকন দেখান বা লুকান'; ?>"
-    ><span class="hdr-icons-toggle-arrow" aria-hidden="true">▾</span></button>
-    </div>
 
     <div class="hdr-brand-clock">
     <!-- ব্র্যান্ড PNG (টেক্সট লেবেল ছাড়া — শুধু লোগো) -->
@@ -576,25 +545,6 @@ display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0
     </div>
     </div>
 </header>
-<script>
-(function () {
-    var header = document.querySelector('.master-header-fixed');
-    var toggle = document.getElementById('ameHdrIconsToggle');
-    if (!header || !toggle) {
-        return;
-    }
-    function setOpen(open) {
-        header.classList.toggle('ame-hdr-icons-shut', !open);
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    }
-    setOpen(false);
-    toggle.addEventListener('click', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        setOpen(toggle.getAttribute('aria-expanded') !== 'true');
-    });
-})();
-</script>
 
 <div id="ameDutyPanel" hidden>
     <div class="ame-duty-card" role="dialog" aria-modal="true" aria-labelledby="ameDutyTitle">

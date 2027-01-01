@@ -729,7 +729,13 @@ $tg_url = 'https://t.me/share/url?url=' . rawurlencode($ame_public_memo) . '&tex
             </div>
             <div class="memo-meta-item">
                 <span class="lbl"><?php echo ame_ui('তারিখ', 'Date'); ?></span>
-                <span class="val"><?php echo htmlspecialchars($ameSaleWhen, ENT_QUOTES, 'UTF-8'); ?></span>
+                <span class="val"><?php
+                    $ameDateRow = isset($ameSaleWhen) ? trim((string) $ameSaleWhen) : '';
+                    if ($ameDateRow === '' || (isset($formatted_time) && trim((string) $formatted_time) !== '' && strpos($ameDateRow, (string) $formatted_time) === false)) {
+                        $ameDateRow = trim(($ameDateRow !== '' ? $ameDateRow : (string) ($formatted_date ?? '')) . ' ' . (string) ($formatted_time ?? ''));
+                    }
+                    echo htmlspecialchars($ameDateRow, ENT_QUOTES, 'UTF-8');
+                ?></span>
             </div>
             <div class="memo-meta-item">
                 <span class="lbl"><?php echo !empty($sale['is_supplier']) ? ame_ui('পার্টি', 'Party') : ame_ui('ক্রেতা', 'Customer'); ?></span>

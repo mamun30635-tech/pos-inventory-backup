@@ -12,7 +12,7 @@ $is_admin = isset($_SESSION['role']) && strtolower((string)$_SESSION['role']) ==
 
 // ডাটাবেজ থেকে বিক্রয় ও কাস্টমার বিস্তারিত লোড
 $stmt = $db->prepare(
-    "SELECT s.*, a.account_name, 
+    "SELECT s.*, s.created_at, s.updated_at, a.account_name, 
             c.name AS customer_name, c.phone AS customer_phone, c.customer_code, c.address AS customer_address,
             c.is_supplier, c.payable_balance
      FROM sales s 
@@ -28,6 +28,10 @@ $stmt->close();
 if (!$sale) {
     die('❌ ' . ame_ui('এই ইনভয়েস খুঁজে পাওয়া যায়নি।', 'This invoice was not found.') . ' <a href="pos.php">' . ame_ui('বিক্রয়ে ফিরে যান', 'Back to sales') . '</a>');
 }
+$ameSaleStampCreated = (string)($sale['created_at'] ?? '');
+$ameSaleStampUpdated = (string)($sale['updated_at'] ?? '');
+$ameSaleStampDate = (string)($sale['sale_date'] ?? '');
+$ameSaleStampCompleted = (string)($sale['completed_at'] ?? '');
 
 $inv_no = trim((string)($sale['invoice_number'] ?? ''));
 if ($inv_no === '') {
@@ -149,17 +153,39 @@ $memo_paid = (float)$sale_book['paid'];
 $memo_extra = (float)$sale_book['extra'];
 $memo_total = (float)$sale_book['total'];
 
-$ameSaleCreated = (string)($sale['created_at'] ?? $sale['completed_at'] ?? 'now');
-$ameSaleDate = (string)($sale['sale_date'] ?? $sale['completed_at'] ?? '');
-$sale_ts = strtotime($ameSaleDate . ' ' . date('H:i:s', strtotime($ameSaleCreated)));
-if ($sale_ts === false) {
-    $sale_ts = strtotime($ameSaleCreated);
+date_default_timezone_set('Asia/Dhaka');
+$ameSaleCreated = '';
+foreach ([$ameSaleStampCreated, $ameSaleStampUpdated, $ameSaleStampDate, $ameSaleStampCompleted] as $ameCandidate) {
+    $ameCandidate = trim((string)$ameCandidate);
+    if ($ameCandidate === '' || str_starts_with($ameCandidate, '0000-00-00')) {
+        continue;
+    }
+    if (preg_match('/\d{1,2}:\d{2}/', $ameCandidate) && strtotime($ameCandidate) !== false) {
+        $ameSaleCreated = $ameCandidate;
+        break;
+    }
 }
-if ($sale_ts === false) {
-    $sale_ts = time();
+if ($ameSaleCreated === '') {
+    $ameSaleCreated = trim($ameSaleStampCreated) !== '' ? $ameSaleStampCreated : 'now';
 }
-$formatted_date = ame_ui_date((int)$sale_ts);
-$formatted_time = ame_ui_time((int)$sale_ts);
+$ameSaleDate = trim($ameSaleStampDate) !== '' ? $ameSaleStampDate : $ameSaleCreated;
+$ameDateTs = strtotime($ameSaleDate);
+$ameClockTs = strtotime($ameSaleCreated);
+if ($ameClockTs === false) {
+    $ameClockTs = time();
+}
+$ameDay = ($ameDateTs !== false) ? date('Y-m-d', $ameDateTs) : date('Y-m-d', $ameClockTs);
+$sale_ts = strtotime($ameDay . ' ' . date('H:i:s', $ameClockTs));
+if ($sale_ts === false) {
+    $sale_ts = $ameClockTs;
+}
+if (function_exists('ame_ui_date') && function_exists('ame_ui_time')) {
+    $ameSaleWhen = ame_ui_date((int)$sale_ts) . ' ' . ame_ui_time((int)$sale_ts);
+} else {
+    $ameSaleWhen = trim($ameDay . ' ' . date('H:i', $ameClockTs));
+}
+$formatted_date = function_exists('ame_ui_date') ? ame_ui_date((int)$sale_ts) : date('j F Y', (int)$sale_ts);
+$formatted_time = function_exists('ame_ui_time') ? ame_ui_time((int)$sale_ts) : date('g:i A', (int)$sale_ts);
 
 // WhatsApp লিংক
 $wa_phone = preg_replace('/\D+/', '', $c_phone);
@@ -703,7 +729,7 @@ $tg_url = 'https://t.me/share/url?url=' . rawurlencode($ame_public_memo) . '&tex
             </div>
             <div class="memo-meta-item">
                 <span class="lbl"><?php echo ame_ui('তারিখ', 'Date'); ?></span>
-                <span class="val"><?php echo htmlspecialchars($formatted_date . ' ' . $formatted_time, ENT_QUOTES, 'UTF-8'); ?></span>
+                <span class="val"><?php echo htmlspecialchars($ameSaleWhen, ENT_QUOTES, 'UTF-8'); ?></span>
             </div>
             <div class="memo-meta-item">
                 <span class="lbl"><?php echo !empty($sale['is_supplier']) ? ame_ui('পার্টি', 'Party') : ame_ui('ক্রেতা', 'Customer'); ?></span>

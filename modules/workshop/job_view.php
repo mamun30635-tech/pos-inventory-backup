@@ -263,10 +263,11 @@ include __DIR__ . '/../../partials/header.php';
     </div>
 
     <?php if (!$locked): ?>
-    <form class="ws-card" method="post" action="job_process.php">
+    <form class="ws-card" method="post" action="job_process.php" data-ame-once="1">
         <?php echo csrf_field(); ?>
         <input type="hidden" name="action" value="take_payment">
         <input type="hidden" name="job_id" value="<?php echo $id; ?>">
+        <input type="hidden" name="idempotency_token" value="<?php echo htmlspecialchars(function_exists('ame_new_idempotency_token') ? ame_new_idempotency_token() : bin2hex(random_bytes(16)), ENT_QUOTES, 'UTF-8'); ?>">
         <label>অগ্রিম / আংশিক জমা (৳)</label>
         <input type="number" step="0.01" min="0.01" name="paid_now" value="" placeholder="মেশিন রাখার সময় টাকা">
         <label>অ্যাকাউন্ট</label>
@@ -282,10 +283,11 @@ include __DIR__ . '/../../partials/header.php';
         <button class="ws-btn secondary" type="submit">জমা নিন</button>
     </form>
 
-    <form class="ws-card" method="post" action="job_process.php" onsubmit="return confirm('ডেলিভারি করলে যন্ত্রাংশের স্টক কাটবে এবং জব বন্ধ হবে। নিশ্চিত?');">
+    <form class="ws-card" method="post" action="job_process.php" data-ame-once="1" onsubmit="return confirm('ডেলিভারি করলে যন্ত্রাংশের স্টক কাটবে এবং জব বন্ধ হবে। নিশ্চিত?');">
         <?php echo csrf_field(); ?>
         <input type="hidden" name="action" value="deliver">
         <input type="hidden" name="job_id" value="<?php echo $id; ?>">
+        <input type="hidden" name="idempotency_token" value="<?php echo htmlspecialchars(function_exists('ame_new_idempotency_token') ? ame_new_idempotency_token() : bin2hex(random_bytes(16)), ENT_QUOTES, 'UTF-8'); ?>">
         <p class="ws-hint">ইতিমধ্যে জমা <?php echo number_format((float)$job['paid_amount'], 2); ?> ৳ · বকেয়া <?php echo number_format((float)$job['due_amount'], 2); ?> ৳</p>
         <label>এখন আরও নিতে (৳)</label>
         <input type="number" step="0.01" min="0" name="paid_now" value="<?php echo ame_workshop_h($job['due_amount']); ?>">
@@ -311,10 +313,11 @@ include __DIR__ . '/../../partials/header.php';
         <button class="ws-btn danger" type="submit">জব বাতিল</button>
     </form>
     <?php elseif ($job['status'] === 'delivered' && (float)$job['due_amount'] > 0.0001): ?>
-    <form class="ws-card" method="post" action="job_process.php">
+    <form class="ws-card" method="post" action="job_process.php" data-ame-once="1">
         <?php echo csrf_field(); ?>
         <input type="hidden" name="action" value="take_payment">
         <input type="hidden" name="job_id" value="<?php echo $id; ?>">
+        <input type="hidden" name="idempotency_token" value="<?php echo htmlspecialchars(function_exists('ame_new_idempotency_token') ? ame_new_idempotency_token() : bin2hex(random_bytes(16)), ENT_QUOTES, 'UTF-8'); ?>">
         <label>বকেয়া আদায় (৳)</label>
         <input type="number" step="0.01" min="0.01" name="paid_now" value="<?php echo ame_workshop_h($job['due_amount']); ?>">
         <label>অ্যাকাউন্ট</label>
@@ -334,6 +337,32 @@ include __DIR__ . '/../../partials/header.php';
 </div>
 <script>
 (function () {
+    document.querySelectorAll('form[action="job_process.php"][data-ame-once="1"]').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            if (e.defaultPrevented) return;
+            if (form.getAttribute('data-ame-idemp-locked') === '1') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                return;
+            }
+            form.setAttribute('data-ame-idemp-locked', '1');
+            form.querySelectorAll('button[type="submit"]').forEach(function (btn) {
+                btn.disabled = true;
+                btn.setAttribute('aria-busy', 'true');
+                var lab = btn.querySelector('.ame-wait-label');
+                if (lab) lab.textContent = 'প্রক্রিয়াকরণ চলছে...';
+                else btn.textContent = 'প্রক্রিয়াকরণ চলছে...';
+            });
+        });
+        form.addEventListener('submit', function (e) {
+            if (!e.defaultPrevented) return;
+            form.removeAttribute('data-ame-idemp-locked');
+            form.querySelectorAll('button[type="submit"]').forEach(function (btn) {
+                btn.disabled = false;
+                btn.removeAttribute('aria-busy');
+            });
+        });
+    });
     function bindPick(sel) {
         if (!sel) return;
         var form = sel.form;

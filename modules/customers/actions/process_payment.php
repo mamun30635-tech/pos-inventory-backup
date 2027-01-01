@@ -123,7 +123,12 @@ if (function_exists('mb_substr')) {
     $partner_cost_note = substr($partner_cost_note, 0, 255);
 }
 
-$token = substr(trim((string)($_POST['idempotency_token'] ?? '')), 0, 80);
+$token = function_exists('ame_submission_token_from')
+    ? ame_submission_token_from($_POST)
+    : substr(trim((string)($_POST['idempotency_token'] ?? '')), 0, 80);
+if ($token === '') {
+    $pay_fail('নিরাপত্তা টোকেন নেই। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
+}
 
 if ($customer_id <= 0 || $relief <= 0) {
     $pay_fail('কাস্টমার ও সঠিক পরিমাণ আবশ্যক।');
@@ -261,9 +266,21 @@ try {
     $pay_ok((int)$payment_id);
 } catch (Throwable $e) {
     $db->rollback();
+    if ($token !== '') {
+        $seen = $db->prepare('SELECT id FROM customer_payments WHERE idempotency_token = ? LIMIT 1');
+        if ($seen) {
+            $seen->bind_param('s', $token);
+            $seen->execute();
+            $hit = $seen->get_result()->fetch_assoc();
+            $seen->close();
+            if ($hit) {
+                $pay_ok((int)$hit['id'], true);
+            }
+        }
+    }
     error_log('Payment processing failed: ' . $e->getMessage());
     $msg = $e->getMessage();
-    if ($msg !== '' && (str_contains($msg, 'নিরাপত্তা') || str_contains($msg, 'একই') || str_contains($msg, 'কোড') || str_contains($msg, 'মিনিট') || str_contains($msg, 'অপেক্ষমাণ'))) {
+    if ($msg !== '' && (str_contains($msg, 'নিরাপত্তা') || str_contains($msg, 'একই') || str_contains($msg, 'কোড') || str_contains($msg, 'মিনিট') || str_contains($msg, 'অপেক্ষমাণ') || str_contains($msg, 'টোকেন') || str_contains($msg, 'প্রক্রিয়া'))) {
         $pay_fail($msg);
     }
     $pay_fail('পেমেন্ট সংরক্ষণে সমস্যা হয়েছে, কোনো তথ্য সেভ হয়নি।');

@@ -246,20 +246,71 @@ if (typeof document !== 'undefined') {
         } catch (e2) { /* ignore */ }
     }
 
+    function posCompleteButton() {
+        return document.getElementById('amePosCompleteBtn')
+            || document.querySelector('button[onclick*="submitFinalSale"]');
+    }
+
+    function setPosCompleteLabel(btn, text) {
+        if (!btn) {
+            return;
+        }
+        var label = btn.querySelector('.ame-wait-label');
+        if (label) {
+            label.textContent = text;
+            return;
+        }
+        btn.textContent = text;
+    }
+
+    function lockPosCompleteButton() {
+        var btn = posCompleteButton();
+        if (!btn) {
+            return;
+        }
+        if (!btn.getAttribute('data-ame-orig-html')) {
+            btn.setAttribute('data-ame-orig-html', btn.innerHTML);
+        }
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        setPosCompleteLabel(btn, 'প্রক্রিয়াকরণ চলছে...');
+        if (window.AmeSubmitWait) {
+            window.AmeSubmitWait.show(btn);
+        }
+    }
+
+    function unlockPosCompleteButton() {
+        var btn = posCompleteButton();
+        if (window.AmeSubmitWait) {
+            window.AmeSubmitWait.hide(btn);
+        }
+        if (!btn) {
+            return;
+        }
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        var orig = btn.getAttribute('data-ame-orig-html');
+        if (orig) {
+            btn.innerHTML = orig;
+        }
+    }
+
     function amePosStableSaleClientRef() {
         var key = 'ame_pos_sale_client_ref';
+        var phpToken = String(window.AME_SALE_IDEMPOTENCY_TOKEN || '');
         try {
             var existing = sessionStorage.getItem(key);
             if (existing && String(existing).length >= 8) {
                 return String(existing);
             }
-            var ref = (window.AmeOfflineQueue && typeof AmeOfflineQueue.makeRef === 'function')
-                ? AmeOfflineQueue.makeRef()
-                : ('POS-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8));
+            var ref = phpToken
+                || ((window.AmeOfflineQueue && typeof AmeOfflineQueue.makeRef === 'function')
+                    ? AmeOfflineQueue.makeRef()
+                    : ('POS-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)));
             sessionStorage.setItem(key, ref);
             return ref;
         } catch (e) {
-            return 'POS-' + Date.now();
+            return phpToken || ('POS-' + Date.now());
         }
     }
 
@@ -684,6 +735,7 @@ if (typeof document !== 'undefined') {
         }
 
         submitting = true;
+        lockPosCompleteButton();
 
         const totals =
             calculatePaymentSummary();
@@ -712,6 +764,7 @@ if (typeof document !== 'undefined') {
                 alert(error.message || words.serviceRequired);
             }
             submitting = false;
+            unlockPosCompleteButton();
             return;
         }
 
@@ -726,6 +779,7 @@ if (typeof document !== 'undefined') {
         } catch (error) {
             alert(error.message);
             submitting = false;
+            unlockPosCompleteButton();
             return;
         }
 
@@ -737,6 +791,7 @@ if (typeof document !== 'undefined') {
         ) {
             alert(words.empty);
             submitting = false;
+            unlockPosCompleteButton();
             return;
         }
 
@@ -746,6 +801,7 @@ if (typeof document !== 'undefined') {
         ) {
             alert(words.customerRequired);
             submitting = false;
+            unlockPosCompleteButton();
             return;
         }
 
@@ -763,6 +819,7 @@ if (typeof document !== 'undefined') {
                     : 'এক্সচেঞ্জ মূল্য বিক্রয়ের মোটের বেশি হতে পারে না।'
             );
             submitting = false;
+            unlockPosCompleteButton();
             return;
         }
 
@@ -773,6 +830,7 @@ if (typeof document !== 'undefined') {
         ) {
             alert(words.retailDue);
             submitting = false;
+            unlockPosCompleteButton();
             return;
         }
 
@@ -798,6 +856,7 @@ if (typeof document !== 'undefined') {
             ) {
                 alert(words.creditLimit);
                 submitting = false;
+                unlockPosCompleteButton();
                 return;
             }
         }
@@ -808,6 +867,7 @@ if (typeof document !== 'undefined') {
         ) {
             alert(words.paymentRequired);
             submitting = false;
+            unlockPosCompleteButton();
             return;
         }
 
@@ -817,6 +877,7 @@ if (typeof document !== 'undefined') {
         ) {
             alert(words.serviceRequired);
             submitting = false;
+            unlockPosCompleteButton();
             return;
         }
 
@@ -832,6 +893,7 @@ if (typeof document !== 'undefined') {
             submitButton.disabled = true;
         }
 
+        const saleIdempotencyToken = amePosStableSaleClientRef();
         const requestData = {
             action: 'complete',
 
@@ -904,7 +966,8 @@ if (typeof document !== 'undefined') {
 
             // নিরাপত্তা ফিক্স: process_sale.php এখন CSRF টোকেন যাচাই করে
             csrf_token: window.AME_CSRF_TOKEN || '',
-            offline_client_ref: amePosStableSaleClientRef()
+            offline_client_ref: saleIdempotencyToken,
+            idempotency_token: saleIdempotencyToken
         };
 
         function goCompletedInvoice(saleId) {
@@ -951,11 +1014,7 @@ if (typeof document !== 'undefined') {
 
         function releaseSubmitWait() {
             submitting = false;
-            if (window.AmeSubmitWait) {
-                window.AmeSubmitWait.hide(submitButton);
-            } else if (submitButton) {
-                submitButton.disabled = false;
-            }
+            unlockPosCompleteButton();
         }
 
         function dispatchSaleSubmission() {
@@ -979,11 +1038,7 @@ if (typeof document !== 'undefined') {
                     return rapidSaleConfirm(res).then(function (proceed) {
                     if (!proceed) {
                         submitting = false;
-                        if (window.AmeSubmitWait) {
-                            window.AmeSubmitWait.hide(submitButton);
-                        } else if (submitButton) {
-                            submitButton.disabled = false;
-                        }
+                        unlockPosCompleteButton();
                         return;
                     }
                     requestData.confirm_rapid_resubmit = true;
@@ -1011,19 +1066,11 @@ if (typeof document !== 'undefined') {
                 }
                 alert((res && res.error) || words.failed);
                 submitting = false;
-                if (window.AmeSubmitWait) {
-                    window.AmeSubmitWait.hide(submitButton);
-                } else if (submitButton) {
-                    submitButton.disabled = false;
-                }
+                unlockPosCompleteButton();
             }
             saleReq.then(onSaleQueueResult).catch(function () {
                 submitting = false;
-                if (window.AmeSubmitWait) {
-                    window.AmeSubmitWait.hide(submitButton);
-                } else if (submitButton) {
-                    submitButton.disabled = false;
-                }
+                unlockPosCompleteButton();
                 alert(words.failed);
             });
             return;
@@ -1076,11 +1123,7 @@ if (typeof document !== 'undefined') {
                     return confirmCall.then(function (proceed) {
                         if (!proceed) {
                             submitting = false;
-                            if (window.AmeSubmitWait) {
-                                window.AmeSubmitWait.hide(submitButton);
-                            } else if (submitButton) {
-                                submitButton.disabled = false;
-                            }
+                            unlockPosCompleteButton();
                             return;
                         }
                         payload.confirm_rapid_resubmit = true;
@@ -1121,12 +1164,7 @@ if (typeof document !== 'undefined') {
             );
 
             submitting = false;
-
-            if (window.AmeSubmitWait) {
-                window.AmeSubmitWait.hide(submitButton);
-            } else if (submitButton) {
-                submitButton.disabled = false;
-            }
+            unlockPosCompleteButton();
         });
         }
 

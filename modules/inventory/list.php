@@ -249,9 +249,7 @@ $render_row = static function (array $product) use ($escape, $words, $is_english
     $stock = (float)($product['store_qty'] ?? $product['stock'] ?? 0);
     $reserved = (float)($reserved_map[(int)$product['id']] ?? 0);
     $sellable = ame_stock_sellable($stock, $reserved);
-    $minimum_stock = (float)($product['min_stock'] ?? 0);
     $is_negative = $stock < 0;
-    $is_low = !$is_negative && $sellable <= $minimum_stock;
 
     $search_text = mb_strtolower(
         '#' . $product['id'] . ' ' . $product['name'] . ' ' . $product_code
@@ -306,17 +304,17 @@ $render_row = static function (array $product) use ($escape, $words, $is_english
                                             </span>
 
                                             <small class="stock-meta">
-                                                📂 <?php echo $escape(
+                                                <?php echo $escape(
                                                     $product['category_name']
                                                     ?: $words['general']
                                                 ); ?>
 
                                                 <?php if (!empty($product['unit_name'])): ?>
-                                                    | ⚖️ <?php echo $escape($product['unit_name']); ?>
+                                                    | <?php echo $escape($product['unit_name']); ?>
                                                 <?php endif; ?>
 
                                                 <?php if (!empty($product['shelf_location'])): ?>
-                                                    | 📍 <?php echo $escape($product['shelf_location']); ?>
+                                                    | <?php echo $escape($product['shelf_location']); ?>
                                                 <?php endif; ?>
                                                 <?php if (!empty($product['oem_code'])): ?>
                                                     | OEM <?php echo $escape($product['oem_code']); ?>
@@ -330,7 +328,7 @@ $render_row = static function (array $product) use ($escape, $words, $is_english
                                 </td>
 
                                 <td data-label="<?php echo $escape($words['stock']); ?>">
-                                    <span class="stock-badge <?php echo $is_negative ? 'negative' : ($is_low ? 'low' : ''); ?>">
+                                    <span class="stock-badge <?php echo $sellable <= 0 ? 'low' : ''; ?>">
                                         <?php echo $escape($sellable); ?>
                                         <?php echo $escape($product['unit_name'] ?? ''); ?>
                                     </span>
@@ -362,7 +360,8 @@ $render_row = static function (array $product) use ($escape, $words, $is_english
                                         class="stock-edit"
                                         href="edit.php?id=<?php echo (int)$product['id']; ?>"
                                     >
-                                        ⚙️ <?php echo $escape($words['edit']); ?>
+                                        <svg class="stock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+                                        <?php echo $escape($words['edit']); ?>
                                     </a>
                                 </td>
                             </tr>
@@ -501,12 +500,8 @@ include __DIR__ . '/stock_list_style.php';
 
 <div class="stock-page">
     <section class="stock-shell">
-        <div class="stock-color-bar">
-            <span></span><span></span><span></span><span></span>
-        </div>
-
         <header class="stock-heading">
-            <h2>📋 <?php echo $escape($words['title']); ?></h2>
+            <h2><svg class="stock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5"/></svg> <?php echo $escape($words['title']); ?></h2>
             <p><span id="stockListVer">তালিকা 10.98.739</span>
                 · <?php echo $escape($words['subtitle']); ?>
                 <?php if (function_exists('current_store_name')): ?>
@@ -526,16 +521,16 @@ include __DIR__ . '/stock_list_style.php';
 
             <div class="stock-actions">
                 <a href="add_product.php" class="stock-action green">
-                    ➕ <?php echo $escape($words['add']); ?>
+                    <svg class="stock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <?php echo $escape($words['add']); ?>
                 </a>
-                <a href="categories.php" class="stock-action blue">
-                    🏷️ <?php echo $escape($words['category']); ?>
+                <a href="categories.php" class="stock-action outline">
+                    <svg class="stock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 13 20 4 11V4h7l9 9Z"/><circle cx="8" cy="8" r="1"/></svg> <?php echo $escape($words['category']); ?>
                 </a>
-                <a href="brands.php" class="stock-action black">
-                    🏭 <?php echo $escape($words['brand']); ?>
+                <a href="brands.php" class="stock-action outline">
+                    <svg class="stock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10l6 3V10l6 3V4h5v17H3ZM7 17h1M11 17h1M15 17h1"/></svg> <?php echo $escape($words['brand']); ?>
                 </a>
                 <a href="units.php" class="stock-action red">
-                    📏 <?php echo $escape($words['unit']); ?>
+                    <svg class="stock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 14-14 4 4L7 21l-4-4ZM13 7l4 4M10 10l2 2M7 13l4 4"/></svg> <?php echo $escape($words['unit']); ?>
                 </a>
             </div>
         </div>

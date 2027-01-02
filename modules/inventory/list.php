@@ -496,6 +496,7 @@ if ($products instanceof mysqli_result) {
 
 include '../../partials/header.php';
 include __DIR__ . '/stock_list_style.php';
+include __DIR__ . '/product_update_notice.php';
 ?>
 
 <div class="stock-page">

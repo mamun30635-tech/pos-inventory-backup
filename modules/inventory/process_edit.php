@@ -9,11 +9,17 @@ ensure_inventory_schema($db);
 
 $is_english = function_exists('current_lang') && current_lang() === 'en';
 
-$respond = static function ($message, $target) {
-    echo '<script>';
-    echo 'alert(' . json_encode($message, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ');';
-    echo 'window.location.href=' . json_encode($target) . ';';
-    echo '</script>';
+$respond = static function ($message, $target, $type) use ($is_english) {
+    $_SESSION['product_update_notice'] = [
+        'message' => $message,
+        'target' => $target,
+        'type' => $type,
+        'title' => $type === 'success'
+            ? ($is_english ? 'Success!' : 'সাফল্য!')
+            : ($is_english ? 'Update failed' : 'আপডেট ব্যর্থ'),
+        'button' => $is_english ? 'OK' : 'ঠিক আছে',
+    ];
+    header('Location: ' . $target);
     exit();
 };
 
@@ -138,17 +144,19 @@ try {
     }
 
     $respond(
-        $is_english ? 'Product updated.' : 'সাফল্য! পণ্য তথ্য আপডেট হয়েছে।',
-        'list.php'
+        $is_english ? 'Product updated.' : 'পণ্য তথ্য আপডেট হয়েছে।',
+        'list.php',
+        'success'
     );
 } catch (InvalidArgumentException $error) {
     $id = (int)($_POST['id'] ?? 0);
-    $respond($error->getMessage(), $id > 0 ? ('edit.php?id=' . $id) : 'list.php');
+    $respond($error->getMessage(), $id > 0 ? ('edit.php?id=' . $id) : 'list.php', 'error');
 } catch (Throwable $error) {
     error_log('Product update failed: ' . $error->getMessage());
     $id = (int)($_POST['id'] ?? 0);
     $respond(
         $is_english ? 'The product could not be updated.' : 'পণ্য আপডেট করা যায়নি। আবার চেষ্টা করুন।',
-        $id > 0 ? ('edit.php?id=' . $id) : 'list.php'
+        $id > 0 ? ('edit.php?id=' . $id) : 'list.php',
+        'error'
     );
 }

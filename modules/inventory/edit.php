@@ -18,6 +18,7 @@ $stmt->close();
 
 if (!$p) {
     include '../../partials/header.php';
+    include __DIR__ . '/product_update_notice.php';
     echo '<div class="card" style="margin:16px;padding:20px">পণ্য খুঁজে পাওয়া যায়নি। <a href="list.php">স্টক তালিকা</a></div>';
     include '../../partials/footer.php';
     exit;
@@ -30,6 +31,7 @@ if (function_exists('ame_store_stock_qty') && current_store_id() > 0) {
 $is_edit = true;
 include __DIR__ . '/add_product_boot.php';
 include '../../partials/header.php';
+include __DIR__ . '/product_update_notice.php';
 include __DIR__ . '/add_product_style.php';
 include __DIR__ . '/add_product_form.php';
 include __DIR__ . '/add_product_script.php';

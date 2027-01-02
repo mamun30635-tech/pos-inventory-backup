@@ -14,15 +14,25 @@ $product_update_escape = static function ($value) {
 };
 ?>
 <style>
+.product-update-notice-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+    background: rgba(15, 23, 42, 0.25);
+}
 .product-update-notice {
     --notice-accent: #15803d;
-    position: fixed;
-    z-index: 9999;
-    right: max(16px, env(safe-area-inset-right));
-    bottom: max(16px, env(safe-area-inset-bottom));
-    width: min(390px, calc(100vw - 32px));
+    width: 100%;
+    max-width: 390px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
     box-sizing: border-box;
-    overflow: hidden;
+    overflow: auto;
     border-radius: 18px;
     background: #ffffff;
     color: #0f172a;
@@ -53,7 +63,8 @@ $product_update_escape = static function ($value) {
 .product-update-notice__title { margin: 0 0 5px; font-size: 19px; line-height: 1.3; font-weight: 700; }
 .product-update-notice__message { margin: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
 .product-update-notice__button {
-    margin-top: 16px;
+    display: block;
+    margin: 16px auto 0;
     padding: 9px 22px;
     border: 0;
     border-radius: 999px;
@@ -64,28 +75,51 @@ $product_update_escape = static function ($value) {
     cursor: pointer;
 }
 .product-update-notice__button:focus-visible { outline: 3px solid #0f172a; outline-offset: 3px; }
-@keyframes product-notice-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes product-notice-enter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes product-notice-icon { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
     .product-update-notice, .product-update-notice__icon { animation: none; }
 }
 </style>
-<div class="product-update-notice<?php echo $product_update_is_error ? ' product-update-notice--error' : ''; ?>"
-     role="<?php echo $product_update_is_error ? 'alert' : 'status'; ?>" aria-atomic="true">
-    <div class="product-update-notice__body">
-        <span class="product-update-notice__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <?php if ($product_update_is_error): ?>
-                    <path d="M12 7v6m0 4h.01"/>
-                <?php else: ?>
-                    <path d="m5 12 4.5 4.5L19 7"/>
-                <?php endif; ?>
-            </svg>
-        </span>
-        <div class="product-update-notice__content">
-            <h2 class="product-update-notice__title"><?php echo $product_update_escape($product_update_notice['title']); ?></h2>
-            <p class="product-update-notice__message"><?php echo $product_update_escape($product_update_notice['message']); ?></p>
-            <button type="button" class="product-update-notice__button" onclick="this.closest('.product-update-notice').remove()"><?php echo $product_update_escape($product_update_notice['button']); ?></button>
+<div class="product-update-notice-overlay">
+    <div class="product-update-notice<?php echo $product_update_is_error ? ' product-update-notice--error' : ''; ?>"
+         role="<?php echo $product_update_is_error ? 'alert' : 'status'; ?>" aria-atomic="true">
+        <div class="product-update-notice__body">
+            <span class="product-update-notice__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <?php if ($product_update_is_error): ?>
+                        <path d="M12 7v6m0 4h.01"/>
+                    <?php else: ?>
+                        <path d="m5 12 4.5 4.5L19 7"/>
+                    <?php endif; ?>
+                </svg>
+            </span>
+            <div class="product-update-notice__content">
+                <h2 class="product-update-notice__title"><?php echo $product_update_escape($product_update_notice['title']); ?></h2>
+                <p class="product-update-notice__message"><?php echo $product_update_escape($product_update_notice['message']); ?></p>
+                <button type="button" class="product-update-notice__button"><?php echo $product_update_escape($product_update_notice['button']); ?></button>
+            </div>
         </div>
     </div>
 </div>
+<script>
+(function () {
+    const overlay = document.currentScript.previousElementSibling;
+    document.body.appendChild(overlay);
+
+    function dismiss() {
+        document.removeEventListener('keydown', onKeydown);
+        overlay.remove();
+    }
+
+    function onKeydown(event) {
+        if (event.key === 'Escape') dismiss();
+    }
+
+    overlay.querySelector('.product-update-notice__button').addEventListener('click', dismiss);
+    overlay.addEventListener('click', function (event) {
+        if (event.target === overlay) dismiss();
+    });
+    document.addEventListener('keydown', onKeydown);
+}());
+</script>

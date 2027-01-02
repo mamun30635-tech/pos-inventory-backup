@@ -297,6 +297,73 @@
     border: 1px solid var(--stock-red);
 }
 
+html body #main-content .stock-page .stock-heading,
+html body #main-content .stock-page .stock-table thead th,
+html body #main-content .stock-page a.stock-action.green,
+html body #main-content .stock-page a.stock-edit,
+html body #main-content .stock-page #stockPager button {
+    background: #15803d !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+html body #main-content .stock-page .stock-heading :is(h2, p, span, svg),
+html body #main-content .stock-page .stock-table thead th *,
+html body #main-content .stock-page a.stock-edit .stock-icon {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+html body #main-content .stock-page a.stock-action.outline,
+html body #main-content .stock-page a.stock-action.outline span {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+
+html body #main-content .stock-page a.stock-action.outline .stock-icon {
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+}
+
+html body #main-content .stock-page a.stock-action.red {
+    background: #b91c1c !important;
+}
+
+html body #main-content .stock-page .stock-name,
+html body #main-content .stock-page .stock-status.old {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
+}
+
+html body #main-content .stock-page .stock-status {
+    color: #b91c1c !important;
+    -webkit-text-fill-color: #b91c1c !important;
+}
+
+html body #main-content .stock-page .stock-status.db,
+html body #main-content .stock-page .stock-message a {
+    color: #15803d !important;
+    -webkit-text-fill-color: #15803d !important;
+}
+
+html body #main-content .stock-page .stock-search:focus {
+    border-color: #15803d !important;
+    outline-color: #15803d;
+}
+
+html body #main-content .stock-page #stockPager button {
+    border-color: #15803d !important;
+}
+
+html body #main-content .stock-page :is(a.stock-action.green, a.stock-edit):hover,
+html body #main-content .stock-page #stockPager button:hover {
+    background: #166534 !important;
+}
+
+html body #main-content .stock-page a.stock-action.red:hover {
+    background: #991b1b !important;
+}
+
 @media (min-width: 1000px) {
     .stock-toolbar {
         grid-template-columns: minmax(240px, 1fr) minmax(520px, auto);
